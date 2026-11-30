@@ -70,7 +70,7 @@ pre.code{font-family:var(--mono);font-size:13.5px;line-height:1.68;background:va
 <section class="ch" id="ch1">
   <div class="ch-num">第 1 节</div>
   <h2>整数除法和乘法溢出</h2>
-  <p>业务代码里最常用的整数类型有两个：32 位的 <code>int</code>（最大值约 21.4 亿，用于日常数量、页码、状态码）和 64 位的 <code>long</code>（最大值约 922 万万亿，用于 19 位主键 ID 和毫秒时间戳）。</p>
+  <p>业务代码里最常用的整数类型有两个：32 位的 <code>int</code>（最大值约 21.4 亿，用于日常数量、页码、状态码）和 64 位的 <code>long</code>（最大值约 9.22 × 10<sup>18</sup>，用于 19 位主键 ID 和毫秒时间戳）。</p>
   <p>先看两段纯整数算账代码。第一段给 200 元的商品打 85 折，写成 <code>(85 / 100) * 200</code>；第二段计算 50,000 户业主集中缴纳物业费，每户 50,000 分（500 元），总额应为 25 亿分，由于知道 25 亿超过了 <code>int</code> 上限，特意用 <code>long</code> 变量来接收结果。点运行看实际输出：</p>
 
   <div class="card">
@@ -91,7 +91,7 @@ pre.code{font-family:var(--mono);font-size:13.5px;line-height:1.68;background:va
 }</pre>
     <div class="run-bar">
       <button class="btn primary" id="int-btn">运行</button>
-      <span class="run-hint">编译和运行都不会报错，但前两个结果都算错了</span>
+      <span class="run-hint">先猜一下：打 85 折后是多少元？用 <code>long</code> 接住的 25 亿分会打出什么？</span>
     </div>
     <div class="console" id="int-out"><span class="badge ok">JDK 8 · 实测输出</span>
 先除后乘：0 元，先乘后除：170 元
@@ -145,7 +145,8 @@ pre.code{font-family:var(--mono);font-size:13.5px;line-height:1.68;background:va
     </div>
   </figure>
 
-  <p><b>算式按什么类型计算，只看运算符两边的操作数，与等号左边的接收变量无关。</b>两个 <code>int</code> 相乘固定按 32 位计算，超过上限 <code>2,147,483,647</code> 时只保留低 32 位，最高位变成符号位 1，结果就绕回了负数，并且默认不抛异常。要让乘法在 64 位下进行，必须在相乘之前把第一个操作数转成 <code>long</code>，最简便的写法是在前面乘一个 <code>1L</code>（或写 <code>(long) unitCents * households</code>）。</p>
+  <p><b>算式按什么类型计算，只看运算符两边的操作数，与等号左边的接收变量无关。</b>两个 <code>int</code> 相乘固定按 32 位计算，超过上限 <code>2,147,483,647</code> 时只保留低 32 位，默认不抛异常。而且溢出后并不总是变成负数——比如 <code>100000 * 100000</code> 截断后会绕回一个看似正常的正数 <code>1410065408</code>，靠肉眼很难察觉。要让乘法在 64 位下进行，必须在相乘之前把第一个操作数转成 <code>long</code>（在前面乘一个 <code>1L</code> 或写 <code>(long) unitCents * households</code>）；如果希望溢出时直接抛异常而不是悄悄算错，可以调用标准库的 <code>Math.multiplyExact</code> 或 <code>Math.addExact</code>。</p>
+  <p>顺带接上 0.1 篇提到的主键问题：19 位雪花 ID 在 Java 后端用 64 位 <code>long</code> 能精确存下，但传给前端 JavaScript 时，JS 的 <code>number</code> 只能精确表示到 <code>2^53 - 1</code>（约 16 位整数），多出的低位会被舍入。所以后端返回 JSON 时通常会把 <code>Long</code> 主键序列化成字符串。</p>
 </section>
 
 <section class="ch" id="ch2">
@@ -201,7 +202,7 @@ pre.code{font-family:var(--mono);font-size:13.5px;line-height:1.68;background:va
 
   <p>归纳起来，日常写 <code>BigDecimal</code> 遵循四条习惯即可：</p>
   <ol>
-    <li><b>用字符串构造：</b>写 <code>new BigDecimal("0.1")</code> 或 <code>BigDecimal.valueOf(0.1)</code>，不要写 <code>new BigDecimal(0.1)</code>。后者会把 <code>double</code> 本身已有的微小误差原样带进去。</li>
+    <li><b>用字符串构造：</b>写 <code>new BigDecimal("0.1")</code> 或 <code>BigDecimal.valueOf(0.1)</code>（后者内部会先调 <code>Double.toString(0.1)</code> 转成字符串再构造），不要写 <code>new BigDecimal(0.1)</code>。直接传 <code>double</code> 会把二进制近似误差原样带进去。</li>
     <li><b>接住运算返回值：</b>加减乘除分别调 <code>add</code>、<code>subtract</code>、<code>multiply</code>、<code>divide</code>。<code>BigDecimal</code> 是不可变对象，调用方法不会修改原变量，必须写成 <code>a = a.add(b);</code>。</li>
     <li><b>除法指定保留位数与舍入模式：</b>遇到 <code>100 ÷ 3</code> 这类无限循环小数时，不传舍入模式会直接抛出 <code>ArithmeticException</code>。常规四舍五入保留两位小数写作 <code>a.divide(b, 2, RoundingMode.HALF_UP)</code>。</li>
     <li><b>比较金额大小和相等用 <code>compareTo</code>：</b><code>equals</code> 会同时检查小数位数（认为 <code>1.0</code> 和数据库查出的 <code>1.00</code> 不相等）；<code>a.compareTo(b)</code> 只比较数值面额，相等返回 <code>0</code>，小于返回 <code>-1</code>，大于返回 <code>1</code>。判等统一写 <code>a.compareTo(b) == 0</code>。</li>
@@ -334,7 +335,7 @@ public class BdTrap1 {
     }
 }`,
       out: '传 double ：0.1000000000000000055511151231257827021181583404541015625\n传 String ：0.1\n用 valueOf：0.1',
-      tip: '<code>new BigDecimal(0.1)</code> 会把 <code>double</code> 近似值完整展开成 55 位小数。初始化时应使用字符串构造器或 <code>BigDecimal.valueOf</code>。',
+      tip: '<code>new BigDecimal(0.1)</code> 会把 <code>double</code> 近似值完整展开成 55 位小数；<code>BigDecimal.valueOf(0.1)</code> 内部先将其转为字符串 <code>"0.1"</code> 再构造，因此能保留精确十进制值。',
     },
     {
       hint: '比较代码里的 "1.0" 与数据库 DECIMAL(10,2) 查出的 "1.00"',

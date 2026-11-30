@@ -94,7 +94,7 @@ pre.code{font-family:var(--mono);font-size:13.5px;line-height:1.68;background:va
 
   <p>由此可以顺带解释后端代码里的两处常见规则：</p>
   <ul>
-    <li><b>工具方法为什么都写成 <code>static</code>：</b>像 <code>Arrays.toString(...)</code>、SpringBlade 里的 <code>R.data(...)</code> 和 <code>Func.toLong(...)</code>，只根据传入的参数计算结果，不需要读写对象内部的字段。标成 <code>static</code> 后直接用 <code>类名.方法名(...)</code> 调用即可；不少工具类还会把构造器写成 <code>private</code>，避免别人无意义地 <code>new</code> 它。</li>
+    <li><b>工具方法为什么都写成 <code>static</code>：</b>像标准库的 <code>Arrays.toString(...)</code>、<code>Objects.equals(...)</code>，以及项目里常见的统一返回封装 <code>R.data(...)</code>，只根据传入的参数计算结果，不需要读写对象内部的字段。标成 <code>static</code> 后直接用 <code>类名.方法名(...)</code> 调用即可；不少工具类还会把构造器写成 <code>private</code>，避免别人无意义地 <code>new</code> 它。</li>
     <li><b><code>static</code> 方法里为什么不能用 <code>this</code>，也不能直接读普通字段：</b>调用静态方法时，可能根本没有创建任何对象实例，自然不存在“当前对象（<code>this</code>）”。<code>main</code> 方法也是 <code>static</code> 的，所以在 <code>main</code> 里直接调用本类的另一个方法时，那个方法通常也要标 <code>static</code>（或者先 <code>new</code> 一个实例再调）。</li>
   </ul>
 </section>
@@ -136,7 +136,7 @@ public class StaticFinalDemo {
         private final String title;
 
         WorkOrder(String title) {
-            this.id = nextId++;
+            this.id = nextId++; // 单线程演示写法；线上多并发发号用数据库序列或原子类
             this.title = title;
         }
         public String summary() { return "#" + id + " " + title; }
@@ -178,7 +178,7 @@ public class StaticFinalDemo {
     <div class="q">
       <div class="qt">1. 如果在 Controller 类里写了一个静态字段 <code>private static Long currentUserId;</code> 用来记录当前请求的用户 ID，多个人同时访问接口会出现什么问题？</div>
       <button class="btn">看参考答案</button>
-      <div class="ans">会发生数据串号。<code>static</code> 字段在内存中只有唯一一份，多个请求线程同时读写同一个变量，前一个请求刚写入的用户 ID 还没用完，就会被后一个请求覆盖掉。</div>
+      <div class="ans">会发生数据串号。<code>static</code> 字段在内存中只有唯一一份，多个请求线程同时读写同一个变量，前一个请求刚写入的用户 ID 还没用完，就会被后一个请求覆盖掉。另外，在 Spring 里 Controller 默认本身就是单例对象，普通实例字段同样会被多个请求共享，也不能用来存放单次请求的数据。</div>
     </div>
     <div class="q">
       <div class="qt">2. 写 <code>WorkOrder w = null;</code>，然后通过这个空变量去调静态方法（如 <code>w.someStaticMethod()</code>，虽然不推荐这样写），会抛 <code>NullPointerException</code> 吗？</div>
@@ -188,7 +188,7 @@ public class StaticFinalDemo {
     <div class="q">
       <div class="qt">3. 在接口 <code>CommonConstant</code> 里写了一行 <code>Long TOP_PARENT_ID = 0L;</code>（前面没写任何修饰符），其他包的类为什么能直接用 <code>CommonConstant.TOP_PARENT_ID</code> 访问，而且不能给它重新赋值？</div>
       <button class="btn">看参考答案</button>
-      <div class="ans">以后在 1.7 篇还会见到：接口（<code>interface</code>）里声明的字段默认自动带有 <code>public static final</code>，所以它天然是公开的静态常量。</div>
+      <div class="ans">因为接口（<code>interface</code>）里声明的字段，编译器默认会自动加上 <code>public static final</code>，所以它天然是公开的静态常量，能直接通过接口名访问且不可重新赋值（接口的完整规则在 1.7 篇展开）。</div>
     </div>
   </div>
 </section>
@@ -203,7 +203,7 @@ public class StaticFinalDemo {
       <li><a href="https://docs.oracle.com/javase/8/docs/api/java/io/Serializable.html" target="_blank" rel="noopener">JDK 8 API：java.io.Serializable</a> · <a href="https://github.com/chillzhuang/SpringBlade/blob/v3.7.1/blade-common/src/main/java/org/springblade/common/constant/CommonConstant.java" target="_blank" rel="noopener">SpringBlade：CommonConstant.java</a><span>支撑：第 3 节 <code>serialVersionUID</code> 用途与项目中的全局常量写法</span></li>
     </ul>
   </div>
-  <p class="note">页内代码经本机 Amazon Corretto JDK 8（1.8.0_512）实测核对。</p>
+  <p class="note">页内代码经本机 Amazon Corretto JDK 8（1.8.0_512）实测核对；点击“运行”展示实测记录输出。</p>
 
   <button class="btn" id="mark-read"></button>
 

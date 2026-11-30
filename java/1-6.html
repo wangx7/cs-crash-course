@@ -56,7 +56,7 @@ pre.code{font-family:var(--mono);font-size:13.5px;line-height:1.68;background:va
   <div class="eyebrow">第 1 部分 · 对象与类型 · 1.6</div>
   <h1>继承和多态：运行时到底调用了谁</h1>
   <p class="en">Inheritance, method overriding, and dynamic dispatch</p>
-  <p class="lead">在 SpringBlade 的两百多个业务文件里，一半以上的类声明里带有 <code>extends</code>。继承一方面让子类直接获得父类的非私有字段与方法，另一方面允许用父类类型的变量指向不同的子类对象。搞清楚编译期检查什么、运行期按什么规则找方法，就能读懂业务代码里的基类复用。</p>
+  <p class="lead">在 SpringBlade 的两百多个业务文件里，超过七成的类声明里带有 <code>extends</code> 或 <code>implements</code>。继承一方面让子类直接获得父类的非私有字段与方法，另一方面允许用父类类型的变量指向不同的子类对象。搞清楚编译期检查什么、运行期按什么规则找方法，就能读懂业务代码里的基类复用。</p>
   <div class="road"><span>extends 与重写</span><i>→</i><span>编译期与运行期规则</span><i>→</i><span>向下转型与项目继承链</span></div>
 </header>
 
@@ -88,7 +88,7 @@ pre.code{font-family:var(--mono);font-size:13.5px;line-height:1.68;background:va
   <h2>父类引用调用成员时发生了什么</h2>
   <p>有了继承关系后，可以用父类类型的变量去指向子类创建的对象：</p>
 <pre class="code">Channel ref = new SmsChannel();</pre>
-  <p>这行代码里，变量的声明类型是 <code>Channel</code>（等号左边），堆里实际躺着的对象是 <code>SmsChannel</code>（等号右边）。通过 <code>ref</code> 访问方法或字段时，到底执行哪一版？点击下面四个表达式，对照编译期和运行期的处理步骤：</p>
+  <p>这行代码里，变量的声明类型是 <code>Channel</code>（等号左边），堆里实际躺着的对象是 <code>SmsChannel</code>（等号右边）。通过 <code>ref</code> 访问下面四个成员，先在心里猜一下结果——会编译报错、调父类还是调子类——再逐个点击对照：</p>
 
   <div class="card" id="disp">
     <p class="note" style="margin:0 0 8px">前提：<code>Channel ref = new SmsChannel();</code></p>
@@ -156,7 +156,7 @@ pre.code{font-family:var(--mono);font-size:13.5px;line-height:1.68;background:va
 }</pre>
     <div class="run-bar">
       <button class="btn primary" id="poly-btn">运行</button>
-      <span class="run-hint">循环中同一个 <code>ch.send(...)</code> 会按各自的实际对象执行对应子类的方法</span>
+      <span class="run-hint">猜一下：最后一行 <code>ref.tag</code> 和 <code>ref.mode()</code> 会打出父类还是子类的值？</span>
     </div>
     <div class="console" id="poly-out"><span class="badge">JDK 8 · 实测输出</span>
 [短信] 明早 9 点清洗水箱
@@ -170,7 +170,7 @@ pre.code{font-family:var(--mono);font-size:13.5px;line-height:1.68;background:va
   <div class="chain" aria-label="NoticeServiceImpl 继承链">
     <div class="node"><b>NoticeServiceImpl</b>编写公告业务自身的自定义查询</div>
     <i>extends →</i>
-    <div class="node"><b>BaseServiceImpl（BladeTool）</b>提供逻辑删除与状态变更方法</div>
+    <div class="node"><b>BaseServiceImpl（BladeTool）</b>在通用层之上扩展逻辑删除等公共方法（源码细节见第 10 部分）</div>
     <i>extends →</i>
     <div class="node"><b>ServiceImpl（MyBatis-Plus）</b>提供 page / save / remove 通用单表实现</div>
   </div>
@@ -218,7 +218,7 @@ pre.code{font-family:var(--mono);font-size:13.5px;line-height:1.68;background:va
       <li><a href="https://github.com/chillzhuang/SpringBlade/blob/v3.7.1/blade-service/blade-desk/src/main/java/org/springblade/desk/service/impl/NoticeServiceImpl.java" target="_blank" rel="noopener">SpringBlade v3.7.1：NoticeServiceImpl.java（第 32 行）</a><span>支撑：第 3 节服务实现类的继承结构</span></li>
     </ul>
   </div>
-  <p class="note">页内代码均经本机 Amazon Corretto JDK 8（1.8.0_512）实测核对。</p>
+  <p class="note">页内代码均经本机 Amazon Corretto JDK 8（1.8.0_512）实测核对；点击“运行”展示实测记录输出。</p>
 
   <button class="btn" id="mark-read"></button>
 

@@ -100,7 +100,7 @@ pre.code{font-family:var(--mono);font-size:13.5px;line-height:1.68;background:va
       <div class="annot-row"><code>        System.out.println("实付：" + applyVip(total, "GOLD") + " 元");</code><span class="call">控制台输出并换行；字符串用 + 拼接</span></div>
       <div class="annot-row"><code>    }</code><span></span></div>
       <div class="annot-row"><code> </code><span></span></div>
-      <div class="annot-row"><code>    static int applyVip(int amount, String level) {</code><span class="call">方法声明：返回类型 int 写在方法名前，参数逐个标明类型</span></div>
+      <div class="annot-row"><code>    static int applyVip(int amount, String level) {</code><span class="call">方法声明：返回类型 int 写在方法名前，参数逐个标明类型（static 见 1.5 篇）</span></div>
       <div class="annot-row"><code>        switch (level) {</code><span class="call">Java 7 起 switch 支持直接匹配 String</span></div>
       <div class="annot-row"><code>            case "GOLD":</code><span></span></div>
       <div class="annot-row"><code>                return amount - 10;</code><span></span></div>
@@ -126,7 +126,7 @@ pre.code{font-family:var(--mono);font-size:13.5px;line-height:1.68;background:va
 <section class="ch" id="ch2">
   <div class="ch-num">第 2 节</div>
   <h2>变量和引号的规矩</h2>
-  <p>Java 的变量在声明时就确定了类型。写下 <code>int total = 0;</code> 之后，<code>total</code> 只能存放 32 位整数，不能再往里放小数或字符串。日常最常用的基础类型有五个：一般整数用 <code>int</code>，超过 21 亿的大整数（如 19 位主键 ID）用 <code>long</code>（字面量末尾加 <code>L</code>，如 <code>100L</code>），小数默认是 <code>double</code>，布尔值是 <code>boolean</code>，文本是首字母大写的 <code>String</code>。数值范围和金额计算的细节放在下一篇 1.1 讲。</p>
+  <p>Java 的变量在声明时就确定了类型。写下 <code>int total = 0;</code> 之后，<code>total</code> 只能存放 32 位整数，不能再往里放小数或字符串。日常最常用的类型有五种：四个基本类型——一般整数 <code>int</code>、超过 21 亿的大整数 <code>long</code>（如 19 位主键 ID，字面量末尾加 <code>L</code>，如 <code>100L</code>）、小数 <code>double</code>、布尔值 <code>boolean</code>；再加上表示文本的引用类型 <code>String</code>（首字母大写，基本类型与引用类型的区别会在 1.2 篇展开）。数值范围和金额计算的细节放在下一篇 1.1 讲。</p>
   <p>写变量和字面量时，有两处和前端习惯不同：</p>
   <ul>
     <li><b>局部变量必须先赋值才能读取。</b>在方法里写 <code>int discount;</code> 而不赋初值，Java 不会给它默认值。只要后面有代码尝试读取 <code>discount</code>，<code>javac</code> 就会报错：<code>可能尚未初始化变量 discount</code>。即使在 <code>if (total &gt; 100) { discount = 20; }</code> 里赋了值，只要漏掉 <code>else</code> 分支，编译器也会认为“存在一条未赋值的路径”而拒绝通过。</li>
@@ -349,8 +349,8 @@ const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&
     }
 }`,
       badge: 'JDK 8 · javac 编译失败',
-      out: "Case2.java:3: 错误: 未结束的字符文字\n        char tag = 'VIP';\n                   ^\n3 个错误",
-      why: '单引号只能放单个字符（如 <code>\'V\'</code>），多个字符的字符串需要改成双引号 <code>String tag = "VIP";</code>。',
+      out: "Case2.java:3: 错误: 未结束的字符文字\n        char tag = 'VIP';\n                   ^\nCase2.java:3: 错误: 未结束的字符文字\n        char tag = 'VIP';\n                       ^\nCase2.java:3: 错误: 不是语句\n        char tag = 'VIP';\n                     ^\n3 个错误",
+      why: '单引号只能放单个字符（如 <code>\'V\'</code>），多个字符的字符串要改用双引号 <code>String tag = "VIP";</code>。编译器在第一个单引号后找不到闭合引号，把后面剩下的字符也连带拆错，所以一行冒出了 3 条错误。',
     },
     {
       pass: false,

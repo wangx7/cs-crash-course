@@ -1,0 +1,500 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>1.10 异常：体系、受检和非受检 · Java 后端</title>
+<link rel="stylesheet" href="../assets/cc.css">
+<style>
+pre.code{font-family:var(--mono);font-size:13.5px;line-height:1.68;background:var(--code);border-radius:10px;padding:12px 15px;margin:10px 0;overflow-x:auto;white-space:pre;tab-size:4}
+.src{font-size:12.5px;color:var(--muted);margin:6px 0 0}
+.src code{font-size:12px}
+.note{font-size:13px;color:var(--muted)}
+
+/* 运行与输出 */
+.run-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-top:10px}
+.run-hint{font-size:13.5px;color:var(--muted)}
+.console{display:none;margin-top:10px;padding:12px 15px;border-radius:10px;background:#1d2127;color:#e3e1dc;font-family:var(--mono);font-size:13px;line-height:1.65;overflow-x:auto;white-space:pre}
+.console.show{display:block}
+.console .badge{display:inline-block;font-size:11px;line-height:1.4;padding:1px 7px;margin-bottom:6px;border-radius:4px;background:#2e8b57;color:#fff}
+.console .err{color:#ff8a80}
+
+/* 第 2 节：Throwable 继承树交互 */
+.tree-tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.tree-tabs .btn.on{border-color:var(--on);background:var(--on-soft);color:var(--ink)}
+.tree-node{cursor:pointer}
+.tree-note{margin-top:12px;padding:12px 15px;border-radius:10px;background:var(--bg);font-size:14.6px;line-height:1.68}
+.tree-meta{display:flex;flex-wrap:wrap;gap:8px 18px;margin-bottom:6px;font-size:13px;color:var(--muted)}
+.tree-meta b{color:var(--ink)}
+
+/* 参考资料 */
+.refs ul{list-style:none;margin:0;padding:0}
+.refs li{padding:8px 0;border-bottom:1px solid var(--line);font-size:14.5px;overflow-wrap:anywhere}
+.refs li:last-child{border-bottom:none}
+.refs li span{display:block;font-size:13px;color:var(--muted);margin-top:2px}
+</style>
+</head>
+<body data-ep="110" data-store="java-be-read" data-unit="篇">
+<div class="topbar">
+  <a href="index.html">← Java 后端 · 目录</a>
+  <span class="muted">第 1 部分 · 对象与类型</span>
+</div>
+
+<header class="hero">
+  <div class="eyebrow">第 1 部分 · 对象与类型 · 1.10</div>
+  <h1>异常：体系、受检和非受检</h1>
+  <p class="en">Exceptions: hierarchy, checked vs. unchecked, throw and catch</p>
+  <p class="lead">程序运行到一半遇到非法输入、除零或文件不存在时，不能装作没事继续往下算。Java 用异常对象把出错信息沿调用链往上抛，并且把异常分成“编译器逼你处理”和“运行时才算账”两大类。这是从前端转 Java 时最容易碰壁的地方之一。</p>
+  <div class="road"><span>try / catch / finally</span><i>→</i><span>Throwable 继承树</span><i>→</i><span>受检与非受检</span><i>→</i><span>业务异常与常见坑</span></div>
+</header>
+
+<div class="layout">
+<nav class="toc"><ol>
+  <li><a href="#ch1">捕获、收尾与看懂堆栈</a></li>
+  <li><a href="#ch2">Throwable 继承树</a></li>
+  <li><a href="#ch3">受检与非受检：编译器管到哪一步</a></li>
+  <li><a href="#ch4">业务异常怎么定义，哪些写法会踩坑</a></li>
+  <li><a href="#ch5">小结和自测</a></li>
+  <li><a href="#ch6">参考资料</a></li>
+</ol></nav>
+
+<main>
+<noscript><p class="note">本页的运行按钮与异常体系切换需要 JavaScript；禁用时正文、代码与参考资料仍可正常阅读。</p></noscript>
+
+<section class="ch" id="ch1">
+  <div class="ch-num">第 1 节</div>
+  <h2>捕获、收尾与看懂堆栈</h2>
+  <p>先看一段最常见的写法。方法接收总金额字符串和月份数，算出月均费用。这里可能出两种错：字符串不是数字（<code>NumberFormatException</code>），或者月份传了 <code>0</code>（<code>ArithmeticException</code>）。</p>
+
+  <div class="card">
+<pre class="code">public class TryCatchDemo {
+    static int avgFee(String totalText, int months) {
+        try {
+            int total = Integer.parseInt(totalText);
+            return total / months;
+        } catch (NumberFormatException e) {
+            System.out.println("金额格式不对：" + e.getMessage());
+            return 0;
+        } catch (ArithmeticException e) {
+            System.out.println("月份不能为 0：" + e.getMessage());
+            return 0;
+        } finally {
+            System.out.println("finally 总是会执行");
+        }
+    }
+
+    public static void main(String[] args) {
+        System.out.println("结果 1：" + avgFee("300", 3));
+        System.out.println("---");
+        System.out.println("结果 2：" + avgFee("abc", 3));
+        System.out.println("---");
+        System.out.println("结果 3：" + avgFee("300", 0));
+    }
+}</pre>
+    <div class="run-bar">
+      <button class="btn primary" id="tc-btn">运行</button>
+      <span class="run-hint">注意 <code>finally</code> 在 <code>return</code> 把结果交出去之前就已经先执行了</span>
+    </div>
+    <div class="console" id="tc-out"><span class="badge">JDK 8 · 实测输出</span>
+finally 总是会执行
+结果 1：100
+---
+金额格式不对：For input string: "abc"
+finally 总是会执行
+结果 2：0
+---
+月份不能为 0：/ by zero
+finally 总是会执行
+结果 3：0</div>
+  </div>
+
+  <p>和 JavaScript 里的 <code>try / catch / finally</code> 相比，Java 的 <code>catch</code> 括号里必须写明<b>异常类型</b>。异常发生时，JVM 从上往下依次核对：当前抛出的异常对象是不是这个类或其子类（多态的规则同样适用）。因此写多个 <code>catch</code> 时，<b>子类必须写在父类前面</b>；如果把 <code>catch (Exception e)</code> 写在第一行，后面的具体子类永远轮不到，<code>javac</code> 会直接报编译错误。如果两个分支处理逻辑一样，也可以用竖线合并写成 <code>catch (NumberFormatException | ArithmeticException e)</code>。</p>
+
+  <p>如果方法里没有写 <code>try / catch</code>，异常就会沿着调用链一路往外抛，直到 <code>main</code> 也没人接住，JVM 就会终止当前线程并打印出堆栈跟踪（stack trace）：</p>
+
+  <div class="card">
+<pre class="code">public class StackTraceDemo {
+    static int divide(int a, int b) {
+        return a / b;
+    }
+
+    static int avg(int total, int count) {
+        return divide(total, count);
+    }
+
+    public static void main(String[] args) {
+        System.out.println(avg(300, 0));
+    }
+}</pre>
+    <div class="run-bar">
+      <button class="btn" id="st-btn">看报错堆栈</button>
+      <span class="run-hint">看堆栈要从上往下读：第 1 行是错因，第 2 行是出事现场</span>
+    </div>
+    <div class="console" id="st-out"><span class="err">Exception in thread "main" java.lang.ArithmeticException: / by zero</span>
+	at StackTraceDemo.divide(StackTraceDemo.java:3)
+	at StackTraceDemo.avg(StackTraceDemo.java:7)
+	at StackTraceDemo.main(StackTraceDemo.java:11)</div>
+  </div>
+
+  <p>读堆栈时先看第一行：异常类名 <code>java.lang.ArithmeticException</code> 和原因 <code>/ by zero</code>。紧接着第一条 <code>at</code> 就是最先出事的那一行代码（<code>StackTraceDemo.java</code> 第 3 行），再往下是逐层调用它的上家。以后排查线上日志，顺着最顶上自己业务代码的那一行 <code>at</code> 找，通常几秒就能定位现场。</p>
+
+  <p>再说一下 <code>finally</code> 的日常用法：它原本常用来关闭文件、数据库连接这类外部资源，确保不管正常返回还是抛了异常都能释放。但手写 <code>finally</code> 关资源既啰嗦又容易漏判空，Java 7 引入了 <code>try-with-resources</code> 语法。只要类实现了标准库的 <code>AutoCloseable</code> 接口，把资源声明在 <code>try (...)</code> 的圆括号里，代码块退出时 JVM 会自动调用它的 <code>close()</code>：</p>
+
+  <div class="card">
+<pre class="code">public class AutoCloseDemo {
+    static class SimpleConn implements AutoCloseable {
+        void query(String sql) {
+            System.out.println("执行：" + sql);
+            throw new IllegalStateException("连接中断");
+        }
+
+        @Override
+        public void close() {
+            System.out.println("已自动关闭连接");
+        }
+    }
+
+    public static void main(String[] args) {
+        try (SimpleConn conn = new SimpleConn()) {
+            conn.query("SELECT * FROM bill");
+        } catch (IllegalStateException e) {
+            System.out.println("外层接住异常：" + e.getMessage());
+        }
+    }
+}</pre>
+    <div class="run-bar">
+      <button class="btn primary" id="ac-btn">运行</button>
+      <span class="run-hint">哪怕中途抛了异常，<code>close()</code> 也会在进入 <code>catch</code> 之前自动执行</span>
+    </div>
+    <div class="console" id="ac-out"><span class="badge">JDK 8 · 实测输出</span>
+执行：SELECT * FROM bill
+已自动关闭连接
+外层接住异常：连接中断</div>
+  </div>
+</section>
+
+<section class="ch" id="ch2">
+  <div class="ch-num">第 2 节</div>
+  <h2>Throwable 继承树</h2>
+  <p>在 Java 里，能被 <code>throw</code> 出去、被 <code>catch</code> 接住的东西，都是普通对象，它们共同的根父类是 <code>java.lang.Throwable</code>。往下分出两大支：<code>Error</code> 和 <code>Exception</code>；<code>Exception</code> 下面又单拎出一个特殊分支 <code>RuntimeException</code>。</p>
+  <p>点下面三个按钮（或直接点图中的色块），看这三类问题分别由什么引发、编译器管不管、业务代码该怎么处理：</p>
+
+  <div class="card" id="tree-card">
+    <div class="tree-tabs">
+      <button class="btn" data-i="0">1. Error</button>
+      <button class="btn on" data-i="1">2. 受检 Exception</button>
+      <button class="btn" data-i="2">3. RuntimeException（非受检）</button>
+    </div>
+
+    <div class="scroll-x">
+      <svg class="diagram" viewBox="0 0 680 250" id="tree-svg" role="img" aria-label="Java Throwable 异常继承体系图">
+        <!-- 连线 -->
+        <path class="s-line" d="M340,46 V72 M130,72 H510 M130,72 V96 M510,72 V96"/>
+        <path class="s-line" d="M510,140 V166 M370,166 H585 M370,166 V186 M585,166 V186"/>
+
+        <!-- 根：Throwable -->
+        <rect class="s-panel" x="260" y="10" width="160" height="36" rx="8"/>
+        <text class="t-mono mid" x="340" y="33" font-weight="600">Throwable</text>
+
+        <!-- 左支：Error -->
+        <g class="tree-node" data-i="0">
+          <rect id="n0" class="s-soft" x="26" y="96" width="208" height="74" rx="10"/>
+          <text class="t-mono mid" x="130" y="120" font-weight="700">Error</text>
+          <text class="t-sub mid" x="130" y="140">OutOfMemoryError</text>
+          <text class="t-sub mid" x="130" y="157">StackOverflowError</text>
+        </g>
+
+        <!-- 右支父：Exception -->
+        <rect class="s-panel" x="430" y="96" width="160" height="44" rx="8"/>
+        <text class="t-mono mid" x="510" y="123" font-weight="600">Exception</text>
+
+        <!-- 右支左：受检 Exception -->
+        <g class="tree-node" data-i="1">
+          <rect id="n1" class="s-soft" x="264" y="186" width="212" height="56" rx="10"/>
+          <text class="t-main mid" x="370" y="209">受检异常（其余子类）</text>
+          <text class="t-sub mid" x="370" y="229">IOException / SQLException</text>
+        </g>
+
+        <!-- 右支右：RuntimeException -->
+        <g class="tree-node" data-i="2">
+          <rect id="n2" class="s-soft" x="494" y="186" width="174" height="56" rx="10"/>
+          <text class="t-mono mid" x="581" y="209" font-weight="700">RuntimeException</text>
+          <text class="t-sub mid" x="581" y="229">NPE / 非法参数 / 业务异常</text>
+        </g>
+      </svg>
+    </div>
+
+    <div class="tree-note" id="tree-note" aria-live="polite"></div>
+  </div>
+
+  <p>记住这两条分界线就够了：<b>非受检异常（Unchecked）= <code>RuntimeException</code> 及其子类 + <code>Error</code> 及其子类；受检异常（Checked）= <code>Exception</code> 下面除 <code>RuntimeException</code> 之外的所有子类。</b></p>
+</section>
+
+<section class="ch" id="ch3">
+  <div class="ch-num">第 3 节</div>
+  <h2>受检与非受检：编译器管到哪一步</h2>
+  <p>同样是可能出错的代码，Java 编译器对这两类异常的态度截然不同。像前面第 1 节里的 <code>Integer.parseInt(text)</code> 会抛 <code>NumberFormatException</code>，<code>a / b</code> 会抛 <code>ArithmeticException</code>，它们都是 <code>RuntimeException</code> 的子类，不写 <code>try / catch</code> 也能照常编译通过。</p>
+  <p>但如果调用的方法声明了会抛出<b>受检异常</b>（比如打开本地文件的 <code>new FileReader("config.txt")</code>，它可能抛出 <code>FileNotFoundException</code>，这是 <code>IOException</code> 的子类），你不做任何处理就直接写下来，<code>javac</code> 连字节码都不给你生成：</p>
+
+  <div class="card">
+<pre class="code">import java.io.FileReader;
+
+public class CheckedFail {
+    public static void main(String[] args) {
+        FileReader reader = new FileReader("config.txt");
+    }
+}</pre>
+    <div class="run-bar">
+      <button class="btn" id="cf-btn">看 javac 报错</button>
+      <span class="run-hint">编译器直接点名：必须捕获或声明抛出</span>
+    </div>
+    <div class="console" id="cf-out"><span class="err">CheckedFail.java:5: 错误: 未报告的异常错误FileNotFoundException; 必须对其进行捕获或声明以便抛出</span>
+        FileReader reader = new FileReader("config.txt");
+                            ^
+<span class="err">1 个错误</span></div>
+  </div>
+
+  <p>要让编译器放行，只有两条路：</p>
+  <p><b>第一条路：当场接住（<code>try / catch</code>）。</b>如果你在这里知道怎么兜底（比如文件不存在就改用默认配置），就自己 <code>catch</code> 掉。</p>
+<pre class="code">try (FileReader reader = new FileReader("config.txt")) {
+    // 正常读取配置
+} catch (IOException e) {
+    System.out.println("未找到配置文件，改用默认配置：" + e.getMessage());
+}</pre>
+
+  <p><b>第二条路：声明往上抛（<code>throws</code>）。</b>如果当前方法只是一个底层工具方法，自己决定不了兜底策略，就在方法签名末尾加上 <code>throws FileNotFoundException</code>（或其父类 <code>throws IOException</code>），把决定权交给调用方：</p>
+<pre class="code">static FileReader openConfig(String path) throws FileNotFoundException {
+    return new FileReader(path);
+}</pre>
+
+  <p>顺手区分一对长得极像的关键字：<b><code>throw</code> 写在方法体里，是一个动作，表示“现在立刻把这一个异常对象抛出去”；<code>throws</code> 写在方法名后面的签名里，是一个声明，表示“这个方法内部可能会抛出一类或多类异常，调用我的人要做好准备”。</b></p>
+</section>
+
+<section class="ch" id="ch4">
+  <div class="ch-num">第 4 节</div>
+  <h2>业务异常怎么定义，哪些写法会踩坑</h2>
+  <p>到了真实的后端项目里，除了空指针、文件缺失这类系统级问题，更常见的是<b>业务规则校验不通过</b>：账号已存在、余额不足、父节点下面还有子节点不能直接删。看一眼 SpringBlade 里的两段真实代码：</p>
+
+<pre class="code">// 1. 创建用户时发现账号重复
+if (cnt &gt; 0) {
+    throw new ServiceException("当前用户已存在!");
+}
+
+// 2. 删除行政区划时发现下面还有子节点
+if (cnt &gt; 0) {
+    throw new ServiceException("请先删除子节点!");
+}</pre>
+  <p class="src">出处：SpringBlade v3.7.1 <code>UserServiceImpl.java</code> 第 64–66 行、<code>RegionServiceImpl.java</code> 第 83–85 行。</p>
+
+  <p>留意这两个方法（<code>submit</code> 和 <code>removeRegion</code>）的签名上都没有写 <code>throws ServiceException</code>。因为 <code>ServiceException</code> 继承的是 <b><code>RuntimeException</code></b>，而不是受检的 <code>Exception</code>。</p>
+  <p>现代 Java 后端项目自定义业务异常时，几乎都会选择继承 <code>RuntimeException</code>。原因很实在：业务校验遍布各个服务层方法，如果做成受检异常，一路向上调用的所有方法签名都得挂满 <code>throws</code>，接口定义也会被绑死。</p>
+  <p>在 Web 服务里，业务层通常并不自己消化这些异常，而是直接往上抛，交给最外层框架统一接住，把错误码和提示语组装成 JSON 返回给前端（具体怎么统一拦截，我们会在第 6 部分 6.7 篇展开）。</p>
+  <p>自己写一个带错误码的业务异常只需要十几行。注意顺手补一个接收 <code>Throwable cause</code> 的构造器，用来在把底层异常转成业务异常时留住原始案发现场：</p>
+
+  <div class="card">
+<pre class="code">public class BizExceptionDemo {
+    static class BizException extends RuntimeException {
+        private final int code;
+
+        public BizException(int code, String message) {
+            super(message);
+            this.code = code;
+        }
+
+        public BizException(int code, String message, Throwable cause) {
+            super(message, cause);
+            this.code = code;
+        }
+
+        public int getCode() {
+            return code;
+        }
+    }
+
+    static int parsePort(String text) {
+        try {
+            return Integer.parseInt(text);
+        } catch (NumberFormatException e) {
+            throw new BizException(400, "端口配置不是合法数字：" + text, e);
+        }
+    }
+
+    public static void main(String[] args) {
+        try {
+            parsePort("80a0");
+        } catch (BizException e) {
+            System.out.println("返回前端：code=" + e.getCode() + ", msg=" + e.getMessage());
+            System.out.println("原始原因：" + e.getCause());
+        }
+    }
+}</pre>
+    <div class="run-bar">
+      <button class="btn primary" id="biz-btn">运行</button>
+      <span class="run-hint">把原异常 <code>e</code> 传给 <code>super(message, cause)</code>，堆栈才会保留 <code>Caused by</code></span>
+    </div>
+    <div class="console" id="biz-out"><span class="badge">JDK 8 · 实测输出</span>
+返回前端：code=400, msg=端口配置不是合法数字：80a0
+原始原因：java.lang.NumberFormatException: For input string: "80a0"</div>
+  </div>
+
+  <p>日常写 <code>try / catch / finally</code>，有三个坑最容易把排查线上的同事坑惨：</p>
+  <p><b>第一，吞掉异常。</b>最典型的是 <code>catch (Exception e) {}</code> 什么也不做，或者只写一句 <code>e.printStackTrace()</code>，然后方法照常往下走返回“操作成功”。连开源项目里偶尔也会见到这种隐患，比如 SpringBlade 的 <code>UserController.importUser</code>（第 219–222 行）捕获 <code>IOException</code> 后只打印了堆栈，紧接着返回 <code>R.success("操作成功")</code>。调用方看到成功提示，实际上数据根本没导进去。接住异常后，要么真有兜底方案，要么记录日志后重新抛出。</p>
+  <p><b>第二，包装异常时弄丢原始 <code>cause</code>。</b>在 <code>catch (IOException e)</code> 里直接写 <code>throw new BizException(500, "读取失败")</code> 而忘了把 <code>e</code> 传进去，日志里就只剩一句空泛的“读取失败”，到底是文件没权限、路径错了还是磁盘满了，线索全断。</p>
+  <p><b>第三，在 <code>finally</code> 里写 <code>return</code>。</b>先看下面这段短短的方法：第 3 行执行了 <code>10 / 0</code>，你觉得调用 <code>broken()</code> 时，程序会抛出除零异常，还是会返回 <code>-1</code>？点运行核对：</p>
+
+  <div class="card">
+<pre class="code">public class FinallyReturnTrap {
+    static int broken() {
+        try {
+            int x = 10 / 0;
+            return x;
+        } finally {
+            return -1;
+        }
+    }
+
+    public static void main(String[] args) {
+        System.out.println("返回值：" + broken());
+    }
+}</pre>
+    <div class="run-bar">
+      <button class="btn primary" id="fin-btn">运行</button>
+      <span class="run-hint">猜一下输出：抛 <code>ArithmeticException</code>，还是打印 <code>-1</code>？</span>
+    </div>
+    <div class="console" id="fin-out"><span class="badge">JDK 8 · 实测输出</span>
+返回值：-1</div>
+  </div>
+
+  <p>因为 <code>finally</code> 总是在方法离开前最后执行，一旦里面出现 <code>return</code>，它会直接覆盖掉 <code>try</code> 里的返回值，甚至把 <code>try</code> 里刚刚抛出的异常硬生生抹掉。所以 <code>finally</code> 里只放清理动作，绝不写 <code>return</code>。</p>
+</section>
+
+<section class="ch" id="ch5">
+  <div class="ch-num">第 5 节</div>
+  <h2>小结和自测</h2>
+  <div class="callout key">
+    <span class="t">带走一句话</span>
+    异常体系以 <code>Throwable</code> 为根，分为 <code>Error</code>、受检 <code>Exception</code> 和非受检 <code>RuntimeException</code>；受检异常必须 <code>try-catch</code> 或 <code>throws</code>，业务异常通常继承 <code>RuntimeException</code>，捕获时不要吞异常、不要丢 <code>cause</code>，也不要在 <code>finally</code> 里 <code>return</code>。
+  </div>
+
+  <div class="card">
+    <h3>三个问题</h3>
+    <div class="q">
+      <div class="qt">1. 下面这段代码为什么连编译都过不去？<br><code>try { ... } catch (Exception e) { ... } catch (NumberFormatException e) { ... }</code></div>
+      <button class="btn">看参考答案</button>
+      <div class="ans"><code>NumberFormatException</code> 是 <code>Exception</code> 的子类。<code>catch</code> 按从上到下的顺序匹配类型，把父类 <code>Exception</code> 写在前面，所有异常都会被第一个分支拦走，第二个分支永远无法到达，编译器会直接报错。应当把更具体的子类写在前面。</div>
+    </div>
+    <div class="q">
+      <div class="qt">2. 自定义业务异常 <code>BizException</code> 时，写 <code>extends Exception</code> 和写 <code>extends RuntimeException</code>，对调用方有什么实际区别？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans">继承 <code>Exception</code> 会变成受检异常，凡是调用它的上层方法，编译器都强制要求要么写 <code>try-catch</code>，要么在签名上继续挂 <code>throws BizException</code>；继承 <code>RuntimeException</code> 是非受检异常，中间各层方法签名保持干净，异常自动冒泡到最外层统一处理。</div>
+    </div>
+    <div class="q">
+      <div class="qt">3. 代码里写了 <code>catch (IOException e) { throw new BizException(500, "导入失败"); }</code>，忘了把 <code>e</code> 传进去。线上真出故障时，这会带来什么麻烦？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans">丢失了异常链上的原始 <code>cause</code>。日志里只能看到“导入失败”以及重新 <code>throw</code> 的那一行位置，看不到底层 <code>IOException</code> 的具体报错信息（如文件不存在、权限不足或网络断开）和真正出事的堆栈，排查定位会非常被动。</div>
+    </div>
+  </div>
+</section>
+
+<section class="ch" id="ch6">
+  <div class="ch-num">第 6 节</div>
+  <h2>参考资料</h2>
+  <div class="card refs">
+    <ul>
+      <li><a href="https://docs.oracle.com/javase/specs/jls/se8/html/jls-11.html" target="_blank" rel="noopener">Java SE 8 语言规范（JLS）§11 Exceptions</a><span>支撑：第 2、3 节 <code>Throwable</code> 继承层次、受检与非受检异常的编译期检查规则</span></li>
+      <li><a href="https://docs.oracle.com/javase/specs/jls/se8/html/jls-14.html#jls-14.20" target="_blank" rel="noopener">JLS §14.20 The try statement</a><span>支撑：第 1、4 节 <code>try-catch-finally</code> 执行顺序、<code>try-with-resources</code> 与 <code>finally</code> 中 <code>return</code> 的规范行为</span></li>
+      <li><a href="https://github.com/chillzhuang/SpringBlade/blob/v3.7.1/blade-service/blade-user/src/main/java/org/springblade/system/user/service/impl/UserServiceImpl.java" target="_blank" rel="noopener">SpringBlade v3.7.1：UserServiceImpl.java（第 64–66 行）与 RegionServiceImpl.java（第 83–85 行）</a><span>支撑：第 4 节业务层直接抛出非受检的 <code>ServiceException</code>，不在方法签名写 <code>throws</code></span></li>
+      <li><a href="https://github.com/chillzhuang/SpringBlade/blob/v3.7.1/blade-service/blade-user/src/main/java/org/springblade/system/user/controller/UserController.java" target="_blank" rel="noopener">SpringBlade v3.7.1：UserController.java（第 219–222 行）</a><span>支撑：第 4 节吞掉 <code>IOException</code> 后仍返回成功的反面案例</span></li>
+    </ul>
+  </div>
+  <p class="note">页内代码、运行输出与 <code>javac</code> 编译报错均经本机 Amazon Corretto JDK 8（1.8.0_512）实测核对；点击“运行”展示实测记录输出。</p>
+
+  <button class="btn" id="mark-read"></button>
+
+  <div class="pager">
+    <a href="1-9.html"><small>上一篇</small>1.9 枚举、内部类、匿名类</a>
+    <a class="next" href="2-1.html"><small>下一篇</small>2.1 泛型：怎么读尖括号</a>
+  </div>
+
+  <div class="credit">
+    本篇是原创内容，由 Gemini 写作并制作异常体系交互图，非任何官方教材。<br>
+    文中引用的业务异常片段来自开源项目 <a href="https://github.com/chillzhuang/SpringBlade" target="_blank" rel="noopener">SpringBlade</a> v3.7.1（Apache License 2.0）；其余内容随本仓库以 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hans" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a> 发布。
+  </div>
+</section>
+
+</main>
+</div>
+
+<script src="../assets/cc.js"></script>
+<script>
+[['#tc-btn', '#tc-out'], ['#st-btn', '#st-out'], ['#ac-btn', '#ac-out'], ['#cf-btn', '#cf-out'], ['#biz-btn', '#biz-out'], ['#fin-btn', '#fin-out']].forEach(([b, o]) => {
+  const btn = $(b), box = $(o);
+  btn.addEventListener('click', () => {
+    box.classList.add('show');
+    if (b !== '#cf-btn' && b !== '#st-btn') btn.textContent = '已运行';
+  });
+});
+
+// ---------- 第 2 节：Throwable 继承树交互 ----------
+(() => {
+  const ITEMS = [
+    {
+      node: '#n0',
+      stroke: 'var(--bad)',
+      fill: 'var(--bad-soft)',
+      kind: '非受检（Unchecked）',
+      check: '编译器不强制处理',
+      handle: '通常不要捕获，让问题暴露并修正根因',
+      desc: '代表 JVM 自身遇到的严重故障，例如堆内存耗尽（<code>OutOfMemoryError</code>）或无限递归撑爆调用栈（<code>StackOverflowError</code>）。程序本身通常无力自救，业务代码里写 <code>catch (Error e)</code> 往往弊大于利。',
+    },
+    {
+      node: '#n1',
+      stroke: 'var(--on)',
+      fill: 'var(--on-soft)',
+      kind: '受检（Checked）',
+      check: '编译器强制要求 try-catch 或 throws',
+      handle: '外部环境可能出错，按业务决定兜底、重试或转抛',
+      desc: '<code>Exception</code> 下面除 <code>RuntimeException</code> 之外的所有子类，常见于读文件（<code>IOException</code>）、查数据库（<code>SQLException</code>）、解析日期（<code>ParseException</code>）。这类错误往往来自外部环境，代码写得再对也可能碰上，所以编译器强迫你明确表态怎么应对。',
+    },
+    {
+      node: '#n2',
+      stroke: 'var(--accent)',
+      fill: 'var(--accent-soft)',
+      kind: '非受检（Unchecked）',
+      check: '编译器不强制处理',
+      handle: '代码缺陷靠修复，自定义业务异常由外层统一接住',
+      desc: '<code>RuntimeException</code> 及其子类，例如空指针（<code>NullPointerException</code>）、数组越界、数字格式错误，以及项目里自定义的业务异常（如 <code>ServiceException</code>）。前几种多半是代码漏校验导致的 bug，应当改代码而不是到处套 <code>try-catch</code>。',
+    },
+  ];
+
+  const btns = $$('#tree-card .tree-tabs .btn');
+  const nodes = $$('#tree-svg .tree-node');
+  const note = $('#tree-note');
+
+  function select(idx) {
+    btns.forEach((b, k) => b.classList.toggle('on', k === idx));
+    ITEMS.forEach((it, k) => {
+      const r = $(it.node);
+      if (k === idx) {
+        r.setAttribute('fill', it.fill);
+        r.setAttribute('stroke', it.stroke);
+        r.setAttribute('stroke-width', '2.4');
+      } else {
+        r.setAttribute('fill', 'var(--bg)');
+        r.setAttribute('stroke', 'var(--line)');
+        r.setAttribute('stroke-width', '1.5');
+      }
+    });
+    const cur = ITEMS[idx];
+    note.innerHTML =
+      `<div class="tree-meta"><span><b>分类：</b>${cur.kind}</span><span><b>编译期：</b>${cur.check}</span><span><b>应对：</b>${cur.handle}</span></div>` +
+      `<div>${cur.desc}</div>`;
+  }
+
+  btns.forEach((b, i) => b.addEventListener('click', () => select(i)));
+  nodes.forEach(g => g.addEventListener('click', () => select(Number(g.dataset.i))));
+  select(1);
+})();
+</script>
+</body>
+</html>

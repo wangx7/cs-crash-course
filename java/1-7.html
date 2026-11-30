@@ -31,6 +31,7 @@ table.cmp td:first-child{width:116px;color:var(--muted)}
 .run-bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:8px}
 .console{display:none;margin-top:10px;padding:12px 14px;border-radius:10px;background:#1d2127;color:#e3e1dc;font-family:var(--mono);font-size:13px;line-height:1.62;overflow-x:auto;white-space:pre}
 .console.show{display:block}
+.console .badge{display:inline-block;font-size:11px;line-height:1.4;padding:1px 7px;margin-bottom:6px;border-radius:4px;background:#2e8b57;color:#fff}
 .console .err{color:#ff8a80}
 
 /* 参考资料 */
@@ -102,7 +103,8 @@ table.cmp td:first-child{width:116px;color:var(--muted)}
       <button class="btn primary" id="sp-btn">运行</button>
       <span class="note"><code>WechatPay</code> 和 <code>CashDesk</code> 没有共同父类，但都能放进 <code>Payable[]</code> 数组统一调用</span>
     </div>
-    <div class="console" id="sp-out">微信扣款：5000 分
+    <div class="console" id="sp-out"><span class="badge">JDK 8 · 实测输出</span>
+微信扣款：5000 分
 现金实收：5000 分</div>
   </div>
 
@@ -197,7 +199,8 @@ table.cmp td:first-child{width:116px;color:var(--muted)}
       <button class="btn primary" id="gw-btn">运行</button>
       <span class="note"><code>BaseGateway</code> 写完了大半逻辑，只剩 <code>sendToBank</code> 留空，所以不能直接 <code>new BaseGateway(...)</code></span>
     </div>
-    <div class="console" id="gw-out">[微信 MCH_01] 扣款 8000 分
+    <div class="console" id="gw-out"><span class="badge">JDK 8 · 实测输出</span>
+[微信 MCH_01] 扣款 8000 分
 金额无效</div>
   </div>
 
@@ -225,7 +228,7 @@ table.cmp td:first-child{width:116px;color:var(--muted)}
   <div class="card" id="role-card">
     <div class="role-tabs">
       <button class="btn on" data-i="0">1. 按参数切换不同实现</button>
-      <button class="btn" data-i="1">2. 加新功能不改老代码</button>
+      <button class="btn" data-i="1">2. 加新登录方式不改控制器</button>
       <button class="btn" data-i="2">3. 只有一个实现类为什么也写接口</button>
       <button class="btn" data-i="3">4. 只有接口、连实现类都不用写</button>
     </div>
@@ -283,13 +286,13 @@ table.cmp td:first-child{width:116px;color:var(--muted)}
       <li><a href="https://github.com/chillzhuang/SpringBlade/blob/v3.7.1/blade-service/blade-desk/src/main/java/org/springblade/desk/controller/NoticeController.java" target="_blank" rel="noopener">SpringBlade v3.7.1：NoticeController.java（第 49、104 行）与 NoticeMapper.java</a><span>支撑：第 4 节 Controller 面向 <code>INoticeService</code> 接口声明字段，以及无手写实现类的 Mapper 接口</span></li>
     </ul>
   </div>
-  <p class="note">页内示例代码与编译报错均使用本机 Amazon Corretto JDK 8（1.8.0_512）实测核对；第 4 节第 3、4 项右侧代码为说明框架包装与自动生成行为的简化示意，底层实现原理在 3.11 篇展开。</p>
+  <p class="note">页内示例代码与编译报错均使用本机 Amazon Corretto JDK 8（1.8.0_512）实测核对；点击“运行”展示实测记录输出。第 4 节右侧实现类均为说明用途的简化示意，动态代理与框架生成原理在 3.11 篇展开。</p>
 
   <button class="btn" id="mark-read"></button>
 
   <div class="pager">
     <a href="1-6.html"><small>上一篇</small>1.6 继承和多态：运行时到底调用了谁</a>
-    <a class="next off"><small>下一篇（还没写）</small>1.8 equals、hashCode、toString</a>
+    <a class="next" href="1-8.html"><small>下一篇</small>1.8 equals、hashCode、toString</a>
   </div>
 
   <div class="credit">
@@ -355,16 +358,18 @@ public R submit(@RequestBody Notice notice) {
         noticeService.saveOrUpdate(notice));
 }`,
       src: '出处：blade-desk/…/NoticeController.java 第 49、104 行',
-      lbl: '运行期实际塞进来的外壳对象（简化示意）',
+      lbl: '运行期由 Spring 注入的实际对象或代理对象（简化示意）',
       impl:
-`class 包装外壳 implements INoticeService {
+`// 既可能是实现了 INoticeService 的代理，
+// 也可能是 NoticeServiceImpl 的子类代理（取决于框架配置）
+class 代理外壳 implements INoticeService {
     NoticeServiceImpl realService;
     public boolean saveOrUpdate(Notice n) {
-        // 替你记日志、或者保证数据库操作出错时自动撤销
+        // 替你记日志、或在出错时撤销数据库改动
         return realService.saveOrUpdate(n);
     }
 }`,
-      note: '哪怕业务上只有唯一一个 <code>NoticeServiceImpl</code>，字段写成接口也有两个实实在在的好处：一是测试时可以临时塞一个“不连真实数据库”的假实现进去；二是当你想给方法加上自动记日志、出错自动撤销数据库改动等功能时，Spring 会在你的类外面包一层同样实现了 <code>INoticeService</code> 的外壳对象递给 Controller。',
+      note: '哪怕业务上目前只有唯一一个 <code>NoticeServiceImpl</code>，把字段声明成接口也有两个好处：一是把调用方和具体实现隔离开，做单元测试时可以随时换成不连真实数据库的假实现，以后换新实现也不影响 Controller；二是契合框架的代理机制——Spring 给方法加日志或事务时，会在运行期生成一个代理对象（可能是接口实现，也可能是子类代理，取决于配置，Spring Boot 2.x 默认采用子类代理）交到调用方手里。',
     },
     {
       caller:

@@ -1,0 +1,426 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>1.9 枚举、内部类、匿名类 · Java 后端</title>
+<link rel="stylesheet" href="../assets/cc.css">
+<style>
+pre.code{font-family:var(--mono);font-size:13.5px;line-height:1.68;background:var(--code);border-radius:10px;padding:12px 15px;margin:10px 0;overflow-x:auto;white-space:pre;tab-size:4}
+.src{font-size:12.5px;color:var(--muted);margin:6px 0 0}
+.src code{font-size:12px}
+.note{font-size:13px;color:var(--muted)}
+
+/* 运行与输出 */
+.run-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-top:10px}
+.run-hint{font-size:13.5px;color:var(--muted)}
+.console{display:none;margin-top:10px;padding:12px 15px;border-radius:10px;background:#1d2127;color:#e3e1dc;font-family:var(--mono);font-size:13px;line-height:1.65;overflow-x:auto;white-space:pre}
+.console.show{display:block}
+.console .badge{display:inline-block;font-size:11px;line-height:1.4;padding:1px 7px;margin-bottom:6px;border-radius:4px;background:#2e8b57;color:#fff}
+.console .err{color:#ff8a80}
+
+/* 第 3 节：静态嵌套类 vs 成员内部类 */
+.nest-tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.nest-tabs .btn.on{border-color:var(--on);background:var(--on-soft);color:var(--ink)}
+.nest-grid{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:12px;align-items:center}
+@media (max-width:760px){.nest-grid{grid-template-columns:1fr}}
+.nest-code{margin:0;font-size:12.8px;background:var(--bg);border:1px solid var(--line)}
+.nest-note{margin-top:10px;padding:11px 14px;border-radius:10px;background:var(--bg);font-size:14.6px;line-height:1.66}
+
+/* 参考资料 */
+.refs ul{list-style:none;margin:0;padding:0}
+.refs li{padding:8px 0;border-bottom:1px solid var(--line);font-size:14.5px;overflow-wrap:anywhere}
+.refs li:last-child{border-bottom:none}
+.refs li span{display:block;font-size:13px;color:var(--muted);margin-top:2px}
+</style>
+</head>
+<body data-ep="109" data-store="java-be-read" data-unit="篇">
+<div class="topbar">
+  <a href="index.html">← Java 后端 · 目录</a>
+  <span class="muted">第 1 部分 · 对象与类型</span>
+</div>
+
+<header class="hero">
+  <div class="eyebrow">第 1 部分 · 对象与类型 · 1.9</div>
+  <h1>枚举、内部类、匿名类</h1>
+  <p class="en">Enums, nested and inner classes, and anonymous classes</p>
+  <p class="lead">前面写类时，通常是一个公开的 <code>class</code> 独占一个文件，外部随时可以 <code>new</code> 出新实例。遇到三种特殊情况时，Java 提供了更贴合的写法：取值固定只有有限几项时写成枚举（<code>enum</code>）；仅供某个类配套使用的小结构写进类内部；只在一行代码里临时用一次的接口实现，当场写成匿名类。</p>
+  <div class="road"><span>最简 enum</span><i>→</i><span>带编码的业务枚举</span><i>→</i><span>static 与非 static 内部类</span><i>→</i><span>匿名类与变量捕获</span></div>
+</header>
+
+<div class="layout">
+<nav class="toc"><ol>
+  <li><a href="#ch1">先写一个最简单的枚举</a></li>
+  <li><a href="#ch2">带字段和反查方法的业务枚举</a></li>
+  <li><a href="#ch3">内部类：加不加 <code>static</code> 差在哪</a></li>
+  <li><a href="#ch4">匿名类：只用一次的实现类当场写完</a></li>
+  <li><a href="#ch5">小结和自测</a></li>
+  <li><a href="#ch6">参考资料</a></li>
+</ol></nav>
+
+<main>
+<noscript><p class="note">本页的运行按钮与内存对比切换需要 JavaScript；禁用时正文、代码与参考资料仍可正常阅读。</p></noscript>
+
+<section class="ch" id="ch1">
+  <div class="ch-num">第 1 节</div>
+  <h2>先写一个最简单的枚举</h2>
+  <p>设想报修工单只有三种状态：待处理（<code>1</code>）、已派单（<code>2</code>）、已完结（<code>3</code>）。如果把更新状态的方法写成 <code>void updateStatus(int status)</code>，别人顺手传进一个 <code>updateStatus(99)</code>，或者不小心把房间号传了进去，因为类型都是 <code>int</code>，编译器完全不会报错，脏数据就直接落库了。</p>
+  <p>用 <code>enum</code>（枚举）把这三项单独定义成一种类型，就能在编译期把所有越界的值挡在门外：</p>
+
+  <div class="card">
+<pre class="code">public class SimpleEnumDemo {
+    enum OrderStatus {
+        PENDING, ASSIGNED, DONE
+    }
+
+    static String describe(OrderStatus status) {
+        if (status == null) return "未传入状态";
+        switch (status) {
+            case PENDING:  return "待接单，等待派工";
+            case ASSIGNED: return "维修工已出发";
+            case DONE:     return "已完工归档";
+            default:       return "未知";
+        }
+    }
+
+    public static void main(String[] args) {
+        OrderStatus cur = OrderStatus.ASSIGNED;
+        OrderStatus empty = null;
+        System.out.println(describe(cur));
+        System.out.println("是否已完工：" + (cur == OrderStatus.DONE));
+        System.out.println("null == DONE：" + (empty == OrderStatus.DONE));
+    }
+}</pre>
+    <div class="run-bar">
+      <button class="btn primary" id="se-btn">运行</button>
+      <span class="run-hint"><code>case</code> 后面直接写枚举项名 <code>PENDING</code>，不用带 <code>OrderStatus.</code> 前缀</span>
+    </div>
+    <div class="console" id="se-out"><span class="badge">JDK 8 · 实测输出</span>
+维修工已出发
+是否已完工：false
+null == DONE：false</div>
+  </div>
+
+  <p>看上面最后两行，这里有一个和 <code>String</code> 相反的习惯：<b>比较两个枚举变量是否相等时，推荐直接写 <code>==</code>。</b></p>
+  <p>枚举在底层其实是一个特殊的类（编译器自动让它继承 <code>java.lang.Enum</code>）。<code>PENDING</code>、<code>ASSIGNED</code>、<code>DONE</code> 这三个实例在类加载时各创建唯一一份，全程序从头到尾共享同一个对象，外部无法再 <code>new</code> 出第二个。</p>
+  <p>既然全内存只有唯一一份，<code>==</code> 和 <code>equals</code> 的结果就完全一致；而且当变量为 <code>null</code> 时，写 <code>empty == OrderStatus.DONE</code> 会直接返回 <code>false</code>，不会像 <code>empty.equals(...)</code> 那样抛出空指针异常（不过把 <code>null</code> 直接塞进 <code>switch (status)</code> 仍会抛空指针，进 <code>switch</code> 前记得先判空）。</p>
+</section>
+
+<section class="ch" id="ch2">
+  <div class="ch-num">第 2 节</div>
+  <h2>带字段和反查方法的业务枚举</h2>
+  <p>光有英文名字在真实项目里还不够：数据库表里通常存的是整数编码（如 <code>1</code>、<code>2</code>）或短标识（如 <code>"web"</code>、<code>"app"</code>），前端页面又要展示中文说明。既然 <code>enum</code> 本质上是类，就可以在里面正常定义 <code>final</code> 字段、构造器和方法。</p>
+  <p>看一眼 SpringBlade 认证模块里的用户端类型枚举 <code>BladeUserEnum.java</code>：</p>
+
+<pre class="code">@Getter
+@AllArgsConstructor
+public enum BladeUserEnum {
+
+    WEB("web", 1),
+
+    APP("app", 2),
+    ;
+
+    final String name;
+    final int category;
+
+}</pre>
+  <p class="src">出处：SpringBlade v3.7.1 <code>blade-auth/…/enums/BladeUserEnum.java</code> 第 26–44 行。</p>
+
+  <p>枚举的第一段必须先列出所有枚举项，每一项括号里的参数其实都是在调用枚举自己的构造器，最后一项后面用分号 <code>;</code> 收尾，底下再写字段和方法。枚举对象的字段定好后不该再被修改，所以上面只贴了 Lombok 的 <code>@Getter</code>（只生成读方法，不生成 <code>setXxx</code>）和 <code>@AllArgsConstructor</code>（生成接收全部字段的构造器；枚举的构造器默认且只能是 <code>private</code> 的）。</p>
+  <p>不用 Lombok 手写也很直观，通常还会配一个静态方法 <code>ofCode</code>，用来把数据库查出来的整数还原成对应的枚举项：</p>
+
+  <div class="card">
+<pre class="code">public class RichEnumDemo {
+    enum OrderStatus {
+        PENDING(1, "待处理"),
+        ASSIGNED(2, "已派单"),
+        DONE(3, "已完结");
+
+        private final int code;
+        private final String label;
+
+        OrderStatus(int code, String label) { // 默认就是 private 构造器
+            this.code = code;
+            this.label = label;
+        }
+
+        public int getCode() { return code; }
+        public String getLabel() { return label; }
+
+        // 遍历编译器自动生成的 values() 数组，按编码反查
+        public static OrderStatus ofCode(int code) {
+            for (OrderStatus s : values()) {
+                if (s.code == code) return s;
+            }
+            return null;
+        }
+    }
+
+    public static void main(String[] args) {
+        OrderStatus s = OrderStatus.ofCode(2);
+        if (s != null) {
+            System.out.println("反查结果：" + s.name() + " -&gt; " + s.getLabel());
+        }
+        System.out.println("声明顺序序号 ordinal：" + OrderStatus.DONE.ordinal());
+    }
+}</pre>
+    <div class="run-bar">
+      <button class="btn primary" id="re-btn">运行</button>
+      <span class="run-hint"><code>values()</code> 返回含全部枚举项的数组，<code>name()</code> 返回枚举项字面名字</span>
+    </div>
+    <div class="console" id="re-out"><span class="badge">JDK 8 · 实测输出</span>
+反查结果：ASSIGNED -> 已派单
+声明顺序序号 ordinal：2</div>
+  </div>
+
+  <p>留意输出里的 <code>ordinal()</code>：它返回枚举项从 <code>0</code> 开始的排列位置（<code>DONE</code> 排第三，所以是 <code>2</code>）。写后端业务时有一条规矩：<b>存数据库或传给前端时，务必使用自己定义的 <code>code</code> 字段，不要图省事存 <code>ordinal()</code>。</b>一旦以后别人往枚举中间新插了一项，后面所有枚举项的 <code>ordinal()</code> 都会整体顺延加一，历史老数据读出来就全串行了。</p>
+</section>
+
+<section class="ch" id="ch3">
+  <div class="ch-num">第 3 节</div>
+  <h2>内部类：加不加 <code>static</code> 差在哪</h2>
+  <p>当一个小辅助类只归某个外部类自己用时，没必要单独建一个 <code>.java</code> 文件暴露给全包，可以直接写进外部类的大括号里。例如 SpringBlade 网关的加密工具 <code>JwtCrypto.java</code> 第 172 行，就把补位编码器写成了私有的内部静态类 <code>private static class Pkcs7Encoder</code>；咱们前几篇演示代码里的 <code>static class Room</code> 也是这种写法。</p>
+  <p>在类里面再写一个类时，最容易让人犹豫的是前面加不加 <code>static</code>。点下面两个标签，对照编译器生成的字节码字段和堆内存结构：</p>
+
+  <div class="card" id="nest-card">
+    <div class="nest-tabs">
+      <button class="btn on" data-i="0">1. 加 static：静态嵌套类（推荐常态）</button>
+      <button class="btn" data-i="1">2. 不加 static：成员内部类</button>
+    </div>
+
+    <div class="nest-grid">
+      <pre class="code nest-code" id="nest-src"></pre>
+
+      <div class="scroll-x">
+        <svg class="diagram" viewBox="0 0 370 198" id="nest-svg" role="img" aria-label="静态嵌套类与成员内部类在堆内存中的引用关系对比">
+          <defs>
+            <marker id="na-on" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M0,1 L9,5 L0,9 z" fill="var(--on)"/>
+            </marker>
+          </defs>
+          <rect class="s-soft" x="8" y="8" width="354" height="182" rx="10"/>
+          <text class="t-sub" x="20" y="28">堆 Heap</text>
+          <g id="nest-draw"></g>
+        </svg>
+      </div>
+    </div>
+
+    <div class="nest-note" id="nest-note" aria-live="polite"></div>
+  </div>
+
+  <p>编译后，这两种类在磁盘上都会生成带美元符号的文件名（如 <code>Outer$StaticBox.class</code>），以后在报错堆栈里看到类名中间夹着 <code>$</code>，就知道它是定义在某个类里面的。</p>
+  <p>日常写业务代码记住一条简单原则就够了：<b>在类里面写辅助类、DTO 小分片或配置项时，默认一律加上 <code>static</code>；只有当它确实需要直接访问外部类某一个具体实例的字段时，才去掉 <code>static</code>。</b></p>
+</section>
+
+<section class="ch" id="ch4">
+  <div class="ch-num">第 4 节</div>
+  <h2>匿名类：只用一次的实现类当场写完</h2>
+  <p>再往前推一步。假如我们写了一个筛选账单金额的方法，接收一个自定义的筛选接口 <code>BillFilter</code>；而这次筛选条件（挑出大于等于 5000 分的账单）只在这几行代码里临时用一次。为这三行判断专门新建一个实现类，哪怕写成内部类也嫌啰嗦。</p>
+  <p>Java 允许你在调用处直接写 <code>new BillFilter() { ... }</code>，当场把方法体补在后面的大括号里：</p>
+
+  <div class="card">
+<pre class="code">public class AnonDemo {
+    interface BillFilter {
+        boolean accept(int cents);
+    }
+
+    static void printMatched(int[] bills, BillFilter filter) {
+        for (int cents : bills) {
+            if (filter.accept(cents)) {
+                System.out.println("命中账单：" + cents + " 分");
+            }
+        }
+    }
+
+    public static void main(String[] args) {
+        int[] bills = { 1200, 6500, 3000, 8800 };
+        int minCents = 5000; // 赋初值后不再改动
+
+        printMatched(bills, new BillFilter() {
+            @Override
+            public boolean accept(int cents) {
+                return cents &gt;= minCents;
+            }
+        });
+    }
+}</pre>
+    <div class="run-bar">
+      <button class="btn primary" id="an-btn">运行</button>
+      <span class="run-hint">编译后会生成一个按序号命名的 <code>AnonDemo$1.class</code> 文件</span>
+    </div>
+    <div class="console" id="an-out"><span class="badge">JDK 8 · 实测输出</span>
+命中账单：6500 分
+命中账单：8800 分</div>
+  </div>
+
+  <p>这和 1.7 篇说的“接口不能直接 <code>new</code>”并不矛盾：后面跟着一对大括号 <code>{ ... }</code> 时，<code>javac</code> 在背后替你生成了一个没有名字、实现了 <code>BillFilter</code> 接口的类（字节码文件名叫 <code>AnonDemo$1.class</code>），并立即创建了它的实例，称为<b>匿名类（Anonymous Class）</b>。对抽象类同样可以这么写。</p>
+  <p>用匿名类时有一条变量规则要注意：上面第 19 行直接读取了外层 <code>main</code> 方法里的局部变量 <code>minCents</code>。Java 8 要求被匿名类（或局部内部类）引用的外层局部变量，必须是 <code>final</code> 的，或者是<b>事实不可变的（effectively final，即赋完初值后再也没有修改过）</b>。如果你在旁边加一句 <code>minCents = 6000;</code>，编译马上过不去：</p>
+
+  <div class="card">
+<pre class="code">int minCents = 5000;
+minCents = 6000; // 重新赋了值，不再是事实不可变
+BillFilter f = new BillFilter() {
+    public boolean accept(int cents) {
+        return cents &gt;= minCents;
+    }
+};</pre>
+    <div class="run-bar">
+      <button class="btn" id="cap-btn">看 javac 报错</button>
+    </div>
+    <div class="console" id="cap-out"><span class="err">BadCapture.java:9: 错误: 从内部类引用的本地变量必须是最终变量或实际上的最终变量</span>
+                return cents &gt;= minCents;
+                                ^
+<span class="err">1 个错误</span></div>
+  </div>
+
+  <p>原因出在生命周期不同上：局部变量 <code>minCents</code> 存在栈上，方法一执行完栈帧就销毁了；而堆上的匿名类对象可能还会被传到别处继续存活，所以编译器其实是把 <code>minCents</code> 的值复制了一份藏在匿名类对象的字段里。如果允许外面的局部变量继续改值，两边看到的数就会不一致，索性在编译期禁止修改。</p>
+  <p>最后再看一眼刚才那段匿名类代码：五六行样板里，真正有用的只有参数 <code>cents</code> 和判断式 <code>cents &gt;= minCents</code>。等到了第 2 部分的 2.5 篇，你会看到这种“只含一个抽象方法的接口”，在 Java 8 里可以用更紧凑的 Lambda 表达式替代：<code>cents -&gt; cents &gt;= minCents</code>（它的底层实现和 <code>this</code> 指向与匿名类有所不同，到时再展开）。</p>
+</section>
+
+<section class="ch" id="ch5">
+  <div class="ch-num">第 5 节</div>
+  <h2>小结和自测</h2>
+  <div class="callout key">
+    <span class="t">带走一句话</span>
+    固定取值集合用 <code>enum</code> 约束（判等可直接用 <code>==</code>，落库用自定义编码字段而非 <code>ordinal()</code>）；写在类内部的辅助类默认加 <code>static</code> 以免隐式持有外部实例引用；只用一次的接口或抽象类实现可用匿名类当场写出，它引用的外层局部变量不能再被修改。
+  </div>
+
+  <div class="card">
+    <h3>三个问题</h3>
+    <div class="q">
+      <div class="qt">1. 方法收到一个可能为 <code>null</code> 的枚举参数 <code>OrderStatus s</code>。写 <code>if (s == OrderStatus.DONE)</code> 会抛空指针异常吗？如果不判空直接写 <code>switch (s) { case DONE: ... }</code> 呢？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans"><code>s == OrderStatus.DONE</code> 不会抛异常，<code>null == 枚举常量</code> 安全返回 <code>false</code>；但直接执行 <code>switch (s)</code> 会抛出 <code>NullPointerException</code>，因为编译器在底层会调用 <code>s.ordinal()</code> 获取整数序号，进 <code>switch</code> 前需要先判空。</div>
+    </div>
+    <div class="q">
+      <div class="qt">2. 枚举原来写着 <code>enum OrderStatus { PENDING, DONE }</code>，开发时图省事把 <code>status.ordinal()</code>（<code>0</code> 和 <code>1</code>）存进了数据库。后来需求变更，在中间加了一项变成 <code>{ PENDING, ASSIGNED, DONE }</code>，线上历史数据会出什么问题？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans"><code>ordinal()</code> 按声明顺序从 <code>0</code> 编号。中间插入 <code>ASSIGNED</code> 后，<code>DONE</code> 的序号从 <code>1</code> 变成了 <code>2</code>，历史存下的 <code>1</code>（原本表示已完结）读出来全被错认成了“已派单”。应当给枚举定义独立的 <code>code</code> 字段来存库。</div>
+    </div>
+    <div class="q">
+      <div class="qt">3. 在控制器类 <code>NoticeController</code> 里面顺手定义了一个只装统计数字的返回类 <code>public class CountVO { private int total; }</code>，漏写了 <code>static</code>。这会带来哪两个麻烦？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans">不加 <code>static</code> 时它是成员内部类：一是每个 <code>CountVO</code> 对象内部都会多出一个隐藏字段 <code>this$0</code> 攥着外部控制器实例；二是它的构造器在字节码里变成了需要传入外部实例的有参形式，JSON 框架尝试按普通无参构造器反序列化时会报错。不读写外部实例字段时，应写成 <code>public static class CountVO</code>。</div>
+    </div>
+  </div>
+</section>
+
+<section class="ch" id="ch6">
+  <div class="ch-num">第 6 节</div>
+  <h2>参考资料</h2>
+  <div class="card refs">
+    <ul>
+      <li><a href="https://docs.oracle.com/javase/specs/jls/se8/html/jls-8.html#jls-8.9" target="_blank" rel="noopener">Java SE 8 语言规范（JLS）§8.9 与 §14.11</a><span>支撑：第 1、2 节与自测第 1 题：<code>enum</code> 隐式继承 <code>java.lang.Enum</code>、私有构造器及 <code>switch</code> 判空行为</span></li>
+      <li><a href="https://docs.oracle.com/javase/specs/jls/se8/html/jls-8.html#jls-8.1.3" target="_blank" rel="noopener">JLS §8.1.3、§15.9.5 与 §4.12.4</a><span>支撑：第 3、4 节静态嵌套类与内部类的外围实例关联、匿名类语法及局部变量事实不可变（effectively final）规则</span></li>
+      <li><a href="https://github.com/chillzhuang/SpringBlade/blob/v3.7.1/blade-auth/src/main/java/org/springblade/auth/enums/BladeUserEnum.java" target="_blank" rel="noopener">SpringBlade v3.7.1：BladeUserEnum.java（第 26–44 行）</a><span>支撑：第 2 节业务枚举携带字段与 <code>@Getter</code>、<code>@AllArgsConstructor</code> 配合写法</span></li>
+      <li><a href="https://github.com/chillzhuang/SpringBlade/blob/v3.7.1/blade-gateway/src/main/java/org/springblade/gateway/utils/JwtCrypto.java" target="_blank" rel="noopener">SpringBlade v3.7.1：JwtCrypto.java（第 172 行）</a><span>支撑：第 3 节使用 <code>private static class</code> 封装内部专用辅助类</span></li>
+    </ul>
+  </div>
+  <p class="note">页内代码、字节码隐藏字段（<code>javap -p</code>）与编译报错均经本机 Amazon Corretto JDK 8（1.8.0_512）实测核对；点击“运行”展示实测记录输出。</p>
+
+  <button class="btn" id="mark-read"></button>
+
+  <div class="pager">
+    <a href="1-8.html"><small>上一篇</small>1.8 equals、hashCode、toString</a>
+    <a class="next" href="1-10.html"><small>下一篇</small>1.10 异常：体系、受检和非受检</a>
+  </div>
+
+  <div class="credit">
+    本篇是原创内容，由 Gemini 写作并制作内部类内存对比图，非任何官方教材。<br>
+    文中引用的枚举与工具类代码来自开源项目 <a href="https://github.com/chillzhuang/SpringBlade" target="_blank" rel="noopener">SpringBlade</a> v3.7.1（Apache License 2.0）；其余内容随本仓库以 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hans" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a> 发布。
+  </div>
+</section>
+
+</main>
+</div>
+
+<script src="../assets/cc.js"></script>
+<script>
+[['#se-btn', '#se-out'], ['#re-btn', '#re-out'], ['#an-btn', '#an-out'], ['#cap-btn', '#cap-out']].forEach(([b, o]) => {
+  const btn = $(b), box = $(o);
+  btn.addEventListener('click', () => {
+    box.classList.add('show');
+    if (b !== '#cap-btn') btn.textContent = '已运行';
+  });
+});
+
+// ---------- 第 3 节：静态嵌套类 vs 成员内部类对比 ----------
+(() => {
+  const CASES = [
+    {
+      src:
+`public class Outer {
+    private String community = "阳光花园";
+
+    static class StaticBox {
+        String tag;
+        StaticBox(String tag) { this.tag = tag; }
+    }
+}
+
+// 外部直接创建，不需要先 new Outer()：
+Outer.StaticBox box = new Outer.StaticBox("A栋");`,
+      note: '<b>完全独立的对象：</b><code>StaticBox</code> 只是借用 <code>Outer</code> 的名字放在里面管理。用 <code>javap -p</code> 查看编译产物 <code>Outer$StaticBox.class</code>，里面只有它自己的 <code>tag</code> 字段，没有任何指向 <code>Outer</code> 的隐藏引用，因此它也不能直接读取外部类的普通实例字段 <code>community</code>。',
+    },
+    {
+      src:
+`public class Outer {
+    private String community = "阳光花园";
+
+    class InnerBox { // 未写 static
+        String label() {
+            return community; // 等价于 Outer.this.community
+        }
+    }
+}
+
+// 必须先有一个 Outer 实例，再通过它创建：
+Outer out = new Outer();
+Outer.InnerBox in = out.new InnerBox();`,
+      note: '<b>隐式攥着外部对象：</b>去掉 <code>static</code> 后，编译器会在 <code>Outer$InnerBox.class</code> 里自动塞进一个隐藏字段 <code>final Outer this$0</code>，并把构造器改成 <code>InnerBox(Outer)</code>。它靠这个隐藏引用直接读取外部对象的私有字段 <code>community</code>；代价是只要 <code>in</code> 还活着，它连着的 <code>out</code> 对象就无法被垃圾回收，JSON 库反序列化时也常因找不到普通无参构造器而报错。',
+    },
+  ];
+
+  const btns = $$('#nest-card .nest-tabs .btn');
+  const elSrc = $('#nest-src'), elDraw = $('#nest-draw'), elNote = $('#nest-note');
+
+  function render(idx) {
+    btns.forEach((b, k) => b.classList.toggle('on', k === idx));
+    elSrc.textContent = CASES[idx].src;
+    elNote.innerHTML = CASES[idx].note;
+    elDraw.innerHTML = '';
+
+    if (idx === 0) {
+      el('rect', { x: 95, y: 56, width: 180, height: 84, rx: 9, fill: 'var(--ok-soft)', stroke: 'var(--ok)', 'stroke-width': '2' }, elDraw);
+      txt(elDraw, 185, 82, 'StaticBox 实例', 't-main mid');
+      txt(elDraw, 185, 106, 'tag = "A栋"', 't-mono mid');
+      txt(elDraw, 185, 127, '（无隐藏外围引用，独立存活）', 't-sub mid');
+      txt(elDraw, 185, 168, '堆里不需要存在 Outer 实例', 't-sub mid');
+    } else {
+      // 左：Outer 实例
+      el('rect', { x: 20, y: 56, width: 136, height: 92, rx: 9, class: 's-panel' }, elDraw);
+      txt(elDraw, 88, 80, 'Outer 实例', 't-main mid');
+      txt(elDraw, 88, 104, 'community =', 't-sub mid');
+      txt(elDraw, 88, 124, '"阳光花园"', 't-mono mid');
+
+      // 右：InnerBox 实例
+      el('rect', { x: 202, y: 56, width: 146, height: 92, rx: 9, fill: 'var(--on-soft)', stroke: 'var(--on)', 'stroke-width': '2' }, elDraw);
+      txt(elDraw, 275, 80, 'InnerBox 实例', 't-main mid');
+      el('rect', { x: 214, y: 94, width: 122, height: 40, rx: 6, class: 's-panel' }, elDraw);
+      txt(elDraw, 275, 111, '隐藏字段 this$0', 't-sub mid');
+      const m = txt(elDraw, 275, 127, '→ 指向 Outer', 't-sub mid');
+      m.setAttribute('fill', 'var(--on)');
+
+      // 连线：this$0 指回 Outer
+      el('path', { d: 'M214,114 H160', fill: 'none', stroke: 'var(--on)', 'stroke-width': '2.3', 'marker-end': 'url(#na-on)' }, elDraw);
+      txt(elDraw, 185, 172, '只要 InnerBox 未释放，Outer 也无法回收', 't-sub mid');
+    }
+  }
+
+  btns.forEach((b, i) => b.addEventListener('click', () => render(i)));
+  render(0);
+})();
+</script>
+</body>
+</html>

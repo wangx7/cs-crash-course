@@ -71,7 +71,7 @@ pre.trace .ln.cur{background:var(--on-soft);font-weight:650}
   <p>执行 <code>Ticket t1 = new Ticket("漏水", "待处理");</code> 时，内存里涉及两块区域：</p>
   <ul>
     <li><b>栈（Stack）：</b>每个线程独立拥有一摞工作区。每调用一个方法，栈顶就压入一格<b>栈帧</b>，用来存放这个方法里的局部变量。基本类型变量（如 <code>int fee = 50</code>）直接在格子里存数值；引用类型变量（如 <code>Ticket t1</code>）格子里存的不是对象本身，而是指向对象的<b>引用</b>（可以把它想成一把对准某台对象的遥控器）。方法执行结束，对应的栈帧连同里面的局部变量一起销毁。</li>
-    <li><b>堆（Heap）：</b>所有线程共享的对象仓库。凡是通过 <code>new</code> 创建出来的对象实例，都存放在堆里。只要还有至少一个引用指向某个对象，它就会保留在堆中；没有任何引用指向它时，垃圾回收器（GC）会在之后回收它的内存。</li>
+    <li><b>堆（Heap）：</b>所有线程共享的对象仓库。凡是通过 <code>new</code> 创建出来的对象实例，都存放在堆里。只要还有存活的引用链能顺着找到某个对象（称为“可达”），它就会保留在堆中；不再可达时，垃圾回收器（GC）会在之后回收它的内存（3.8 篇会展开）。</li>
   </ul>
   <p>因此，写 <code>Ticket t2 = t1;</code> 并不会在堆里复制出第二张报修单，只是把 <code>t1</code> 里的引用地址拷了一份给 <code>t2</code>。两个变量指向堆里的同一个对象。</p>
 </section>
@@ -165,6 +165,7 @@ pre.trace .ln.cur{background:var(--on-soft);font-weight:650}
   <h2>复制数组不等于复制里面的对象</h2>
   <p>当数组里存放的是对象引用时，调用 <code>origin.clone()</code> 复制出一份新数组 <code>copy</code>，修改 <code>copy[0].status</code> 会不会影响原数组？运行下面的代码验证：</p>
 
+  <p class="note">下面为了把完整示例放进单个 <code>.java</code> 文件里方便运行，把辅助类 <code>Ticket</code> 写成了 <code>static class</code>；实际项目里一般单独建文件，嵌套类的细节在 1.9 篇讲。</p>
   <div class="card">
 <pre class="code">public class ShallowDemo {
     static class Ticket {
@@ -192,7 +193,7 @@ pre.trace .ln.cur{background:var(--on-soft);font-weight:650}
 换格子引用，原数组：已完结</div>
   </div>
 
-  <p>数组的 <code>clone()</code>、<code>Arrays.copyOf</code>，以及业务项目（如 SpringBlade 的各个 Wrapper）里常用的属性拷贝工具 <code>BeanUtil.copy(source, Target.class)</code>，默认执行的都是<b>浅拷贝</b>：只新建最外层的数组或对象外壳，遇到引用类型的元素或嵌套对象字段时，直接把引用地址复制过去。如果需要内外完全独立，要把内部嵌套的对象也逐个新建一份。</p>
+  <p>数组的 <code>clone()</code>、<code>Arrays.copyOf</code>，以及业务项目里常见的对象属性拷贝工具（比如 SpringBlade 各 Wrapper 里调用的 <code>BeanUtil.copy</code>，具体实现待第 10 部分核对源码），通常执行的都是<b>浅拷贝</b>：只新建最外层的数组或对象外壳，遇到引用类型的元素或嵌套对象字段时，直接把引用地址复制过去。如果需要内外完全独立，要把内部嵌套的对象也逐个新建一份。</p>
 </section>
 
 <section class="ch" id="ch4">
@@ -212,7 +213,7 @@ pre.trace .ln.cur{background:var(--on-soft);font-weight:650}
 }</pre>
     <div class="run-bar">
       <button class="btn primary" id="npe-btn">运行</button>
-      <span class="run-hint">留意第 5 行：把为 <code>null</code> 的包装类型 <code>Integer</code> 赋给基本类型 <code>int</code></span>
+      <span class="run-hint">第 5 行没有写任何点号调用，把 <code>null</code> 的 <code>Integer</code> 赋给 <code>int</code> 会发生什么？</span>
     </div>
     <div class="console" id="npe-out"><span class="badge err">JDK 8 · 运行输出</span>
 判空结果：true
@@ -221,7 +222,7 @@ pre.trace .ln.cur{background:var(--on-soft);font-weight:650}
   </div>
 
   <p>数据库表的列允许为空，因此实体类字段一般定义为首字母大写的包装类（<code>Integer</code>、<code>Long</code>、<code>Boolean</code>）；而小写的基本类型（<code>int</code>、<code>long</code>、<code>boolean</code>）不能存 <code>null</code>。当你把 <code>Integer</code> 赋给 <code>int</code>，或者拿它参与算术运算（<code>dbStock + 1</code>）、大小比较（<code>dbStock &gt; 0</code>）时，编译器会在编译时自动把它转换成调用 <code>dbStock.intValue()</code>（称为<b>自动拆箱</b>）。一旦 <code>dbStock</code> 是 <code>null</code>，这句隐式调用就会抛出空指针异常。</p>
-  <p>在业务代码里读取可能为空的包装类字段时，不要直接用基本类型变量去接，先做判空处理，或者使用带默认值的工具方法（如 SpringBlade 中常见的 <code>Func.toInt(dbStock, 0)</code>）。</p>
+  <p>在业务代码里读取可能为空的包装类字段时，不要直接用基本类型变量去接，先做判空处理（如 <code>dbStock != null ? dbStock : 0</code>），或者用带默认值的工具方法兜底。</p>
 </section>
 
 <section class="ch" id="ch5">
@@ -263,7 +264,7 @@ pre.trace .ln.cur{background:var(--on-soft);font-weight:650}
       <li><a href="https://docs.oracle.com/javase/specs/jls/se8/html/jls-5.html#jls-5.1.8" target="_blank" rel="noopener">JLS §5.1.8：拆箱转换（Unboxing Conversion）</a><span>支撑：第 4 节与自测第 3 题：包装类值为 <code>null</code> 时拆箱抛出 <code>NullPointerException</code></span></li>
     </ul>
   </div>
-  <p class="note">页内代码与异常行号均经本机 Amazon Corretto JDK 8（1.8.0_512）实测核对。</p>
+  <p class="note">页内代码与异常行号均经本机 Amazon Corretto JDK 8（1.8.0_512）实测核对；点击“运行”展示实测记录输出。</p>
 
   <button class="btn" id="mark-read"></button>
 
@@ -305,7 +306,7 @@ pre.trace .ln.cur{background:var(--on-soft);font-weight:650}
     },
     {
       s: 4, sub: true, o1: 'status: "已派单"', o2: 'on', wire: 'to2',
-      note: '<b>第 4 步 / 5：</b>执行 <code>t = new Ticket("跳闸"…)</code>，堆里新建 #2 号对象，形参 <code>t</code> 改指向 #2；底下的 <code>t1</code> 仍然指向 #1。',
+      note: '<b>第 4 步 / 5：</b>执行 <code>t = new Ticket("跳闸"…)</code>，堆里新建 #2 号对象，形参 <code>t</code> 改指向 #2，随后把 #2 的状态改成 <code>"已取消"</code>；底下的 <code>t1</code> 仍然指向 #1，丝毫不受影响。',
     },
     {
       s: 5, sub: false, o1: 'status: "已派单"', o2: 'ghost', wire: 'off',

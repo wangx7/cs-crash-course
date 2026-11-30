@@ -1,0 +1,429 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2.1 泛型：怎么读尖括号 · Java 后端</title>
+<link rel="stylesheet" href="../assets/cc.css">
+<style>
+pre.code{font-family:var(--mono);font-size:13.5px;line-height:1.68;background:var(--code);border-radius:10px;padding:12px 15px;margin:10px 0;overflow-x:auto;white-space:pre;tab-size:4}
+.src{font-size:12.5px;color:var(--muted);margin:6px 0 0}
+.src code{font-size:12px}
+.note{font-size:13px;color:var(--muted)}
+
+/* 运行与输出 */
+.run-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-top:10px}
+.run-hint{font-size:13.5px;color:var(--muted)}
+.console{display:none;margin-top:10px;padding:12px 15px;border-radius:10px;background:#1d2127;color:#e3e1dc;font-family:var(--mono);font-size:13px;line-height:1.65;overflow-x:auto;white-space:pre}
+.console.show{display:block}
+.console .badge{display:inline-block;font-size:11px;line-height:1.4;padding:1px 7px;margin-bottom:6px;border-radius:4px;background:#2e8b57;color:#fff}
+.console .badge.err{background:#c94a4a}
+.console .err{color:#ff8a80}
+
+/* 第 2 节：泛型方法签名标注 */
+.sig-box{padding:14px 16px;border-radius:10px;background:var(--code);font-family:var(--mono);font-size:14.5px;line-height:1.8;overflow-x:auto;margin:10px 0}
+.sig-box .hl-decl{padding:2px 6px;border-radius:5px;background:var(--on-soft);border:1.5px solid var(--on);color:var(--ink);font-weight:700}
+.sig-box .hl-use{padding:2px 5px;border-radius:5px;background:var(--accent-soft);border:1.5px solid var(--accent);color:var(--ink);font-weight:700}
+.sig-legend{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
+@media (max-width:640px){.sig-legend{grid-template-columns:1fr}}
+.sig-item{padding:10px 13px;border-radius:9px;border:1px solid var(--line);background:var(--panel);font-size:14px;line-height:1.6}
+.sig-item b{display:block;margin-bottom:2px;font-size:13.5px}
+
+/* 第 3 节：四种尖括号拆解台 */
+.gen-tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.gen-tabs .btn.on{border-color:var(--on);background:var(--on-soft);color:var(--ink)}
+.gen-sig{font-family:var(--mono);font-size:13.5px;padding:11px 14px;border-radius:9px;background:var(--code);overflow-x:auto;white-space:pre;margin:0 0 12px}
+.gen-note{margin-top:12px;padding:12px 14px;border-radius:10px;background:var(--bg);font-size:14.6px;line-height:1.68}
+
+/* 嵌套盒子视觉 */
+.nest-wrap{padding:12px 14px;border-radius:10px;border:2px solid var(--on);background:var(--on-soft)}
+.nest-wrap .nl{font-family:var(--mono);font-weight:700;font-size:13.5px;color:var(--on)}
+.nest-wrap .nd{font-size:13.5px;color:var(--ink);margin:3px 0 10px}
+.nest-mid{padding:11px 13px;border-radius:8px;border:2px solid var(--accent);background:var(--panel)}
+.nest-mid .nl{color:var(--accent)}
+.nest-in{padding:10px 12px;border-radius:7px;border:1.8px solid var(--ok);background:var(--ok-soft)}
+.nest-in .nl{color:var(--ok)}
+.nest-in .nd{margin-bottom:0}
+
+/* 多参数与约束视觉 */
+.pair-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media (max-width:640px){.pair-grid{grid-template-columns:1fr}}
+.pair-box{padding:11px 13px;border-radius:9px;border:1.5px solid var(--line);background:var(--panel);font-size:14px;line-height:1.6}
+.pair-box .tp{font-family:var(--mono);font-weight:700;color:var(--on);margin-bottom:3px}
+
+/* 折叠扩展 */
+details.extra{margin-top:12px;padding:11px 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg)}
+details.extra summary{cursor:pointer;font-weight:600;font-size:14.2px;color:var(--accent)}
+details.extra pre.code{background:var(--panel);border:1px solid var(--line);margin-top:10px}
+
+/* 参考资料 */
+.refs ul{list-style:none;margin:0;padding:0}
+.refs li{padding:8px 0;border-bottom:1px solid var(--line);font-size:14.5px;overflow-wrap:anywhere}
+.refs li:last-child{border-bottom:none}
+.refs li span{display:block;font-size:13px;color:var(--muted);margin-top:2px}
+</style>
+</head>
+<body data-ep="201" data-store="java-be-read" data-unit="篇">
+<div class="topbar">
+  <a href="index.html">← Java 后端 · 目录</a>
+  <span class="muted">第 2 部分 · 集合与函数式</span>
+</div>
+
+<header class="hero">
+  <div class="eyebrow">第 2 部分 · 集合与函数式 · 2.1</div>
+  <h1>泛型：怎么读尖括号</h1>
+  <p class="en">Generics: reading angle brackets and type erasure</p>
+  <p class="lead">打开后端项目，方法签名里到处都是尖括号：<code>R&lt;IPage&lt;NoticeVO&gt;&gt;</code>、<code>public static &lt;T&gt; R&lt;T&gt; data(T data)</code>、<code>BaseServiceImpl&lt;NoticeMapper, Notice&gt;</code>。这一篇从“不用泛型时的强转麻烦”出发，亲手写一个通用返回类，把项目里最常见的四种尖括号逐个拆开，再看一眼运行期的类型擦除。</p>
+  <div class="road"><span>没有泛型时的坑</span><i>→</i><span>泛型类与泛型方法</span><i>→</i><span>四种项目尖括号</span><i>→</i><span>类型擦除</span></div>
+</header>
+
+<div class="layout">
+<nav class="toc"><ol>
+  <li><a href="#ch1">没有泛型时，代码麻烦在哪</a></li>
+  <li><a href="#ch2">泛型类，以及方法名前的 <code>&lt;T&gt;</code></a></li>
+  <li><a href="#ch3">读懂真实项目里的四种尖括号</a></li>
+  <li><a href="#ch4">运行期只剩一个类：类型擦除</a></li>
+  <li><a href="#ch5">小结和自测</a></li>
+  <li><a href="#ch6">参考资料</a></li>
+</ol></nav>
+
+<main>
+<noscript><p class="note">本页的运行按钮与尖括号拆解台需要 JavaScript；禁用时正文、代码与参考资料仍可正常阅读。</p></noscript>
+
+<section class="ch" id="ch1">
+  <div class="ch-num">第 1 节</div>
+  <h2>没有泛型时，代码麻烦在哪</h2>
+  <p>假设要写一个通用的盒子类 <code>RawBox</code>：有时装一条公告标题（<code>String</code>），有时装一个房间号（<code>Integer</code>）。如果不用泛型，只能把内部字段的类型写成所有类的根父类 <code>Object</code>。</p>
+  <p>这么写能塞进任何对象，但取出来时每次都得靠人肉强转。看下面这段代码，编译能通过，运行到第 14 行会发生什么？</p>
+
+  <div class="card">
+<pre class="code">public class ObjectBoxTrap {
+    static class RawBox {
+        private Object data;
+        RawBox(Object data) { this.data = data; }
+        Object get() { return data; }
+    }
+
+    public static void main(String[] args) {
+        RawBox titleBox = new RawBox("停水通知");
+        RawBox roomBox = new RawBox(1201);
+
+        String title = (String) titleBox.get();
+        System.out.println("标题：" + title);
+        String wrong = (String) roomBox.get();
+        System.out.println("房号：" + wrong);
+    }
+}</pre>
+    <div class="run-bar">
+      <button class="btn primary" id="raw-btn">运行</button>
+      <span class="run-hint">第 14 行把装了整数的 <code>roomBox</code> 强转成 <code>String</code>，编译阶段会拦住它吗？</span>
+    </div>
+    <div class="console" id="raw-out"><span class="badge err">JDK 8 · 运行输出</span>
+标题：停水通知
+<span class="err">Exception in thread "main" java.lang.ClassCastException: java.lang.Integer cannot be cast to java.lang.String</span>
+<span class="err">	at ObjectBoxTrap.main(ObjectBoxTrap.java:14)</span></div>
+  </div>
+
+  <p>编译一路绿灯，直到上线运行到那一行才抛出 <code>ClassCastException</code>。为了把这类“装错类型、取错类型”的隐患提前到编译期拦截，Java 引入了<b>泛型（Generics）</b>：在类名后面加上 <code>&lt;T&gt;</code> 作为类型占位符。</p>
+  <p>改写成 <code>Box&lt;T&gt;</code> 后，创建 <code>Box&lt;String&gt;</code> 时不小心传进整数 <code>1201</code>，<code>javac</code> 当场就会拦下：</p>
+
+  <div class="card">
+<pre class="code">public class GenericCheck {
+    static class Box&lt;T&gt; {
+        private T data;
+        Box(T data) { this.data = data; }
+        T get() { return data; }
+    }
+
+    public static void main(String[] args) {
+        Box&lt;String&gt; titleBox = new Box&lt;&gt;(1201);
+        System.out.println(titleBox.get());
+    }
+}</pre>
+    <div class="run-bar">
+      <button class="btn" id="chk-btn">看 javac 报错</button>
+      <span class="run-hint">右边的空尖括号 <code>&lt;&gt;</code>（菱形语法）会自动沿用左边声明的 <code>String</code></span>
+    </div>
+    <div class="console" id="chk-out"><span class="badge err">JDK 8 · javac 编译失败</span>
+<span class="err">GenericCheck.java:9: 错误: 不兼容的类型: 无法推断Box&lt;&gt;的类型参数</span>
+        Box&lt;String&gt; titleBox = new Box&lt;&gt;(1201);
+                                      ^
+    原因: 推论变量T具有不兼容的限制范围
+      等式约束条件: String
+      下限: Integer
+  其中, T是类型变量:
+    T扩展已在类 Box中声明的Object
+<span class="err">1 个错误</span></div>
+  </div>
+
+  <p class="note">顺带记住一条规则：Java 8 的泛型尖括号里只能填引用类型（如 <code>Box&lt;Integer&gt;</code>、<code>Box&lt;Long&gt;</code>），不能填基本类型 <code>Box&lt;int&gt;</code>。存整数时写 <code>Integer</code>，传值和取出依赖 1.2 篇见过的自动装箱和拆箱。</p>
+</section>
+
+<section class="ch" id="ch2">
+  <div class="ch-num">第 2 节</div>
+  <h2>泛型类，以及方法名前的 <code>&lt;T&gt;</code></h2>
+  <p>把刚才的盒子稍微贴近真实后端一点：接口返回前端数据时，外面通常包一层统一响应结构 <code>Reply&lt;T&gt;</code>，里面放状态码 <code>code</code> 和具体业务数据 <code>data</code>。今天 <code>data</code> 是公告标题，明天是未读条数，只写这一个类就够了。</p>
+  <p>不过，当你给它加一个像 SpringBlade 里 <code>R.data(...)</code> 那样的静态工厂方法时，会看到一行新手最容易发懵的写法——返回类型 <code>Reply&lt;T&gt;</code> 前面，竟然还多出一个 <code>&lt;T&gt;</code>：</p>
+
+  <div class="card">
+    <div class="sig-box" aria-label="泛型方法签名拆解">public static <span class="hl-decl">&lt;T&gt;</span> Reply<span class="hl-use">&lt;T&gt;</span> ok(<span class="hl-use">T</span> data)</div>
+    <div class="sig-legend">
+      <div class="sig-item"><b style="color:var(--on)">① 橙色 &lt;T&gt;：先声明类型参数</b>静态方法属于类本身，不能借用实例对象上的类级 <code>T</code>。写在返回类型前面，意思是“这个方法自己引入一个临时类型占位符叫 <code>T</code>”。</div>
+      <div class="sig-item"><b style="color:var(--accent)">② 蓝色 T：再使用它</b>声明之后，后面的返回类型 <code>Reply&lt;T&gt;</code> 和参数 <code>T data</code> 就可以拿这个 <code>T</code> 来联动——传进来什么类型，返回的 <code>Reply</code> 里就装什么类型。</div>
+    </div>
+  </div>
+
+  <p>放到完整代码里跑一遍，调用 <code>Reply.ok(...)</code> 时甚至不用手写尖括号，编译器会根据实参自动推断出 <code>T</code>：</p>
+
+  <div class="card">
+<pre class="code">public class ReplyDemo {
+    static class Reply&lt;T&gt; {
+        private final int code;
+        private final T data;
+
+        Reply(int code, T data) {
+            this.code = code;
+            this.data = data;
+        }
+
+        public int getCode() { return code; }
+        public T getData() { return data; }
+
+        public static &lt;T&gt; Reply&lt;T&gt; ok(T data) {
+            return new Reply&lt;&gt;(200, data);
+        }
+    }
+
+    public static void main(String[] args) {
+        Reply&lt;String&gt; r1 = Reply.ok(" 停水通知 ");
+        Reply&lt;Integer&gt; r2 = Reply.ok(42);
+        System.out.println("标题：" + r1.getData().trim());
+        System.out.println("总数：" + (r2.getData() + 1));
+    }
+}</pre>
+    <div class="run-bar">
+      <button class="btn primary" id="rep-btn">运行</button>
+      <span class="run-hint">取出 <code>r1.getData()</code> 直接能调 <code>trim()</code>，<code>r2.getData()</code> 直接能做加法，全程零强转</span>
+    </div>
+    <div class="console" id="rep-out"><span class="badge">JDK 8 · 实测输出</span>
+标题：停水通知
+总数：43</div>
+  </div>
+
+  <p>平时读泛型声明时，常见字母只是行业习惯，换成别的名字在语法上也一样：<code>T</code> 表示 Type（任意类型），<code>E</code> 表示集合元素（Element），<code>K</code> 和 <code>V</code> 表示键值对（Key / Value），<code>R</code> 表示返回值（Result）。</p>
+</section>
+
+<section class="ch" id="ch3">
+  <div class="ch-num">第 3 节</div>
+  <h2>读懂真实项目里的四种尖括号</h2>
+  <p>认识了单个 <code>&lt;T&gt;</code> 之后，真正打开 SpringBlade 源码，尖括号还会叠加出四种常见组合。点下面四个标签，逐个把它们翻译成直白的中文：</p>
+
+  <div class="card" id="gen-bench">
+    <div class="gen-tabs">
+      <button class="btn on" data-i="0">1. 嵌套：R&lt;IPage&lt;NoticeVO&gt;&gt;</button>
+      <button class="btn" data-i="1">2. 多参数：Map&lt;K, V&gt; 与基类</button>
+      <button class="btn" data-i="2">3. 上界：&lt;T extends BaseEntity&gt;</button>
+      <button class="btn" data-i="3">4. 通配符：R&lt;?&gt; 与 ? extends</button>
+    </div>
+    <pre class="gen-sig" id="g-sig"></pre>
+    <p class="src" id="g-src" style="margin:-6px 0 12px"></p>
+    <div id="g-vis"></div>
+    <div class="gen-note" id="g-note" aria-live="polite"></div>
+  </div>
+
+  <p>以后在项目里碰到一长串尖括号，按这两步拆就行：遇到嵌套就<b>从里往外念</b>（先看最里面装的是什么业务对象，再一层层往外包）；遇到逗号就<b>按位置对号入座</b>；遇到 <code>extends</code> 读作“至少得是某某类型”，遇到 <code>?</code> 读作“某种具体但此处不关心的类型”。</p>
+</section>
+
+<section class="ch" id="ch4">
+  <div class="ch-num">第 4 节</div>
+  <h2>运行期只剩一个类：类型擦除</h2>
+  <p>最后一个高频疑问：既然我们创建了装字符串的 <code>Reply&lt;String&gt;</code> 和装整数的 <code>Reply&lt;Integer&gt;</code>，到了程序运行的时候，JVM 里究竟生成了两个不同的类，还是只有一个 <code>Reply</code> 类？</p>
+  <p>先看下面两行比较，在心里猜一下会打出两个 <code>true</code>、两个 <code>false</code>，还是一真一假，再点运行验证：</p>
+
+  <div class="card">
+<pre class="code">public class EraseDemo {
+    static class Reply&lt;T&gt; {
+        private final T data;
+        Reply(T data) { this.data = data; }
+        T getData() { return data; }
+    }
+
+    public static void main(String[] args) {
+        Reply&lt;String&gt; r1 = new Reply&lt;&gt;("停水通知");
+        Reply&lt;Integer&gt; r2 = new Reply&lt;&gt;(42);
+
+        System.out.println("容器类相同吗：" + (r1.getClass() == r2.getClass()));
+        Object a = r1.getData();
+        Object b = r2.getData();
+        System.out.println("内部对象同类吗：" + (a.getClass() == b.getClass()));
+    }
+}</pre>
+    <div class="run-bar">
+      <button class="btn primary" id="er-btn">运行</button>
+      <span class="run-hint">猜一下：两行分别输出 <code>true</code> 还是 <code>false</code>？</span>
+    </div>
+    <div class="console" id="er-out"><span class="badge">JDK 8 · 实测输出</span>
+容器类相同吗：true
+内部对象同类吗：false</div>
+  </div>
+
+  <p>结果是一真一假：两个外壳在运行期完全是同一个 <code>Reply.class</code>，而里面装的对象各自保留了原本的 <code>String</code> 和 <code>Integer</code> 类型。</p>
+  <p>这就是 Java 泛型的<b>类型擦除（Type Erasure）</b>：Java 5 为了兼容老版本的字节码，选择只在<b>编译期</b>用泛型做类型检查，生成 <code>.class</code> 文件时把未限定上界的 <code>T</code> 统一擦成 <code>Object</code>（有 <code>&lt;T extends Number&gt;</code> 上界的擦成 <code>Number</code>），并在调用方取值的字节码里自动补上一条强制类型转换指令。</p>
+
+  <details class="extra">
+    <summary>用 0.2 篇学过的 javap 验证一下字节码</summary>
+    <p style="margin:8px 0 0;font-size:14.2px">对编译好的 <code>EraseDemo$Reply.class</code> 执行 <code>javap -s</code>，可以看到 JVM 运行期调用的方法描述符里已经没有 <code>T</code>，返回类型写的是 <code>Ljava/lang/Object;</code>：</p>
+<pre class="code">class EraseDemo$Reply&lt;T&gt; {
+  EraseDemo$Reply(T);
+    descriptor: (Ljava/lang/Object;)V
+
+  T getData();
+    descriptor: ()Ljava/lang/Object;
+}</pre>
+  </details>
+
+  <p style="margin-top:14px">知道类型擦除不是为了背概念，而是为了理解日常写代码时的两个直接限制：</p>
+  <ul>
+    <li><b>不能在代码里直接 <code>new T()</code>，也不能写 <code>x instanceof Reply&lt;String&gt;</code>：</b>运行期 JVM 根本不知道 <code>T</code> 当初填的是谁，连该创建什么对象或比对哪个类型实参都无从得知。</li>
+    <li><b>JSON 反序列化集合时要额外提供类型信息：</b>以后用 Jackson 把一段 JSON 数组转成 <code>List&lt;NoticeVO&gt;</code> 时，单传一个 <code>List.class</code> 不够用（擦除后看不出里面是 <code>NoticeVO</code>），需要配合专门的类型包装对象把完整泛型传进去（第 6 部分会用到）。</li>
+  </ul>
+</section>
+
+<section class="ch" id="ch5">
+  <div class="ch-num">第 5 节</div>
+  <h2>小结和自测</h2>
+  <div class="callout key">
+    <span class="t">带走一句话</span>
+    泛型把容器与方法的类型约束提前到编译期检查：返回类型前的 <code>&lt;T&gt;</code> 是泛型方法的类型参数声明，嵌套尖括号从里往外读，<code>extends</code> 限定上界，<code>?</code> 表示未知类型；到了运行期泛型会被擦除，所有 <code>Reply&lt;...&gt;</code> 共用同一份字节码类。
+  </div>
+
+  <div class="card">
+    <h3>三个问题</h3>
+    <div class="q">
+      <div class="qt">1. 写了一个静态工具方法 <code>public static T first(T[] arr) { return arr[0]; }</code>，为什么编译器报“找不到符号 T”？怎么改？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans">静态方法没有在返回类型 <code>T</code> 前面声明类型参数，编译器会把 <code>T</code> 当成一个不存在的类名。改成 <code>public static &lt;T&gt; T first(T[] arr)</code> 即可。</div>
+    </div>
+    <div class="q">
+      <div class="qt">2. 公告详情接口从返回分页列表 <code>R&lt;IPage&lt;NoticeVO&gt;&gt;</code> 改成只返回单条公告，以及只返回公告总数（用 <code>long</code> 表示），这两个返回类型分别该怎么写？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans">只返回单条公告写成 <code>R&lt;NoticeVO&gt;</code>（去掉中间的 <code>IPage</code> 分页层）；只返回总数写成 <code>R&lt;Long&gt;</code>（泛型类型实参必须用包装类 <code>Long</code>，不能写基本类型 <code>R&lt;long&gt;</code>）。</div>
+    </div>
+    <div class="q">
+      <div class="qt">3. 为什么 Java 不允许写 <code>if (obj instanceof Reply&lt;String&gt;)</code>？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans">因为类型擦除。运行期 JVM 里的对象只有 <code>Reply</code> 这一个类，不包含尖括号里的 <code>String</code> 信息，所以运行期无法区分它是不是 <code>Reply&lt;String&gt;</code>。只能判断 <code>obj instanceof Reply&lt;?&gt;</code>，再检查里面取出的元素类型。</div>
+    </div>
+  </div>
+  <p>下一篇我们沿着泛型集合往前走：为什么原生数组长度固定，而 <code>ArrayList&lt;E&gt;</code> 能一直往末尾追加元素？我们亲手写一个迷你版。</p>
+</section>
+
+<section class="ch" id="ch6">
+  <div class="ch-num">第 6 节</div>
+  <h2>参考资料</h2>
+  <div class="card refs">
+    <ul>
+      <li><a href="https://docs.oracle.com/javase/specs/jls/se8/html/jls-4.html#jls-4.5" target="_blank" rel="noopener">Java SE 8 语言规范（JLS）§4.5、§4.6 与 §8.4.4</a><span>支撑：第 1–4 节参数化类型、通配符、类型擦除与泛型方法声明规则</span></li>
+      <li><a href="https://docs.oracle.com/javase/tutorial/java/generics/erasure.html" target="_blank" rel="noopener">Oracle Java Tutorials：Type Erasure</a><span>支撑：第 4 节编译期类型替换、自动插入类型转换与擦除带来的语法限制</span></li>
+      <li><a href="https://github.com/chillzhuang/SpringBlade/blob/v3.7.1/blade-service/blade-desk/src/main/java/org/springblade/desk/controller/NoticeController.java#L72" target="_blank" rel="noopener">SpringBlade v3.7.1：NoticeController.java（第 72 行）</a><span>支撑：第 3 节嵌套泛型 <code>R&lt;IPage&lt;NoticeVO&gt;&gt;</code> 与多参数 <code>Map&lt;String, Object&gt;</code></span></li>
+      <li><a href="https://github.com/chillzhuang/SpringBlade/blob/v3.7.1/blade-service/blade-desk/src/main/java/org/springblade/desk/service/impl/NoticeServiceImpl.java#L32" target="_blank" rel="noopener">SpringBlade v3.7.1：NoticeServiceImpl.java（第 32 行）与 NoticeWrapper.java（第 31 行）</a><span>支撑：第 3 节继承带多个类型参数的泛型基类</span></li>
+    </ul>
+  </div>
+  <p class="note">页内代码、<code>javac</code> 报错与 <code>javap -s</code> 字节码输出均经本机 Amazon Corretto JDK 8（1.8.0_512）实测核对；点击“运行”展示实测记录输出。</p>
+
+  <button class="btn" id="mark-read"></button>
+
+  <div class="pager">
+    <a href="1-10.html"><small>上一篇</small>1.10 异常：体系、受检和非受检</a>
+    <a class="next off"><small>下一篇（还没写）</small>2.2 List：亲手写一个 ArrayList</a>
+  </div>
+
+  <div class="credit">
+    本篇是原创内容，由 Gemini 写作并制作尖括号拆解交互，非任何官方教材。<br>
+    文中引用的控制器与服务签名来自开源项目 <a href="https://github.com/chillzhuang/SpringBlade" target="_blank" rel="noopener">SpringBlade</a> v3.7.1（Apache License 2.0）；其余内容随本仓库以 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hans" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a> 发布。
+  </div>
+</section>
+
+</main>
+</div>
+
+<script src="../assets/cc.js"></script>
+<script>
+[['#raw-btn', '#raw-out'], ['#chk-btn', '#chk-out'], ['#rep-btn', '#rep-out'], ['#er-btn', '#er-out']].forEach(([b, o]) => {
+  const btn = $(b), box = $(o);
+  btn.addEventListener('click', () => {
+    box.classList.add('show');
+    if (b !== '#chk-btn') btn.textContent = '已运行';
+  });
+});
+
+// ---------- 第 3 节：四种尖括号拆解台 ----------
+(() => {
+  const CASES = [
+    {
+      sig: 'public R<IPage<NoticeVO>> list(@RequestParam Map<String, Object> notice, Query query)',
+      src: '出处：SpringBlade v3.7.1 blade-desk/…/NoticeController.java 第 72 行（省略 Swagger 注解）',
+      vis:
+        '<div class="nest-wrap">' +
+          '<div class="nl">外层：R&lt;...&gt;（统一响应外壳）</div>' +
+          '<div class="nd">装状态码 code、提示语 msg，以及真正的数据字段 data</div>' +
+          '<div class="nest-mid">' +
+            '<div class="nl">中层：IPage&lt;...&gt;（分页包装）</div>' +
+            '<div class="nd">装总条数 total（例如 42）、当前页码，以及这一页的记录列表 records</div>' +
+            '<div class="nest-in">' +
+              '<div class="nl">内层：NoticeVO（单条公告）</div>' +
+              '<div class="nd">每一条公告具体的 id、标题、分类名都在这一层</div>' +
+            '</div>' +
+          '</div>' +
+        '</div>',
+      note: '<b>从里往外念：</b>“单条公告 <code>NoticeVO</code> → 按页装进 <code>IPage</code> → 再包进统一响应 <code>R</code> 返回给前端。”末尾连着的两个 <code>&gt;&gt;</code> 分别闭合 <code>IPage</code> 和 <code>R</code>。',
+    },
+    {
+      sig: 'public class NoticeServiceImpl extends BaseServiceImpl<NoticeMapper, Notice>\npublic class NoticeWrapper     extends BaseEntityWrapper<Notice, NoticeVO>',
+      src: '出处：SpringBlade v3.7.1 NoticeServiceImpl.java 第 32 行、NoticeWrapper.java 第 31 行',
+      vis:
+        '<div class="pair-grid">' +
+          '<div class="pair-box"><div class="tp">第 1 个类型参数：NoticeMapper</div>告诉基类 <code>BaseServiceImpl</code>：操作公告表要注入哪个 Mapper 接口。</div>' +
+          '<div class="pair-box"><div class="tp">第 2 个类型参数：Notice</div>告诉基类：<code>save</code>、<code>getById</code> 这些通用方法处理的实体类是 <code>Notice</code>。</div>' +
+        '</div>',
+      note: '<b>逗号隔开、按位置对应：</b>一个类或接口可以同时声明多个类型参数。再比如 <code>Map&lt;String, Object&gt;</code>，第 1 个是键的类型（字符串），第 2 个是值的类型（任意对象）。',
+    },
+    {
+      sig: 'public interface BaseService<T extends BaseEntity>\n\n// 泛型方法里同样常见：\nstatic <T extends Number> double sum(T a, T b) {\n    return a.doubleValue() + b.doubleValue();\n}',
+      src: '说明：上界约束把类型参数限制在某个父类或接口的继承体系内',
+      vis:
+        '<div class="pair-grid">' +
+          '<div class="pair-box"><div class="tp">没有 extends（&lt;T&gt;）</div><code>T</code> 可以是任何类，方法内部只能调用 <code>Object</code> 自带的方法（如 <code>toString</code>）。</div>' +
+          '<div class="pair-box"><div class="tp">加上上界（&lt;T extends BaseEntity&gt;）</div><code>T</code> 必须是 <code>BaseEntity</code> 或其子类（如 <code>Notice</code>），内部就能放心调用 <code>getId()</code>、<code>getStatus()</code>。</div>' +
+        '</div>',
+      note: '<b>注意用词：</b>泛型尖括号里不管限定的是父类还是接口，关键字一律写 <code>extends</code>（不写 <code>implements</code>）。读作“<code>T</code> 至少得是某某类型”。',
+    },
+    {
+      sig: '// 接口只关心成功与否，不关心 data 里装了什么：\nR<?> res = callApi();\n\n// 方法只从列表里读取 Channel，允许传 List<SmsChannel> 或 List<WechatChannel>：\nvoid broadcast(List<? extends Channel> list)',
+      src: '说明：通配符 ? 用在“使用泛型”的地方（参数、返回值、变量），不用在定义类上',
+      vis:
+        '<div class="pair-grid">' +
+          '<div class="pair-box"><div class="tp">R&lt;?&gt;（无界通配符）</div>表示“装了某种未知类型的 <code>R</code>”，可以接收 <code>R&lt;String&gt;</code>、<code>R&lt;NoticeVO&gt;</code> 等任意版本，适合只需要读 <code>code</code> / <code>msg</code> 的场景。</div>' +
+          '<div class="pair-box"><div class="tp">List&lt;? extends Channel&gt;（上界通配符）</div>因为 <code>List&lt;SmsChannel&gt;</code> <b>不是</b> <code>List&lt;Channel&gt;</code> 的子类，加上 <code>? extends</code> 后，方法就能安全接收各种子类列表并逐个读出 <code>Channel</code>。</div>' +
+        '</div>',
+      note: '<b>顺手避一个小坑：</b>拿到 <code>List&lt;? extends Channel&gt;</code> 后只能往外读，不能往里 <code>add</code> 新元素（<code>null</code> 除外）——因为编译器不知道传进来的到底是短信列表还是微信列表，防止往短信列表里错塞微信对象。',
+    },
+  ];
+
+  const btns = $$('#gen-bench .gen-tabs .btn');
+  const elSig = $('#g-sig'), elSrc = $('#g-src'), elVis = $('#g-vis'), elNote = $('#g-note');
+
+  function show(i) {
+    btns.forEach((b, k) => b.classList.toggle('on', k === i));
+    const c = CASES[i];
+    elSig.textContent = c.sig;
+    elSrc.textContent = c.src;
+    elVis.innerHTML = c.vis;
+    elNote.innerHTML = c.note;
+  }
+  btns.forEach((b, i) => b.addEventListener('click', () => show(i)));
+  show(0);
+})();
+</script>
+</body>
+</html>

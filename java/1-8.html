@@ -1,0 +1,564 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>1.8 equals、hashCode、toString · Java 后端</title>
+<link rel="stylesheet" href="../assets/cc.css">
+<style>
+pre.code{font-family:var(--mono);font-size:13.5px;line-height:1.68;background:var(--code);border-radius:10px;padding:12px 15px;margin:10px 0;overflow-x:auto;white-space:pre;tab-size:4}
+.src{font-size:12.5px;color:var(--muted);margin:6px 0 0}
+.src code{font-size:12px}
+.note{font-size:13px;color:var(--muted)}
+
+/* 运行与输出 */
+.run-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-top:10px}
+.run-hint{font-size:13.5px;color:var(--muted)}
+.console{display:none;margin-top:10px;padding:12px 15px;border-radius:10px;background:#1d2127;color:#e3e1dc;font-family:var(--mono);font-size:13px;line-height:1.65;overflow-x:auto;white-space:pre}
+.console.show{display:block}
+.console .badge{display:inline-block;font-size:11px;line-height:1.4;padding:1px 7px;margin-bottom:6px;border-radius:4px;background:#2e8b57;color:#fff}
+.console .err{color:#ff8a80}
+.console .warn{color:#ffd180}
+
+/* 第 3 节：哈希分桶演示 */
+.bk-tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.bk-tabs .btn.on{border-color:var(--on);background:var(--on-soft);color:var(--ink)}
+.bk-note{margin-top:10px;padding:11px 14px;border-radius:10px;background:var(--bg);font-size:14.6px;line-height:1.66}
+
+/* 契约对照卡 */
+.rules{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0}
+@media (max-width:660px){.rules{grid-template-columns:1fr}}
+.rule-box{padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:var(--panel);font-size:14.4px;line-height:1.65}
+.rule-box b{display:block;margin-bottom:4px;font-size:14px}
+
+/* 参考资料 */
+.refs ul{list-style:none;margin:0;padding:0}
+.refs li{padding:8px 0;border-bottom:1px solid var(--line);font-size:14.5px;overflow-wrap:anywhere}
+.refs li:last-child{border-bottom:none}
+.refs li span{display:block;font-size:13px;color:var(--muted);margin-top:2px}
+</style>
+</head>
+<body data-ep="108" data-store="java-be-read" data-unit="篇">
+<div class="topbar">
+  <a href="index.html">← Java 后端 · 目录</a>
+  <span class="muted">第 1 部分 · 对象与类型</span>
+</div>
+
+<header class="hero">
+  <div class="eyebrow">第 1 部分 · 对象与类型 · 1.8</div>
+  <h1>equals、hashCode、toString</h1>
+  <p class="en">Object methods: toString, equals, and hashCode</p>
+  <p class="lead">写一个空的 <code>class Room {}</code>，没写 <code>extends</code>，也没写任何方法，创建出来的对象却天生能调用 <code>toString()</code>、<code>equals(...)</code> 和 <code>hashCode()</code>。这是因为 Java 里所有类默认都继承自根基类 <code>java.lang.Object</code>。只是 <code>Object</code> 自带的默认逻辑只按对象实例本身区分、不读类里的字段，放到业务里往往不够用。这一篇把这三个方法的默认行为、重写规矩，以及项目里 <code>@Data</code> 的子类细节理清楚。</p>
+  <div class="road"><span>Object 与 toString</span><i>→</i><span>重写 equals</span><i>→</i><span>为什么配对写 hashCode</span><i>→</i><span>@Data 的继承细节</span></div>
+</header>
+
+<div class="layout">
+<nav class="toc"><ol>
+  <li><a href="#ch1"><code>Object</code> 与 <code>toString</code>：把对象打印清楚</a></li>
+  <li><a href="#ch2">重写 <code>equals</code>：怎样算两个对象相等</a></li>
+  <li><a href="#ch3">为什么改了 <code>equals</code> 就要一起改 <code>hashCode</code></a></li>
+  <li><a href="#ch4">项目里的 <code>@Data</code> 与 <code>@EqualsAndHashCode</code></a></li>
+  <li><a href="#ch5">小结和自测</a></li>
+  <li><a href="#ch6">参考资料</a></li>
+</ol></nav>
+
+<main>
+<noscript><p class="note">本页的分桶演示与运行按钮需要 JavaScript；禁用时正文、代码与参考资料仍可正常阅读。</p></noscript>
+
+<section class="ch" id="ch1">
+  <div class="ch-num">第 1 节</div>
+  <h2><code>Object</code> 与 <code>toString</code>：把对象打印清楚</h2>
+  <p>在 Java 里，只要一个类没有显式写 <code>extends</code>，编译器就会自动替它补上 <code>extends java.lang.Object</code>；就算写了 <code>extends Parent</code>，顺着父类一路往上找，最顶端也是 <code>Object</code>。所以任何一个对象都继承了 <code>Object</code> 里定义的基础方法。</p>
+  <p>最先碰到的是 <code>toString()</code>。当你把对象传给 <code>System.out.println(room)</code>，或者用加号拼进字符串 <code>"房间：" + room</code> 时，背后都会调用 <code>String.valueOf(room)</code>：如果引用是 <code>null</code>，返回字符串 <code>"null"</code>；否则调用 <code>room.toString()</code>。</p>
+  <p>如果不重写它，<code>Object</code> 里的默认实现只有一行：</p>
+<pre class="code">public String toString() {
+    return getClass().getName() + "@" + Integer.toHexString(hashCode());
+}</pre>
+  <p>拼出来就是 <code>RawRoom@2a139a55</code> 这样的“类名 + <code>@</code> + 十六进制哈希值”。线上排查日志时，看到这串字符完全不知道是哪一栋哪一户出了问题。用 <code>@Override</code> 重写一份，把关键字段拼进去即可：</p>
+
+  <div class="card">
+<pre class="code">class RawRoom {
+    String building, unit;
+    RawRoom(String b, String u) { this.building = b; this.unit = u; }
+}
+
+class Room {
+    String building, unit;
+    Room(String b, String u) { this.building = b; this.unit = u; }
+
+    @Override
+    public String toString() {
+        return "Room{building='" + building + "', unit='" + unit + "'}";
+    }
+}
+
+public class ToStringDemo {
+    public static void main(String[] args) {
+        RawRoom raw = new RawRoom("3栋", "1201");
+        Room room = new Room("3栋", "1201");
+        Room empty = null;
+        System.out.println("默认 toString：" + raw);
+        System.out.println("重写 toString：" + room);
+        System.out.println("引用为 null  ：" + empty);
+    }
+}</pre>
+    <div class="run-bar">
+      <button class="btn primary" id="ts-btn">运行</button>
+      <span class="run-hint">拼字符串时遇到 <code>null</code> 会安全输出 <code>"null"</code>，但直接写 <code>empty.toString()</code> 会抛空指针</span>
+    </div>
+    <div class="console" id="ts-out"><span class="badge">JDK 8 · 实测输出</span>
+默认 toString：RawRoom@2a139a55
+重写 toString：Room{building='3栋', unit='1201'}
+引用为 null  ：null</div>
+  </div>
+
+  <p>关于 <code>toString</code> 顺带留意两件小事：一是 Java 数组没有重写 <code>Object.toString()</code>，直接打印数组会打出 <code>[Ljava.lang.String;@15db9742</code>，要改用 <code>Arrays.toString(arr)</code>；二是如果类里有密码、身份证号或登录令牌字段，写 <code>toString</code> 时记得排除或脱敏，免得顺着日志整行打进磁盘。</p>
+</section>
+
+<section class="ch" id="ch2">
+  <div class="ch-num">第 2 节</div>
+  <h2>重写 <code>equals</code>：怎样算两个对象相等</h2>
+  <p>1.3 篇讲过，<code>String</code> 重写了 <code>equals</code> 来逐个比对字符。那我们自己写的 <code>Room</code> 类，创建两个房号完全相同的对象 <code>new Room("3栋", "1201")</code>，直接调 <code>r1.equals(r2)</code> 会得到什么？</p>
+  <p>答案是 <code>false</code>。翻开 <code>Object.java</code> 的源码就能看到原因：</p>
+<pre class="code">public boolean equals(Object obj) {
+    return (this == obj);
+}</pre>
+  <p><code>Object</code> 不知道你的类里有哪些字段，也没法替你决定“身份证号相同算同一个人，还是姓名相同也算”，所以默认直接用 <code>==</code> 比较两个引用是不是堆里的同一个对象。</p>
+  <p>想让两间楼栋号、单元号相同的 <code>Room</code> 被判为相等，就需要在 <code>Room</code> 里重写 <code>equals</code>。标准写法固定分三步：</p>
+
+  <div class="card">
+<pre class="code">import java.util.Objects;
+
+public class EqualsDemo {
+    static class Room {
+        String building;
+        String unit;
+
+        Room(String building, String unit) {
+            this.building = building;
+            this.unit = unit;
+        }
+
+        @Override
+        public boolean equals(Object o) {
+            if (this == o) return true;                                 // 1. 同一地址，直接相等
+            if (o == null || getClass() != o.getClass()) return false;  // 2. 为空或类型不同，直接不等
+            Room that = (Room) o;                                       // 3. 强转后逐个比对字段
+            return Objects.equals(this.building, that.building)
+                &amp;&amp; Objects.equals(this.unit, that.unit);
+        }
+    }
+
+    public static void main(String[] args) {
+        Room r1 = new Room("3栋", "1201");
+        Room r2 = new Room("3栋", "1201");
+        Room r3 = new Room("3栋", "1202");
+
+        System.out.println("r1 == r2        -&gt; " + (r1 == r2));
+        System.out.println("r1.equals(r2)   -&gt; " + r1.equals(r2));
+        System.out.println("r1.equals(r3)   -&gt; " + r1.equals(r3));
+        System.out.println("r1.equals(null) -&gt; " + r1.equals(null));
+    }
+}</pre>
+    <div class="run-bar">
+      <button class="btn primary" id="eq-btn">运行</button>
+      <span class="run-hint">基本类型字段用 <code>==</code> 比（浮点用 <code>Double.compare</code>），引用类型字段用防空的 <code>Objects.equals</code></span>
+    </div>
+    <div class="console" id="eq-out"><span class="badge">JDK 8 · 实测输出</span>
+r1 == r2        -> false
+r1.equals(r2)   -> true
+r1.equals(r3)   -> false
+r1.equals(null) -> false</div>
+  </div>
+
+  <p>写这个方法时有一个新手常踩的语法坑：参数类型<b>必须写 <code>Object o</code></b>，不能图省事写成 <code>public boolean equals(Room o)</code>。<code>Object</code> 父类里声明的参数是 <code>Object</code>，如果你改成 <code>Room</code>，在 Java 看来这叫新增了一个同名的重载方法，原有的 <code>equals(Object)</code> 根本没被覆盖。养成习惯在头顶加上 <code>@Override</code>，写错参数类型时编译器会立刻拦住你：</p>
+
+  <div class="card">
+<pre class="code">class Room {
+    String unit;
+    @Override
+    public boolean equals(Room o) { // 误把 Object 写成了 Room
+        return true;
+    }
+}</pre>
+    <div class="run-bar">
+      <button class="btn" id="ov-btn">看 javac 报错</button>
+    </div>
+    <div class="console" id="ov-out"><span class="err">WrongEquals.java:3: 错误: 方法不会覆盖或实现超类型的方法</span>
+    @Override
+    ^
+<span class="err">1 个错误</span></div>
+  </div>
+</section>
+
+<section class="ch" id="ch3">
+  <div class="ch-num">第 3 节</div>
+  <h2>为什么改了 <code>equals</code> 就要一起改 <code>hashCode</code></h2>
+  <p>单独调用 <code>r1.equals(r2)</code> 已经能返回 <code>true</code> 了，为什么 Java 文档和 IDEA 总在提醒“重写 <code>equals</code> 时必须同时重写 <code>hashCode</code>”？</p>
+  <p>设想物业发催缴短信前，要把导入名单里重复的房号去掉。Java 标准库提供了一个自动去重的集合 <code>HashSet</code>（写法如 <code>HashSet&lt;Room&gt;</code>，尖括号表示里面只装 <code>Room</code> 对象，右边 <code>new HashSet&lt;&gt;()</code> 省写了重复的类型名，第 2 部分会亲手写它的底层结构）。如果集合里已经有上万间房，每塞进一个新对象都从头到尾调一万次 <code>equals</code> 核对，会慢得没法用。</p>
+  <p>为了快，<code>HashSet</code> 和 <code>HashMap</code> 在内部摆了一排带编号的格子（常称为“桶”），每次存入或查找都分两步走：</p>
+  <ol>
+    <li><b>第 1 步，调 <code>hashCode()</code> 找桶号：</b>先问对象要一个 <code>int</code> 整数（哈希值），换算成桶的下标，直接跳到对应的那一个格子，其他格子看都不看。</li>
+    <li><b>第 2 步，只在同桶内调 <code>equals()</code> 核对：</b>如果那个桶是空的，直接放进去；如果桶里已经有对象了，再挨个调 <code>equals</code> 确认是不是同一间房。</li>
+  </ol>
+  <p>前提：集合的 <code>2</code> 号桶里已经存着 <code>r1 = new Room("3栋", "1201")</code>。点下面三个按钮，对比接下来放入新对象时的两步走向：</p>
+
+  <div class="card" id="bk-card">
+    <div class="bk-tabs">
+      <button class="btn on" data-i="0">1. 只改 equals，漏了 hashCode</button>
+      <button class="btn" data-i="1">2. 成对重写 equals + hashCode</button>
+      <button class="btn" data-i="2">3. 不同房间碰巧落进同一桶</button>
+    </div>
+
+    <div class="scroll-x">
+      <svg class="diagram" viewBox="0 0 680 232" id="bk-svg" role="img" aria-label="HashSet 先按 hashCode 分桶、再在桶内调用 equals 的过程图">
+        <defs>
+          <marker id="bk-ok" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M0,1 L9,5 L0,9 z" fill="var(--ok)"/>
+          </marker>
+          <marker id="bk-bad" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M0,1 L9,5 L0,9 z" fill="var(--bad)"/>
+          </marker>
+          <marker id="bk-on" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M0,1 L9,5 L0,9 z" fill="var(--on)"/>
+          </marker>
+        </defs>
+
+        <!-- 顶部：新传入对象与第 1 步计算 -->
+        <rect class="s-panel" x="14" y="14" width="236" height="54" rx="9"/>
+        <text class="t-sub" x="26" y="33">准备存入的新对象</text>
+        <text class="t-mono" x="26" y="55" id="bk-in">r2 = new Room("3栋", "1201")</text>
+
+        <rect class="s-soft" x="266" y="14" width="400" height="54" rx="9"/>
+        <text class="t-sub" x="280" y="33">第 1 步 · 计算 hashCode() 定位桶下标</text>
+        <text class="t-main" x="280" y="55" id="bk-step1"></text>
+
+        <!-- 连接箭头 -->
+        <path id="bk-arrow" fill="none" stroke-width="2.4" d="M466,68 L285,104"/>
+
+        <!-- 6 个哈希桶 -->
+        <g id="bk-buckets"></g>
+      </svg>
+    </div>
+
+    <div class="bk-note" id="bk-note" aria-live="polite"></div>
+  </div>
+
+  <p>看懂了上面这三个画面，Java 对 <code>equals</code> 和 <code>hashCode</code> 规定的两条契约就不用死记了：</p>
+
+  <div class="rules">
+    <div class="rule-box">
+      <b style="color:var(--ok)">规则一：equals 为 true，hashCode 必须相等</b>
+      两个相等的对象必须算出同一个哈希值，保证第 1 步能进到同一个桶里，第 2 步的 <code>equals</code> 才有机会出场。
+    </div>
+    <div class="rule-box">
+      <b style="color:var(--on)">规则二：hashCode 相等，equals 未必为 true</b>
+      <code>int</code> 只有约 43 亿个取值，不同对象偶尔算出相同的哈希值（<b>哈希碰撞</b>）是正常现象，第 2 步调 <code>equals</code> 会把它们区分开。
+    </div>
+  </div>
+
+  <p>重写 <code>hashCode</code> 的写法也很省心：调用标准库的 <code>Objects.hash(...)</code>，<b><code>equals</code> 里拿哪几个字段判等，<code>Objects.hash</code> 里就传哪几个字段</b>。把漏写与配对重写放进同一段程序对比运行：</p>
+
+  <div class="card">
+<pre class="code">import java.util.HashSet;
+import java.util.Objects;
+
+public class HashPairDemo {
+    static class HalfRoom {
+        String building, unit;
+        HalfRoom(String b, String u) { this.building = b; this.unit = u; }
+
+        @Override
+        public boolean equals(Object o) {
+            if (this == o) return true;
+            if (o == null || getClass() != o.getClass()) return false;
+            HalfRoom that = (HalfRoom) o;
+            return Objects.equals(building, that.building)
+                &amp;&amp; Objects.equals(unit, that.unit);
+        }
+        // 漏写了 hashCode()，沿用 Object 按对象创建的默认哈希值
+    }
+
+    static class FullRoom {
+        String building, unit;
+        FullRoom(String b, String u) { this.building = b; this.unit = u; }
+
+        @Override
+        public boolean equals(Object o) {
+            if (this == o) return true;
+            if (o == null || getClass() != o.getClass()) return false;
+            FullRoom that = (FullRoom) o;
+            return Objects.equals(building, that.building)
+                &amp;&amp; Objects.equals(unit, that.unit);
+        }
+
+        @Override
+        public int hashCode() {
+            return Objects.hash(building, unit);
+        }
+    }
+
+    public static void main(String[] args) {
+        HashSet&lt;HalfRoom&gt; s1 = new HashSet&lt;&gt;();
+        s1.add(new HalfRoom("3栋", "1201"));
+        s1.add(new HalfRoom("3栋", "1201"));
+        System.out.println("只写 equals 时的集合大小：" + s1.size());
+        System.out.println("能否查到 3栋1201：" + s1.contains(new HalfRoom("3栋", "1201")));
+
+        HashSet&lt;FullRoom&gt; s2 = new HashSet&lt;&gt;();
+        s2.add(new FullRoom("3栋", "1201"));
+        s2.add(new FullRoom("3栋", "1201"));
+        System.out.println("成对重写后的集合大小  ：" + s2.size());
+        System.out.println("能否查到 3栋1201：" + s2.contains(new FullRoom("3栋", "1201")));
+    }
+}</pre>
+    <div class="run-bar">
+      <button class="btn primary" id="hp-btn">运行</button>
+      <span class="run-hint">先猜一下：两个 <code>HalfRoom</code> 房号相同、<code>equals</code> 也返回 <code>true</code>，塞进 <code>HashSet</code> 后集合大小会是 1 还是 2？</span>
+    </div>
+    <div class="console" id="hp-out"><span class="badge">JDK 8 · 实测输出</span>
+只写 equals 时的集合大小：2
+能否查到 3栋1201：false
+成对重写后的集合大小  ：1
+能否查到 3栋1201：true</div>
+  </div>
+
+  <p>这也顺便解释了 1.3 篇留下的一个伏笔：为什么 <code>HashMap</code> 最喜欢拿不可变的 <code>String</code> 当键。如果拿一个可变对象放进 <code>HashSet</code>，存进去之后又改掉了参与计算 <code>hashCode</code> 的字段，它的哈希值就变了，下次再去集合里查或者删它时，第 1 步就会跑去错误的桶里扑空。</p>
+</section>
+
+<section class="ch" id="ch4">
+  <div class="ch-num">第 4 节 · 项目延伸（读 SpringBlade 时可回查）</div>
+  <h2>项目里的 <code>@Data</code> 与 <code>@EqualsAndHashCode</code></h2>
+  <p class="note">如果你刚理顺上面的哈希分桶，这一节可以先速览或留到实际读 SpringBlade 源码时再回查。</p>
+  <p>实际写业务代码时，很少有人逐行手敲那十几行样板代码。不用插件时，可以在 IDEA 代码区按 <code>⌘N</code>（Windows 按 <code>Alt+Insert</code>）打开“生成…”菜单，选“<code>equals() 和 hashCode()</code>”或“<code>toString()</code>”自动生成；而在引入了 Lombok 的项目里，1.4 篇见过的 <code>@Data</code> 注解已经在编译期把这三个方法一并生成好了。</p>
+  <p>不过当你打开 SpringBlade 的视图类或实体类（比如 <code>NoticeVO.java</code>），会看到 <code>@Data</code> 底下几乎总是紧跟着第二行注解：</p>
+
+<pre class="code">@Data
+@EqualsAndHashCode(callSuper = true)
+public class NoticeVO extends Notice {
+
+    private String categoryName;
+
+}</pre>
+  <p class="src">出处：SpringBlade v3.7.1 <code>blade-service-api/blade-desk-api/…/vo/NoticeVO.java</code> 第 13–20 行（节选）。</p>
+
+  <p>为什么要特意加上 <code>@EqualsAndHashCode(callSuper = true)</code>？因为 Lombok 的 <code>@Data</code> 生成 <code>equals</code> 和 <code>hashCode</code> 时，默认是 <code>callSuper = false</code>，<b>只比较当前子类自己声明的字段，完全不管从父类继承来的字段</b>。</p>
+  <p>看上面的 <code>NoticeVO</code>：公告的主键 <code>id</code>、标题 <code>title</code>、正文 <code>content</code> 全都在父类 <code>Notice</code> 里，<code>NoticeVO</code> 自己只多加了一个展示用的分类名 <code>categoryName</code>。如果只写 <code>@Data</code>，两条完全不同的公告只要分类名都是 <code>"物业通知"</code>，就会被判成相等（更极端的是像 <code>RoleDTO extends Role</code> 这种内部零新增字段的子类，漏掉这行注解后，任意两个对象比较都会返回 <code>true</code>）：</p>
+
+  <div class="card">
+<pre class="code">import lombok.Data;
+import lombok.EqualsAndHashCode;
+
+public class LombokSuperDemo {
+    @Data
+    static class Notice {
+        private Long id;
+        private String title;
+    }
+
+    @Data // 漏掉 callSuper = true，编译时 javac 也会给出警告
+    static class BadNoticeVO extends Notice {
+        private String categoryName;
+    }
+
+    @Data
+    @EqualsAndHashCode(callSuper = true)
+    static class GoodNoticeVO extends Notice {
+        private String categoryName;
+    }
+
+    public static void main(String[] args) {
+        BadNoticeVO b1 = new BadNoticeVO();
+        b1.setId(1L); b1.setTitle("停水通知"); b1.setCategoryName("物业通知");
+        BadNoticeVO b2 = new BadNoticeVO();
+        b2.setId(2L); b2.setTitle("放假安排"); b2.setCategoryName("物业通知");
+
+        GoodNoticeVO g1 = new GoodNoticeVO();
+        g1.setId(1L); g1.setTitle("停水通知"); g1.setCategoryName("物业通知");
+        GoodNoticeVO g2 = new GoodNoticeVO();
+        g2.setId(2L); g2.setTitle("放假安排"); g2.setCategoryName("物业通知");
+
+        System.out.println("只写 @Data           -&gt; " + b1.equals(b2));
+        System.out.println("加 callSuper = true -&gt; " + g1.equals(g2));
+    }
+}</pre>
+    <div class="run-bar">
+      <button class="btn primary" id="lb-btn">编译并运行</button>
+      <span class="run-hint">像 <code>NoticeVO</code> 这样由父类保存核心字段、且沿用父类判等规则的子类，贴 <code>@Data</code> 时记得配 <code>callSuper = true</code></span>
+    </div>
+    <div class="console" id="lb-out"><span class="badge">JDK 8 + Lombok 1.18.20 · 实测输出</span>
+<span class="warn">警告: Generating equals/hashCode implementation but without a call to superclass...</span>
+只写 @Data           -> true
+加 callSuper = true -> false</div>
+  </div>
+
+  <div class="card">
+    <div class="q">
+      <div class="qt">延伸一问：SpringBlade 里写了一个传输类 <code>@Data public class RoleDTO extends Role {}</code>（类体里没有新增任何字段），如果忘了写 <code>@EqualsAndHashCode(callSuper = true)</code>，拿两个主键 <code>id</code> 不同的 <code>RoleDTO</code> 调用 <code>dto1.equals(dto2)</code>，结果是什么？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans">结果是 <code>true</code>。<code>@Data</code> 默认只比较当前类自身声明的字段；<code>RoleDTO</code> 自身没有字段，父类 <code>Role</code> 里的 <code>id</code> 和 <code>roleName</code> 又被忽略了，导致任意两个 <code>RoleDTO</code> 实例比较都相等。</div>
+    </div>
+  </div>
+
+  <p>最后补充一个用 <code>@Data</code> 时的常见边界：如果两个类互相持有对方的引用（比如树形菜单里的父节点指着子节点列表、子节点又指回父节点），默认把全部字段都算进 <code>toString</code> 或 <code>equals</code> 里，两边来回调用会导致无限递归栈溢出（<code>StackOverflowError</code>）。遇到这类双向引用的对象，可以在反向字段上加 <code>@ToString.Exclude</code> 排除打印，或用 <code>@EqualsAndHashCode(onlyExplicitlyIncluded = true)</code> 配合 <code>@EqualsAndHashCode.Include</code> 指定只按唯一主键判等（老项目里也常见 <code>exclude</code> / <code>of</code> 的旧写法）。</p>
+</section>
+
+<section class="ch" id="ch5">
+  <div class="ch-num">第 5 节</div>
+  <h2>小结和自测</h2>
+  <div class="callout key">
+    <span class="t">带走一句话</span>
+    所有类默认继承 <code>Object</code>：重写 <code>toString</code> 让日志可读，重写 <code>equals(Object)</code> 按业务字段判等，并用相同的字段通过 <code>Objects.hash</code> 一并重写 <code>hashCode</code>，保证哈希集合的分桶与查找一致。
+  </div>
+
+  <div class="card">
+    <h3>三个问题</h3>
+    <div class="q">
+      <div class="qt">1. 在 <code>Room</code> 类里写判等方法时，漏掉了 <code>@Override</code>，并把参数写成了 <code>public boolean equals(Room o)</code>。这段代码能编译通过吗？执行 <code>Object a = new Room("3栋", "1201"); Object b = new Room("3栋", "1201");</code> 时，<code>a.equals(b)</code> 返回什么？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans">能编译通过，但返回 <code>false</code>。参数写成 <code>Room</code> 只是新增了一个重载方法，并没有重写父类的 <code>Object.equals(Object)</code>。<code>a.equals(b)</code>（以及 <code>HashSet</code> 内部）调用的都是参数为 <code>Object</code> 的那一版，结果仍按默认的引用地址 <code>==</code> 比较。</div>
+    </div>
+    <div class="q">
+      <div class="qt">2. 已知 <code>x.hashCode() == y.hashCode()</code>，能断定 <code>x.equals(y)</code> 一定是 <code>true</code> 吗？如果反过来已知 <code>x.equals(y)</code> 为 <code>true</code>，<code>x.hashCode() == y.hashCode()</code> 必须成立吗？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans">前者不能断定，不同内容的对象完全可能算出相同的 32 位 <code>int</code> 哈希值（哈希碰撞），仍需靠 <code>equals</code> 核对字段；后者必须成立，否则两个相等的对象在 <code>HashSet</code> 或 <code>HashMap</code> 里会被分进不同的桶，导致去重和查找失败。</div>
+    </div>
+    <div class="q">
+      <div class="qt">3. 把一个成对重写了 <code>equals</code> 和 <code>hashCode</code> 的 <code>FullRoom</code> 对象放进 <code>HashSet</code> 后，修改了它的 <code>unit</code> 字段（参与计算 <code>hashCode</code> 的字段），再调用 <code>set.contains(room)</code>，为什么很可能找不到它？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans">放入集合时，<code>HashSet</code> 按当时的 <code>hashCode</code> 把对象放进了对应的旧桶里；修改 <code>unit</code> 后，再次调用 <code>contains</code> 会用新字段重新算一个 <code>hashCode</code>，直接跳去另一个新桶查找，而对象仍留在旧桶中，因此扑空返回 <code>false</code>。这也是建议用不可变对象（如 <code>String</code>）作为哈希键的原因。</div>
+    </div>
+  </div>
+</section>
+
+<section class="ch" id="ch6">
+  <div class="ch-num">第 6 节</div>
+  <h2>参考资料</h2>
+  <div class="card refs">
+    <ul>
+      <li><a href="https://docs.oracle.com/javase/specs/jls/se8/html/jls-4.html#jls-4.3.2" target="_blank" rel="noopener">Java SE 8 语言规范（JLS）§4.3.2 与 §15.18.1.1</a><span>支撑：第 1 节所有类隐式继承 <code>java.lang.Object</code> 及字符串拼接对 <code>null</code> 与 <code>toString()</code> 的转换规则</span></li>
+      <li><a href="https://docs.oracle.com/javase/8/docs/api/java/lang/Object.html#equals-java.lang.Object-" target="_blank" rel="noopener">JDK 8 API：Object.equals 与 Object.hashCode 规范</a> · <a href="https://docs.oracle.com/javase/8/docs/api/java/util/Objects.html#hash-java.lang.Object...-" target="_blank" rel="noopener">Objects.hash</a><span>支撑：第 2、3 节默认地址比较、<code>equals</code> 与 <code>hashCode</code> 契约及 <code>Objects.equals</code> / <code>Objects.hash</code> 工具方法</span></li>
+      <li><a href="https://projectlombok.org/features/EqualsAndHashCode" target="_blank" rel="noopener">Project Lombok 文档：@EqualsAndHashCode</a><span>支撑：第 4 节 <code>callSuper</code> 默认行为、编译警告与双向引用排除规则</span></li>
+      <li><a href="https://github.com/chillzhuang/SpringBlade/blob/v3.7.1/blade-service-api/blade-desk-api/src/main/java/org/springblade/desk/vo/NoticeVO.java" target="_blank" rel="noopener">SpringBlade v3.7.1：NoticeVO.java（第 13–20 行）</a> · <a href="https://github.com/chillzhuang/SpringBlade/blob/v3.7.1/blade-service-api/blade-system-api/src/main/java/org/springblade/system/dto/RoleDTO.java" target="_blank" rel="noopener">RoleDTO.java</a><span>支撑：第 4 节继承实体类的 VO / DTO 配合 <code>@EqualsAndHashCode(callSuper = true)</code> 的写法</span></li>
+    </ul>
+  </div>
+  <p class="note">页内所有代码与编译提示均经本机 Amazon Corretto JDK 8（1.8.0_512）及 Lombok 1.18.20 实测核对；点击“运行”展示实测记录输出。</p>
+
+  <button class="btn" id="mark-read"></button>
+
+  <div class="pager">
+    <a href="1-7.html"><small>上一篇</small>1.7 接口和抽象类：面向接口编程</a>
+    <a class="next" href="1-9.html"><small>下一篇</small>1.9 枚举、内部类、匿名类</a>
+  </div>
+
+  <div class="credit">
+    本篇是原创内容，由 Gemini 写作并制作分桶演示，非任何官方教材。<br>
+    文中引用的视图与传输对象代码来自开源项目 <a href="https://github.com/chillzhuang/SpringBlade" target="_blank" rel="noopener">SpringBlade</a> v3.7.1（Apache License 2.0）；其余内容随本仓库以 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hans" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a> 发布。
+  </div>
+</section>
+
+</main>
+</div>
+
+<script src="../assets/cc.js"></script>
+<script>
+[['#ts-btn', '#ts-out'], ['#eq-btn', '#eq-out'], ['#ov-btn', '#ov-out'], ['#hp-btn', '#hp-out'], ['#lb-btn', '#lb-out']].forEach(([b, o]) => {
+  const btn = $(b), box = $(o);
+  btn.addEventListener('click', () => {
+    box.classList.add('show');
+    if (b !== '#ov-btn') btn.textContent = '已运行';
+  });
+});
+
+// ---------- 第 3 节：HashSet 分桶与判等两步演示 ----------
+(() => {
+  const CASES = [
+    {
+      inTxt: 'r2 = new Room("3栋", "1201")',
+      step1: '未重写 hashCode，沿用默认实现 → 分到 4 号桶',
+      targetIdx: 4,
+      tone: 'bad',
+      extraIn2: null,
+      in4: '3栋-1201 (r2)',
+      note: '<b>第 2 步未触发比对：</b><code>r1</code> 在 2 号桶，而新创建的 <code>r2</code> 被分进了空的 4 号桶，两边根本没碰面，<code>equals</code> 一次都没执行就直接存入了，集合里留下两份重复的 <code>3栋-1201</code>。之后再 <code>new</code> 一个同房号对象调 <code>contains</code> 查找，又会落到别的桶，返回 <code>false</code>。',
+    },
+    {
+      inTxt: 'r2 = new Room("3栋", "1201")',
+      step1: 'Objects.hash("3栋", "1201") → 同样分到 2 号桶',
+      targetIdx: 2,
+      tone: 'ok',
+      extraIn2: { text: 'equals → true（跳过）', badge: true },
+      in4: null,
+      note: '<b>第 2 步同桶去重成功：</b><code>r1</code> 和 <code>r2</code> 的楼栋、单元完全相同，算出的哈希值一致，双双落进 2 号桶；接着在桶内调用 <code>r1.equals(r2)</code> 得到 <code>true</code>，确认是同一间房，跳过不存，集合大小保持为 <code>1</code>。',
+    },
+    {
+      inTxt: 'r3 = new Room("5栋", "0402")',
+      step1: 'Objects.hash("5栋", "0402") → 碰巧也分到 2 号桶',
+      targetIdx: 2,
+      tone: 'on',
+      extraIn2: { text: '5栋-0402 (r3)', badge: false },
+      in4: null,
+      note: '<b>第 2 步区分不同对象（哈希碰撞）：</b>不同房号偶尔也会算出落进同一格的哈希值。<code>r3</code> 进到 2 号桶后，调用 <code>r1.equals(r3)</code> 得到 <code>false</code>，确认是两间不同的房，于是两间房一起留在 2 号桶内，集合大小变为 <code>2</code>。',
+    },
+  ];
+
+  const gBuckets = $('#bk-buckets');
+  const elIn = $('#bk-in'), elS1 = $('#bk-step1'), elArr = $('#bk-arrow'), elNote = $('#bk-note');
+  const btns = $$('#bk-card .bk-tabs .btn');
+
+  function render(idx) {
+    btns.forEach((b, k) => b.classList.toggle('on', k === idx));
+    const c = CASES[idx];
+    elIn.textContent = c.inTxt;
+    elS1.textContent = c.step1;
+    elNote.innerHTML = c.note;
+
+    const tx = 14 + c.targetIdx * 110 + 51;
+    elArr.setAttribute('d', `M466,68 C466,88 ${tx},84 ${tx},104`);
+    const strokeVar = c.tone === 'ok' ? 'var(--ok)' : c.tone === 'bad' ? 'var(--bad)' : 'var(--on)';
+    elArr.setAttribute('stroke', strokeVar);
+    elArr.setAttribute('marker-end', `url(#bk-${c.tone})`);
+
+    gBuckets.innerHTML = '';
+    for (let i = 0; i < 6; i++) {
+      const bx = 14 + i * 110;
+      const isHit = i === c.targetIdx;
+      const boxAttrs = { x: bx, y: 108, width: 102, height: 112, rx: 9 };
+      if (isHit) {
+        boxAttrs.fill = c.tone === 'ok' ? 'var(--ok-soft)' : c.tone === 'bad' ? 'var(--bad-soft)' : 'var(--on-soft)';
+        boxAttrs.stroke = strokeVar;
+        boxAttrs['stroke-width'] = '2';
+      } else {
+        boxAttrs.class = 's-soft';
+      }
+      el('rect', boxAttrs, gBuckets);
+      txt(gBuckets, bx + 51, 127, `桶 [${i}]`, isHit ? 't-main mid' : 't-sub mid');
+
+      if (i === 2) {
+        el('rect', { x: bx + 7, y: 136, width: 88, height: 32, rx: 6, class: 's-panel' }, gBuckets);
+        txt(gBuckets, bx + 51, 157, '3栋-1201 (r1)', 't-sub mid');
+        if (c.extraIn2) {
+          if (c.extraIn2.badge) {
+            el('rect', { x: bx + 7, y: 176, width: 88, height: 32, rx: 6, fill: 'var(--panel)', stroke: 'var(--ok)', 'stroke-width': '1.6', 'stroke-dasharray': '4 3' }, gBuckets);
+            const t = txt(gBuckets, bx + 51, 196, c.extraIn2.text, 't-sub mid');
+            t.setAttribute('fill', 'var(--ok)');
+          } else {
+            el('rect', { x: bx + 7, y: 176, width: 88, height: 32, rx: 6, fill: 'var(--panel)', stroke: 'var(--on)', 'stroke-width': '1.8' }, gBuckets);
+            txt(gBuckets, bx + 51, 196, c.extraIn2.text, 't-sub mid');
+          }
+        }
+      } else if (i === 4 && c.in4) {
+        el('rect', { x: bx + 7, y: 136, width: 88, height: 32, rx: 6, fill: 'var(--panel)', stroke: 'var(--bad)', 'stroke-width': '1.8' }, gBuckets);
+        txt(gBuckets, bx + 51, 157, c.in4, 't-sub mid');
+      } else {
+        txt(gBuckets, bx + 51, 172, '空', 't-sub mid');
+      }
+    }
+  }
+
+  btns.forEach((b, i) => b.addEventListener('click', () => render(i)));
+  render(0);
+})();
+</script>
+</body>
+</html>

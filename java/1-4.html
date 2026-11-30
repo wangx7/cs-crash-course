@@ -79,37 +79,41 @@ table.vis .n{color:var(--muted);opacity:.45}
         private int paidCents; // 未赋初值的字段默认初始为 0
 
         public Bill(String roomNo, int amountCents) {
+            if (amountCents &lt; 0) {
+                throw new IllegalArgumentException("应收金额不能为负");
+            }
             this.roomNo = roomNo;
-            this.amountCents = amountCents &gt; 0 ? amountCents : 0;
+            this.amountCents = amountCents;
         }
 
         public boolean pay(int cents) {
-            if (cents &lt;= 0 || this.paidCents + cents &gt; this.amountCents) {
+            if (cents &lt;= 0 || cents &gt; this.amountCents - this.paidCents) {
                 return false;
             }
             this.paidCents += cents;
             return true;
         }
 
-        public int unpaidCents() {
-            return this.amountCents - this.paidCents;
+        public String summary() {
+            return roomNo + " 待缴：" + (this.amountCents - this.paidCents) + " 分";
         }
     }
 
     public static void main(String[] args) {
         Bill bill = new Bill("3-1201", 10000);
-        System.out.println("第一次缴 6000：" + bill.pay(6000) + "，待缴：" + bill.unpaidCents());
-        System.out.println("第二次缴 5000：" + bill.pay(5000) + "，待缴：" + bill.unpaidCents());
+        System.out.println("第一次缴 6000：" + bill.pay(6000) + "，" + bill.summary());
+        System.out.println("第二次缴 5000：" + bill.pay(5000) + "，" + bill.summary());
     }
 }</pre>
     <div class="run-bar">
       <button class="btn primary" id="bill-btn">运行</button>
-      <span class="run-hint">第二次缴 5000 分会超出应收总额 10000 分，被 <code>pay</code> 方法拒绝</span>
+      <span class="run-hint">应收 10000 分，先缴 6000 再缴 5000，第二次调用会返回什么，待缴还剩多少？</span>
     </div>
     <div class="console" id="bill-out"><span class="badge">JDK 8 · 实测输出</span>
-第一次缴 6000：true，待缴：4000
-第二次缴 5000：false，待缴：4000</div>
+第一次缴 6000：true，3-1201 待缴：4000 分
+第二次缴 5000：false，3-1201 待缴：4000 分</div>
   </div>
+  <p class="note">留意 <code>pay</code> 里的判断写成 <code>cents &gt; this.amountCents - this.paidCents</code> 而不是 <code>paidCents + cents &gt; amountCents</code>：回想 1.1 篇讲过的整数溢出，如果外面传入极大正数，先做加法可能绕成负数从而绕过校验，改成减法就能避开。</p>
 </section>
 
 <section class="ch" id="ch2">
@@ -119,7 +123,7 @@ table.vis .n{color:var(--muted);opacity:.45}
   <ol>
     <li><b>方法名与类名相同，且不写返回类型（连 <code>void</code> 也不写）：</b>这叫<b>构造器（Constructor）</b>。每次执行 <code>new Bill(...)</code> 创建对象时，都会自动运行它来初始化字段。顺带注意字段与局部变量的差别：对象的字段即使不写初值，创建时也会自动获得零值（整数是 <code>0</code>、布尔是 <code>false</code>、引用是 <code>null</code>），因此上面的 <code>paidCents</code> 初始就是 <code>0</code>。</li>
     <li><b><code>this</code> 代表当前正在操作的这个对象实例：</b>当构造器的参数名也叫 <code>roomNo</code> 时，写 <code>this.roomNo = roomNo;</code> 表示把参数值赋给当前对象的字段。和 JavaScript 不同，Java 的 <code>this</code> 始终绑定在当前对象上，不会随调用方式改变而丢失。</li>
-    <li><b>手写有参构造器后，编译器不再赠送默认无参构造器：</b>如果一个类里没有写任何构造器，<code>javac</code> 会自动补一个空的无参构造器 <code>public Bill() {}</code>；一旦你自己写了有参构造器，这个默认无参构造器就没有了。在后端开发里要格外留意这一点：JSON 库（如 Jackson）和数据库框架（如 MyBatis）把数据转成对象时，默认都要先调用无参构造器创建空对象。如果给接收参数的类写了有参构造器，记得把无参构造器也一并补上。</li>
+    <li><b>手写有参构造器后，编译器不再赠送默认无参构造器：</b>如果一个类里没有写任何构造器，<code>javac</code> 会自动补一个空的无参构造器 <code>public Bill() {}</code>；一旦你自己写了有参构造器，这个默认无参构造器就没有了。在后端开发里要留意这一点：JSON 库（如 Jackson）和数据库框架（如 MyBatis）在常见配置下都会先调用无参构造器创建空对象再填充字段（虽有支持构造器映射的例外，但给接收参数或映射表结构的类保留无参构造器最稳妥）。</li>
   </ol>
 </section>
 
@@ -150,7 +154,7 @@ table.vis .n{color:var(--muted);opacity:.45}
 
   <div class="card">
     <div class="lombok-head">
-      <span class="src" style="margin:0">出处：SpringBlade v3.7.1 <code>blade-desk-api/…/entity/Notice.java</code>（节选）</span>
+      <span class="src" style="margin:0">出处：SpringBlade v3.7.1 <code>blade-desk-api/…/entity/Notice.java</code>（第 35–60 行，省略字段上的 Swagger 与序列化注解）</span>
       <div class="lombok-tabs" id="lb-tabs">
         <button class="btn on" data-v="src">源码里的写法</button>
         <button class="btn" data-v="gen">编译进 .class 后的内容</button>
@@ -159,8 +163,8 @@ table.vis .n{color:var(--muted);opacity:.45}
     <pre class="code" id="lb-code"></pre>
   </div>
 
-  <p>数据库表往往有十几个字段，按 Java 约定（常称为 <b>JavaBean</b> 规范）要为每个私有字段编写成对的 <code>getXxx</code> 和 <code>setXxx</code> 方法，手写起来很繁琐。项目里普遍使用编译期插件 <b>Lombok</b>：在类头上贴一个 <code>@Data</code> 注解，编译时插件就会自动把无参构造器、Getter、Setter、<code>equals</code>、<code>hashCode</code> 和 <code>toString</code> 补进字节码里。在 IDEA 左侧打开“结构”面板，就能看到这些生成的方法。</p>
-  <p>至于为什么实体类给每个字段都开放了 <code>setXxx</code>：在常见的后端分层写法里，<code>Notice</code> 这类实体对象只负责在数据库、业务层和 JSON 之间搬运数据，因此需要标准的读写方法供框架调用；金额校验、状态流转等业务规则，则集中在 Service 层的方法里统一把关。</p>
+  <p>数据库表往往有十几个字段，按 Java 约定（常称为 <b>JavaBean</b> 规范）要为每个私有字段编写成对的 <code>getXxx</code> 和 <code>setXxx</code> 方法，手写起来很繁琐。项目里普遍使用编译期插件 <b>Lombok</b>：在类头上贴一个 <code>@Data</code> 注解，编译时插件就会自动把 Getter、Setter、<code>equals</code>、<code>hashCode</code> 和 <code>toString</code> 补进字节码里；因为 <code>Notice</code> 里没有需要通过构造器初始化的 <code>final</code> 字段，这里也会顺带生成无参构造器。在 IDEA 左侧打开“结构”面板，就能看到这些生成的方法。</p>
+  <p>至于为什么前面强调封装、实体类却给每个字段都开放了 <code>setXxx</code>：这背后是业务架构的取舍。在常见的分层后端项目（常称为贫血模型写法）里，<code>Notice</code> 这类实体只负责在数据库、业务层和 JSON 之间搬运数据，因此开放标准读写方法供框架调用；金额校验、状态流转等业务规则，则集中在 Service 层的方法里统一把关。</p>
 </section>
 
 <section class="ch" id="ch5">
@@ -181,7 +185,7 @@ table.vis .n{color:var(--muted);opacity:.45}
     <div class="q">
       <div class="qt">2. 给接收前端 JSON 请求体的类 <code>LoginDTO</code> 加了一个构造器 <code>public LoginDTO(String username, String password)</code>，结果前端提交请求时服务端报反序列化失败，怎么解决？</div>
       <button class="btn">看参考答案</button>
-      <div class="ans">手写有参构造器后，编译器不再自动生成无参构造器，JSON 库无法先调用 <code>new LoginDTO()</code> 创建空实例。补回一个 <code>public LoginDTO() {}</code>（或加 Lombok 的 <code>@NoArgsConstructor</code> 注解）即可。</div>
+      <div class="ans">手写有参构造器后，编译器不再自动生成无参构造器，默认配置下 JSON 库找不到无参构造器来创建空实例。补回一个 <code>public LoginDTO() {}</code>（或加 Lombok 的 <code>@NoArgsConstructor</code> 注解）即可。</div>
     </div>
     <div class="q">
       <div class="qt">3. <code>org.springblade.desk.entity.Notice</code> 里如果有一个不带修饰符的字段 <code>String memo;</code>，在 <code>org.springblade.desk.controller.NoticeController</code> 里能直接访问吗？</div>
@@ -202,7 +206,7 @@ table.vis .n{color:var(--muted);opacity:.45}
       <li><a href="https://projectlombok.org/features/Data" target="_blank" rel="noopener">Project Lombok 文档：@Data</a><span>支撑：第 4 节编译期自动生成 Getter、Setter、<code>toString</code>、<code>equals/hashCode</code> 及构造器</span></li>
     </ul>
   </div>
-  <p class="note">页内示例代码经本机 Amazon Corretto JDK 8（1.8.0_512）实测核对。</p>
+  <p class="note">页内示例代码经本机 Amazon Corretto JDK 8（1.8.0_512）实测核对；点击“运行”展示实测记录输出。</p>
 
   <button class="btn" id="mark-read"></button>
 
@@ -232,8 +236,10 @@ $('#bill-btn').addEventListener('click', function () {
   const V = {
     src:
 `@Data
+@EqualsAndHashCode(callSuper = true)
 @TableName("blade_notice")
 public class Notice extends BaseEntity {
+    private static final long serialVersionUID = 1L;
     private Long id;
     private String title;
     private Integer category;
@@ -241,6 +247,7 @@ public class Notice extends BaseEntity {
     gen:
 `@TableName("blade_notice")
 public class Notice extends BaseEntity {
+    private static final long serialVersionUID = 1L;
     private Long id;
     private String title;
     private Integer category;
@@ -256,7 +263,7 @@ public class Notice extends BaseEntity {
     public Integer getCategory() { return this.category; }
     public void setCategory(Integer category) { this.category = category; }
 
-    // 同时生成 equals(Object)、hashCode()、toString()
+    // 同时生成 equals(Object)、hashCode()（含父类字段）、toString()
 }`,
   };
   const btns = $$('#lb-tabs .btn'), box = $('#lb-code');
