@@ -1,0 +1,403 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>1.1 数值类型和它的坑 · Java 后端</title>
+<link rel="stylesheet" href="../assets/cc.css">
+<style>
+pre.code{font-family:var(--mono);font-size:13.5px;line-height:1.68;background:var(--code);border-radius:10px;padding:12px 15px;margin:10px 0;overflow-x:auto;white-space:pre;tab-size:4}
+.src{font-size:12.5px;color:var(--muted);margin:6px 0 0}
+.src code{font-size:12px}
+.note{font-size:13px;color:var(--muted)}
+
+/* 运行条与输出台 */
+.run-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-top:10px}
+.run-hint{font-size:13.5px;color:var(--muted)}
+.console{display:none;margin-top:10px;padding:12px 15px;border-radius:10px;background:#1d2127;color:#e3e1dc;font-family:var(--mono);font-size:13px;line-height:1.65;overflow-x:auto;white-space:pre}
+.console.show{display:block}
+.console .badge{display:inline-block;font-size:11px;line-height:1.4;padding:1px 7px;margin-bottom:6px;border-radius:4px;background:#2f6fde;color:#fff}
+.console .badge.err{background:#c94a4a}
+.console .badge.ok{background:#2e8b57}
+.console .err{color:#ff8a80}
+
+/* BigDecimal 三处易错点切换台 */
+.trap-tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.trap-tabs .btn.on{border-color:var(--on);background:var(--on-soft);color:var(--ink)}
+.trap-tip{margin-top:10px;padding:11px 14px;border-radius:10px;background:var(--bg);font-size:14.5px}
+
+/* 选型速查卡 */
+.picks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0}
+@media (max-width:640px){.picks{grid-template-columns:1fr}}
+.pick{padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:var(--panel)}
+.pick .tp{font-family:var(--mono);font-weight:700;color:var(--on);font-size:14.5px}
+.pick p{margin:4px 0 0;font-size:14px;color:var(--ink);line-height:1.6}
+
+/* 参考资料 */
+.refs ul{list-style:none;margin:0;padding:0}
+.refs li{padding:8px 0;border-bottom:1px solid var(--line);font-size:14.5px;overflow-wrap:anywhere}
+.refs li:last-child{border-bottom:none}
+.refs li span{display:block;font-size:13px;color:var(--muted);margin-top:2px}
+</style>
+</head>
+<body data-ep="101" data-store="java-be-read" data-unit="篇">
+<div class="topbar">
+  <a href="index.html">← Java 后端 · 目录</a>
+  <span class="muted">第 1 部分 · 对象与类型</span>
+</div>
+
+<header class="hero">
+  <div class="eyebrow">第 1 部分 · 对象与类型 · 1.1</div>
+  <h1>数值类型和它的坑</h1>
+  <p class="en">Integers, floating point, and BigDecimal</p>
+  <p class="lead">JavaScript 只有一种 <code>number</code>；打开 Java 后端的订单表实体，数量是 <code>Integer</code>，主键是 <code>Long</code>，金额字段却写成 <code>BigDecimal</code>，连乘法都要调 <code>a.multiply(b)</code>。这一篇顺着三笔日常算账代码，看清整数溢出、浮点误差是怎么发生的，以及金额在 Java 里该怎么算。</p>
+  <div class="road"><span>整数除法与溢出</span><i>→</i><span>0.1 的精度误差</span><i>→</i><span>BigDecimal 的用法</span><i>→</i><span>物业费核销示例</span></div>
+</header>
+
+<div class="layout">
+<nav class="toc"><ol>
+  <li><a href="#ch1">整数除法和乘法溢出</a></li>
+  <li><a href="#ch2"><code>0.1</code> 为什么在 <code>double</code> 里存不准</a></li>
+  <li><a href="#ch3">用 <code>BigDecimal</code> 算钱要注意三件事</a></li>
+  <li><a href="#ch4">完整示例：物业费计算与核销</a></li>
+  <li><a href="#ch5">小结和自测</a></li>
+  <li><a href="#ch6">参考资料</a></li>
+</ol></nav>
+
+<main>
+<noscript><p class="note">本页的运行按钮和切换台需要 JavaScript；禁用时正文、图解和代码仍可正常阅读。</p></noscript>
+
+<section class="ch" id="ch1">
+  <div class="ch-num">第 1 节</div>
+  <h2>整数除法和乘法溢出</h2>
+  <p>业务代码里最常用的整数类型有两个：32 位的 <code>int</code>（最大值约 21.4 亿，用于日常数量、页码、状态码）和 64 位的 <code>long</code>（最大值约 922 万万亿，用于 19 位主键 ID 和毫秒时间戳）。</p>
+  <p>先看两段纯整数算账代码。第一段给 200 元的商品打 85 折，写成 <code>(85 / 100) * 200</code>；第二段计算 50,000 户业主集中缴纳物业费，每户 50,000 分（500 元），总额应为 25 亿分，由于知道 25 亿超过了 <code>int</code> 上限，特意用 <code>long</code> 变量来接收结果。点运行看实际输出：</p>
+
+  <div class="card">
+<pre class="code">public class IntTraps {
+    public static void main(String[] args) {
+        int price = 200;
+        int wrongPay = (85 / 100) * price;
+        int rightPay = price * 85 / 100;
+        System.out.println("先除后乘：" + wrongPay + " 元，先乘后除：" + rightPay + " 元");
+
+        int unitCents = 50000;
+        int households = 50000;
+        long overflowTotal = unitCents * households;
+        long safeTotal = 1L * unitCents * households;
+        System.out.println("直接相乘：" + overflowTotal + " 分");
+        System.out.println("提前升 long：" + safeTotal + " 分");
+    }
+}</pre>
+    <div class="run-bar">
+      <button class="btn primary" id="int-btn">运行</button>
+      <span class="run-hint">编译和运行都不会报错，但前两个结果都算错了</span>
+    </div>
+    <div class="console" id="int-out"><span class="badge ok">JDK 8 · 实测输出</span>
+先除后乘：0 元，先乘后除：170 元
+直接相乘：-1794967296 分
+提前升 long：2500000000 分</div>
+  </div>
+
+  <p>第一处算成 0 元，是因为两个 <code>int</code> 相除做的是整数除法，小数部分直接截断：<code>85 / 100</code> 得到 <code>0</code>，再乘 200 仍是 0。改成先乘后除 <code>price * 85 / 100</code>（17000 ÷ 100），才能算出 170 元。</p>
+  <p>第二处两个正数相乘算出负数 <code>-1794967296</code>，原因在于运算顺序。对照下图更容易看清：</p>
+
+  <figure class="card">
+    <div class="scroll-x">
+      <svg class="diagram" viewBox="0 0 740 228" role="img" aria-label="两个 int 相乘先在 32 位空间溢出变负数，再赋给 64 位 long 的过程对比图">
+        <defs>
+          <marker id="m-bad" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M0,1 L9,5 L0,9 z" fill="var(--bad)"/>
+          </marker>
+          <marker id="m-ok" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M0,1 L9,5 L0,9 z" fill="var(--ok)"/>
+          </marker>
+        </defs>
+
+        <text class="t-main" x="20" y="30" fill="var(--bad)">long overflowTotal = unitCents * households;</text>
+        <rect class="s-panel" x="20" y="44" width="228" height="54" rx="8"/>
+        <text class="t-sub" x="34" y="64">1. 乘号两边都是 int</text>
+        <text class="t-main" x="34" y="85">按 32 位 int 执行乘法</text>
+
+        <path d="M252,71 H288" fill="none" stroke="var(--bad)" stroke-width="2" marker-end="url(#m-bad)"/>
+
+        <rect x="294" y="44" width="206" height="54" rx="8" fill="var(--bad-soft)" stroke="var(--bad)" stroke-width="1.8"/>
+        <text class="t-sub" x="308" y="64">2. 25 亿超出 int 上限 21.4 亿</text>
+        <text class="t-main" x="308" y="85" fill="var(--bad)">溢出截断为 -1794967296</text>
+
+        <path d="M504,71 H540" fill="none" stroke="var(--bad)" stroke-width="2" marker-end="url(#m-bad)"/>
+
+        <rect class="s-panel" x="546" y="38" width="174" height="66" rx="10"/>
+        <text class="t-sub" x="560" y="60">3. 算完才赋给左边 long</text>
+        <text class="t-main" x="560" y="82">只存下已算错的负数</text>
+
+        <text class="t-main" x="20" y="142" fill="var(--ok)">long safeTotal = 1L * unitCents * households;</text>
+        <rect x="20" y="156" width="330" height="54" rx="8" fill="var(--ok-soft)" stroke="var(--ok)" stroke-width="1.8"/>
+        <text class="t-sub" x="34" y="176">1. 开头的 1L 是 long，将后续乘数提升为 long</text>
+        <text class="t-main" x="34" y="197">全程按 64 位整数相乘</text>
+
+        <path d="M356,183 H412" fill="none" stroke="var(--ok)" stroke-width="2.2" marker-end="url(#m-ok)"/>
+
+        <rect class="s-panel" x="418" y="152" width="302" height="62" rx="10"/>
+        <text class="t-sub" x="434" y="174">2. 赋给 long 变量</text>
+        <text class="t-main" x="434" y="196" fill="var(--ok)">得到正确结果 2,500,000,000</text>
+      </svg>
+    </div>
+  </figure>
+
+  <p><b>算式按什么类型计算，只看运算符两边的操作数，与等号左边的接收变量无关。</b>两个 <code>int</code> 相乘固定按 32 位计算，超过上限 <code>2,147,483,647</code> 时只保留低 32 位，最高位变成符号位 1，结果就绕回了负数，并且默认不抛异常。要让乘法在 64 位下进行，必须在相乘之前把第一个操作数转成 <code>long</code>，最简便的写法是在前面乘一个 <code>1L</code>（或写 <code>(long) unitCents * households</code>）。</p>
+</section>
+
+<section class="ch" id="ch2">
+  <div class="ch-num">第 2 节</div>
+  <h2><code>0.1</code> 为什么在 <code>double</code> 里存不准</h2>
+  <p>既然整数除法会丢掉小数，能不能直接换用小数类型 <code>double</code> 来算钱？在 Java 里运行 <code>0.1 + 0.2</code>，现象和你在 JavaScript 里见过的一样：</p>
+
+  <div class="card">
+<pre class="code">public class DoubleFloat {
+    public static void main(String[] args) {
+        double sum = 0.1 + 0.2;
+        System.out.println("0.1 + 0.2 = " + sum);
+        System.out.println("等于 0.3 吗？" + (sum == 0.3));
+    }
+}</pre>
+    <div class="run-bar">
+      <button class="btn primary" id="dbl-btn">运行</button>
+      <span class="run-hint">Java 的 <code>double</code> 与 JS 的 <code>number</code> 同为 IEEE 754 双精度浮点数</span>
+    </div>
+    <div class="console" id="dbl-out"><span class="badge ok">JDK 8 · 实测输出</span>
+0.1 + 0.2 = 0.30000000000000004
+等于 0.3 吗？false</div>
+  </div>
+
+  <p>原因出在进制转换上。十进制里无法用有限位小数精确写出 <code>1 / 3</code>（只能写成 <code>0.3333…</code>）；同理，计算机底层用二进制表示小数，手里只有 <code>1/2</code>（0.5）、<code>1/4</code>（0.25）、<code>1/8</code>（0.125）、<code>1/16</code>（0.0625）这些分母为 2 的幂的单位，拼不出精确的十进制 <code>0.1</code>。<code>0.1</code> 转成二进制是一串无限循环小数 <code>0.0001100110011…</code>。</p>
+  <p><code>double</code> 只有 64 个二进制位，存不下无限长，只能截断存一个最接近的近似值。也就是说，在把 <code>0.1</code> 存进 <code>double</code> 的那一刻，数值就已经有微小偏差了。算图形坐标或地图距离时这点偏差没有影响，但用于账单核对或余额判断时，<code>sum == 0.3</code> 为 <code>false</code> 就会直接导致业务出错。</p>
+</section>
+
+<section class="ch" id="ch3">
+  <div class="ch-num">第 3 节</div>
+  <h2>用 <code>BigDecimal</code> 算钱要注意三件事</h2>
+  <p>因此在 Java 后端项目里，涉及金额的字段通常定义为 <code>java.math.BigDecimal</code>。例如 SpringBlade 订单模块的实体类 <code>Order.java</code> 第 29 行：</p>
+<pre class="code">private BigDecimal money;</pre>
+  <p class="src">出处：SpringBlade v3.7.1 <code>blade-ops/blade-seata-order/…/entity/Order.java</code> 第 29 行。</p>
+
+  <p><code>BigDecimal</code> 不用二进制去近似小数，而是直接存一个十进制整数外加小数位数（scale）：比如 <code>"19.90"</code> 在内部存为整数 <code>1990</code>、小数位 <code>2</code>，从而精确表示十进制金额。</p>
+  <p>不过初次使用 <code>BigDecimal</code> 时，有三个地方很容易写错。点开下面三个标签逐一运行查看：</p>
+
+  <div class="card" id="bd-bench">
+    <div class="trap-tabs">
+      <button class="btn on" data-i="0">1. 构造时传了 double</button>
+      <button class="btn" data-i="1">2. 用 equals 比较 1.0 和 1.00</button>
+      <button class="btn" data-i="2">3. 除不尽时没指定舍入方式</button>
+    </div>
+    <pre class="code" id="bd-code"></pre>
+    <div class="run-bar">
+      <button class="btn primary" id="bd-run">运行</button>
+      <span class="run-hint" id="bd-hint"></span>
+    </div>
+    <div class="console" id="bd-out"></div>
+    <div class="trap-tip" id="bd-tip"></div>
+  </div>
+
+  <p>归纳起来，日常写 <code>BigDecimal</code> 遵循四条习惯即可：</p>
+  <ol>
+    <li><b>用字符串构造：</b>写 <code>new BigDecimal("0.1")</code> 或 <code>BigDecimal.valueOf(0.1)</code>，不要写 <code>new BigDecimal(0.1)</code>。后者会把 <code>double</code> 本身已有的微小误差原样带进去。</li>
+    <li><b>接住运算返回值：</b>加减乘除分别调 <code>add</code>、<code>subtract</code>、<code>multiply</code>、<code>divide</code>。<code>BigDecimal</code> 是不可变对象，调用方法不会修改原变量，必须写成 <code>a = a.add(b);</code>。</li>
+    <li><b>除法指定保留位数与舍入模式：</b>遇到 <code>100 ÷ 3</code> 这类无限循环小数时，不传舍入模式会直接抛出 <code>ArithmeticException</code>。常规四舍五入保留两位小数写作 <code>a.divide(b, 2, RoundingMode.HALF_UP)</code>。</li>
+    <li><b>比较金额大小和相等用 <code>compareTo</code>：</b><code>equals</code> 会同时检查小数位数（认为 <code>1.0</code> 和数据库查出的 <code>1.00</code> 不相等）；<code>a.compareTo(b)</code> 只比较数值面额，相等返回 <code>0</code>，小于返回 <code>-1</code>，大于返回 <code>1</code>。判等统一写 <code>a.compareTo(b) == 0</code>。</li>
+  </ol>
+</section>
+
+<section class="ch" id="ch4">
+  <div class="ch-num">第 4 节</div>
+  <h2>完整示例：物业费计算与核销</h2>
+  <p>把日常建表和写业务代码时的数值选型放在一起对照：</p>
+
+  <div class="picks">
+    <div class="pick"><div class="tp">int / Integer</div><p>商品数量、页码、排序号、状态码（21 亿以内的整数）。</p></div>
+    <div class="pick"><div class="tp">long / Long</div><p>19 位主键 ID、毫秒时间戳、文件字节数、大批量汇总计数。</p></div>
+    <div class="pick"><div class="tp">double / Double</div><p>经纬度距离、图表比例等允许微小浮点近似的计算。</p></div>
+    <div class="pick"><div class="tp">BigDecimal（或用 long 存“分”）</div><p>单价、账单金额、账户余额、税率与折扣计算。</p></div>
+  </div>
+
+  <p>下面这段程序计算一套 <code>89.5</code> 平米住宅、单价 <code>2.35</code> 元/平米、打 95 折后的应收物业费（精确乘积为 <code>199.80875</code>，在最后一步按四舍五入保留两位小数），并与实收金额 <code>"199.810"</code> 核对是否结清：</p>
+
+  <div class="card">
+<pre class="code">import java.math.BigDecimal;
+import java.math.RoundingMode;
+
+public class PropertyBill {
+    public static void main(String[] args) {
+        BigDecimal area = new BigDecimal("89.5");
+        BigDecimal unitPrice = new BigDecimal("2.35");
+        BigDecimal discount = new BigDecimal("0.95");
+
+        BigDecimal payable = area.multiply(unitPrice)
+                .multiply(discount)
+                .setScale(2, RoundingMode.HALF_UP);
+
+        BigDecimal paid = new BigDecimal("199.810");
+        System.out.println("应收物业费：" + payable + " 元");
+        System.out.println("金额已结清：" + (payable.compareTo(paid) == 0));
+    }
+}</pre>
+    <div class="run-bar">
+      <button class="btn primary" id="bill-btn">运行</button>
+      <span class="run-hint">字符串构造、末尾统一四舍五入、<code>compareTo</code> 核对金额</span>
+    </div>
+    <div class="console" id="bill-out"><span class="badge ok">JDK 8 · 实测输出</span>
+应收物业费：199.81 元
+金额已结清：true</div>
+  </div>
+</section>
+
+<section class="ch" id="ch5">
+  <div class="ch-num">第 5 节</div>
+  <h2>小结和自测</h2>
+  <div class="callout key">
+    <span class="t">带走一句话</span>
+    算式的运算类型由操作数决定而非左侧接收变量决定（防整数溢出需在相乘前转 <code>long</code>）；<code>double</code> 无法精确存储十进制 <code>0.1</code>；算钱使用字符串构造的 <code>BigDecimal</code>，除法指明 <code>RoundingMode</code>，判等使用 <code>compareTo(...) == 0</code>。
+  </div>
+
+  <div class="card">
+    <h3>三个问题</h3>
+    <div class="q">
+      <div class="qt">1. 计算 30 天后的过期毫秒时间戳时，写了 <code>long expire = System.currentTimeMillis() + 30 * 24 * 60 * 60 * 1000;</code>，算出的时间反而比现在还早。问题出在哪，怎么改？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans">加号右边的 <code>30 * 24 * 60 * 60 * 1000</code> 全部是 <code>int</code>，真实乘积约 25.9 亿，在和左边的 <code>long</code> 相加之前就已经按 <code>int</code> 溢出成了负数 <code>-1702967296</code>。把开头的 <code>30</code> 改成 <code>30L</code> 即可让整串乘法按 <code>long</code> 计算。</div>
+    </div>
+    <div class="q">
+      <div class="qt">2. 执行 <code>BigDecimal total = new BigDecimal("100.00"); total.subtract(new BigDecimal("20.00"));</code> 后，<code>total</code> 的值是多少？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans">仍然是 <code>100.00</code>。<code>BigDecimal</code> 不可变，<code>subtract</code> 会返回一个新的 <code>BigDecimal("80.00")</code>，不会修改原对象，需要写成 <code>total = total.subtract(new BigDecimal("20.00"));</code>。</div>
+    </div>
+    <div class="q">
+      <div class="qt">3. 有些系统规定所有金额不用小数，统一用 <code>long</code> 按“分”存储（如 19.99 元存为 <code>1999L</code>）。这样做有什么优点，什么情况下仍需要小心？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans">优点是纯整数加减速度快、没有小数精度问题。需要注意两处：前后端按“元”展示转换时不要引入浮点误差；涉及折扣、税率、按比例分摊出现不足一分的尾数时，仍需明确舍入规则或借助 <code>BigDecimal</code> 计算。</div>
+    </div>
+  </div>
+</section>
+
+<section class="ch" id="ch6">
+  <div class="ch-num">第 6 节</div>
+  <h2>参考资料</h2>
+  <div class="card refs">
+    <ul>
+      <li><a href="https://github.com/chillzhuang/SpringBlade/blob/v3.7.1/blade-ops/blade-seata-order/src/main/java/org/springblade/seata/order/entity/Order.java" target="_blank" rel="noopener">SpringBlade v3.7.1：Order.java（第 29 行）</a><span>支撑：第 3 节订单实体使用 <code>BigDecimal</code> 定义金额字段</span></li>
+      <li><a href="https://docs.oracle.com/javase/specs/jls/se8/html/jls-4.html#jls-4.2" target="_blank" rel="noopener">Java SE 8 语言规范（JLS）§4.2 与 §5.6.2</a><span>支撑：第 1、2 节 <code>int</code>/<code>long</code> 范围、IEEE 754 浮点数与二元数值提升规则</span></li>
+      <li><a href="https://docs.oracle.com/javase/specs/jls/se8/html/jls-15.html#jls-15.17" target="_blank" rel="noopener">JLS §15.17：乘法与除法运算符</a><span>支撑：第 1 节整数乘法溢出截断与整数除法向零取整</span></li>
+      <li><a href="https://docs.oracle.com/javase/8/docs/api/java/math/BigDecimal.html" target="_blank" rel="noopener">JDK 8 API：java.math.BigDecimal</a> · <a href="https://docs.oracle.com/javase/8/docs/api/java/math/RoundingMode.html" target="_blank" rel="noopener">RoundingMode</a><span>支撑：第 3、4 节构造方式差异、<code>equals</code> 与 <code>compareTo</code> 区别、不可变性及 <code>HALF_UP</code> 舍入</span></li>
+    </ul>
+  </div>
+  <p class="note">页内代码与异常信息均在本机 Amazon Corretto JDK 8（1.8.0_512）实测核对；点击“运行”展示实测记录输出。</p>
+
+  <button class="btn" id="mark-read"></button>
+
+  <div class="pager">
+    <a href="0-3.html"><small>上一篇</small>0.3 语法速览：你已经会的那部分，在 Java 里怎么写</a>
+    <a class="next" href="1-2.html"><small>下一篇</small>1.2 引用和内存：栈、堆、参数到底传了什么</a>
+  </div>
+
+  <div class="credit">
+    本篇是原创内容，由 Gemini 写作并制作图解与交互示例，非任何官方教材。<br>
+    文中引用的订单实体字段来自开源项目 <a href="https://github.com/chillzhuang/SpringBlade" target="_blank" rel="noopener">SpringBlade</a> v3.7.1（Apache License 2.0）；其余内容随本仓库以 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hans" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a> 发布。
+  </div>
+</section>
+
+</main>
+</div>
+
+<script src="../assets/cc.js"></script>
+<script>
+const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+[['#int-btn', '#int-out'], ['#dbl-btn', '#dbl-out'], ['#bill-btn', '#bill-out']].forEach(([b, o]) => {
+  const btn = $(b), box = $(o);
+  btn.addEventListener('click', () => { box.classList.add('show'); btn.textContent = '已运行'; });
+});
+
+// ---------- 第 3 节：BigDecimal 三处易错点 ----------
+(() => {
+  const TRAPS = [
+    {
+      hint: '对比直接传 double 0.1 与传字符串 "0.1"',
+      err: false, badge: 'JDK 8 · 实测输出',
+      code:
+`import java.math.BigDecimal;
+
+public class BdTrap1 {
+    public static void main(String[] args) {
+        System.out.println("传 double ：" + new BigDecimal(0.1));
+        System.out.println("传 String ：" + new BigDecimal("0.1"));
+        System.out.println("用 valueOf：" + BigDecimal.valueOf(0.1));
+    }
+}`,
+      out: '传 double ：0.1000000000000000055511151231257827021181583404541015625\n传 String ：0.1\n用 valueOf：0.1',
+      tip: '<code>new BigDecimal(0.1)</code> 会把 <code>double</code> 近似值完整展开成 55 位小数。初始化时应使用字符串构造器或 <code>BigDecimal.valueOf</code>。',
+    },
+    {
+      hint: '比较代码里的 "1.0" 与数据库 DECIMAL(10,2) 查出的 "1.00"',
+      err: false, badge: 'JDK 8 · 实测输出',
+      code:
+`import java.math.BigDecimal;
+
+public class BdTrap2 {
+    public static void main(String[] args) {
+        BigDecimal fromCode = new BigDecimal("1.0");
+        BigDecimal fromDb = new BigDecimal("1.00");
+        System.out.println("equals    -> " + fromCode.equals(fromDb));
+        System.out.println("compareTo -> " + (fromCode.compareTo(fromDb) == 0));
+    }
+}`,
+      out: 'equals    -> false\ncompareTo -> true',
+      tip: '<code>equals</code> 同时比较数值和小数位数（scale 1 与 scale 2 不同），<code>compareTo</code> 只比较数值大小。判断金额相等应写 <code>a.compareTo(b) == 0</code>。',
+    },
+    {
+      hint: '100 除以 3 除不尽时，传与不传舍入模式的区别',
+      err: true, badge: 'JDK 8 · 运行输出（含异常）',
+      code:
+`import java.math.BigDecimal;
+import java.math.RoundingMode;
+
+public class BdTrap3 {
+    public static void main(String[] args) {
+        BigDecimal total = new BigDecimal("100");
+        BigDecimal count = new BigDecimal("3");
+        System.out.println("保留两位四舍五入：" + total.divide(count, 2, RoundingMode.HALF_UP));
+        System.out.println("不写舍入：" + total.divide(count));
+    }
+}`,
+      out: '保留两位四舍五入：33.33\nException in thread "main" java.lang.ArithmeticException: Non-terminating decimal expansion; no exact representable decimal result.\n\tat java.math.BigDecimal.divide(BigDecimal.java:1707)\n\tat BdTrap3.main(BdTrap3.java:9)',
+      tip: '商为无限循环小数时，单参数 <code>divide(b)</code> 无法精确表示结果，会抛出 <code>ArithmeticException</code>。做除法时应显式传入保留位数和 <code>RoundingMode</code>。',
+    },
+  ];
+
+  const tabs = $$('#bd-bench .trap-tabs .btn');
+  const code = $('#bd-code'), hint = $('#bd-hint'), out = $('#bd-out'), tip = $('#bd-tip'), run = $('#bd-run');
+  let cur = 0;
+
+  function select(i) {
+    cur = i;
+    tabs.forEach((b, k) => b.classList.toggle('on', k === i));
+    code.textContent = TRAPS[i].code;
+    hint.textContent = TRAPS[i].hint;
+    tip.innerHTML = TRAPS[i].tip;
+    out.classList.remove('show');
+    run.textContent = '运行';
+  }
+
+  run.addEventListener('click', () => {
+    const t = TRAPS[cur];
+    const body = t.out.split('\n').map(l => /Exception|\tat /.test(l) ? `<span class="err">${esc(l)}</span>` : esc(l)).join('\n');
+    out.innerHTML = `<span class="badge ${t.err ? 'err' : 'ok'}">${t.badge}</span>\n${body}`;
+    out.classList.add('show');
+    run.textContent = '已运行';
+  });
+
+  tabs.forEach((b, i) => b.addEventListener('click', () => select(i)));
+  select(0);
+})();
+</script>
+</body>
+</html>

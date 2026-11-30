@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>1.6 继承和多态：运行时到底调用了谁 · Java 后端</title>
+<link rel="stylesheet" href="../assets/cc.css">
+<style>
+pre.code{font-family:var(--mono);font-size:13.5px;line-height:1.68;background:var(--code);border-radius:10px;padding:12px 15px;margin:10px 0;overflow-x:auto;white-space:pre;tab-size:4}
+.src{font-size:12.5px;color:var(--muted);margin:6px 0 0}
+.src code{font-size:12px}
+.note{font-size:13px;color:var(--muted)}
+
+/* 双阶段调用对照 */
+.disp-exprs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.disp-exprs .btn{font-family:var(--mono);font-size:13px}
+.disp-exprs .btn.on{border-color:var(--on);background:var(--on-soft);color:var(--ink)}
+.disp-stages{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media (max-width:680px){.disp-stages{grid-template-columns:1fr}}
+.stage-box{padding:13px 15px;border-radius:10px;border:1.5px solid var(--line);background:var(--panel)}
+.stage-box.ok{border-color:var(--ok);background:var(--ok-soft)}
+.stage-box.bad{border-color:var(--bad);background:var(--bad-soft)}
+.stage-box.muted{opacity:.45}
+.stage-box .st-title{font-size:12.5px;font-weight:700;letter-spacing:.03em;margin-bottom:6px;color:var(--muted)}
+.stage-box.ok .st-title{color:var(--ok)}
+.stage-box.bad .st-title{color:var(--bad)}
+.stage-box .st-body{font-size:14.4px;line-height:1.6}
+
+/* 继承链条 */
+.chain{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:14px 0}
+.chain .node{padding:10px 14px;border-radius:10px;border:1px solid var(--line);background:var(--panel);font-size:13.8px}
+.chain .node b{display:block;font-family:var(--mono);color:var(--on);margin-bottom:2px}
+.chain i{font-style:normal;color:var(--muted);font-weight:700}
+
+/* 运行与输出 */
+.run-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-top:10px}
+.run-hint{font-size:13.5px;color:var(--muted)}
+.console{display:none;margin-top:10px;padding:12px 15px;border-radius:10px;background:#1d2127;color:#e3e1dc;font-family:var(--mono);font-size:13px;line-height:1.65;overflow-x:auto;white-space:pre}
+.console.show{display:block}
+.console .badge{display:inline-block;font-size:11px;line-height:1.4;padding:1px 7px;margin-bottom:6px;border-radius:4px;background:#2e8b57;color:#fff}
+
+/* 参考资料 */
+.refs ul{list-style:none;margin:0;padding:0}
+.refs li{padding:8px 0;border-bottom:1px solid var(--line);font-size:14.5px;overflow-wrap:anywhere}
+.refs li:last-child{border-bottom:none}
+.refs li span{display:block;font-size:13px;color:var(--muted);margin-top:2px}
+</style>
+</head>
+<body data-ep="106" data-store="java-be-read" data-unit="篇">
+<div class="topbar">
+  <a href="index.html">← Java 后端 · 目录</a>
+  <span class="muted">第 1 部分 · 对象与类型</span>
+</div>
+
+<header class="hero">
+  <div class="eyebrow">第 1 部分 · 对象与类型 · 1.6</div>
+  <h1>继承和多态：运行时到底调用了谁</h1>
+  <p class="en">Inheritance, method overriding, and dynamic dispatch</p>
+  <p class="lead">在 SpringBlade 的两百多个业务文件里，一半以上的类声明里带有 <code>extends</code>。继承一方面让子类直接获得父类的非私有字段与方法，另一方面允许用父类类型的变量指向不同的子类对象。搞清楚编译期检查什么、运行期按什么规则找方法，就能读懂业务代码里的基类复用。</p>
+  <div class="road"><span>extends 与重写</span><i>→</i><span>编译期与运行期规则</span><i>→</i><span>向下转型与项目继承链</span></div>
+</header>
+
+<div class="layout">
+<nav class="toc"><ol>
+  <li><a href="#ch1">继承与方法重写（<code>@Override</code>）</a></li>
+  <li><a href="#ch2">父类引用调用成员时发生了什么</a></li>
+  <li><a href="#ch3">向下转型与项目里的继承链</a></li>
+  <li><a href="#ch4">小结和自测</a></li>
+  <li><a href="#ch5">参考资料</a></li>
+</ol></nav>
+
+<main>
+<noscript><p class="note">本页的分派规则切换与运行按钮需要 JavaScript；禁用时正文与代码仍可正常阅读。</p></noscript>
+
+<section class="ch" id="ch1">
+  <div class="ch-num">第 1 节</div>
+  <h2>继承与方法重写（<code>@Override</code>）</h2>
+  <p>设想物业系统发送一条“水箱清洗停水通知”，需要同时支持短信渠道和微信公众号模板渠道。如果把发送逻辑全写在一串 <code>if-else</code> 里，以后每增加一种推送渠道，所有发通知的代码都要跟着修改。</p>
+  <p>用继承改写时，先定义一个父类 <code>Channel</code>，再让 <code>SmsChannel</code> 和 <code>WechatChannel</code> 各自 <code>extends Channel</code>。子类会自动继承父类的非私有成员，同时有两条基本规则：</p>
+  <ul>
+    <li><b>子类构造器会先调用父类构造器（<code>super</code>）：</b>每次执行 <code>new SmsChannel()</code>，子类构造器第一行默认会先执行父类的无参构造器 <code>super();</code>，先把父类的字段初始化好。如果在子类方法里想调用被覆盖掉的父类原方法，也可以写 <code>super.send(msg)</code>。</li>
+    <li><b>方法重写（Override）建议加上 <code>@Override</code>：</b>子类定义一个与父类方法名、参数列表完全相同的方法来替换旧逻辑，称为<b>重写</b>（注意与同一个类中参数不同的<b>重载 Overload</b> 区分）。在方法头加上 <code>@Override</code> 注解后，编译器会帮你核对父类里是否真的有这个方法，防止手误拼错方法名。</li>
+  </ul>
+</section>
+
+<section class="ch" id="ch2">
+  <div class="ch-num">第 2 节</div>
+  <h2>父类引用调用成员时发生了什么</h2>
+  <p>有了继承关系后，可以用父类类型的变量去指向子类创建的对象：</p>
+<pre class="code">Channel ref = new SmsChannel();</pre>
+  <p>这行代码里，变量的声明类型是 <code>Channel</code>（等号左边），堆里实际躺着的对象是 <code>SmsChannel</code>（等号右边）。通过 <code>ref</code> 访问方法或字段时，到底执行哪一版？点击下面四个表达式，对照编译期和运行期的处理步骤：</p>
+
+  <div class="card" id="disp">
+    <p class="note" style="margin:0 0 8px">前提：<code>Channel ref = new SmsChannel();</code></p>
+    <div class="disp-exprs">
+      <button class="btn on" data-i="0">1. ref.send("停水")</button>
+      <button class="btn" data-i="1">2. ref.templateId()</button>
+      <button class="btn" data-i="2">3. ref.tag（同名字段）</button>
+      <button class="btn" data-i="3">4. ref.mode()（静态方法）</button>
+    </div>
+    <div class="disp-stages">
+      <div class="stage-box" id="st-javac">
+        <div class="st-title">第 1 步 · 编译期 javac（检查左边 Channel）</div>
+        <div class="st-body" id="st-jc-txt"></div>
+      </div>
+      <div class="stage-box" id="st-jvm">
+        <div class="st-title">第 2 步 · 运行期 JVM（查看右边实际对象 SmsChannel）</div>
+        <div class="st-body" id="st-jv-txt"></div>
+      </div>
+    </div>
+  </div>
+
+  <p>四条对照下来，规则可以归结为一句话：<b>编译期一律按等号左边的声明类型检查成员是否存在；到了运行期，只有非私有的普通实例方法会根据堆里对象的实际类型去调用子类重写版（即多态）。</b>同名字段和 <code>static</code> 方法不参与多态，在编译期就已经固定绑定到左边的类型上了，因此平时写代码不要在子类里定义与父类同名的字段。</p>
+</section>
+
+<section class="ch" id="ch3">
+  <div class="ch-num">第 3 节</div>
+  <h2>向下转型与项目里的继承链</h2>
+  <p>当变量声明为父类 <code>Channel</code> 时，不能直接调用微信子类独有的 <code>templateId()</code> 方法。如果确实需要调用，可以先用 <code>instanceof</code> 判断堆里对象的实际类型，确认无误后再用括号强制转换回子类类型（如果未判断就把短信对象强转成微信类型，运行期会抛出 <code>ClassCastException</code>）。</p>
+  <p>把多渠道循环发送、<code>instanceof</code> 转型和字段访问放在一段完整程序里运行：</p>
+
+  <div class="card">
+<pre class="code">public class PolyNotify {
+    static class Channel {
+        String tag = "通用渠道";
+        static String mode() { return "同步基础"; }
+        String send(String msg) { return "[基础] " + msg; }
+    }
+
+    static class SmsChannel extends Channel {
+        String tag = "短信网关";
+        static String mode() { return "运营商批量"; }
+        @Override
+        String send(String msg) { return "[短信] " + msg; }
+    }
+
+    static class WechatChannel extends Channel {
+        @Override
+        String send(String msg) { return "[微信模板] " + msg; }
+        String templateId() { return "TPL_902"; }
+    }
+
+    public static void main(String[] args) {
+        Channel[] channels = { new SmsChannel(), new WechatChannel() };
+        for (Channel ch : channels) {
+            System.out.println(ch.send("明早 9 点清洗水箱"));
+            if (ch instanceof WechatChannel) {
+                WechatChannel wx = (WechatChannel) ch;
+                System.out.println("  模板号：" + wx.templateId());
+            }
+        }
+
+        Channel ref = new SmsChannel();
+        System.out.println("字段看左边：" + ref.tag + "，静态方法看左边：" + ref.mode());
+    }
+}</pre>
+    <div class="run-bar">
+      <button class="btn primary" id="poly-btn">运行</button>
+      <span class="run-hint">循环中同一个 <code>ch.send(...)</code> 会按各自的实际对象执行对应子类的方法</span>
+    </div>
+    <div class="console" id="poly-out"><span class="badge">JDK 8 · 实测输出</span>
+[短信] 明早 9 点清洗水箱
+[微信模板] 明早 9 点清洗水箱
+  模板号：TPL_902
+字段看左边：通用渠道，静态方法看左边：同步基础</div>
+  </div>
+
+  <p>回到真实项目里看一眼继承的用途。在 0.1 篇里提到过，SpringBlade 的 <code>NoticeServiceImpl.java</code> 只有寥寥几行代码，却能直接被调用 <code>page</code>、<code>save</code>、<code>deleteLogic</code> 等方法，靠的就是类声明上的三级继承链：</p>
+
+  <div class="chain" aria-label="NoticeServiceImpl 继承链">
+    <div class="node"><b>NoticeServiceImpl</b>编写公告业务自身的自定义查询</div>
+    <i>extends →</i>
+    <div class="node"><b>BaseServiceImpl（BladeTool）</b>提供逻辑删除与状态变更方法</div>
+    <i>extends →</i>
+    <div class="node"><b>ServiceImpl（MyBatis-Plus）</b>提供 page / save / remove 通用单表实现</div>
+  </div>
+  <p class="src">出处：SpringBlade v3.7.1 <code>blade-service/blade-desk/…/service/impl/NoticeServiceImpl.java</code> 第 32 行。</p>
+
+  <p>最后注意一点：Java 的类是单继承，一个类最多只能 <code>extends</code> 一个父类。只有当子类在概念上确实属于父类的一种时才使用继承；如果只是想借用另一个工具类的方法，把那个类作为字段引用进来调用更清晰。当单继承不够用、需要跨类别约定方法时，就用到下一篇 1.7 的接口（<code>interface</code>）。</p>
+</section>
+
+<section class="ch" id="ch4">
+  <div class="ch-num">第 4 节</div>
+  <h2>小结和自测</h2>
+  <div class="callout key">
+    <span class="t">带走一句话</span>
+    <code>extends</code> 让子类复用父类的非私有成员；通过父类引用访问成员时，编译期先检查父类是否声明了该成员，运行期只有非私有的普通实例方法会根据实际对象类型动态调用子类重写版（<code>@Override</code>），字段与 <code>static</code> 方法均按编译期左侧类型决定。
+  </div>
+
+  <div class="card">
+    <h3>三个问题</h3>
+    <div class="q">
+      <div class="qt">1. 父类 <code>BaseOrder</code> 只写了一个有参构造器 <code>public BaseOrder(String orderNo)</code>，没有无参构造器。此时写 <code>class VipOrder extends BaseOrder {}</code> 能通过编译吗？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans">不能。子类默认构造器第一行会自动插入无参调用 <code>super();</code>，而父类定义有参构造器后不再提供默认无参构造器，导致编译报错。需要在 <code>VipOrder</code> 构造器第一行显式调用 <code>super(orderNo);</code>。</div>
+    </div>
+    <div class="q">
+      <div class="qt">2. 父类有普通方法 <code>public void audit() { checkRule(); }</code>，子类重写了 <code>@Override public void checkRule()</code> 但没有重写 <code>audit()</code>。执行 <code>Parent p = new Child(); p.audit();</code> 时，里面的 <code>checkRule()</code> 调用的是父类的还是子类的？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans">调用的是子类的 <code>checkRule()</code>。<code>audit()</code> 内部等价于 <code>this.checkRule()</code>，运行期当前对象 <code>this</code> 的实际类型是 <code>Child</code>，因此会动态分派到子类的实现。</div>
+    </div>
+    <div class="q">
+      <div class="qt">3. 当变量 <code>Channel c = null;</code> 时，执行 <code>c instanceof WechatChannel</code> 会抛 <code>NullPointerException</code> 还是返回 <code>false</code>？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans">返回 <code>false</code>，不会抛异常。语言规范规定 <code>null instanceof 任何类型</code> 结果恒为 <code>false</code>，因此写 <code>if (c instanceof WechatChannel)</code> 时已经同时排除了 <code>null</code>。</div>
+    </div>
+  </div>
+</section>
+
+<section class="ch" id="ch5">
+  <div class="ch-num">第 5 节</div>
+  <h2>参考资料</h2>
+  <div class="card refs">
+    <ul>
+      <li><a href="https://docs.oracle.com/javase/specs/jls/se8/html/jls-8.html#jls-8.4.8" target="_blank" rel="noopener">Java SE 8 语言规范（JLS）§8.4.8 与 §8.3</a><span>支撑：第 1、2 节实例方法重写（Override）与静态方法、字段隐藏（Hiding）的区别</span></li>
+      <li><a href="https://docs.oracle.com/javase/specs/jls/se8/html/jls-15.html#jls-15.12.4" target="_blank" rel="noopener">JLS §15.12.4.4：运行期方法查找</a><span>支撑：第 2 节与自测第 2 题：按目标对象运行期实际类型定位重写方法</span></li>
+      <li><a href="https://docs.oracle.com/javase/specs/jls/se8/html/jls-15.html#jls-15.20.2" target="_blank" rel="noopener">JLS §15.20.2 与 §15.16：instanceof 与类型转换</a><span>支撑：第 3 节与自测第 3 题：<code>null instanceof T</code> 为 <code>false</code>，类型不匹配强转抛出 <code>ClassCastException</code></span></li>
+      <li><a href="https://github.com/chillzhuang/SpringBlade/blob/v3.7.1/blade-service/blade-desk/src/main/java/org/springblade/desk/service/impl/NoticeServiceImpl.java" target="_blank" rel="noopener">SpringBlade v3.7.1：NoticeServiceImpl.java（第 32 行）</a><span>支撑：第 3 节服务实现类的继承结构</span></li>
+    </ul>
+  </div>
+  <p class="note">页内代码均经本机 Amazon Corretto JDK 8（1.8.0_512）实测核对。</p>
+
+  <button class="btn" id="mark-read"></button>
+
+  <div class="pager">
+    <a href="1-5.html"><small>上一篇</small>1.5 static 和 final</a>
+    <a class="next" href="1-7.html"><small>下一篇</small>1.7 接口和抽象类：面向接口编程</a>
+  </div>
+
+  <div class="credit">
+    本篇是原创内容，由 Gemini 写作并制作交互示例，非任何官方教材。<br>
+    文中引用的服务实现类结构来自开源项目 <a href="https://github.com/chillzhuang/SpringBlade" target="_blank" rel="noopener">SpringBlade</a> v3.7.1（Apache License 2.0）；其余内容随本仓库以 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hans" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a> 发布。
+  </div>
+</section>
+
+</main>
+</div>
+
+<script src="../assets/cc.js"></script>
+<script>
+$('#poly-btn').addEventListener('click', function () {
+  $('#poly-out').classList.add('show');
+  this.textContent = '已运行';
+});
+
+// ---------- 第 2 节：编译期与运行期分派对照 ----------
+(() => {
+  const ITEMS = [
+    {
+      jcCls: 'ok',
+      jc: '<b>通过。</b>父类 <code>Channel</code> 里声明了 <code>send(String)</code> 方法，允许调用。',
+      jvCls: 'ok',
+      jv: '<b>按实际对象分派。</b>普通实例方法查找堆里的实际对象 <code>SmsChannel</code>，执行重写后的方法，输出 <code>[短信] 停水</code>。',
+    },
+    {
+      jcCls: 'bad',
+      jc: '<b>编译报错。</b>父类 <code>Channel</code> 里没有声明 <code>templateId()</code> 方法（需先通过 <code>instanceof</code> 判断并强转为子类）。',
+      jvCls: 'muted',
+      jv: '编译未通过，未进入运行期。',
+    },
+    {
+      jcCls: 'ok',
+      jc: '<b>通过，且在编译期确定。</b>字段没有重写机制，按左边声明类型绑定为 <code>Channel.tag</code>。',
+      jvCls: 'ok',
+      jv: '读取 <code>Channel</code> 中定义的字段，输出 <code>通用渠道</code>。',
+    },
+    {
+      jcCls: 'ok',
+      jc: '<b>通过，且在编译期确定。</b><code>static</code> 方法属于类本身，编译时直接对应到 <code>Channel.mode()</code>。',
+      jvCls: 'ok',
+      jv: '调用父类的静态方法，输出 <code>同步基础</code>。',
+    },
+  ];
+  const btns = $$('#disp .disp-exprs .btn');
+  const bJc = $('#st-javac'), bJv = $('#st-jvm'), tJc = $('#st-jc-txt'), tJv = $('#st-jv-txt');
+
+  function show(i) {
+    btns.forEach((b, k) => b.classList.toggle('on', k === i));
+    const it = ITEMS[i];
+    bJc.className = 'stage-box ' + it.jcCls;
+    bJv.className = 'stage-box ' + it.jvCls;
+    tJc.innerHTML = it.jc;
+    tJv.innerHTML = it.jv;
+  }
+  btns.forEach((b, i) => b.addEventListener('click', () => show(i)));
+  show(0);
+})();
+</script>
+</body>
+</html>

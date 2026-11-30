@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>1.3 String：不可变、常量池、== 和 equals · Java 后端</title>
+<link rel="stylesheet" href="../assets/cc.css">
+<style>
+pre.code{font-family:var(--mono);font-size:13.5px;line-height:1.68;background:var(--code);border-radius:10px;padding:12px 15px;margin:10px 0;overflow-x:auto;white-space:pre;tab-size:4}
+.src{font-size:12.5px;color:var(--muted);margin:6px 0 0}
+.src code{font-size:12px}
+.note{font-size:13px;color:var(--muted)}
+
+/* 常量池连线图 */
+.pool-stage{display:grid;grid-template-columns:minmax(230px,295px) minmax(0,1fr);gap:14px;align-items:center}
+@media (max-width:780px){.pool-stage{grid-template-columns:1fr}}
+.pool-btns{display:grid;gap:6px}
+.pool-btns button{text-align:left;font-family:var(--mono);font-size:12.8px;padding:8px 11px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;transition:border-color .18s,background .18s}
+.pool-btns button:hover{background:var(--bg)}
+.pool-btns button.on{border-color:var(--on);background:var(--on-soft);font-weight:650}
+.pool-explain{margin-top:10px;padding:11px 14px;border-radius:10px;background:var(--bg);font-size:14.6px;line-height:1.65}
+.dim-wire{opacity:.18;transition:opacity .22s}
+.hi-wire{opacity:1;transition:opacity .22s}
+
+/* 运行与输出 */
+.run-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-top:10px}
+.run-hint{font-size:13.5px;color:var(--muted)}
+.console{display:none;margin-top:10px;padding:12px 15px;border-radius:10px;background:#1d2127;color:#e3e1dc;font-family:var(--mono);font-size:13px;line-height:1.65;overflow-x:auto;white-space:pre}
+.console.show{display:block}
+.console .badge{display:inline-block;font-size:11px;line-height:1.4;padding:1px 7px;margin-bottom:6px;border-radius:4px;background:#2e8b57;color:#fff}
+
+/* 判等写法对照 */
+.cmp-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
+@media (max-width:640px){.cmp-cards{grid-template-columns:1fr}}
+.cmp-card{padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:var(--panel)}
+.cmp-card.bad{border-color:var(--bad)}
+.cmp-card.good{border-color:var(--ok)}
+.cmp-card b{display:block;margin-bottom:4px;font-size:14px}
+
+/* 参考资料 */
+.refs ul{list-style:none;margin:0;padding:0}
+.refs li{padding:8px 0;border-bottom:1px solid var(--line);font-size:14.5px;overflow-wrap:anywhere}
+.refs li:last-child{border-bottom:none}
+.refs li span{display:block;font-size:13px;color:var(--muted);margin-top:2px}
+</style>
+</head>
+<body data-ep="103" data-store="java-be-read" data-unit="篇">
+<div class="topbar">
+  <a href="index.html">← Java 后端 · 目录</a>
+  <span class="muted">第 1 部分 · 对象与类型</span>
+</div>
+
+<header class="hero">
+  <div class="eyebrow">第 1 部分 · 对象与类型 · 1.3</div>
+  <h1>String：不可变、常量池、== 和 equals</h1>
+  <p class="en">Immutability, the string pool, and equality</p>
+  <p class="lead">在 Java 里用 <code>==</code> 比较两个内容相同的字符串，有时得到 <code>true</code>，有时得到 <code>false</code>。本地写死字面量测试时往往能过，换成从 HTTP 请求或数据库读出来的字符串就会失效。这一篇看清字符串对象在堆和常量池里的存放方式，以及为什么 <code>String</code> 被设计成不可变。</p>
+  <div class="road"><span>常量池与 ==</span><i>→</i><span>String 的不可变</span><i>→</i><span>循环拼接与防空判等</span></div>
+</header>
+
+<div class="layout">
+<nav class="toc"><ol>
+  <li><a href="#ch1">为什么 <code>==</code> 有时相等、有时不等</a></li>
+  <li><a href="#ch2"><code>String</code> 的不可变</a></li>
+  <li><a href="#ch3">循环拼接与防空判等写法</a></li>
+  <li><a href="#ch4">小结和自测</a></li>
+  <li><a href="#ch5">参考资料</a></li>
+</ol></nav>
+
+<main>
+<noscript><p class="note">本页的常量池演示与运行按钮需要 JavaScript；禁用时正文与代码仍可正常阅读。</p></noscript>
+
+<section class="ch" id="ch1">
+  <div class="ch-num">第 1 节</div>
+  <h2>为什么 <code>==</code> 有时相等、有时不等</h2>
+  <p>在 SpringBlade 的 <code>UserController.java</code> 第 107 行，判断当前登录用户是否属于管理租户（编号 <code>"000000"</code>），代码写的是：</p>
+<pre class="code">!bladeUser.getTenantId().equals(BladeConstant.ADMIN_TENANT_ID)</pre>
+  <p class="src">出处：SpringBlade v3.7.1 <code>blade-service/blade-user/…/controller/UserController.java</code> 第 107 行。</p>
+
+  <p><code>String</code> 是引用类型。上一篇讲过，<code>==</code> 用于引用类型时，比较的是两个变量是否指向堆里的同一个对象，不比较里面的字符。之所以两个 <code>"000000"</code> 字面量用 <code>==</code> 比较会得到 <code>true</code>，是因为 JVM 在堆里维护了一块<b>字符串常量池（String Pool）</b>，相同的双引号字面量只在池里保存一份。</p>
+  <p>点击下面左侧五行代码，对照右侧看哪些写法复用了常量池里的对象，哪些在池外新建了对象：</p>
+
+  <div class="card">
+    <div class="pool-stage">
+      <div class="pool-btns" id="pool-btns">
+        <button class="on" data-k="a">1. String a = "000000";</button>
+        <button data-k="b">2. String b = "000000";</button>
+        <button data-k="d">3. String d = "000" + "000";</button>
+        <button data-k="c">4. String c = new String("000000");</button>
+        <button data-k="e">5. String e = prefix + "000";</button>
+      </div>
+
+      <div class="scroll-x">
+        <svg class="diagram" viewBox="0 0 450 242" role="img" aria-label="栈引用指向字符串常量池与普通堆对象的连线图">
+          <defs>
+            <marker id="pa-ok" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M0,1 L9,5 L0,9 z" fill="var(--ok)"/>
+            </marker>
+            <marker id="pa-bad" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M0,1 L9,5 L0,9 z" fill="var(--bad)"/>
+            </marker>
+          </defs>
+
+          <rect class="s-soft" x="128" y="10" width="312" height="222" rx="12"/>
+          <text class="t-sub" x="142" y="30">堆 Heap</text>
+
+          <rect x="144" y="42" width="280" height="72" rx="10" fill="var(--ok-soft)" stroke="var(--ok)" stroke-width="1.6" stroke-dasharray="5 3"/>
+          <text class="t-sub" x="156" y="61" fill="var(--ok)">字符串常量池（相同字面量共享）</text>
+          <rect class="s-panel" x="236" y="70" width="168" height="34" rx="6"/>
+          <text class="t-main mid" x="320" y="92">"000000"（池内实例）</text>
+
+          <text class="t-sub" x="156" y="140">池外普通堆区（各自独立新建）</text>
+          <rect class="s-panel" x="236" y="150" width="168" height="32" rx="6"/>
+          <text class="t-main mid" x="320" y="171">"000000"（new 创建）</text>
+          <rect class="s-panel" x="236" y="190" width="168" height="32" rx="6"/>
+          <text class="t-main mid" x="320" y="211">"000000"（运行期拼接）</text>
+
+          <text class="t-mono" x="24" y="54">a</text>
+          <text class="t-mono" x="24" y="88">b</text>
+          <text class="t-mono" x="24" y="122">d</text>
+          <text class="t-mono" x="24" y="168">c</text>
+          <text class="t-mono" x="24" y="208">e</text>
+
+          <path class="pwire hi-wire" data-w="a" d="M44,49 C120,49 160,82 232,84" fill="none" stroke="var(--ok)" stroke-width="2.3" marker-end="url(#pa-ok)"/>
+          <path class="pwire dim-wire" data-w="b" d="M44,84 C120,84 160,87 232,87" fill="none" stroke="var(--ok)" stroke-width="2.3" marker-end="url(#pa-ok)"/>
+          <path class="pwire dim-wire" data-w="d" d="M44,118 C125,118 165,92 232,91" fill="none" stroke="var(--ok)" stroke-width="2.3" marker-end="url(#pa-ok)"/>
+          <path class="pwire dim-wire" data-w="c" d="M44,164 H232" fill="none" stroke="var(--bad)" stroke-width="2.3" marker-end="url(#pa-bad)"/>
+          <path class="pwire dim-wire" data-w="e" d="M44,204 H232" fill="none" stroke="var(--bad)" stroke-width="2.3" marker-end="url(#pa-bad)"/>
+        </svg>
+      </div>
+    </div>
+    <div class="pool-explain" id="pool-exp" aria-live="polite"></div>
+  </div>
+
+  <p>运行下面这段程序，核对五次比较的输出：</p>
+
+  <div class="card">
+<pre class="code">public class PoolDemo {
+    public static void main(String[] args) {
+        String a = "000000";
+        String b = "000000";
+        String c = new String("000000");
+        String d = "000" + "000";
+        String prefix = "000";
+        String e = prefix + "000";
+
+        System.out.println("字面量 a == b   -> " + (a == b));
+        System.out.println("new 出来 a == c -> " + (a == c));
+        System.out.println("常量折合 a == d -> " + (a == d));
+        System.out.println("变量拼接 a == e -> " + (a == e));
+        System.out.println("比内容 equals   -> " + a.equals(e));
+    }
+}</pre>
+    <div class="run-bar">
+      <button class="btn primary" id="pool-btn">运行</button>
+      <span class="run-hint">从 HTTP 请求、JSON 解析或数据库读出的字符串，都像 <code>c</code> 和 <code>e</code> 一样位于池外</span>
+    </div>
+    <div class="console" id="pool-out"><span class="badge">JDK 8 · 实测输出</span>
+字面量 a == b   -> true
+new 出来 a == c -> false
+常量折合 a == d -> true
+变量拼接 a == e -> false
+比内容 equals   -> true</div>
+  </div>
+
+  <p>因此，比较两个字符串的内容是否相同时，一律使用 <code>equals</code>（忽略大小写用 <code>equalsIgnoreCase</code>），不要依赖 <code>==</code>。</p>
+</section>
+
+<section class="ch" id="ch2">
+  <div class="ch-num">第 2 节</div>
+  <h2><code>String</code> 的不可变</h2>
+  <p><code>String</code> 对象一旦创建，内部的字符序列就不能再修改。像 <code>trim()</code>、<code>replace()</code>、<code>substring()</code> 这些方法都不会改动原字符串，而是创建并返回一个新的 <code>String</code> 对象：</p>
+
+  <div class="card">
+<pre class="code">public class ImmutDemo {
+    public static void main(String[] args) {
+        String phone = "  13800138000  ";
+        phone.trim();
+        System.out.println("没接返回值：[" + phone + "]");
+        phone = phone.trim().replace("0013", "****");
+        System.out.println("接住返回值：[" + phone + "]");
+    }
+}</pre>
+    <div class="run-bar">
+      <button class="btn primary" id="im-btn">运行</button>
+      <span class="run-hint">不接收返回值时，原变量指向的字符串保持原样</span>
+    </div>
+    <div class="console" id="im-out"><span class="badge">JDK 8 · 实测输出</span>
+没接返回值：[  13800138000  ]
+接住返回值：[138****8000]</div>
+  </div>
+
+  <p>把 <code>String</code> 设计成不可变有三个直接原因：</p>
+  <ol>
+    <li><b>常量池才得以安全共享。</b>全程序多处代码可能同时指向常量池里的同一个 <code>"000000"</code>。如果允许某处原地修改里面的字符，其他所有引用看到的值都会跟着被改掉。</li>
+    <li><b>适合作为哈希表的键。</b>字符串内容不变，它的哈希值算过一次就可以缓存起来，放进后面的 <code>HashMap</code> 当键时不会发生位置漂移。</li>
+    <li><b>多线程共享安全。</b>多个线程同时读取同一个字符串引用时，不需要额外加锁。</li>
+  </ol>
+</section>
+
+<section class="ch" id="ch3">
+  <div class="ch-num">第 3 节</div>
+  <h2>循环拼接与防空判等写法</h2>
+  <p>正因为 <code>String</code> 不可变，单行里写 <code>"你好，" + name</code> 没问题，但如果在几千次的循环里反复执行 <code>res += item + ",";</code>，每一轮都会在堆里分配一个新的字符数组、把旧内容复制过去再丢弃旧对象。</p>
+  <p>在循环中拼接字符串时，改用可变的字符缓冲区 <code>StringBuilder</code>，全程在同一个内部数组上追加，最后转成一次 <code>String</code>：</p>
+<pre class="code">StringBuilder sb = new StringBuilder();
+for (String id : idArray) {
+    sb.append(id).append(",");
+}
+String result = sb.toString();</pre>
+
+  <p>另外，业务代码里外部传入的字符串参数经常可能为 <code>null</code>。调用 <code>equals</code> 时注意把顺序倒过来写：</p>
+
+  <div class="cmp-cards">
+    <div class="cmp-card bad">
+      <b style="color:var(--bad)">不稳妥：param.equals("GOLD")</b>
+      当 <code>param</code> 为 <code>null</code> 时，调用它的方法会抛出 <code>NullPointerException</code>。
+    </div>
+    <div class="cmp-card good">
+      <b style="color:var(--ok)">推荐："GOLD".equals(param)</b>
+      字面量一定非空，<code>param</code> 为 <code>null</code> 时安全返回 <code>false</code>；两边都是变量时用 <code>java.util.Objects.equals(a, b)</code>。
+    </div>
+  </div>
+</section>
+
+<section class="ch" id="ch4">
+  <div class="ch-num">第 4 节</div>
+  <h2>小结和自测</h2>
+  <div class="callout key">
+    <span class="t">带走一句话</span>
+    字符串字面量在常量池中共享，而运行期拼接或 <code>new</code> 出的字符串位于池外，比较内容一律用 <code>"常量".equals(变量)</code> 或 <code>Objects.equals</code>；<code>String</code> 不可变，转换操作要接收返回值，循环拼接改用 <code>StringBuilder</code>。
+  </div>
+
+  <div class="card">
+    <h3>三个问题</h3>
+    <div class="q">
+      <div class="qt">1. <code>final String p = "000"; String x = p + "000";</code>，此时 <code>x == "000000"</code> 是 <code>true</code> 还是 <code>false</code>？去掉 <code>final</code> 呢？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans">加 <code>final</code> 时为 <code>true</code>，去掉 <code>final</code> 时为 <code>false</code>。用字面量初始化的 <code>final String</code> 是编译期常量，<code>javac</code> 在编译阶段直接将 <code>p + "000"</code> 合并为 <code>"000000"</code> 指向常量池；去掉 <code>final</code> 后只能在运行期于池外新建对象。</div>
+    </div>
+    <div class="q">
+      <div class="qt">2. 代码写了 <code>path.replace("/", "_"); return path;</code>，为什么调用方拿到的还是带斜杠的原字符串？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans"><code>String</code> 不可变，<code>replace</code> 不会改动原字符串，而是返回替换后的新字符串。应写成 <code>return path.replace("/", "_");</code>。</div>
+    </div>
+    <div class="q">
+      <div class="qt">3. 两个字符串变量 <code>a</code> 和 <code>b</code> 都来自前端传参（都可能为 <code>null</code>），怎么判断它们相等最省事且不抛空指针？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans">使用标准库方法 <code>Objects.equals(a, b)</code>。当两者都为 <code>null</code> 时返回 <code>true</code>，只有一个为 <code>null</code> 时返回 <code>false</code>，都不为空时调用 <code>a.equals(b)</code>。</div>
+    </div>
+  </div>
+</section>
+
+<section class="ch" id="ch5">
+  <div class="ch-num">第 5 节</div>
+  <h2>参考资料</h2>
+  <div class="card refs">
+    <ul>
+      <li><a href="https://docs.oracle.com/javase/specs/jls/se8/html/jls-3.html#jls-3.10.5" target="_blank" rel="noopener">Java SE 8 语言规范（JLS）§3.10.5 与 §15.28</a><span>支撑：第 1 节与自测第 1 题：字符串字面量驻留常量池及编译期常量折叠规则</span></li>
+      <li><a href="https://docs.oracle.com/javase/8/docs/api/java/lang/String.html" target="_blank" rel="noopener">JDK 8 API：java.lang.String</a> · <a href="https://docs.oracle.com/javase/8/docs/api/java/lang/StringBuilder.html" target="_blank" rel="noopener">StringBuilder</a><span>支撑：第 2、3 节字符串不可变性、<code>equals</code> 比较与循环拼接</span></li>
+      <li><a href="https://docs.oracle.com/javase/8/docs/api/java/util/Objects.html#equals-java.lang.Object-java.lang.Object-" target="_blank" rel="noopener">JDK 8 API：Objects.equals</a> · <a href="https://github.com/chillzhuang/SpringBlade/blob/v3.7.1/blade-service/blade-user/src/main/java/org/springblade/system/user/controller/UserController.java" target="_blank" rel="noopener">SpringBlade：UserController.java（第 107 行）</a><span>支撑：第 1、3 节租户编号判等与空安全比较写法</span></li>
+    </ul>
+  </div>
+  <p class="note">页内代码均经本机 Amazon Corretto JDK 8（1.8.0_512）实测核对。</p>
+
+  <button class="btn" id="mark-read"></button>
+
+  <div class="pager">
+    <a href="1-2.html"><small>上一篇</small>1.2 引用和内存：栈、堆、参数到底传了什么</a>
+    <a class="next" href="1-4.html"><small>下一篇</small>1.4 类和对象：字段、方法、构造器、封装</a>
+  </div>
+
+  <div class="credit">
+    本篇是原创内容，由 Gemini 写作并制作常量池演示，非任何官方教材。<br>
+    文中引用的控制器代码来自开源项目 <a href="https://github.com/chillzhuang/SpringBlade" target="_blank" rel="noopener">SpringBlade</a> v3.7.1（Apache License 2.0）；其余内容随本仓库以 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hans" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a> 发布。
+  </div>
+</section>
+
+</main>
+</div>
+
+<script src="../assets/cc.js"></script>
+<script>
+[['#pool-btn', '#pool-out'], ['#im-btn', '#im-out']].forEach(([b, o]) => {
+  const btn = $(b), box = $(o);
+  btn.addEventListener('click', () => { box.classList.add('show'); btn.textContent = '已运行'; });
+});
+
+// ---------- 第 1 节：常量池连线图 ----------
+(() => {
+  const EXP = {
+    a: '<b>1. 字面量首次出现：</b>常量池里还没有 <code>"000000"</code>，在池内放入一份，<code>a</code> 指向它。',
+    b: '<b>2. 相同字面量再次出现：</b>直接复用池内已有的实例，因此 <code>a == b</code> 为 <code>true</code>。',
+    d: '<b>3. 纯字面量相加：</b><code>javac</code> 在编译阶段直接将 <code>"000" + "000"</code> 合并为 <code>"000000"</code>，同样指向池内实例，<code>a == d</code> 为 <code>true</code>。',
+    c: '<b>4. 显式 <code>new String</code>：</b>在池外的普通堆区新建一个独立对象，<code>a == c</code> 为 <code>false</code>。',
+    e: '<b>5. 含普通变量的拼接：</b>运行期通过 <code>StringBuilder</code> 拼接并在池外新建对象，<code>a == e</code> 为 <code>false</code>。',
+  };
+  const btns = $$('#pool-btns button'), wires = $$('.pwire'), exp = $('#pool-exp');
+  function pick(k) {
+    btns.forEach(b => b.classList.toggle('on', b.dataset.k === k));
+    wires.forEach(w => {
+      const hi = w.dataset.w === k || w.dataset.w === 'a';
+      w.classList.toggle('hi-wire', hi);
+      w.classList.toggle('dim-wire', !hi);
+    });
+    exp.innerHTML = EXP[k];
+  }
+  btns.forEach(b => b.addEventListener('click', () => pick(b.dataset.k)));
+  pick('a');
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,427 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>0.3 语法速览：你已经会的那部分，在 Java 里怎么写 · Java 后端</title>
+<link rel="stylesheet" href="../assets/cc.css">
+<style>
+pre.code{font-family:var(--mono);font-size:13.5px;line-height:1.68;background:var(--code);border-radius:10px;padding:12px 15px;margin:10px 0;overflow-x:auto;white-space:pre;tab-size:4}
+.note{font-size:13px;color:var(--muted)}
+
+/* 第 1 节：代码就近批注 */
+.annot-wrap{background:var(--code);border-radius:12px;padding:12px 14px;overflow-x:auto}
+.annot-row{display:grid;grid-template-columns:minmax(340px,max-content) minmax(200px,1fr);gap:14px;align-items:baseline;padding:1px 4px;border-radius:5px}
+.annot-row:hover{background:rgba(127,127,127,.08)}
+.annot-row code{font-family:var(--mono);font-size:13px;line-height:1.68;white-space:pre;background:none;padding:0}
+.annot-row .call{font-size:12.8px;line-height:1.5;color:var(--on);padding-left:6px}
+.annot-row .call::before{content:"← ";font-family:var(--mono);font-weight:700}
+@media (max-width:760px){
+  .annot-row{grid-template-columns:1fr;gap:0}
+  .annot-row .call{padding:0 0 4px 18px;font-size:12.5px}
+  .annot-row .call::before{content:"↳ "}
+}
+
+/* 终端与运行栏 */
+.run-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-top:10px}
+.run-hint{font-size:13.5px;color:var(--muted)}
+.console{display:none;margin-top:10px;padding:12px 15px;border-radius:10px;background:#1d2127;color:#e3e1dc;font-family:var(--mono);font-size:13px;line-height:1.65;overflow-x:auto;white-space:pre}
+.console.show{display:block}
+.console .badge{display:inline-block;font-size:11px;line-height:1.4;padding:1px 7px;margin-bottom:6px;border-radius:4px;background:#2f6fde;color:#fff}
+.console .badge.err{background:#c94a4a}
+.console .badge.ok{background:#2e8b57}
+.console .err{color:#ff8a80}
+
+/* 第 3 节：编译检查练习 */
+.jc-tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.jc-tabs .btn.on{border-color:var(--on);background:var(--on-soft);color:var(--ink)}
+.jc-verdict{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px}
+.jc-verdict .btn.right{border-color:var(--ok);background:var(--ok-soft);color:var(--ink)}
+.jc-verdict .btn.wrong{border-color:var(--bad);background:var(--bad-soft);color:var(--ink)}
+.jc-why{display:none;margin-top:10px;padding:11px 14px;border-radius:10px;background:var(--bg);font-size:14.5px}
+.jc-why.show{display:block}
+
+/* 参考资料 */
+.refs ul{list-style:none;margin:0;padding:0}
+.refs li{padding:8px 0;border-bottom:1px solid var(--line);font-size:14.5px;overflow-wrap:anywhere}
+.refs li:last-child{border-bottom:none}
+.refs li span{display:block;font-size:13px;color:var(--muted);margin-top:2px}
+</style>
+</head>
+<body data-ep="3" data-store="java-be-read" data-unit="篇">
+<div class="topbar">
+  <a href="index.html">← Java 后端 · 目录</a>
+  <span class="muted">第 0 部分 · 出发前</span>
+</div>
+
+<header class="hero">
+  <div class="eyebrow">第 0 部分 · 出发前 · 0.3</div>
+  <h1>语法速览：你已经会的那部分，在 Java 里怎么写</h1>
+  <p class="en">What you already know, written in Java</p>
+  <p class="lead">变量、分支、循环、函数、数组，这些概念你本来就会。零基础教程会花十几个小时讲什么是循环，这里不再重复，只看一件事：把这五样东西写成 Java 时长什么样，哪些按前端习惯顺手写出来的代码会被 <code>javac</code> 拦下，哪些能运行但行为不同。</p>
+  <div class="road"><span>一段完整小程序</span><i>→</i><span>变量与引号</span><i>→</i><span>条件、方法与重载</span><i>→</i><span>定长数组</span></div>
+</header>
+
+<div class="layout">
+<nav class="toc"><ol>
+  <li><a href="#ch1">一段 30 行的计费小程序</a></li>
+  <li><a href="#ch2">变量和引号的规矩</a></li>
+  <li><a href="#ch3">条件判断、方法声明与重载</a></li>
+  <li><a href="#ch4">数组：长度固定，两种循环有区别</a></li>
+  <li><a href="#ch5">小结和自测</a></li>
+  <li><a href="#ch6">参考资料</a></li>
+</ol></nav>
+
+<main>
+<noscript><p class="note">本页的运行按钮与编译判断练习需要 JavaScript；禁用时所有代码、图解与正文仍可正常阅读。</p></noscript>
+
+<section class="ch" id="ch1">
+  <div class="ch-num">第 1 节</div>
+  <h2>一段 30 行的计费小程序</h2>
+  <p>先看一个简单任务：给出一组商品单价，跳过填错的负数，满 100 减 20，再按会员等级扣减。把它写成可独立运行的 Java 程序，右侧标出了和 JavaScript 写法不同的地方：</p>
+
+  <div class="card">
+    <div class="annot-wrap" role="region" aria-label="带旁注的 OrderCalc.java 源码">
+      <div class="annot-row"><code>public class OrderCalc {</code><span class="call">所有函数都必须放在 class 里，类名与文件名 OrderCalc.java 一致</span></div>
+      <div class="annot-row"><code>    public static void main(String[] args) {</code><span class="call">独立运行时的固定入口</span></div>
+      <div class="annot-row"><code>        int[] prices = {68, 45, -5, 30};</code><span class="call">数组字面量用花括号 {}，不是方括号 []</span></div>
+      <div class="annot-row"><code>        final int threshold = 100;</code><span class="call">先写类型再写变量名；final 相当于 const，赋值后不可再改</span></div>
+      <div class="annot-row"><code>        int total = 0;</code><span></span></div>
+      <div class="annot-row"><code> </code><span></span></div>
+      <div class="annot-row"><code>        for (int p : prices) {</code><span class="call">增强 for 循环：依次取出 prices 里的每个元素</span></div>
+      <div class="annot-row"><code>            if (p &lt;= 0) {</code><span></span></div>
+      <div class="annot-row"><code>                continue;</code><span class="call">continue 和 break 的用法与 JS 相同</span></div>
+      <div class="annot-row"><code>            }</code><span></span></div>
+      <div class="annot-row"><code>            total += p;</code><span></span></div>
+      <div class="annot-row"><code>        }</code><span></span></div>
+      <div class="annot-row"><code>        if (total &gt;= threshold) {</code><span></span></div>
+      <div class="annot-row"><code>            total -= 20;</code><span></span></div>
+      <div class="annot-row"><code>        }</code><span></span></div>
+      <div class="annot-row"><code>        System.out.println("实付：" + applyVip(total, "GOLD") + " 元");</code><span class="call">控制台输出并换行；字符串用 + 拼接</span></div>
+      <div class="annot-row"><code>    }</code><span></span></div>
+      <div class="annot-row"><code> </code><span></span></div>
+      <div class="annot-row"><code>    static int applyVip(int amount, String level) {</code><span class="call">方法声明：返回类型 int 写在方法名前，参数逐个标明类型</span></div>
+      <div class="annot-row"><code>        switch (level) {</code><span class="call">Java 7 起 switch 支持直接匹配 String</span></div>
+      <div class="annot-row"><code>            case "GOLD":</code><span></span></div>
+      <div class="annot-row"><code>                return amount - 10;</code><span></span></div>
+      <div class="annot-row"><code>            case "SILVER":</code><span></span></div>
+      <div class="annot-row"><code>                return amount - 5;</code><span></span></div>
+      <div class="annot-row"><code>            default:</code><span></span></div>
+      <div class="annot-row"><code>                return amount;</code><span></span></div>
+      <div class="annot-row"><code>        }</code><span></span></div>
+      <div class="annot-row"><code>    }</code><span></span></div>
+      <div class="annot-row"><code>}</code><span></span></div>
+    </div>
+    <div class="run-bar">
+      <button class="btn primary" id="order-btn">运行</button>
+      <span class="run-hint">68 + 45 + 30 满减后再扣金卡优惠</span>
+    </div>
+    <div class="console" id="order-out"><span class="badge ok">JDK 8 · 运行输出</span>
+实付：113 元</div>
+  </div>
+
+  <p>除去最外层的 <code>class</code> 和类型声明，里面的运算符、<code>if</code>、<code>for</code>、<code>switch</code>、<code>return</code> 基本不用额外解释。需要专门留意的只有下面三组差异。</p>
+</section>
+
+<section class="ch" id="ch2">
+  <div class="ch-num">第 2 节</div>
+  <h2>变量和引号的规矩</h2>
+  <p>Java 的变量在声明时就确定了类型。写下 <code>int total = 0;</code> 之后，<code>total</code> 只能存放 32 位整数，不能再往里放小数或字符串。日常最常用的基础类型有五个：一般整数用 <code>int</code>，超过 21 亿的大整数（如 19 位主键 ID）用 <code>long</code>（字面量末尾加 <code>L</code>，如 <code>100L</code>），小数默认是 <code>double</code>，布尔值是 <code>boolean</code>，文本是首字母大写的 <code>String</code>。数值范围和金额计算的细节放在下一篇 1.1 讲。</p>
+  <p>写变量和字面量时，有两处和前端习惯不同：</p>
+  <ul>
+    <li><b>局部变量必须先赋值才能读取。</b>在方法里写 <code>int discount;</code> 而不赋初值，Java 不会给它默认值。只要后面有代码尝试读取 <code>discount</code>，<code>javac</code> 就会报错：<code>可能尚未初始化变量 discount</code>。即使在 <code>if (total &gt; 100) { discount = 20; }</code> 里赋了值，只要漏掉 <code>else</code> 分支，编译器也会认为“存在一条未赋值的路径”而拒绝通过。</li>
+    <li><b>单引号和双引号不能混用。</b>双引号 <code>"GOLD"</code> 是字符串（<code>String</code>）；单引号只属于 <code>char</code> 类型，专门表示单个字符（如 <code>'A'</code>、<code>'中'</code>）。写成 <code>'GOLD'</code> 会直接触发编译错误。</li>
+  </ul>
+</section>
+
+<section class="ch" id="ch3">
+  <div class="ch-num">第 3 节</div>
+  <h2>条件判断、方法声明与重载</h2>
+  <p>先看条件判断。Java 没有“非零即真、非空即真”的隐式转换。<code>if (...)</code> 和 <code>while (...)</code> 的括号里只接受 <code>boolean</code> 值：判断数量大于零要写 <code>count &gt; 0</code>，判断引用非空要写 <code>level != null</code>。直接写 <code>if (count)</code> 会编译失败。<code>switch</code> 的规则和 JS 一致：每个 <code>case</code> 末尾如果没有 <code>return</code> 或 <code>break</code>，会继续往下执行下一个分支。</p>
+  <p>再看方法（Java 里函数都定义在类中，称为方法）：</p>
+  <ul>
+    <li><b>返回类型不能省。</b>不返回任何值必须写 <code>void</code>；写了返回类型（例如 <code>String</code>），就必须保证每一条可能的执行路径都有 <code>return</code>，漏掉一条分支就会报 <code>缺少返回语句</code>。</li>
+    <li><b>允许同名不同参的重载（Overload）。</b>在 JS 里写两个同名函数，后面的会覆盖前面的；在 Java 里，只要参数个数或参数类型不同，同一个类里可以并排写多个同名方法。调用时传入什么参数，编译器就自动匹配对应的方法。</li>
+  </ul>
+
+  <p>下面有四段短代码，先判断编译器 <code>javac</code> 会放行还是报错，再点击验证：</p>
+
+  <div class="card" id="jc">
+    <div class="jc-tabs">
+      <button class="btn on" data-i="0">1. 漏掉分支的 return</button>
+      <button class="btn" data-i="1">2. 单引号写多个字符</button>
+      <button class="btn" data-i="2">3. if (count) 判真假</button>
+      <button class="btn" data-i="3">4. 同名方法重载</button>
+    </div>
+    <pre class="code" id="jc-code"></pre>
+    <div class="jc-verdict">
+      <span class="run-hint">这段代码能通过编译吗？</span>
+      <button class="btn" data-pass="true">可以通过</button>
+      <button class="btn" data-pass="false">编译报错</button>
+    </div>
+    <div class="jc-why" id="jc-why"></div>
+    <div class="console" id="jc-out"></div>
+  </div>
+</section>
+
+<section class="ch" id="ch4">
+  <div class="ch-num">第 4 节</div>
+  <h2>数组：长度固定，两种循环有区别</h2>
+  <p>Java 的原生数组（如 <code>int[]</code>、<code>String[]</code>）在创建那一刻长度就固定了，没有 <code>push</code> 或 <code>pop</code>，并且只能存放同一种类型的元素（需要动态增删元素时，实际项目里通常用第 2 部分的 <code>ArrayList</code>）。</p>
+  <p>操作数组时有一处常见误区：用增强 <code>for</code> 循环修改循环变量，并不会改动原数组里的元素。对照下面的示意图更容易看清两种循环的差别：</p>
+
+  <figure class="card">
+    <div class="scroll-x">
+      <svg class="diagram" viewBox="0 0 740 276" role="img" aria-label="Java 数组定长结构与两种 for 循环修改元素的对比图">
+        <defs>
+          <marker id="arr-on" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M0,1 L9,5 L0,9 z" fill="var(--on)"/>
+          </marker>
+          <marker id="arr-ok" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M0,1 L9,5 L0,9 z" fill="var(--ok)"/>
+          </marker>
+        </defs>
+
+        <text class="t-main" x="24" y="30">int[] prices = {68, 45, 30};</text>
+        <text class="t-sub" x="255" y="30">← 长度固定为 3；读取长度写 prices.length（属性，不带括号）</text>
+
+        <rect class="s-panel" x="150" y="48" width="96" height="54" rx="6"/>
+        <rect class="s-panel" x="246" y="48" width="96" height="54" rx="6"/>
+        <rect class="s-panel" x="342" y="48" width="96" height="54" rx="6"/>
+        <rect x="438" y="48" width="96" height="54" rx="6" fill="none" stroke="var(--bad)" stroke-width="1.6" stroke-dasharray="5 4"/>
+
+        <text class="t-sub mid" x="198" y="66">prices[0]</text>
+        <text class="t-main mid" x="198" y="90">68</text>
+        <text class="t-sub mid" x="294" y="66">prices[1]</text>
+        <text class="t-main mid" x="294" y="90">45</text>
+        <text class="t-sub mid" x="390" y="66">prices[2]</text>
+        <text class="t-main mid" x="390" y="90">30</text>
+        <text class="t-sub mid" x="486" y="68" fill="var(--bad)">prices[3]</text>
+        <text class="t-sub mid" x="486" y="88" fill="var(--bad)">下标越界抛异常</text>
+
+        <rect class="s-soft" x="24" y="140" width="330" height="120" rx="10"/>
+        <text class="t-main" x="40" y="166">增强 for：for (int p : prices) { p += 10; }</text>
+        <rect x="52" y="182" width="110" height="44" rx="6" fill="var(--on-soft)" stroke="var(--on)" stroke-width="1.8"/>
+        <text class="t-sub mid" x="107" y="200">局部变量 p</text>
+        <text class="t-main mid" x="107" y="219">68 → 78</text>
+        <text class="t-sub" x="176" y="198">每轮把元素值拷一份给 p，</text>
+        <text class="t-sub" x="176" y="216">改 p 不会写回原数组</text>
+        <path d="M180,102 C140,124 115,148 108,180" fill="none" stroke="var(--on)" stroke-width="2" marker-end="url(#arr-on)"/>
+
+        <rect class="s-soft" x="382" y="140" width="334" height="120" rx="10"/>
+        <text class="t-main" x="398" y="166">下标 for：prices[i] += 10;</text>
+        <text class="t-sub" x="398" y="196">通过下标 i 直接定位原数组位置，</text>
+        <text class="t-sub" x="398" y="216">把元素值改为 78、55、40</text>
+        <path d="M460,174 C420,145 360,125 312,104" fill="none" stroke="var(--ok)" stroke-width="2.2" marker-end="url(#arr-ok)"/>
+      </svg>
+    </div>
+  </figure>
+
+  <p>下面这段代码演示了两种循环的结果、直接打印数组与格式化打印的区别，以及访问越界下标时的报错：</p>
+
+  <div class="card">
+<pre class="code">import java.util.Arrays;
+
+public class ArrayTrap {
+    public static void main(String[] args) {
+        int[] prices = {68, 45, 30};
+
+        for (int p : prices) {
+            p += 10;
+        }
+        System.out.println("增强 for 后：" + Arrays.toString(prices));
+
+        for (int i = 0; i &lt; prices.length; i++) {
+            prices[i] += 10;
+        }
+        System.out.println("下标 for 后：" + Arrays.toString(prices));
+        System.out.println("直接打印数组：" + prices);
+        System.out.println("越界访问：" + prices[3]);
+    }
+}</pre>
+    <div class="run-bar">
+      <button class="btn primary" id="arr-btn">运行</button>
+      <span class="run-hint">查看数组元素需调用 <code>Arrays.toString(prices)</code></span>
+    </div>
+    <div class="console" id="arr-out"><span class="badge err">JDK 8 · 运行输出</span>
+增强 for 后：[68, 45, 30]
+下标 for 后：[78, 55, 40]
+直接打印数组：[I@2a139a55
+<span class="err">Exception in thread "main" java.lang.ArrayIndexOutOfBoundsException: 3</span>
+<span class="err">	at ArrayTrap.main(ArrayTrap.java:17)</span></div>
+  </div>
+
+  <p>直接拼接打印数组时，输出的 <code>[I@2a139a55</code> 是类型标记加哈希值，想看元素内容要用 <code>java.util.Arrays.toString(...)</code>。访问超出范围的 <code>prices[3]</code> 不会像 JS 那样返回 <code>undefined</code>，而是在运行期立即抛出 <code>ArrayIndexOutOfBoundsException</code>。</p>
+  <p class="note">顺带记一个小区别：数组长度是属性 <code>prices.length</code>（不带括号），而字符串长度是方法 <code>str.length()</code>（带括号）。这是早期设计留下的不一致，在 IDEA 里输入点号会有自动补全提示。</p>
+</section>
+
+<section class="ch" id="ch5">
+  <div class="ch-num">第 5 节</div>
+  <h2>小结和自测</h2>
+  <div class="callout key">
+    <span class="t">带走一句话</span>
+    Java 的基础语法要求把约定写死在编译期：变量先定类型且局部变量未赋值不可读，单引号表示单个 <code>char</code>、双引号表示 <code>String</code>，条件只接受布尔值，方法声明返回类型并支持同名不同参重载，原生数组定长且修改元素需通过下标。
+  </div>
+
+  <div class="card">
+    <h3>三个问题</h3>
+    <div class="q">
+      <div class="qt">1. 下面这个方法能不能通过编译？为什么？<br><code>static int max(int a, int b) { if (a &gt;= b) return a; if (a &lt; b) return b; }</code></div>
+      <button class="btn">看参考答案</button>
+      <div class="ans">不能，会报“缺少返回语句”。虽然数学上 <code>a &gt;= b</code> 和 <code>a &lt; b</code> 覆盖了所有整数，但编译器只按语法结构检查分支，认为两个独立的 <code>if</code> 都可能不进入。把第二个 <code>if (a &lt; b)</code> 改成 <code>else</code>，或者直接写 <code>return b;</code> 即可。</div>
+    </div>
+    <div class="q">
+      <div class="qt">2. 同一个类里写 <code>static int calc(int x)</code> 和 <code>static double calc(int x)</code>（只有返回类型不同），算合法的方法重载吗？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans">不算，会编译报错。重载要求参数列表（个数或参数类型）必须不同；仅返回类型不同时，调用 <code>calc(10)</code> 无法区分应该执行哪一个。</div>
+    </div>
+    <div class="q">
+      <div class="qt">3. 什么时候适合用增强 <code>for (int p : prices)</code>，什么时候必须用带下标的 <code>for</code> 循环？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans">只读取元素做汇总或筛选时用增强 <code>for</code> 更简洁，也不会写错下标边界；需要修改原数组元素，或者需要使用当前下标 <code>i</code> 时，必须用带下标的 <code>for</code> 循环。</div>
+    </div>
+  </div>
+</section>
+
+<section class="ch" id="ch6">
+  <div class="ch-num">第 6 节</div>
+  <h2>参考资料</h2>
+  <div class="card refs">
+    <ul>
+      <li><a href="https://docs.oracle.com/javase/specs/jls/se8/html/jls-3.html#jls-3.10" target="_blank" rel="noopener">Java SE 8 语言规范（JLS）§3.10：字面量</a><span>支撑：第 2 节单引号字符字面量（<code>char</code>）与双引号字符串字面量（<code>String</code>）的区分</span></li>
+      <li><a href="https://docs.oracle.com/javase/specs/jls/se8/html/jls-16.html" target="_blank" rel="noopener">JLS 第 16 章：明确赋值（Definite Assignment）</a><span>支撑：第 2 节局部变量读取前必须在所有可达路径上完成初始化</span></li>
+      <li><a href="https://docs.oracle.com/javase/specs/jls/se8/html/jls-14.html#jls-14.9" target="_blank" rel="noopener">JLS §14.9、§14.11、§14.14.2：if、switch 与增强 for 语句</a><span>支撑：第 3、4 节条件表达式必须为布尔类型、<code>switch</code> 字符串匹配及增强 <code>for</code> 局部循环变量语义</span></li>
+      <li><a href="https://docs.oracle.com/javase/specs/jls/se8/html/jls-8.html#jls-8.4" target="_blank" rel="noopener">JLS §8.4（含 §8.4.7、§8.4.9）：方法声明与重载</a><span>支撑：第 3 节方法返回检查与重载判定规则</span></li>
+      <li><a href="https://docs.oracle.com/javase/specs/jls/se8/html/jls-10.html" target="_blank" rel="noopener">JLS 第 10 章：数组</a> · <a href="https://docs.oracle.com/javase/8/docs/api/java/util/Arrays.html#toString-int:A-" target="_blank" rel="noopener">JDK 8 API：Arrays.toString</a><span>支撑：第 4 节数组定长、<code>length</code> 属性、下标越界检查与数组格式化输出</span></li>
+    </ul>
+  </div>
+  <p class="note">页内代码与报错信息均经本机 Amazon Corretto JDK 8（1.8.0_512）编译运行核对；点击“运行”展示实测记录输出。</p>
+
+  <button class="btn" id="mark-read"></button>
+
+  <div class="pager">
+    <a href="0-2.html"><small>上一篇</small>0.2 Java 是怎么跑起来的</a>
+    <a class="next" href="1-1.html"><small>下一篇</small>1.1 数值类型和它的坑</a>
+  </div>
+
+  <div class="credit">
+    本篇是原创内容，由 Gemini 写作并制作示意图与交互练习，非任何官方教材。<br>
+    本篇随本仓库以 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hans" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a> 发布。
+  </div>
+</section>
+
+</main>
+</div>
+
+<script src="../assets/cc.js"></script>
+<script>
+const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+[['#order-btn', '#order-out'], ['#arr-btn', '#arr-out']].forEach(([b, o]) => {
+  const btn = $(b), box = $(o);
+  btn.addEventListener('click', () => { box.classList.add('show'); btn.textContent = '已运行'; });
+});
+
+// ---------- 第 3 节：编译判断练习 ----------
+(() => {
+  const CASES = [
+    {
+      pass: false,
+      code:
+`public class Case1 {
+    static String badge(int score) {
+        if (score >= 60) {
+            return "及格";
+        }
+    }
+}`,
+      badge: 'JDK 8 · javac 编译失败',
+      out: 'Case1.java:6: 错误: 缺少返回语句\n    }\n    ^\n1 个错误',
+      why: '当 <code>score &lt; 60</code> 时，方法走到右花括号仍未返回 <code>String</code>。',
+    },
+    {
+      pass: false,
+      code:
+`public class Case2 {
+    public static void main(String[] args) {
+        char tag = 'VIP';
+        System.out.println(tag);
+    }
+}`,
+      badge: 'JDK 8 · javac 编译失败',
+      out: "Case2.java:3: 错误: 未结束的字符文字\n        char tag = 'VIP';\n                   ^\n3 个错误",
+      why: '单引号只能放单个字符（如 <code>\'V\'</code>），多个字符的字符串需要改成双引号 <code>String tag = "VIP";</code>。',
+    },
+    {
+      pass: false,
+      code:
+`public class Case2b {
+    public static void main(String[] args) {
+        int count = 3;
+        if (count) {
+            System.out.println("有货");
+        }
+    }
+}`,
+      badge: 'JDK 8 · javac 编译失败',
+      out: 'Case2b.java:4: 错误: 不兼容的类型: int无法转换为boolean\n        if (count) {\n            ^\n1 个错误',
+      why: '<code>if</code> 条件只接受布尔类型，需要明确写成 <code>if (count &gt; 0)</code>。',
+    },
+    {
+      pass: true,
+      code:
+`public class Case3 {
+    static int fee(int weight) {
+        return weight * 5;
+    }
+
+    static int fee(int weight, int coupon) {
+        return weight * 5 - coupon;
+    }
+
+    public static void main(String[] args) {
+        System.out.println(fee(3));
+        System.out.println(fee(3, 4));
+    }
+}`,
+      badge: 'JDK 8 · 编译通过并运行',
+      out: '15\n11',
+      why: '参数个数不同（1 个 int 与 2 个 int），构成合法的方法重载，编译器按实参个数匹配对应版本。',
+    },
+  ];
+
+  const tabs = $$('#jc .jc-tabs .btn'), vbtns = $$('#jc .jc-verdict .btn');
+  const code = $('#jc-code'), why = $('#jc-why'), out = $('#jc-out');
+  let cur = 0;
+
+  function load(i) {
+    cur = i;
+    tabs.forEach((b, k) => b.classList.toggle('on', k === i));
+    code.textContent = CASES[i].code;
+    vbtns.forEach(b => { b.classList.remove('right', 'wrong'); b.disabled = false; });
+    why.classList.remove('show');
+    out.classList.remove('show');
+  }
+
+  vbtns.forEach(btn => btn.addEventListener('click', () => {
+    const pick = btn.dataset.pass === 'true';
+    const c = CASES[cur];
+    const ok = pick === c.pass;
+    vbtns.forEach(b => {
+      const bp = b.dataset.pass === 'true';
+      if (bp === c.pass) b.classList.add('right');
+      else if (b === btn && !ok) b.classList.add('wrong');
+    });
+    why.innerHTML = (ok ? '<b>判断正确。</b>' : '<b>结果相反。</b>') + c.why;
+    why.classList.add('show');
+    const body = c.out.split('\n').map(l => /错误:|\s+\^$/.test(l) ? `<span class="err">${esc(l)}</span>` : esc(l)).join('\n');
+    out.innerHTML = `<span class="badge ${c.pass ? 'ok' : 'err'}">${c.badge}</span>\n${body}`;
+    out.classList.add('show');
+  }));
+
+  tabs.forEach((b, i) => b.addEventListener('click', () => load(i)));
+  load(0);
+})();
+</script>
+</body>
+</html>

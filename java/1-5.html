@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>1.5 static 和 final · Java 后端</title>
+<link rel="stylesheet" href="../assets/cc.css">
+<style>
+pre.code{font-family:var(--mono);font-size:13.5px;line-height:1.68;background:var(--code);border-radius:10px;padding:12px 15px;margin:10px 0;overflow-x:auto;white-space:pre;tab-size:4}
+.src{font-size:12.5px;color:var(--muted);margin:6px 0 0}
+.src code{font-size:12px}
+.note{font-size:13px;color:var(--muted)}
+
+/* 第 1 节：类级字段 vs 对象实例演示 */
+.cls-board{padding:12px 15px;border-radius:10px;border:2px solid var(--on);background:var(--on-soft);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+.cls-board .nm{font-weight:700;font-size:14.5px}
+.cls-board .counter{font-family:var(--mono);font-size:15px;padding:4px 10px;border-radius:6px;background:var(--panel);border:1px solid var(--on)}
+.inst-zone{margin-top:12px;padding:12px;border-radius:10px;background:var(--bg);min-height:84px;display:flex;flex-wrap:wrap;gap:10px;align-items:flex-start}
+.inst-card{padding:9px 12px;border-radius:8px;border:1px solid var(--line);background:var(--panel);font-size:13.5px;min-width:146px}
+.inst-card .id{font-family:var(--mono);font-weight:700;color:var(--accent)}
+.inst-empty{color:var(--muted);font-size:13.8px;align-self:center}
+
+/* 第 2 节：final 三种位置 */
+.locks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}
+@media (max-width:720px){.locks{grid-template-columns:1fr}}
+.lock{padding:13px 14px;border-radius:10px;border:1px solid var(--line);background:var(--panel)}
+.lock .hd{font-family:var(--mono);font-weight:700;color:var(--on);font-size:14px;margin-bottom:6px}
+.lock p{margin:0;font-size:14px;line-height:1.6}
+
+/* 运行与输出 */
+.run-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-top:10px}
+.run-hint{font-size:13.5px;color:var(--muted)}
+.console{display:none;margin-top:10px;padding:12px 15px;border-radius:10px;background:#1d2127;color:#e3e1dc;font-family:var(--mono);font-size:13px;line-height:1.65;overflow-x:auto;white-space:pre}
+.console.show{display:block}
+.console .badge{display:inline-block;font-size:11px;line-height:1.4;padding:1px 7px;margin-bottom:6px;border-radius:4px;background:#2e8b57;color:#fff}
+
+/* 参考资料 */
+.refs ul{list-style:none;margin:0;padding:0}
+.refs li{padding:8px 0;border-bottom:1px solid var(--line);font-size:14.5px;overflow-wrap:anywhere}
+.refs li:last-child{border-bottom:none}
+.refs li span{display:block;font-size:13px;color:var(--muted);margin-top:2px}
+</style>
+</head>
+<body data-ep="105" data-store="java-be-read" data-unit="篇">
+<div class="topbar">
+  <a href="index.html">← Java 后端 · 目录</a>
+  <span class="muted">第 1 部分 · 对象与类型</span>
+</div>
+
+<header class="hero">
+  <div class="eyebrow">第 1 部分 · 对象与类型 · 1.5</div>
+  <h1>static 和 final</h1>
+  <p class="en">Class-level members and final constraints</p>
+  <p class="lead">读后端项目代码时，这两个修饰符几乎每个文件都会出现：工具方法不 <code>new</code> 对象，直接写 <code>R.data(...)</code>、<code>Func.isEmpty(...)</code>；常量定义一排排写着 <code>public static final</code>；实体类开头还常有一句 <code>private static final long serialVersionUID = 1L;</code>。<code>static</code> 决定成员归谁所有，<code>final</code> 决定能不能再改，分开看都很简单。</p>
+  <div class="road"><span>static 归类所有</span><i>→</i><span>final 的三种位置</span><i>→</i><span>static final 常量与数组</span></div>
+</header>
+
+<div class="layout">
+<nav class="toc"><ol>
+  <li><a href="#ch1"><code>static</code>：属于类本身的字段和方法</a></li>
+  <li><a href="#ch2"><code>final</code> 放在三个位置上的含义</a></li>
+  <li><a href="#ch3"><code>static final</code> 常量与可变对象</a></li>
+  <li><a href="#ch4">小结和自测</a></li>
+  <li><a href="#ch5">参考资料</a></li>
+</ol></nav>
+
+<main>
+<noscript><p class="note">本页的工单编号演示与运行按钮需要 JavaScript；禁用时正文与代码仍可正常阅读。</p></noscript>
+
+<section class="ch" id="ch1">
+  <div class="ch-num">第 1 节</div>
+  <h2><code>static</code>：属于类本身的字段和方法</h2>
+  <p>普通字段属于单个对象，每 <code>new</code> 一个对象就有一份独立的拷贝；加上 <b><code>static</code></b> 的字段和方法则属于<b>类本身</b>，整个程序运行期间只有唯一一份，哪怕还没有创建任何对象，它也已经存在了。</p>
+  <p>举个例子：报修工单类 <code>WorkOrder</code> 里，每张单子的故障标题 <code>title</code> 各不相同，是普通实例字段；而“下一张单子发几号”的计数器 <code>nextId</code> 需要所有工单共享同一份，就要写成 <code>static</code>。点几下按钮，看类级计数器和各个工单实例的关系：</p>
+
+  <div class="card">
+    <div class="cls-board">
+      <div>
+        <div class="nm">WorkOrder 类级区域（全局只有一份）</div>
+        <div class="note">不依赖任何实例，通过 类名.成员 访问</div>
+      </div>
+      <div class="counter">static int nextId = <b id="seq-val">1001</b></div>
+    </div>
+
+    <div class="inst-zone" id="inst-zone">
+      <span class="inst-empty">堆里还没有工单实例，点下方按钮创建几张</span>
+    </div>
+
+    <div class="btns" style="margin-top:12px">
+      <button class="btn primary" id="spawn-btn">+ new WorkOrder(...)</button>
+      <button class="btn" id="spawn-reset">重置</button>
+    </div>
+  </div>
+
+  <p>由此可以顺带解释后端代码里的两处常见规则：</p>
+  <ul>
+    <li><b>工具方法为什么都写成 <code>static</code>：</b>像 <code>Arrays.toString(...)</code>、SpringBlade 里的 <code>R.data(...)</code> 和 <code>Func.toLong(...)</code>，只根据传入的参数计算结果，不需要读写对象内部的字段。标成 <code>static</code> 后直接用 <code>类名.方法名(...)</code> 调用即可；不少工具类还会把构造器写成 <code>private</code>，避免别人无意义地 <code>new</code> 它。</li>
+    <li><b><code>static</code> 方法里为什么不能用 <code>this</code>，也不能直接读普通字段：</b>调用静态方法时，可能根本没有创建任何对象实例，自然不存在“当前对象（<code>this</code>）”。<code>main</code> 方法也是 <code>static</code> 的，所以在 <code>main</code> 里直接调用本类的另一个方法时，那个方法通常也要标 <code>static</code>（或者先 <code>new</code> 一个实例再调）。</li>
+  </ul>
+</section>
+
+<section class="ch" id="ch2">
+  <div class="ch-num">第 2 节</div>
+  <h2><code>final</code> 放在三个位置上的含义</h2>
+  <p><code>final</code> 表示“不可再变更”，放在变量、方法、类三个位置上各有具体限制：</p>
+
+  <div class="locks">
+    <div class="lock">
+      <div class="hd">1. final 变量 / 字段</div>
+      <p>只能赋一次值。基本类型数值不可再改；引用类型则是<b>引用指向不可再改</b>，不能再让变量指向另一个对象。</p>
+    </div>
+    <div class="lock">
+      <div class="hd">2. final 方法</div>
+      <p>子类可以继承调用该方法，但不能重写（<code>@Override</code>）它，常用于基类固定核心步骤。</p>
+    </div>
+    <div class="lock">
+      <div class="hd">3. final 类</div>
+      <p>不能被任何类 <code>extends</code> 继承。例如标准库的 <code>public final class String</code>，以此保证没有人能写出可变的 <code>String</code> 子类。</p>
+    </div>
+  </div>
+</section>
+
+<section class="ch" id="ch3">
+  <div class="ch-num">第 3 节</div>
+  <h2><code>static final</code> 常量与可变对象</h2>
+  <p>把两个词合在一起写成 <code>public static final</code>（全局共享唯一一份，且赋值后不可再改引用），就是 Java 里的常量定义方式，命名习惯是全大写加下划线，例如 <code>public static final String ADMIN_TENANT_ID = "000000";</code>。上一篇见过的实体类第一行 <code>private static final long serialVersionUID = 1L;</code> 也是同类写法，用来固定对象序列化（转成字节存入缓存或跨网络传输）时的版本号，避免日后增减字段导致旧缓存读取报错。</p>
+  <p>有一处细节需要留意：如果 <code>static final</code> 修饰的是数组（或后面的集合对象），它锁住的只是变量本身不能换指向，<b>并不能阻止修改数组内部的元素</b>。运行下面的代码看实际效果：</p>
+
+  <div class="card">
+<pre class="code">import java.util.Arrays;
+
+public class StaticFinalDemo {
+    static class WorkOrder {
+        private static int nextId = 1001;
+        private final int id;
+        private final String title;
+
+        WorkOrder(String title) {
+            this.id = nextId++;
+            this.title = title;
+        }
+        public String summary() { return "#" + id + " " + title; }
+    }
+
+    static final String[] ROLES = {"admin", "user"};
+
+    public static void main(String[] args) {
+        System.out.println(new WorkOrder("电梯异响").summary());
+        System.out.println(new WorkOrder("门禁失灵").summary());
+
+        ROLES[1] = "guest"; // 引用没变，但数组第 1 格的内容被改掉了
+        System.out.println("修改元素后：" + Arrays.toString(ROLES));
+    }
+}</pre>
+    <div class="run-bar">
+      <button class="btn primary" id="sf-btn">运行</button>
+      <span class="run-hint">写 <code>ROLES = new String[]{...}</code> 会编译报错，但改 <code>ROLES[1]</code> 完全合法</span>
+    </div>
+    <div class="console" id="sf-out"><span class="badge">JDK 8 · 实测输出</span>
+#1001 电梯异响
+#1002 门禁失灵
+修改元素后：[admin, guest]</div>
+  </div>
+
+  <p>因此，只有基本类型、<code>String</code>、<code>BigDecimal</code> 这类本身不可变的对象，加上 <code>static final</code> 后才是彻底不可改的常量；不要把原始数组直接标成 <code>public static final</code> 暴露给外部（到第 2 部分学完集合后，会用只读集合来代替）。</p>
+</section>
+
+<section class="ch" id="ch4">
+  <div class="ch-num">第 4 节</div>
+  <h2>小结和自测</h2>
+  <div class="callout key">
+    <span class="t">带走一句话</span>
+    <code>static</code> 让字段和方法归属于类本身（全局一份、静态方法内无 <code>this</code>），<code>final</code> 限制变量重赋值、方法重写或类继承；用 <code>static final</code> 定义常量时，只有所指对象本身也不可变，内容才真正不会被改动。
+  </div>
+
+  <div class="card">
+    <h3>三个问题</h3>
+    <div class="q">
+      <div class="qt">1. 如果在 Controller 类里写了一个静态字段 <code>private static Long currentUserId;</code> 用来记录当前请求的用户 ID，多个人同时访问接口会出现什么问题？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans">会发生数据串号。<code>static</code> 字段在内存中只有唯一一份，多个请求线程同时读写同一个变量，前一个请求刚写入的用户 ID 还没用完，就会被后一个请求覆盖掉。</div>
+    </div>
+    <div class="q">
+      <div class="qt">2. 写 <code>WorkOrder w = null;</code>，然后通过这个空变量去调静态方法（如 <code>w.someStaticMethod()</code>，虽然不推荐这样写），会抛 <code>NullPointerException</code> 吗？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans">不会。<code>static</code> 方法属于 <code>WorkOrder</code> 类本身，不需要通过对象引用查找，编译器在编译时直接把它转换成了 <code>WorkOrder.someStaticMethod()</code>。为了代码清晰，静态方法应始终用类名直接调用。</div>
+    </div>
+    <div class="q">
+      <div class="qt">3. 在接口 <code>CommonConstant</code> 里写了一行 <code>Long TOP_PARENT_ID = 0L;</code>（前面没写任何修饰符），其他包的类为什么能直接用 <code>CommonConstant.TOP_PARENT_ID</code> 访问，而且不能给它重新赋值？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans">以后在 1.7 篇还会见到：接口（<code>interface</code>）里声明的字段默认自动带有 <code>public static final</code>，所以它天然是公开的静态常量。</div>
+    </div>
+  </div>
+</section>
+
+<section class="ch" id="ch5">
+  <div class="ch-num">第 5 节</div>
+  <h2>参考资料</h2>
+  <div class="card refs">
+    <ul>
+      <li><a href="https://docs.oracle.com/javase/specs/jls/se8/html/jls-8.html#jls-8.3.1.1" target="_blank" rel="noopener">Java SE 8 语言规范（JLS）§8.3.1.1 与 §8.4.3.2</a><span>支撑：第 1 节 <code>static</code> 字段的类级唯一性及静态方法不包含 <code>this</code> 引用</span></li>
+      <li><a href="https://docs.oracle.com/javase/specs/jls/se8/html/jls-4.html#jls-4.12.4" target="_blank" rel="noopener">JLS §4.12.4、§8.4.3.3 与 §8.1.1.2：final 变量、方法与类</a><span>支撑：第 2、3 节 <code>final</code> 的三类约束，以及 <code>final</code> 数组引用仍允许修改数组元素</span></li>
+      <li><a href="https://docs.oracle.com/javase/8/docs/api/java/io/Serializable.html" target="_blank" rel="noopener">JDK 8 API：java.io.Serializable</a> · <a href="https://github.com/chillzhuang/SpringBlade/blob/v3.7.1/blade-common/src/main/java/org/springblade/common/constant/CommonConstant.java" target="_blank" rel="noopener">SpringBlade：CommonConstant.java</a><span>支撑：第 3 节 <code>serialVersionUID</code> 用途与项目中的全局常量写法</span></li>
+    </ul>
+  </div>
+  <p class="note">页内代码经本机 Amazon Corretto JDK 8（1.8.0_512）实测核对。</p>
+
+  <button class="btn" id="mark-read"></button>
+
+  <div class="pager">
+    <a href="1-4.html"><small>上一篇</small>1.4 类和对象：字段、方法、构造器、封装</a>
+    <a class="next" href="1-6.html"><small>下一篇</small>1.6 继承和多态：运行时到底调用了谁</a>
+  </div>
+
+  <div class="credit">
+    本篇是原创内容，由 Gemini 写作并制作交互演示，非任何官方教材。<br>
+    文中提及的常量定义来自开源项目 <a href="https://github.com/chillzhuang/SpringBlade" target="_blank" rel="noopener">SpringBlade</a> v3.7.1（Apache License 2.0）；其余内容随本仓库以 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hans" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a> 发布。
+  </div>
+</section>
+
+</main>
+</div>
+
+<script src="../assets/cc.js"></script>
+<script>
+$('#sf-btn').addEventListener('click', function () {
+  $('#sf-out').classList.add('show');
+  this.textContent = '已运行';
+});
+
+// ---------- 第 1 节：类级计数器与工单实例演示 ----------
+(() => {
+  const TITLES = ['电梯异响', '地下室渗水', '门禁刷卡失灵', '路灯不亮', '消防栓漏水', '道闸抬杆慢'];
+  const seqEl = $('#seq-val'), zone = $('#inst-zone'), addBtn = $('#spawn-btn'), rstBtn = $('#spawn-reset');
+  let nextId = 1001, count = 0;
+
+  addBtn.addEventListener('click', () => {
+    if (count === 0) zone.innerHTML = '';
+    const myId = nextId++;
+    const title = TITLES[count % TITLES.length];
+    count++;
+    seqEl.textContent = nextId;
+    const card = document.createElement('div');
+    card.className = 'inst-card';
+    card.innerHTML = `<div class="id">final id = ${myId}</div><div>title = "${title}"</div>`;
+    zone.appendChild(card);
+    if (count >= 6) addBtn.disabled = true;
+  });
+
+  rstBtn.addEventListener('click', () => {
+    nextId = 1001; count = 0;
+    seqEl.textContent = nextId;
+    addBtn.disabled = false;
+    zone.innerHTML = '<span class="inst-empty">堆里还没有工单实例，点下方按钮创建几张</span>';
+  });
+})();
+</script>
+</body>
+</html>

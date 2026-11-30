@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>1.4 类和对象：字段、方法、构造器、封装 · Java 后端</title>
+<link rel="stylesheet" href="../assets/cc.css">
+<style>
+pre.code{font-family:var(--mono);font-size:13.5px;line-height:1.68;background:var(--code);border-radius:10px;padding:12px 15px;margin:10px 0;overflow-x:auto;white-space:pre;tab-size:4}
+.src{font-size:12.5px;color:var(--muted);margin:6px 0 0}
+.src code{font-size:12px}
+.note{font-size:13px;color:var(--muted)}
+
+/* 访问修饰符四级可见性表 */
+table.vis{width:100%;border-collapse:collapse;font-size:14.2px;margin:14px 0;text-align:center}
+table.vis th,table.vis td{border-bottom:1px solid var(--line);padding:9px 8px}
+table.vis th{font-size:13px;color:var(--muted);font-weight:600}
+table.vis td:first-child,table.vis th:first-child{text-align:left;font-family:var(--mono)}
+table.vis .y{color:var(--ok);font-weight:700}
+table.vis .n{color:var(--muted);opacity:.45}
+
+/* Lombok @Data 展开对照 */
+.lombok-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.lombok-tabs{display:flex;gap:6px}
+.lombok-tabs .btn.on{border-color:var(--on);background:var(--on-soft);color:var(--ink)}
+
+/* 运行与输出 */
+.run-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-top:10px}
+.run-hint{font-size:13.5px;color:var(--muted)}
+.console{display:none;margin-top:10px;padding:12px 15px;border-radius:10px;background:#1d2127;color:#e3e1dc;font-family:var(--mono);font-size:13px;line-height:1.65;overflow-x:auto;white-space:pre}
+.console.show{display:block}
+.console .badge{display:inline-block;font-size:11px;line-height:1.4;padding:1px 7px;margin-bottom:6px;border-radius:4px;background:#2e8b57;color:#fff}
+
+/* 参考资料 */
+.refs ul{list-style:none;margin:0;padding:0}
+.refs li{padding:8px 0;border-bottom:1px solid var(--line);font-size:14.5px;overflow-wrap:anywhere}
+.refs li:last-child{border-bottom:none}
+.refs li span{display:block;font-size:13px;color:var(--muted);margin-top:2px}
+</style>
+</head>
+<body data-ep="104" data-store="java-be-read" data-unit="篇">
+<div class="topbar">
+  <a href="index.html">← Java 后端 · 目录</a>
+  <span class="muted">第 1 部分 · 对象与类型</span>
+</div>
+
+<header class="hero">
+  <div class="eyebrow">第 1 部分 · 对象与类型 · 1.4</div>
+  <h1>类和对象：字段、方法、构造器、封装</h1>
+  <p class="en">Classes, constructors, encapsulation, and packages</p>
+  <p class="lead">在 JavaScript 里，直接写 <code>{ roomNo: "3-1201", amount: 10000, paid: 0 }</code> 就能表示一张物业账单；在 Java 里，则要先定义类、写构造器、把字段标为 <code>private</code>。可当你打开真实项目的实体类文件，里面却又只有一排 <code>private</code> 字段，看不到一个 <code>get</code> 或 <code>set</code> 方法。这一篇从一张账单写起，把这些规则和项目里的常见写法串起来。</p>
+  <div class="road"><span>private 封装</span><i>→</i><span>构造器与 this</span><i>→</i><span>包与访问权限</span><i>→</i><span>项目实体与 @Data</span></div>
+</header>
+
+<div class="layout">
+<nav class="toc"><ol>
+  <li><a href="#ch1">用 <code>private</code> 保护对象的状态</a></li>
+  <li><a href="#ch2">构造器、<code>this</code> 与默认无参构造器</a></li>
+  <li><a href="#ch3">包（<code>package</code>）和四个访问修饰符</a></li>
+  <li><a href="#ch4">项目里的实体类与 <code>@Data</code></a></li>
+  <li><a href="#ch5">小结和自测</a></li>
+  <li><a href="#ch6">参考资料</a></li>
+</ol></nav>
+
+<main>
+<noscript><p class="note">本页的运行按钮与代码切换需要 JavaScript；禁用时正文与代码仍可正常阅读。</p></noscript>
+
+<section class="ch" id="ch1">
+  <div class="ch-num">第 1 节</div>
+  <h2>用 <code>private</code> 保护对象的状态</h2>
+  <p>如果一张账单的所有字段都对外公开，任何地方都能直接写 <code>bill.amountCents = -500;</code>，或者在一张应收 100 元的账单上写入 <code>bill.paidCents = 90000;</code>。一旦数据算错，很难排查是在哪处代码被改坏的。</p>
+  <p><b>类（Class）</b>用来规定对象有哪些字段和方法；<b>封装（Encapsulation）</b>则是把字段标为 <code>private</code>（仅本类内部可见），外部只能通过公开的方法来读取或修改。这样校验规则就集中在类内部：</p>
+
+  <div class="card">
+<pre class="code">public class BillGuard {
+    static class Bill {
+        private final String roomNo;
+        private final int amountCents;
+        private int paidCents; // 未赋初值的字段默认初始为 0
+
+        public Bill(String roomNo, int amountCents) {
+            this.roomNo = roomNo;
+            this.amountCents = amountCents &gt; 0 ? amountCents : 0;
+        }
+
+        public boolean pay(int cents) {
+            if (cents &lt;= 0 || this.paidCents + cents &gt; this.amountCents) {
+                return false;
+            }
+            this.paidCents += cents;
+            return true;
+        }
+
+        public int unpaidCents() {
+            return this.amountCents - this.paidCents;
+        }
+    }
+
+    public static void main(String[] args) {
+        Bill bill = new Bill("3-1201", 10000);
+        System.out.println("第一次缴 6000：" + bill.pay(6000) + "，待缴：" + bill.unpaidCents());
+        System.out.println("第二次缴 5000：" + bill.pay(5000) + "，待缴：" + bill.unpaidCents());
+    }
+}</pre>
+    <div class="run-bar">
+      <button class="btn primary" id="bill-btn">运行</button>
+      <span class="run-hint">第二次缴 5000 分会超出应收总额 10000 分，被 <code>pay</code> 方法拒绝</span>
+    </div>
+    <div class="console" id="bill-out"><span class="badge">JDK 8 · 实测输出</span>
+第一次缴 6000：true，待缴：4000
+第二次缴 5000：false，待缴：4000</div>
+  </div>
+</section>
+
+<section class="ch" id="ch2">
+  <div class="ch-num">第 2 节</div>
+  <h2>构造器、<code>this</code> 与默认无参构造器</h2>
+  <p>看上面第 7 行的 <code>public Bill(String roomNo, int amountCents)</code>，它有三个语法特点：</p>
+  <ol>
+    <li><b>方法名与类名相同，且不写返回类型（连 <code>void</code> 也不写）：</b>这叫<b>构造器（Constructor）</b>。每次执行 <code>new Bill(...)</code> 创建对象时，都会自动运行它来初始化字段。顺带注意字段与局部变量的差别：对象的字段即使不写初值，创建时也会自动获得零值（整数是 <code>0</code>、布尔是 <code>false</code>、引用是 <code>null</code>），因此上面的 <code>paidCents</code> 初始就是 <code>0</code>。</li>
+    <li><b><code>this</code> 代表当前正在操作的这个对象实例：</b>当构造器的参数名也叫 <code>roomNo</code> 时，写 <code>this.roomNo = roomNo;</code> 表示把参数值赋给当前对象的字段。和 JavaScript 不同，Java 的 <code>this</code> 始终绑定在当前对象上，不会随调用方式改变而丢失。</li>
+    <li><b>手写有参构造器后，编译器不再赠送默认无参构造器：</b>如果一个类里没有写任何构造器，<code>javac</code> 会自动补一个空的无参构造器 <code>public Bill() {}</code>；一旦你自己写了有参构造器，这个默认无参构造器就没有了。在后端开发里要格外留意这一点：JSON 库（如 Jackson）和数据库框架（如 MyBatis）把数据转成对象时，默认都要先调用无参构造器创建空对象。如果给接收参数的类写了有参构造器，记得把无参构造器也一并补上。</li>
+  </ol>
+</section>
+
+<section class="ch" id="ch3">
+  <div class="ch-num">第 3 节</div>
+  <h2>包（<code>package</code>）和四个访问修饰符</h2>
+  <p>后端项目通常有几百上千个类，Java 用<b>包（<code>package</code>，对应文件夹层级，一般按域名倒写如 <code>org.springblade.desk.entity</code>）</b>来组织类，并提供了由严到宽的四档访问权限：</p>
+
+  <table class="vis">
+    <thead>
+      <tr><th>修饰符</th><th>同一个类内部</th><th>同一个 package 内</th><th>其他包的子类</th><th>任何地方</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>private</td><td class="y">✓</td><td class="n">—</td><td class="n">—</td><td class="n">—</td></tr>
+      <tr><td>（不写，包级默认）</td><td class="y">✓</td><td class="y">✓</td><td class="n">—</td><td class="n">—</td></tr>
+      <tr><td>protected</td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td><td class="n">—</td></tr>
+      <tr><td>public</td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td></tr>
+    </tbody>
+  </table>
+
+  <p>日常代码里最常见的是两头：字段一般写 <code>private</code>，对外暴露的方法和构造器写 <code>public</code>；留给子类继承使用的字段或方法写 <code>protected</code>；只供当前包内部配合使用的辅助类不写修饰符。</p>
+</section>
+
+<section class="ch" id="ch4">
+  <div class="ch-num">第 4 节</div>
+  <h2>项目里的实体类与 <code>@Data</code></h2>
+  <p>打开 SpringBlade 的公告实体类 <code>Notice.java</code> 时，你会看到类里只有一排 <code>private</code> 字段，但外面的业务代码却在调用 <code>notice.getTitle()</code> 和 <code>notice.setCategory(1)</code>。点击右上角的按钮，对比源码与编译后的实际内容：</p>
+
+  <div class="card">
+    <div class="lombok-head">
+      <span class="src" style="margin:0">出处：SpringBlade v3.7.1 <code>blade-desk-api/…/entity/Notice.java</code>（节选）</span>
+      <div class="lombok-tabs" id="lb-tabs">
+        <button class="btn on" data-v="src">源码里的写法</button>
+        <button class="btn" data-v="gen">编译进 .class 后的内容</button>
+      </div>
+    </div>
+    <pre class="code" id="lb-code"></pre>
+  </div>
+
+  <p>数据库表往往有十几个字段，按 Java 约定（常称为 <b>JavaBean</b> 规范）要为每个私有字段编写成对的 <code>getXxx</code> 和 <code>setXxx</code> 方法，手写起来很繁琐。项目里普遍使用编译期插件 <b>Lombok</b>：在类头上贴一个 <code>@Data</code> 注解，编译时插件就会自动把无参构造器、Getter、Setter、<code>equals</code>、<code>hashCode</code> 和 <code>toString</code> 补进字节码里。在 IDEA 左侧打开“结构”面板，就能看到这些生成的方法。</p>
+  <p>至于为什么实体类给每个字段都开放了 <code>setXxx</code>：在常见的后端分层写法里，<code>Notice</code> 这类实体对象只负责在数据库、业务层和 JSON 之间搬运数据，因此需要标准的读写方法供框架调用；金额校验、状态流转等业务规则，则集中在 Service 层的方法里统一把关。</p>
+</section>
+
+<section class="ch" id="ch5">
+  <div class="ch-num">第 5 节</div>
+  <h2>小结和自测</h2>
+  <div class="callout key">
+    <span class="t">带走一句话</span>
+    <code>class</code> 用构造器负责对象初始化（自写有参构造器后需留意无参构造器是否仍被框架需要），用 <code>private</code> 字段配合方法控制外部访问；实际项目中的实体类常通过 Lombok 的 <code>@Data</code> 在编译期生成标准读写方法，将业务校验放在 Service 层处理。
+  </div>
+
+  <div class="card">
+    <h3>三个问题</h3>
+    <div class="q">
+      <div class="qt">1. 类里有一个字段 <code>private int retryCount;</code>，方法里有一个局部变量 <code>int currentTry;</code>，两边都没写 <code>= 0</code>。直接读取它们各自会发生什么？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans">类的字段在堆对象创建时会自动初始化为零值，<code>retryCount</code> 读出来是 <code>0</code>；方法里的局部变量不会自动初始化，未赋值就读取 <code>currentTry</code> 会直接编译报错。</div>
+    </div>
+    <div class="q">
+      <div class="qt">2. 给接收前端 JSON 请求体的类 <code>LoginDTO</code> 加了一个构造器 <code>public LoginDTO(String username, String password)</code>，结果前端提交请求时服务端报反序列化失败，怎么解决？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans">手写有参构造器后，编译器不再自动生成无参构造器，JSON 库无法先调用 <code>new LoginDTO()</code> 创建空实例。补回一个 <code>public LoginDTO() {}</code>（或加 Lombok 的 <code>@NoArgsConstructor</code> 注解）即可。</div>
+    </div>
+    <div class="q">
+      <div class="qt">3. <code>org.springblade.desk.entity.Notice</code> 里如果有一个不带修饰符的字段 <code>String memo;</code>，在 <code>org.springblade.desk.controller.NoticeController</code> 里能直接访问吗？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans">不能。Java 的包名虽然目录上有层级，但在访问控制上是彼此独立的包：<code>desk.entity</code> 和 <code>desk.controller</code> 属于两个不同的包，包级默认权限不允许跨包访问。</div>
+    </div>
+  </div>
+</section>
+
+<section class="ch" id="ch6">
+  <div class="ch-num">第 6 节</div>
+  <h2>参考资料</h2>
+  <div class="card refs">
+    <ul>
+      <li><a href="https://github.com/chillzhuang/SpringBlade/blob/v3.7.1/blade-service-api/blade-desk-api/src/main/java/org/springblade/desk/entity/Notice.java" target="_blank" rel="noopener">SpringBlade v3.7.1：Notice.java（第 35–66 行）</a><span>支撑：第 4 节实体类的 <code>private</code> 字段与 Lombok <code>@Data</code> 用法</span></li>
+      <li><a href="https://docs.oracle.com/javase/specs/jls/se8/html/jls-8.html#jls-8.8.9" target="_blank" rel="noopener">Java SE 8 语言规范（JLS）§8.8.9 与 §4.12.5</a><span>支撑：第 2 节默认构造器生成条件与字段默认初始值规则</span></li>
+      <li><a href="https://docs.oracle.com/javase/specs/jls/se8/html/jls-6.html#jls-6.6" target="_blank" rel="noopener">JLS §6.6：访问控制</a><span>支撑：第 3 节与自测第 3 题：四级可见性边界</span></li>
+      <li><a href="https://projectlombok.org/features/Data" target="_blank" rel="noopener">Project Lombok 文档：@Data</a><span>支撑：第 4 节编译期自动生成 Getter、Setter、<code>toString</code>、<code>equals/hashCode</code> 及构造器</span></li>
+    </ul>
+  </div>
+  <p class="note">页内示例代码经本机 Amazon Corretto JDK 8（1.8.0_512）实测核对。</p>
+
+  <button class="btn" id="mark-read"></button>
+
+  <div class="pager">
+    <a href="1-3.html"><small>上一篇</small>1.3 String：不可变、常量池、== 和 equals</a>
+    <a class="next" href="1-5.html"><small>下一篇</small>1.5 static 和 final</a>
+  </div>
+
+  <div class="credit">
+    本篇是原创内容，由 Gemini 写作并制作交互示例，非任何官方教材。<br>
+    文中引用的 <code>Notice</code> 实体代码来自开源项目 <a href="https://github.com/chillzhuang/SpringBlade" target="_blank" rel="noopener">SpringBlade</a> v3.7.1（Apache License 2.0）；其余内容随本仓库以 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hans" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a> 发布。
+  </div>
+</section>
+
+</main>
+</div>
+
+<script src="../assets/cc.js"></script>
+<script>
+$('#bill-btn').addEventListener('click', function () {
+  $('#bill-out').classList.add('show');
+  this.textContent = '已运行';
+});
+
+// ---------- 第 4 节：Lombok @Data 展开对照 ----------
+(() => {
+  const V = {
+    src:
+`@Data
+@TableName("blade_notice")
+public class Notice extends BaseEntity {
+    private Long id;
+    private String title;
+    private Integer category;
+}`,
+    gen:
+`@TableName("blade_notice")
+public class Notice extends BaseEntity {
+    private Long id;
+    private String title;
+    private Integer category;
+
+    public Notice() {}
+
+    public Long getId() { return this.id; }
+    public void setId(Long id) { this.id = id; }
+
+    public String getTitle() { return this.title; }
+    public void setTitle(String title) { this.title = title; }
+
+    public Integer getCategory() { return this.category; }
+    public void setCategory(Integer category) { this.category = category; }
+
+    // 同时生成 equals(Object)、hashCode()、toString()
+}`,
+  };
+  const btns = $$('#lb-tabs .btn'), box = $('#lb-code');
+  function show(k) {
+    btns.forEach(b => b.classList.toggle('on', b.dataset.v === k));
+    box.textContent = V[k];
+  }
+  btns.forEach(b => b.addEventListener('click', () => show(b.dataset.v)));
+  show('src');
+})();
+</script>
+</body>
+</html>

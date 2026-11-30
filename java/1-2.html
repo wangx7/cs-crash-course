@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>1.2 引用和内存：栈、堆、参数到底传了什么 · Java 后端</title>
+<link rel="stylesheet" href="../assets/cc.css">
+<style>
+pre.code{font-family:var(--mono);font-size:13.5px;line-height:1.68;background:var(--code);border-radius:10px;padding:12px 15px;margin:10px 0;overflow-x:auto;white-space:pre;tab-size:4}
+.src{font-size:12.5px;color:var(--muted);margin:6px 0 0}
+.src code{font-size:12px}
+.note{font-size:13px;color:var(--muted)}
+
+/* 栈与堆步进图 */
+.mem-grid{display:grid;grid-template-columns:minmax(220px,300px) minmax(0,1fr);gap:14px;align-items:start}
+@media (max-width:780px){.mem-grid{grid-template-columns:1fr}}
+pre.trace{margin:0;font-size:12.8px;line-height:1.72}
+pre.trace .ln{display:block;padding:0 6px;margin:0 -6px;border-radius:4px}
+pre.trace .ln.cur{background:var(--on-soft);font-weight:650}
+.mem-note{margin-top:10px;padding:11px 14px;border-radius:10px;background:var(--bg);font-size:14.6px;line-height:1.65;min-height:54px}
+.fade{transition:opacity .25s}
+.off-el{opacity:0;pointer-events:none}
+.ghost-el{opacity:.32}
+
+/* 终端与按钮 */
+.run-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-top:10px}
+.run-hint{font-size:13.5px;color:var(--muted)}
+.console{display:none;margin-top:10px;padding:12px 15px;border-radius:10px;background:#1d2127;color:#e3e1dc;font-family:var(--mono);font-size:13px;line-height:1.65;overflow-x:auto;white-space:pre}
+.console.show{display:block}
+.console .badge{display:inline-block;font-size:11px;line-height:1.4;padding:1px 7px;margin-bottom:6px;border-radius:4px;background:#2e8b57;color:#fff}
+.console .badge.err{background:#c94a4a}
+.console .err{color:#ff8a80}
+
+/* 参考资料 */
+.refs ul{list-style:none;margin:0;padding:0}
+.refs li{padding:8px 0;border-bottom:1px solid var(--line);font-size:14.5px;overflow-wrap:anywhere}
+.refs li:last-child{border-bottom:none}
+.refs li span{display:block;font-size:13px;color:var(--muted);margin-top:2px}
+</style>
+</head>
+<body data-ep="102" data-store="java-be-read" data-unit="篇">
+<div class="topbar">
+  <a href="index.html">← Java 后端 · 目录</a>
+  <span class="muted">第 1 部分 · 对象与类型</span>
+</div>
+
+<header class="hero">
+  <div class="eyebrow">第 1 部分 · 对象与类型 · 1.2</div>
+  <h1>引用和内存：栈、堆、参数到底传了什么</h1>
+  <p class="en">Stack, heap, references, and null</p>
+  <p class="lead">把一张“漏水”报修单传进方法：方法里先将它的状态改为“已派单”，随后又把参数变量指向一张新建的“跳闸”报修单。方法返回后，外面的变量拿到的究竟是哪一张单子？沿着栈里的引用变量和堆里的对象画一遍连线，参数传递、浅拷贝和空指针的行为就都清楚了。</p>
+  <div class="road"><span>栈和堆</span><i>→</i><span>参数传递过程</span><i>→</i><span>浅拷贝</span><i>→</i><span>null 与自动拆箱</span></div>
+</header>
+
+<div class="layout">
+<nav class="toc"><ol>
+  <li><a href="#ch1">栈和堆里各放了什么</a></li>
+  <li><a href="#ch2">方法传参到底传了什么</a></li>
+  <li><a href="#ch3">复制数组不等于复制里面的对象</a></li>
+  <li><a href="#ch4"><code>null</code> 和自动拆箱空指针</a></li>
+  <li><a href="#ch5">小结和自测</a></li>
+  <li><a href="#ch6">参考资料</a></li>
+</ol></nav>
+
+<main>
+<noscript><p class="note">本页的栈与堆步进演示及运行按钮需要 JavaScript；禁用时正文与代码仍可正常阅读。</p></noscript>
+
+<section class="ch" id="ch1">
+  <div class="ch-num">第 1 节</div>
+  <h2>栈和堆里各放了什么</h2>
+  <p>执行 <code>Ticket t1 = new Ticket("漏水", "待处理");</code> 时，内存里涉及两块区域：</p>
+  <ul>
+    <li><b>栈（Stack）：</b>每个线程独立拥有一摞工作区。每调用一个方法，栈顶就压入一格<b>栈帧</b>，用来存放这个方法里的局部变量。基本类型变量（如 <code>int fee = 50</code>）直接在格子里存数值；引用类型变量（如 <code>Ticket t1</code>）格子里存的不是对象本身，而是指向对象的<b>引用</b>（可以把它想成一把对准某台对象的遥控器）。方法执行结束，对应的栈帧连同里面的局部变量一起销毁。</li>
+    <li><b>堆（Heap）：</b>所有线程共享的对象仓库。凡是通过 <code>new</code> 创建出来的对象实例，都存放在堆里。只要还有至少一个引用指向某个对象，它就会保留在堆中；没有任何引用指向它时，垃圾回收器（GC）会在之后回收它的内存。</li>
+  </ul>
+  <p>因此，写 <code>Ticket t2 = t1;</code> 并不会在堆里复制出第二张报修单，只是把 <code>t1</code> 里的引用地址拷了一份给 <code>t2</code>。两个变量指向堆里的同一个对象。</p>
+</section>
+
+<section class="ch" id="ch2">
+  <div class="ch-num">第 2 节</div>
+  <h2>方法传参到底传了什么</h2>
+  <p>关于“Java 传参是值传递还是引用传递”，按语言规范只有一条规则：<b>调用方法时，总是把实参变量格子里的值复制一份，交给形参变量。</b></p>
+  <p>如果实参是 <code>int</code>，复制过去的是整数；如果实参是引用类型 <code>t1</code>，复制过去的就是引用地址。也就是说，被调用的方法拿到了一把指向同一个堆对象的“副引用”。点击下面的“下一步”，逐步看清修改对象字段与重新给形参赋值的区别：</p>
+
+  <div class="card">
+    <div class="mem-grid">
+      <pre class="code trace" id="trace-code">
+<span class="ln" data-s="1">Ticket t1 = new Ticket("漏水", "待处理");</span>
+<span class="ln" data-s="2">reassign(t1);</span>
+
+<span class="ln" data-s="2">static void reassign(Ticket t) {</span>
+<span class="ln" data-s="3">    t.status = "已派单";</span>
+<span class="ln" data-s="4">    t = new Ticket("跳闸", "待处理");</span>
+<span class="ln" data-s="4">    t.status = "已取消";</span>
+<span class="ln" data-s="5">}</span>
+<span class="ln" data-s="5">// 回到 main，打印 t1</span></pre>
+
+      <div class="scroll-x">
+        <svg class="diagram" viewBox="0 0 460 250" id="mem-svg" role="img" aria-label="栈帧与堆对象在方法调用过程中的引用变化图">
+          <defs>
+            <marker id="ar-main" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M0,1 L9,5 L0,9 z" fill="var(--on)"/>
+            </marker>
+            <marker id="ar-sub" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M0,1 L9,5 L0,9 z" fill="var(--accent)"/>
+            </marker>
+          </defs>
+
+          <rect class="s-soft" x="10" y="10" width="176" height="230" rx="10"/>
+          <text class="t-sub" x="22" y="30">栈 Stack（局部变量）</text>
+          <rect class="s-soft" x="216" y="10" width="234" height="230" rx="10"/>
+          <text class="t-sub" x="230" y="30">堆 Heap（对象实例）</text>
+
+          <g id="f-main">
+            <rect class="s-panel" x="22" y="150" width="152" height="76" rx="8"/>
+            <text class="t-sub" x="32" y="169">main 栈帧</text>
+            <rect x="32" y="179" width="132" height="34" rx="6" fill="var(--on-soft)" stroke="var(--on)" stroke-width="1.6"/>
+            <text class="t-main" x="42" y="201">t1（引用）</text>
+          </g>
+
+          <g id="f-sub" class="fade off-el">
+            <rect class="s-panel" x="22" y="46" width="152" height="86" rx="8"/>
+            <text class="t-sub" x="32" y="65">reassign 栈帧</text>
+            <rect x="32" y="76" width="132" height="34" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.6"/>
+            <text class="t-main" x="42" y="98">t（形参引用）</text>
+          </g>
+
+          <g id="obj-1">
+            <rect class="s-panel" x="236" y="138" width="196" height="84" rx="10"/>
+            <text class="t-sub" x="250" y="158">Ticket 对象 #1</text>
+            <text class="t-main" x="250" y="182">title: "漏水"</text>
+            <text class="t-main" x="250" y="205" id="o1-st">status: "待处理"</text>
+          </g>
+
+          <g id="obj-2" class="fade off-el">
+            <rect class="s-panel" x="236" y="42" width="196" height="82" rx="10"/>
+            <text class="t-sub" x="250" y="62" id="o2-hd">Ticket 对象 #2</text>
+            <text class="t-main" x="250" y="85">title: "跳闸"</text>
+            <text class="t-main" x="250" y="108">status: "已取消"</text>
+          </g>
+
+          <path d="M164,196 C195,196 205,185 232,182" fill="none" stroke="var(--on)" stroke-width="2.4" marker-end="url(#ar-main)"/>
+          <path id="wire-sub" class="fade off-el" d="M164,93 C200,93 198,162 232,168" fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-dasharray="5 3" marker-end="url(#ar-sub)"/>
+        </svg>
+      </div>
+    </div>
+
+    <div class="mem-note" id="mem-note" aria-live="polite"></div>
+    <div class="btns">
+      <button class="btn" id="m-prev">上一步</button>
+      <button class="btn primary" id="m-next">下一步</button>
+      <button class="btn" id="m-reset">重来</button>
+    </div>
+  </div>
+
+  <p>第 3 步和第 4 步的区别在于操作对象还是操作变量本身：</p>
+  <ul>
+    <li><code>t.status = "已派单"</code> 顺着引用修改了堆里 <code>#1</code> 号对象的字段，<code>main</code> 里的 <code>t1</code> 指向同一个对象，因此能看到变化；</li>
+    <li><code>t = new Ticket(...)</code> 只是把 <code>reassign</code> 栈帧里的局部变量 <code>t</code> 改指向 <code>#2</code> 号新对象，<code>main</code> 栈帧里的 <code>t1</code> 从未改变指向。</li>
+  </ul>
+</section>
+
+<section class="ch" id="ch3">
+  <div class="ch-num">第 3 节</div>
+  <h2>复制数组不等于复制里面的对象</h2>
+  <p>当数组里存放的是对象引用时，调用 <code>origin.clone()</code> 复制出一份新数组 <code>copy</code>，修改 <code>copy[0].status</code> 会不会影响原数组？运行下面的代码验证：</p>
+
+  <div class="card">
+<pre class="code">public class ShallowDemo {
+    static class Ticket {
+        String status;
+        Ticket(String status) { this.status = status; }
+    }
+
+    public static void main(String[] args) {
+        Ticket[] origin = { new Ticket("待处理") };
+        Ticket[] copy = origin.clone();
+
+        copy[0].status = "已完结";
+        System.out.println("改对象字段，原数组：" + origin[0].status);
+
+        copy[0] = new Ticket("重开单");
+        System.out.println("换格子引用，原数组：" + origin[0].status);
+    }
+}</pre>
+    <div class="run-bar">
+      <button class="btn primary" id="sh-btn">运行</button>
+      <span class="run-hint">新数组复制的是引用地址，两个数组的第 0 格指向同一个 <code>Ticket</code></span>
+    </div>
+    <div class="console" id="sh-out"><span class="badge">JDK 8 · 实测输出</span>
+改对象字段，原数组：已完结
+换格子引用，原数组：已完结</div>
+  </div>
+
+  <p>数组的 <code>clone()</code>、<code>Arrays.copyOf</code>，以及业务项目（如 SpringBlade 的各个 Wrapper）里常用的属性拷贝工具 <code>BeanUtil.copy(source, Target.class)</code>，默认执行的都是<b>浅拷贝</b>：只新建最外层的数组或对象外壳，遇到引用类型的元素或嵌套对象字段时，直接把引用地址复制过去。如果需要内外完全独立，要把内部嵌套的对象也逐个新建一份。</p>
+</section>
+
+<section class="ch" id="ch4">
+  <div class="ch-num">第 4 节</div>
+  <h2><code>null</code> 和自动拆箱空指针</h2>
+  <p>引用变量的值为 <code>null</code>，表示它目前没有指向任何堆对象。给变量赋 <code>null</code>、作为返回值传递、或者用 <code>x == null</code> 判断，都是合法的；只有通过点号访问它的字段或方法时（例如 SpringBlade <code>DeptWrapper.java</code> 第 55–56 行先查父部门 <code>Dept parent = deptService.getById(...);</code> 再调 <code>parent.getDeptName()</code>，若父部门不存在返回了 <code>null</code>），运行期才会抛出 <code>NullPointerException</code>。</p>
+  <p>还有一种容易忽略的情况：代码里没有写任何点号方法调用，也会触发 <code>NullPointerException</code>。看下面这段代码：</p>
+
+  <div class="card">
+<pre class="code">public class UnboxTrap {
+    public static void main(String[] args) {
+        Integer dbStock = null;
+        System.out.println("判空结果：" + (dbStock == null));
+        int localStock = dbStock;
+        System.out.println(localStock);
+    }
+}</pre>
+    <div class="run-bar">
+      <button class="btn primary" id="npe-btn">运行</button>
+      <span class="run-hint">留意第 5 行：把为 <code>null</code> 的包装类型 <code>Integer</code> 赋给基本类型 <code>int</code></span>
+    </div>
+    <div class="console" id="npe-out"><span class="badge err">JDK 8 · 运行输出</span>
+判空结果：true
+<span class="err">Exception in thread "main" java.lang.NullPointerException</span>
+<span class="err">	at UnboxTrap.main(UnboxTrap.java:5)</span></div>
+  </div>
+
+  <p>数据库表的列允许为空，因此实体类字段一般定义为首字母大写的包装类（<code>Integer</code>、<code>Long</code>、<code>Boolean</code>）；而小写的基本类型（<code>int</code>、<code>long</code>、<code>boolean</code>）不能存 <code>null</code>。当你把 <code>Integer</code> 赋给 <code>int</code>，或者拿它参与算术运算（<code>dbStock + 1</code>）、大小比较（<code>dbStock &gt; 0</code>）时，编译器会在编译时自动把它转换成调用 <code>dbStock.intValue()</code>（称为<b>自动拆箱</b>）。一旦 <code>dbStock</code> 是 <code>null</code>，这句隐式调用就会抛出空指针异常。</p>
+  <p>在业务代码里读取可能为空的包装类字段时，不要直接用基本类型变量去接，先做判空处理，或者使用带默认值的工具方法（如 SpringBlade 中常见的 <code>Func.toInt(dbStock, 0)</code>）。</p>
+</section>
+
+<section class="ch" id="ch5">
+  <div class="ch-num">第 5 节</div>
+  <h2>小结和自测</h2>
+  <div class="callout key">
+    <span class="t">带走一句话</span>
+    栈帧存放局部变量与引用地址，堆存放 <code>new</code> 出来的对象实例；Java 传参总是复制变量格子里的值（传对象时复制的是引用地址），通过形参可以修改原对象的字段，但重新给形参赋值不会改变外部变量的指向；读取可能为 <code>null</code> 的包装类字段时需防备自动拆箱引发的空指针。
+  </div>
+
+  <div class="card">
+    <h3>三个问题</h3>
+    <div class="q">
+      <div class="qt">1. 写一个方法 <code>static void swap(Ticket a, Ticket b) { Ticket tmp = a; a = b; b = tmp; }</code>，调用 <code>swap(t1, t2)</code> 能交换外部 <code>t1</code> 和 <code>t2</code> 指向的对象吗？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans">不能。<code>swap</code> 交换的只是它自己栈帧里的两个形参副本 <code>a</code> 和 <code>b</code>，方法返回后该栈帧销毁，外部栈帧里的 <code>t1</code> 和 <code>t2</code> 指向不变。</div>
+    </div>
+    <div class="q">
+      <div class="qt">2. 方法里写 <code>Ticket create() { Ticket t = new Ticket("报修"); return t; }</code>。方法结束时局部变量 <code>t</code> 随栈帧销毁了，堆里刚创建的 <code>Ticket</code> 对象会被回收吗？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans">只要调用方用变量接收了返回值（如 <code>Ticket myTicket = create();</code>），就不会被回收。<code>return t;</code> 在栈帧销毁前已经把引用地址复制交给了外部接收变量，堆对象仍然有引用指向它。</div>
+    </div>
+    <div class="q">
+      <div class="qt">3. 实体类里有包装类型字段 <code>private Boolean isVip;</code>，当数据库该列为 <code>NULL</code> 时，直接写 <code>if (user.getIsVip())</code> 会按 <code>false</code> 跳过还是报错？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans">会抛出 <code>NullPointerException</code>。<code>if</code> 需要对 <code>Boolean</code> 执行自动拆箱（调用 <code>booleanValue()</code>），遇到 <code>null</code> 即报错。稳妥的写法是 <code>Boolean.TRUE.equals(user.getIsVip())</code>。</div>
+    </div>
+  </div>
+</section>
+
+<section class="ch" id="ch6">
+  <div class="ch-num">第 6 节</div>
+  <h2>参考资料</h2>
+  <div class="card refs">
+    <ul>
+      <li><a href="https://docs.oracle.com/javase/specs/jvms/se8/html/jvms-2.html#jvms-2.5" target="_blank" rel="noopener">Java 虚拟机规范（JVMS SE 8）§2.5：运行时数据区</a><span>支撑：第 1、2 节线程私有 JVM 栈、栈帧与线程共享堆的划分</span></li>
+      <li><a href="https://docs.oracle.com/javase/specs/jls/se8/html/jls-8.html#jls-8.4.1" target="_blank" rel="noopener">Java SE 8 语言规范（JLS）§8.4.1 与 §15.12.4.2</a><span>支撑：第 2 节方法调用时用实参值初始化形参</span></li>
+      <li><a href="https://docs.oracle.com/javase/8/docs/api/java/lang/Object.html#clone--" target="_blank" rel="noopener">JDK 8 API：Object.clone()</a> · <a href="https://github.com/chillzhuang/SpringBlade/blob/v3.7.1/blade-service/blade-system/src/main/java/org/springblade/system/wrapper/DeptWrapper.java" target="_blank" rel="noopener">SpringBlade：DeptWrapper.java</a><span>支撑：第 3、4 节数组浅拷贝语义及业务代码中的对象拷贝与空引用场景</span></li>
+      <li><a href="https://docs.oracle.com/javase/specs/jls/se8/html/jls-5.html#jls-5.1.8" target="_blank" rel="noopener">JLS §5.1.8：拆箱转换（Unboxing Conversion）</a><span>支撑：第 4 节与自测第 3 题：包装类值为 <code>null</code> 时拆箱抛出 <code>NullPointerException</code></span></li>
+    </ul>
+  </div>
+  <p class="note">页内代码与异常行号均经本机 Amazon Corretto JDK 8（1.8.0_512）实测核对。</p>
+
+  <button class="btn" id="mark-read"></button>
+
+  <div class="pager">
+    <a href="1-1.html"><small>上一篇</small>1.1 数值类型和它的坑</a>
+    <a class="next" href="1-3.html"><small>下一篇</small>1.3 String：不可变、常量池、== 和 equals</a>
+  </div>
+
+  <div class="credit">
+    本篇是原创内容，由 Gemini 写作并制作栈与堆步进图，非任何官方教材。<br>
+    文中引用的包装器代码结构来自开源项目 <a href="https://github.com/chillzhuang/SpringBlade" target="_blank" rel="noopener">SpringBlade</a> v3.7.1（Apache License 2.0）；其余内容随本仓库以 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hans" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a> 发布。
+  </div>
+</section>
+
+</main>
+</div>
+
+<script src="../assets/cc.js"></script>
+<script>
+[['#sh-btn', '#sh-out'], ['#npe-btn', '#npe-out']].forEach(([b, o]) => {
+  const btn = $(b), box = $(o);
+  btn.addEventListener('click', () => { box.classList.add('show'); btn.textContent = '已运行'; });
+});
+
+// ---------- 第 2 节：栈与堆步进演示 ----------
+(() => {
+  const STEPS = [
+    {
+      s: 1, sub: false, o1: 'status: "待处理"', o2: 'off', wire: 'off',
+      note: '<b>第 1 步 / 5：</b><code>new Ticket</code> 在堆里创建 #1 号对象；<code>main</code> 栈帧里的 <code>t1</code> 保存指向它的引用。',
+    },
+    {
+      s: 2, sub: true, o1: 'status: "待处理"', o2: 'off', wire: 'to1',
+      note: '<b>第 2 步 / 5：</b>调用 <code>reassign(t1)</code>，压入新栈帧，把引用地址复制一份给形参 <code>t</code>。此时 <code>t1</code> 和 <code>t</code> 指向同一个 #1 号对象。',
+    },
+    {
+      s: 3, sub: true, o1: 'status: "已派单"', o2: 'off', wire: 'to1',
+      note: '<b>第 3 步 / 5：</b>执行 <code>t.status = "已派单"</code>，通过形参引用修改了堆里 #1 号对象的字段。',
+    },
+    {
+      s: 4, sub: true, o1: 'status: "已派单"', o2: 'on', wire: 'to2',
+      note: '<b>第 4 步 / 5：</b>执行 <code>t = new Ticket("跳闸"…)</code>，堆里新建 #2 号对象，形参 <code>t</code> 改指向 #2；底下的 <code>t1</code> 仍然指向 #1。',
+    },
+    {
+      s: 5, sub: false, o1: 'status: "已派单"', o2: 'ghost', wire: 'off',
+      note: '<b>第 5 步 / 5：</b>方法结束，<code>reassign</code> 栈帧连同 <code>t</code> 一起销毁；#2 号对象不再有引用指向它。回到 <code>main</code> 打印 <code>t1</code>，结果是 <code>漏水 -&gt; 已派单</code>。',
+    },
+  ];
+
+  const lns = $$('#trace-code .ln'), fSub = $('#f-sub'), o1St = $('#o1-st'), obj2 = $('#obj-2'), o2Hd = $('#o2-hd'), wire = $('#wire-sub'), note = $('#mem-note');
+  const prev = $('#m-prev'), next = $('#m-next'), reset = $('#m-reset');
+  let i = 0;
+
+  function paint() {
+    const st = STEPS[i];
+    lns.forEach(l => l.classList.toggle('cur', +l.dataset.s === st.s));
+    fSub.classList.toggle('off-el', !st.sub);
+    o1St.textContent = st.o1;
+    o1St.setAttribute('fill', i >= 2 ? 'var(--ok)' : 'var(--ink)');
+
+    obj2.classList.toggle('off-el', st.o2 === 'off');
+    obj2.classList.toggle('ghost-el', st.o2 === 'ghost');
+    o2Hd.textContent = st.o2 === 'ghost' ? 'Ticket #2（无引用，待回收）' : 'Ticket 对象 #2';
+
+    wire.classList.toggle('off-el', st.wire === 'off');
+    if (st.wire === 'to1') wire.setAttribute('d', 'M164,93 C200,93 198,162 232,168');
+    if (st.wire === 'to2') wire.setAttribute('d', 'M164,93 C196,93 204,82 232,82');
+
+    note.innerHTML = st.note;
+    prev.disabled = i === 0;
+    next.disabled = i === STEPS.length - 1;
+  }
+
+  next.addEventListener('click', () => { if (i < STEPS.length - 1) { i++; paint(); } });
+  prev.addEventListener('click', () => { if (i > 0) { i--; paint(); } });
+  reset.addEventListener('click', () => { i = 0; paint(); });
+  paint();
+})();
+</script>
+</body>
+</html>

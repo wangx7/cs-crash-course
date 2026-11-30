@@ -1,0 +1,404 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>1.7 接口和抽象类：面向接口编程 · Java 后端</title>
+<link rel="stylesheet" href="../assets/cc.css">
+<style>
+pre.code{font-family:var(--mono);font-size:13.5px;line-height:1.68;background:var(--code);border-radius:10px;padding:12px 15px;margin:10px 0;overflow-x:auto;white-space:pre;tab-size:4}
+.src{font-size:12.5px;color:var(--muted);margin:6px 0 0}
+.src code{font-size:12px}
+.note{font-size:13px;color:var(--muted)}
+
+/* 对照表 */
+table.cmp{width:100%;border-collapse:collapse;font-size:14.5px;margin:12px 0}
+table.cmp th,table.cmp td{border-bottom:1px solid var(--line);padding:9px 10px;text-align:left;vertical-align:top}
+table.cmp th{font-size:13px;color:var(--muted);font-weight:600}
+table.cmp td:first-child{width:116px;color:var(--muted)}
+
+/* 第 4 节：调用方与实现类对照 */
+.role-tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.role-tabs .btn.on{border-color:var(--on);background:var(--on-soft);color:var(--ink)}
+.role-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:12px;align-items:start}
+@media (max-width:740px){.role-grid{grid-template-columns:1fr}}
+.role-pane{padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.role-pane .lbl{font-size:12.5px;color:var(--muted);margin-bottom:6px}
+.role-pane pre.code{margin:0;background:var(--panel);border:1px solid var(--line);font-size:12.8px}
+.role-note{margin-top:10px;font-size:14.8px;line-height:1.68}
+
+/* 终端输出 */
+.run-bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:8px}
+.console{display:none;margin-top:10px;padding:12px 14px;border-radius:10px;background:#1d2127;color:#e3e1dc;font-family:var(--mono);font-size:13px;line-height:1.62;overflow-x:auto;white-space:pre}
+.console.show{display:block}
+.console .err{color:#ff8a80}
+
+/* 参考资料 */
+.refs ul{list-style:none;margin:0;padding:0}
+.refs li{padding:7px 0;border-bottom:1px solid var(--line);font-size:14.5px;overflow-wrap:anywhere}
+.refs li:last-child{border-bottom:none}
+.refs li span{display:block;font-size:13px;color:var(--muted)}
+</style>
+</head>
+<body data-ep="107" data-store="java-be-read" data-unit="篇">
+<div class="topbar">
+  <a href="index.html">← Java 后端 · 目录</a>
+  <span class="muted">第 1 部分 · 对象与类型</span>
+</div>
+
+<header class="hero">
+  <div class="eyebrow">第 1 部分 · 对象与类型 · 1.7</div>
+  <h1>接口和抽象类：面向接口编程</h1>
+  <p class="en">Interfaces and abstract classes</p>
+  <p class="lead">上一篇讲到，Java 的一个类只能 <code>extends</code> 一个父类。那如果两个完全不同来历的类，都需要对外提供同一种方法，该怎么把它们统一起来？Java 用 <code>interface</code>（接口）和 <code>abstract class</code>（抽象类）处理这件事。先把这两个语法本身一步一步跑通，再去看后端项目为什么到处都在写接口。</p>
+  <div class="road"><span>先跑通一个接口</span><i>→</i><span>default 默认方法</span><i>→</i><span>什么时候用抽象类</span><i>→</i><span>项目里的四种用法</span></div>
+</header>
+
+<div class="layout">
+<nav class="toc"><ol>
+  <li><a href="#ch1">先写一个最简单的接口</a></li>
+  <li><a href="#ch2">接口里的 <code>default</code> 方法</a></li>
+  <li><a href="#ch3">什么时候需要抽象类</a></li>
+  <li><a href="#ch4">为什么后端项目到处在写接口</a></li>
+  <li><a href="#ch5">小结和自测</a></li>
+  <li><a href="#ch6">参考资料</a></li>
+</ol></nav>
+
+<main>
+<noscript><p class="note">本页的运行按钮和代码切换需要 JavaScript；禁用时正文、代码和参考资料仍可正常阅读。</p></noscript>
+
+<section class="ch" id="ch1">
+  <div class="ch-num">第 1 节</div>
+  <h2>先写一个最简单的接口</h2>
+  <p>设想物业收款有两个渠道：一个是线上的“微信支付”，一个是前台桌上的“现金收款箱”。它们本来没有任何父子关系，但收银台只关心一件事：传进一笔金额（单位：分），完成收款并返回结果说明。</p>
+  <p>我们可以用 <code>interface</code> 把这个要求单独列成一份清单。接口里只写方法第一行（返回什么、叫什么、收什么参数），直接用分号结尾，不写大括号方法体。谁想接入收银台，就在类头写上 <code>implements Payable</code>，并把大括号里的具体逻辑补齐：</p>
+
+  <div class="card">
+<pre class="code">public class SimplePay {
+    interface Payable {
+        String pay(int cents);
+    }
+
+    static class WechatPay implements Payable {
+        public String pay(int cents) {
+            return "微信扣款：" + cents + " 分";
+        }
+    }
+
+    static class CashDesk implements Payable {
+        public String pay(int cents) {
+            return "现金实收：" + cents + " 分";
+        }
+    }
+
+    public static void main(String[] args) {
+        Payable[] list = { new WechatPay(), new CashDesk() };
+        for (Payable p : list) {
+            System.out.println(p.pay(5000));
+        }
+    }
+}</pre>
+    <div class="run-bar">
+      <button class="btn primary" id="sp-btn">运行</button>
+      <span class="note"><code>WechatPay</code> 和 <code>CashDesk</code> 没有共同父类，但都能放进 <code>Payable[]</code> 数组统一调用</span>
+    </div>
+    <div class="console" id="sp-out">微信扣款：5000 分
+现金实收：5000 分</div>
+  </div>
+
+  <p>对照上面这二十行代码，记住接口的三条基本规矩就够用了：</p>
+  <ul>
+    <li><b>一个类可以实现多个接口。</b><code>extends</code> 后面只能跟一个父类，但 <code>implements</code> 后面可以用逗号并列好几个接口（比如微信支付同时支持退款，就可以写 <code>implements Payable, Refundable</code>）。</li>
+    <li><b>实现类的方法前面必须写 <code>public</code>。</b>在接口里写 <code>String pay(int cents);</code> 时虽然省掉了修饰符，但编译器默认把它当成公开方法（<code>public abstract</code>）。如果 <code>CashDesk</code> 实现它时漏写了 <code>public</code>，范围缩成了“仅同包可见”，编译就会报错：</li>
+  </ul>
+
+  <div class="card">
+<pre class="code">class CashDesk implements Payable {
+    String pay(int cents) { // 漏写了 public
+        return "实收 " + cents + " 分";
+    }
+}</pre>
+    <div class="run-bar">
+      <button class="btn" id="vis-btn">看 javac 报错</button>
+    </div>
+    <div class="console" id="vis-out"><span class="err">WeakAccess.java:5: 错误: CashDesk中的pay(int)无法实现Payable中的pay(int)</span>
+    String pay(int cents) {
+           ^
+<span class="err">  正在尝试分配更低的访问权限; 以前为public</span>
+<span class="err">1 个错误</span></div>
+  </div>
+
+  <ul>
+    <li><b>必须显式写上 <code>implements</code> 才算数。</b>如果你在前端写过 TypeScript，会习惯“只要对象里有 <code>pay</code> 方法就算匹配成功”。Java 不一样：哪怕方法名和参数一字不差，只要类头没写 <code>implements Payable</code>，编译器就不认。另外，接口自己不能直接 <code>new</code>，里面也不能放普通实例字段（在接口里写的变量默认全是 <code>public static final</code> 静态常量）。</li>
+  </ul>
+</section>
+
+<section class="ch" id="ch2">
+  <div class="ch-num">第 2 节</div>
+  <h2>接口里的 <code>default</code> 方法</h2>
+  <p>后来你在读 Java 8 标准库代码时，会发现有些接口方法居然带着大括号方法体，前面多了一个关键字 <code>default</code>。比如给刚才的 <code>Payable</code> 加一个“收款并附带回单文字”的方法：</p>
+<pre class="code">interface Payable {
+    String pay(int cents);
+
+    default String payWithReceipt(int cents) {
+        return pay(cents) + "（已开具回单）";
+    }
+}</pre>
+  <p>为什么要允许接口写默认代码？原因出在升级老项目上：假如一个接口已经有几十个类实现了它，现在想给接口新添一个方法，按老规矩只写方法头的话，那几十个实现类会因为“少实现了一个新方法”全部编译报错。加上 <code>default</code> 提供一份现成的默认逻辑后，原有的实现类一行代码不用改，立刻就能直接调用 <code>payWithReceipt</code>；个别想改写逻辑的类，自己 <code>@Override</code> 重写一份即可。</p>
+  <p>顺带了解一个边界：如果一个类同时实现了接口 <code>A</code> 和接口 <code>B</code>，而两边碰巧有同名同参的 <code>default</code> 方法，编译器不替你瞎猜，会报错让你在类里自己重写拍板；但如果这个类的<b>父类</b>里本来就有同名的普通方法，那就直接听父类的（类优先于接口）。</p>
+</section>
+
+<section class="ch" id="ch3">
+  <div class="ch-num">第 3 节</div>
+  <h2>什么时候需要抽象类</h2>
+  <p>再往前走半步。现在除了微信支付，我们还要接“支付宝支付”。写着写着你发现：微信和支付宝都属于线上网关，它们都需要保存一个商户号字段 <code>mchId</code>，而且发请求前都要先检查“金额不能小于等于 0”；唯独最后发给各自银行接口的那一行不一样。而前台的现金箱 <code>CashDesk</code> 根本没有商户号。</p>
+  <p>前面刚说过，接口里是不能存实例字段 <code>mchId</code> 的。为了不在微信和支付宝两个类里把相同的字段和校验抄两遍，就可以在它俩上面抽出一层<b>抽象类（<code>abstract class</code>）</b>：</p>
+
+  <div class="card">
+<pre class="code">public class GatewayDemo {
+    interface Payable {
+        String pay(int cents);
+    }
+
+    // 抽象类：替线上网关保管商户号、做好统一金额检查，只留最后一步给子类填空
+    static abstract class BaseGateway implements Payable {
+        protected final String mchId;
+        BaseGateway(String mchId) { this.mchId = mchId; }
+
+        public final String pay(int cents) {
+            if (cents &lt;= 0) return "金额无效";
+            return sendToBank(cents);
+        }
+        protected abstract String sendToBank(int cents);
+    }
+
+    static class WechatPay extends BaseGateway {
+        WechatPay(String mchId) { super(mchId); }
+        protected String sendToBank(int cents) {
+            return "[微信 " + mchId + "] 扣款 " + cents + " 分";
+        }
+    }
+
+    static class Alipay extends BaseGateway {
+        Alipay(String mchId) { super(mchId); }
+        protected String sendToBank(int cents) {
+            return "[支付宝 " + mchId + "] 扣款 " + cents + " 分";
+        }
+    }
+
+    public static void main(String[] args) {
+        Payable a = new WechatPay("MCH_01");
+        Payable b = new Alipay("ALI_99");
+        System.out.println(a.pay(8000));
+        System.out.println(b.pay(-10));
+    }
+}</pre>
+    <div class="run-bar">
+      <button class="btn primary" id="gw-btn">运行</button>
+      <span class="note"><code>BaseGateway</code> 写完了大半逻辑，只剩 <code>sendToBank</code> 留空，所以不能直接 <code>new BaseGateway(...)</code></span>
+    </div>
+    <div class="console" id="gw-out">[微信 MCH_01] 扣款 8000 分
+金额无效</div>
+  </div>
+
+  <p>把上面这段代码看顺了，抽象类和接口的分工就非常清楚了：</p>
+
+  <table class="cmp">
+    <thead>
+      <tr><th>对比项</th><th>抽象类 <code>abstract class</code></th><th>接口 <code>interface</code></th></tr>
+    </thead>
+    <tbody>
+      <tr><td>能不能存字段</td><td>可以有普通字段（如上面的 <code>mchId</code>），也有构造器供子类初始化</td><td>不能有普通实例字段，也没有构造器</td></tr>
+      <tr><td>方法可见范围</td><td>未完成的方法可以标 <code>protected</code>（如 <code>sendToBank</code>），只让子类填空，不让外人乱调</td><td>方法默认全是 <code>public</code>，对外完全公开</td></tr>
+      <tr><td>能挂几个</td><td>单继承，只能 <code>extends</code> 一个</td><td>多实现，可以 <code>implements</code> 多个</td></tr>
+      <tr><td>一句话区分</td><td>同一类事物的半成品公共底座（帮子类省重复字段和公共步骤）</td><td>对外约定的调用清单（不管实现类内部怎么写，认准方法就能调）</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="ch" id="ch4">
+  <div class="ch-num">第 4 节</div>
+  <h2>为什么后端项目到处在写接口</h2>
+  <p>语法本身并不复杂。真正让新手困惑的是打开 SpringBlade 或公司项目时的景象：Controller 里拿接口当字段类型（“<b>面向接口编程</b>”），甚至一个接口明明只有一个实现类也要拆成两个文件，有的接口干脆连实现类文件都找不到。</p>
+  <p>点下面四个标签，结合项目里的真代码看清背后的四个实际原因：</p>
+
+  <div class="card" id="role-card">
+    <div class="role-tabs">
+      <button class="btn on" data-i="0">1. 按参数切换不同实现</button>
+      <button class="btn" data-i="1">2. 加新功能不改老代码</button>
+      <button class="btn" data-i="2">3. 只有一个实现类为什么也写接口</button>
+      <button class="btn" data-i="3">4. 只有接口、连实现类都不用写</button>
+    </div>
+    <div class="role-grid">
+      <div class="role-pane">
+        <div class="lbl">调用方代码</div>
+        <pre class="code" id="r-caller"></pre>
+        <p class="src" id="r-src"></p>
+      </div>
+      <div class="role-pane">
+        <div class="lbl" id="r-impl-lbl">运行期实际执行的对象</div>
+        <pre class="code" id="r-impl"></pre>
+      </div>
+    </div>
+    <div class="role-note" id="r-note"></div>
+  </div>
+</section>
+
+<section class="ch" id="ch5">
+  <div class="ch-num">第 5 节</div>
+  <h2>小结和自测</h2>
+  <div class="callout key">
+    <span class="t">带走一句话</span>
+    接口用来约定对外能调哪些方法（无字段、可多实现），抽象类用来抽取出同族子类共用的字段和固定步骤；把变量声明为接口类型，既能方便地替换不同业务实现，也让 Spring 和 MyBatis 能在运行期替你包外壳、自动生成数据库调用代码。
+  </div>
+
+  <div class="card">
+    <h3>三个问题</h3>
+    <div class="q">
+      <div class="qt">1. 接口 <code>A</code> 和接口 <code>B</code> 都有 <code>default String name()</code>。如果 <code>class C implements A, B {}</code> 里面什么都不写，能编译通过吗？如果 <code>C</code> 的父类里本来就有 <code>public String name()</code> 呢？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans">第一种情况编译报错，两个接口平级冲突，必须在 <code>C</code> 里自己重写 <code>name()</code>。第二种情况能编译通过，直接调用父类的 <code>name()</code>（父类方法优先于接口默认方法）。</div>
+    </div>
+    <div class="q">
+      <div class="qt">2. 既然不能写 <code>new BaseGateway("MCH_01")</code>，为什么第 3 节的抽象类 <code>BaseGateway</code> 里还要写构造器？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans">给子类用的。执行 <code>new WechatPay("MCH_01")</code> 时，子类构造器里的 <code>super("MCH_01")</code> 会调用它，把抽象类里的 <code>mchId</code> 字段赋好值。</div>
+    </div>
+    <div class="q">
+      <div class="qt">3. 如果把第 3 节 <code>BaseGateway</code> 里的 <code>protected abstract String sendToBank(int cents);</code> 挪到顶上的 <code>Payable</code> 接口里，会有什么不妥？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans">接口里的方法都是 <code>public</code> 的。挪进接口后，外面的人就能绕开 <code>pay</code> 方法里的负数检查，直接调用 <code>sendToBank(-10)</code>；而且不需要连银行的现金箱 <code>CashDesk</code> 也会被迫多实现一个没用的方法。</div>
+    </div>
+  </div>
+</section>
+
+<section class="ch" id="ch6">
+  <div class="ch-num">第 6 节</div>
+  <h2>参考资料</h2>
+  <div class="card refs">
+    <ul>
+      <li><a href="https://docs.oracle.com/javase/specs/jls/se8/html/jls-9.html#jls-9.1" target="_blank" rel="noopener">Java SE 8 语言规范（JLS）§9.1–§9.4</a><span>支撑：第 1、2 节接口字段隐式 <code>public static final</code>、普通方法隐式 <code>public abstract</code>、<code>default</code> 方法及冲突规则</span></li>
+      <li><a href="https://docs.oracle.com/javase/specs/jls/se8/html/jls-8.html#jls-8.1.1.1" target="_blank" rel="noopener">JLS §8.1.1.1、§8.1.5 与 §8.4.8.1</a><span>支撑：第 2、3 节抽象类规则、多接口实现及父类方法优先于接口默认方法</span></li>
+      <li><a href="https://github.com/chillzhuang/SpringBlade/blob/v3.7.1/blade-auth/src/main/java/org/springblade/auth/controller/AuthController.java" target="_blank" rel="noopener">SpringBlade v3.7.1：AuthController.java（第 73–74 行）与 ITokenGranter.java</a><span>支撑：第 4 节通过 <code>ITokenGranter</code> 接口统一调度不同登录方式</span></li>
+      <li><a href="https://github.com/chillzhuang/SpringBlade/blob/v3.7.1/blade-service/blade-desk/src/main/java/org/springblade/desk/controller/NoticeController.java" target="_blank" rel="noopener">SpringBlade v3.7.1：NoticeController.java（第 49、104 行）与 NoticeMapper.java</a><span>支撑：第 4 节 Controller 面向 <code>INoticeService</code> 接口声明字段，以及无手写实现类的 Mapper 接口</span></li>
+    </ul>
+  </div>
+  <p class="note">页内示例代码与编译报错均使用本机 Amazon Corretto JDK 8（1.8.0_512）实测核对；第 4 节第 3、4 项右侧代码为说明框架包装与自动生成行为的简化示意，底层实现原理在 3.11 篇展开。</p>
+
+  <button class="btn" id="mark-read"></button>
+
+  <div class="pager">
+    <a href="1-6.html"><small>上一篇</small>1.6 继承和多态：运行时到底调用了谁</a>
+    <a class="next off"><small>下一篇（还没写）</small>1.8 equals、hashCode、toString</a>
+  </div>
+
+  <div class="credit">
+    本篇是原创内容，由 Gemini 写作并制作交互示例，非任何官方教材。<br>
+    文中引用的认证与控制器代码来自开源项目 <a href="https://github.com/chillzhuang/SpringBlade" target="_blank" rel="noopener">SpringBlade</a> v3.7.1（Apache License 2.0）；其余内容随本仓库以 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hans" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a> 发布。
+  </div>
+</section>
+
+</main>
+</div>
+
+<script src="../assets/cc.js"></script>
+<script>
+[['#sp-btn', '#sp-out'], ['#vis-btn', '#vis-out'], ['#gw-btn', '#gw-out']].forEach(([b, o]) => {
+  const btn = $(b), box = $(o);
+  btn.addEventListener('click', () => { box.classList.add('show'); if (b !== '#vis-btn') btn.textContent = '已运行'; });
+});
+
+// ---------- 第 4 节：项目里接口的四种用法 ----------
+(() => {
+  const CASES = [
+    {
+      caller:
+`ITokenGranter granter =
+    TokenGranterBuilder.getGranter(grantType);
+UserInfo userInfo = granter.grant(tokenParameter);`,
+      src: '出处：blade-auth/…/AuthController.java 第 73–74 行',
+      lbl: '实际执行：PasswordTokenGranter',
+      impl:
+`public class PasswordTokenGranter
+        implements ITokenGranter {
+    @Override
+    public UserInfo grant(TokenParameter param) {
+        // 核对账号与密码，返回用户信息
+    }
+}`,
+      note: '前端登录时传参数 <code>grantType="password"</code>，<code>getGranter</code> 就把密码登录对象取出来。登录控制器手里拿的是 <code>ITokenGranter</code> 接口，只管调 <code>grant</code>，一行 <code>if-else</code> 都不用写。',
+    },
+    {
+      caller:
+`ITokenGranter granter =
+    TokenGranterBuilder.getGranter(grantType);
+UserInfo userInfo = granter.grant(tokenParameter);`,
+      src: '出处：blade-auth/…/CaptchaTokenGranter.java',
+      lbl: '实际执行：CaptchaTokenGranter（或以后新增的类）',
+      impl:
+`public class CaptchaTokenGranter
+        implements ITokenGranter {
+    @Override
+    public UserInfo grant(TokenParameter param) {
+        // 先核对图形验证码，通过后再查账号
+    }
+}`,
+      note: '换成验证码登录，或者下周产品要求加“手机短信登录”，只需要新建一个类写上 <code>implements ITokenGranter</code> 登记进去，左边原有的登录控制器代码不用动。',
+    },
+    {
+      caller:
+`private INoticeService noticeService;
+
+@PostMapping("/submit")
+public R submit(@RequestBody Notice notice) {
+    return R.status(
+        noticeService.saveOrUpdate(notice));
+}`,
+      src: '出处：blade-desk/…/NoticeController.java 第 49、104 行',
+      lbl: '运行期实际塞进来的外壳对象（简化示意）',
+      impl:
+`class 包装外壳 implements INoticeService {
+    NoticeServiceImpl realService;
+    public boolean saveOrUpdate(Notice n) {
+        // 替你记日志、或者保证数据库操作出错时自动撤销
+        return realService.saveOrUpdate(n);
+    }
+}`,
+      note: '哪怕业务上只有唯一一个 <code>NoticeServiceImpl</code>，字段写成接口也有两个实实在在的好处：一是测试时可以临时塞一个“不连真实数据库”的假实现进去；二是当你想给方法加上自动记日志、出错自动撤销数据库改动等功能时，Spring 会在你的类外面包一层同样实现了 <code>INoticeService</code> 的外壳对象递给 Controller。',
+    },
+    {
+      caller:
+`// 全工程只有 NoticeMapper.java 接口文件
+List<Notice> list =
+    baseMapper.selectNoticePage(page, notice);`,
+      src: '出处：blade-desk/…/NoticeServiceImpl.java 第 36 行',
+      lbl: '运行期由 MyBatis 自动造出的对象（简化示意）',
+      impl:
+`class 自动生成的Mapper implements NoticeMapper {
+    public List<Notice> selectNoticePage(...) {
+        // 找到对应的 SQL 发给 MySQL
+        // 把查出来的行转成 Notice 对象返回
+    }
+}`,
+      note: '查数据库的 <code>NoticeMapper</code> 和跨服务发请求的客户端接口，整个项目里只有 <code>interface</code> 文件，根本没有人手写 <code>Impl</code> 类。因为发 SQL、发 HTTP 请求的步骤是高度固定的，程序启动时框架读一下接口定义，直接在内存里替你把实现对象造出来了（具体怎么造出来的，3.11 篇会亲手写一个）。',
+    },
+  ];
+
+  const btns = $$('#role-card .role-tabs .btn');
+  const elCaller = $('#r-caller'), elSrc = $('#r-src'), elLbl = $('#r-impl-lbl'), elImpl = $('#r-impl'), elNote = $('#r-note');
+
+  function show(i) {
+    btns.forEach((b, k) => b.classList.toggle('on', k === i));
+    const c = CASES[i];
+    elCaller.textContent = c.caller;
+    elSrc.textContent = c.src;
+    elLbl.textContent = c.lbl;
+    elImpl.textContent = c.impl;
+    elNote.innerHTML = c.note;
+  }
+  btns.forEach((b, i) => b.addEventListener('click', () => show(i)));
+  show(0);
+})();
+</script>
+</body>
+</html>

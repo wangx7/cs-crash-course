@@ -238,7 +238,7 @@ ENTRYPOINT ["java", "-Djava.security.egd=file:/dev/./urandom", "-jar", "app.jar"
     <tr><td><code>javac -source 8 -target 8</code></td><td>52</td><td>能加载，执行到 <code>isBlank</code> 才报 <code>NoSuchMethodError</code>；在你的 Mac 上测试则一切正常</td></tr>
     <tr><td><code>javac --release 8</code></td><td>—</td><td>编译时就报错：Java 8 的 <code>String</code> 没有这个方法</td></tr>
   </table></div>
-  <p>第二种最危险，因为它在本机测不出来。而 SpringBlade 的 <code>pom.xml</code> 第 136–137 行写的正是 <code>&lt;source&gt;</code> 和 <code>&lt;target&gt;</code>（值为 1.8），没有用 <code>release</code>。也就是说，用 JDK 25 来构建这样的工程，就落在第二种情况里。最省事的做法是让构建用的 JDK 本身就是 8，第 7 节说在 IDEA 里改哪里。这一点已经对着你们公司在用的工程核对过：几个 BladeX 工程的 <code>pom.xml</code> 和 SpringBlade 一样，只配置了 <code>&lt;source&gt;</code>/<code>&lt;target&gt;</code>（1.8），没有用 <code>release</code>。所以第二行那种“本机一切正常、部署到 Java 8 才出错”的情况，对你们的项目同样成立。</p>
+  <p>第二种最危险，因为它在本机测不出来。而 SpringBlade 的 <code>pom.xml</code> 第 136–137 行写的正是 <code>&lt;source&gt;</code> 和 <code>&lt;target&gt;</code>（值为 1.8），没有用 <code>release</code>。也就是说，用 JDK 25 来构建这样的工程，就落在第二种情况里。最省事的做法是让构建用的 JDK 本身就是 8，第 7 节说在 IDEA 里改哪里。实际项目里的 <code>pom.xml</code> 是怎么配置的，打开工程根目录一看便知。</p>
 </section>
 
 <section class="ch" id="ch6">
@@ -362,7 +362,7 @@ $ java -jar shop.jar
 
   <div class="pager">
     <a href="0-1.html"><small>上一篇</small>0.1 一个请求的一生</a>
-    <a class="next" href="0-3.html"><small>下一篇</small>0.3 语法速览</a>
+    <a class="next" href="0-3.html"><small>下一篇</small>0.3 语法速览：你已经会的那部分，在 Java 里怎么写</a>
   </div>
 
   <div class="credit">
