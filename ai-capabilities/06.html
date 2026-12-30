@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>06 工作记忆 · AI 能力与局限</title>
+<link rel="stylesheet" href="../assets/cc.css">
+<style>
+.wm-bar{height:22px;border-radius:10px;background:var(--bg);border:1px solid var(--line);overflow:hidden;display:flex;margin:12px 0}
+.wm-seg{height:100%;transition:width .25s;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#fff;overflow:hidden;white-space:nowrap}
+.wm-sys{background:var(--accent)}
+.wm-doc{background:var(--ok)}
+.wm-chat{background:var(--on)}
+.wm-drop{background:var(--bad)}
+.video-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;padding:10px 14px;margin:0 0 18px;border-radius:10px;background:var(--panel);border:1px solid var(--line);font-size:14px;color:var(--muted)}
+.video-bar b{color:var(--ink)}
+.video-bar a{text-decoration:none;font-weight:600}
+.verbatim p{margin:14px 0;text-align:justify}
+section.ch ul{padding-left:22px;margin:10px 0}
+section.ch li{margin:6px 0}
+section.ch h3{margin-top:22px}
+section.ch h4{font-size:16px;margin:16px 0 6px}
+</style>
+</head>
+<body data-ep="6" data-store="ai-cap-read" data-unit="课">
+
+<div class="topbar">
+  <a href="index.html">← 课程目录</a>
+  <a href="https://academy.claude.com/zh-CN/courses/ai-capabilities-and-limitations/working-memory" target="_blank" rel="noopener">查看官方原课 ↗</a>
+</div>
+
+<header class="hero">
+  <div class="eyebrow">AI 能力与局限 · 第 6 课</div>
+  <h1>工作记忆</h1>
+  <p class="en">Working Memory</p>
+  <p class="lead">工作记忆（上下文窗口）是四个属性中边界最硬的一个——它不像前两个那样缓慢退化，而是一直好好的，直到突然遭遇“断崖”与静默截断。</p>
+  <div class="road"><span>固定容量容器</span><i>→</i><span>断崖与静默截断</span><i>→</i><span>会话间默认清零</span><i>→</i><span>压缩/项目/多智能体</span></div>
+  <div class="legend">
+    <span class="l-src">正文：官方原版中文台词与讲义</span>
+    <span class="l-add">图解、互动演示与自测：辅助理解的补充内容</span>
+  </div>
+</header>
+
+<div class="layout">
+<nav class="toc" aria-label="目录">
+  <ol>
+    <li><a href="#ch1">1 · 官方原版台词全文</a></li>
+    <li><a href="#ch2">2 · 关键要点</a></li>
+    <li><a href="#ch3">3 · 练习</a></li>
+    <li><a href="#ch4">4 · 本课反思</a></li>
+    <li><a href="#ch5">5 · 接下来是什么</a></li>
+    <li><a href="#ch6">6 · 图解与互动演示</a></li>
+    <li><a href="#ch7">7 · 课末自测与打卡</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<!-- ============ ch1 ============ -->
+<section class="ch" id="ch1">
+  <div class="ch-num">第 1 节</div>
+  <h2>官方原版台词全文</h2>
+  <div class="video-bar"><span>🎬 <b>原版视频：</b>工作记忆（6 分钟）</span><a href="https://www.youtube.com/watch?v=QJjt4wF4iHM" target="_blank" rel="noopener">观看原视频（YouTube） ↗</a></div>
+  <div class="verbatim">
+  <p>大家好，我叫Matt，是Anthropic用户研究团队的一员。今天我要和大家谈谈上下文窗口，这是AI模型管理其当前关注内容的方式。我们将探讨究竟什么内容能装进这个窗口，当它被填满或清空时会发生什么，以及如何组织您的工作，使您始终处于这些限制的有利一侧。这与人类工作记忆的运作方式非常相似。</p>
+  <p>当您与AI协作时，一切都存在于一个固定大小的工作空间中，这个空间被称为上下文窗口。您的指令、Claude之前的回复、您上传的文档、来回的对话——所有这些都存在于一个有限的容器中，模型只能关注其中的内容。重要的是，上下文窗口有一个硬性的大小限制。一旦对话或一组文档超出了窗口所能容纳的范围，就会有内容被丢弃。通常被丢弃的是最早的内容，而且这通常是悄无声息地发生的。模型不会停下来宣布它已经丢弃了您最初的三条消息，它只会继续使用剩下的内容。</p>
+  <p>默认情况下，窗口会在会话之间清空。当您关闭一个聊天并在明天打开一个新的聊天时，您是从零开始的。昨天的对话已经消失了，除非某个产品功能——比如记忆功能或CLAUDE.md文件——有意地将某些内容延续了下来。</p>
+  <p>与AI系统的其他核心属性一样，工作记忆也是一个连续体。当您的材料能够舒适地装入窗口，并且您在当前会话内工作时，您就处于能力区。模型正在处理您的文档、您的约束条件、您的上下文。随着文档变得越长，随着对话持续进行，随着您开始期望模型记住上周的事情，您就会滑向局限区。</p>
+  <p>不过，与其他三个属性不同，这一个属性存在一个"悬崖"。下一个令牌预测是逐渐退化的。知识也是逐渐变薄的。但工作记忆往往是一直正常运作，直到突然失效。您不一定总能得到警告。</p>
+  <p>而当您处于能力区时，上下文就是真正的杠杆。看看当我上传一份简短的风格指南并要求Claude起草内容时会发生什么。无需重新训练，无需设置。模型在这一个会话内立即适应了我的材料。</p>
+  <p>那么，为什么窗口是固定的呢？因为模型每次生成回复时，都会将您的整个上下文作为一个单一的块来处理。它会从头到尾读取所有内容，以决定接下来要写什么。在仍能产生连贯回复的前提下，它能容纳的内容量是有上限的。而即使在这个上限之内，注意力也并非完全均匀分布。关于长上下文行为的研究发现了一种"中间迷失"效应：深埋在一段很长输入中间的材料，往往比开头或结尾的材料所承载的权重更小。</p>
+  <p>这在实践中意味着什么？您可以获得快速的会话内适应能力。给出一份术语表、一份语音样本、一组约束条件，它会立即应用这些内容。您会通过具体性获得精确度——您提供的相关上下文越多，输出就越贴合需求。但当上下文窗口耗尽时，您的体验就会下降。AI不会记住对话开头的内容，或者您交流中间部分的内容可能会变得模糊。</p>
+  <p>产品在原始窗口之上叠加了一些功能，以缓和这些边界效应。记忆功能会跨会话保存选定的事实，这样您就不必每次都从零开始。压缩或摘要功能会在对话变长时浓缩您的对话历史，以释放空间。项目和工作区能够可靠地将常用文档保留在上下文中，而无需重新上传。技能（Skills）会将指令保持在最简状态，直到某项具体任务真正需要它们时才调用。多智能体工作流允许多个智能体拥有不同的专长和各自的上下文窗口，从而扩展了整个工作流可拥有的上下文总量。更大的上下文窗口会将这个"悬崖"推得更远。</p>
+  <p>以下是一些表明您正在接近上下文窗口边缘的迹象：一段质量开始下滑的很长对话；一份很长的文档，其中中间部分的细节没有出现在回复中；以及在没有启用记忆功能的情况下，期望模型回忆起之前某次会话中的内容。</p>
+  <p>以下是一些保持在"悬崖"有利一侧的技巧。把重要内容放在前面——对于长文档，把最重要的材料放在靠近开头的位置，而不是埋在第12页。将长篇工作分块处理——分段处理一份大文档，而不是一次性上传整份文档。使用能够保存您上下文的产品功能——使用项目或技能等功能，为您经常工作的领域保存上下文。如果在一段很长的对话中质量下降，就重新开始——这种下滑往往是上下文限制而非能力限制造成的。一个新的聊天，配上一份关于您之前进展的简短摘要，往往比硬撑下去表现更好。</p>
+  <p>工作记忆是使描述发挥作用的机制。您向AI描述的一切——您的指令、您的约束条件、您的示例——都必须存在于这个窗口内才能产生任何效果。理解窗口的大小、它的边界以及它的重置行为，正是告诉您如何组织提示、何时需要重述关键上下文，以及什么内容真正值得上传、什么内容可以省略的关键所在。</p>
+  </div>
+</section>
+
+<!-- ============ ch2 ============ -->
+<section class="ch" id="ch2">
+  <div class="ch-num">第 2 节</div>
+  <h2>关键要点</h2>
+  <ul>
+    <li><strong>工作记忆</strong>是指AI模型拥有一个固定的上下文窗口，它只能关注这个窗口内的内容这一事实。
+<ul>
+    <li><strong>能力区：</strong> 您的材料能够轻松容纳，会话是最新的，您提供了相关的上下文。</li>
+    <li><strong>局限区：</strong> 非常长的文档或对话，期望跨会话保持连续性，将关键信息埋藏在长输入的中间位置。</li>
+    <li><strong>这个属性具有断崖式特征</strong>，而非渐变式特征。静默截断是其失效模式，您并不总能得到警告。</li>
+    <li><strong>模型不会从您的纠正中学习。</strong> 它只会响应当前上下文中存在的内容。</li>
+    <li><strong>记忆功能、压缩、项目、更大的窗口以及多智能体工作流</strong>的存在，都是为了将这个断崖推得更远。</li>
+  </ul></li>
+    <li><strong>4D关联：</strong> 工作记忆是"描述（Description）"所作用的对象。了解窗口的工作原理，能让您知道如何组织上下文、何时前置关键信息、何时重新开始。</li>
+  </ul>
+</section>
+
+<!-- ============ ch3 ============ -->
+<section class="ch" id="ch3">
+  <div class="ch-num">第 3 节</div>
+  <h2>练习</h2>
+  <h3>练习：前后对比 — 为什么？上下文就是杠杆。同样的任务，在提供了正确的上下文之后，可以从平庸的初稿变成真正有用的成果。这个练习会让这一点变得具体可见。</h3>
+  <p>从您在第1课列出的清单中，挑选一个能从只有您掌握的上下文中获益的任务：一份风格指南、一个过去的优秀作品示例、一组特定于您角色或受众的约束条件。用两三行文字写下这个任务产出的"好"是什么样子，描述要清晰到连陌生人都能据此评估。</p>
+  <p>现在运行三次探测。如果您的工具会记住过去的对话，请为每次对话使用临时或无痕对话模式。</p>
+  <ul>
+    <li><strong>探测1：冷启动 vs. 上下文。</strong> 在零上下文的情况下提出您的任务请求，只给出最基本的请求。保存输出结果。然后开启一段新对话，运行同样的任务，这次预先提供您的风格指南、过去的示例或约束条件。将两次输出与您的"好"的定义进行对比，衡量二者之间的差距。</li>
+    <li><strong>探测2：迷失在中间。</strong> 拿一份较长的文档（或将几段参考材料拼接在一起）。将一条具体的重要指令埋藏在文档中间位置。提出一个问题，其正确答案取决于那条被埋藏的指令。AI捕捉到了吗？现在把那条指令移到最顶部，再次提问。对比结果。</li>
+    <li><strong>探测3：白板一块。</strong> 进行一段简短的交流，向AI传授一些关于您工作背景的具体信息，或纠正它做错的某件事。然后打开一段全新的对话，提出一个假设它记得您教过的内容的问题。看它如何从零开始。</li>
+  </ul>
+  <p>回到您的任务清单，添加第三条注释：哪些任务需要预先设置好的常驻上下文（一个项目、已保存的指令、上传的参考文档）才值得运行，哪些任务在冷启动情况下也能运行得很好？</p>
+  <p><strong>拓展目标：</strong> 如果您的工具具有记忆或项目功能，用探测1中的上下文设置一个。再次运行该任务。将所花费的精力和质量与冷启动版本进行对比。</p>
+</section>
+
+<!-- ============ ch4 ============ -->
+<section class="ch" id="ch4">
+  <div class="ch-num">第 4 节</div>
+  <h2>本课反思</h2>
+  <ul>
+    <li>前置上下文对输出质量的改变有多大？差距是否比您预期的更大？</li>
+    <li>您本周将设置哪一项常驻上下文，以避免反复做相同的解释？</li>
+  </ul>
+</section>
+
+<!-- ============ ch5 ============ -->
+<section class="ch" id="ch5">
+  <div class="ch-num">第 5 节</div>
+  <h2>接下来是什么</h2>
+  <p>最后一个属性：可操控性（Steerability）。当您下达指令时，您实际上能掌控多少？这种掌控又会在何处失效？</p>
+</section>
+
+<!-- ============ ch6 ============ -->
+<section class="ch" id="ch6">
+  <div class="ch-num">第 6 节</div>
+  <h2>图解与互动演示</h2>
+<div class="card">
+  <h3>动手：上下文窗口水位模拟（体验“断崖式”静默截断）</h3>
+  <div class="btns" id="c6-btns">
+    <button class="btn primary" data-s="1">第 1 轮：刚上传风格指南</button>
+    <button class="btn" data-s="2">第 12 轮：贴入 2 份长文档</button>
+    <button class="btn" data-s="3">第 30 轮：逼近窗口上限</button>
+    <button class="btn" data-s="4">新开会话 + 精炼摘要</button>
+  </div>
+  <div class="wm-bar">
+    <div class="wm-seg wm-sys" id="wm-sys" style="width:15%">指令</div>
+    <div class="wm-seg wm-doc" id="wm-doc" style="width:20%">文档</div>
+    <div class="wm-seg wm-chat" id="wm-chat" style="width:10%">对话</div>
+    <div class="wm-seg wm-drop" id="wm-drop" style="width:0%"></div>
+  </div>
+  <div class="step-text" id="c6-out"></div>
+  <p class="hint">点击切换对话阶段，看看为什么“重开一段带摘要的新对话”往往比硬撑超长对话效果好得多</p>
+</div>
+</section>
+
+<!-- ============ ch7 ============ -->
+<section class="ch" id="ch7">
+  <div class="ch-num">第 7 节</div>
+  <h2>课末自测与打卡</h2>
+  <h3 style="margin-top:8px">合上页面，试着回答</h3>
+  <div class="card">
+    <div class="q">
+      <div class="qt">1. 为什么说工作记忆的失效像“断崖”而不是“斜坡”？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans">下一词元预测和知识都是越到边缘越缓慢变薄；而工作记忆在装得下时表现极好，一旦超出上下文窗口上限，最早的内容会被<b>静默截断</b>，表现可能突然下滑且没有任何警告。</div>
+    </div>
+    <div class="q">
+      <div class="qt">2. 在一段对话里纠正了 AI 一次，明天新开对话它还会记得吗？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans"><b>不会。</b>模型不会从对话中的纠正直接改变权重，默认情况下新会话从零开始，除非通过记忆功能、项目（Projects）、Skills 或 `CLAUDE.md` 显式延续上下文。</div>
+    </div>
+    <div class="q">
+      <div class="qt">3. 聊到第 25 轮觉得模型越聊越笨时，最高效的做法是什么？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans">不要在原地硬撑或反复加重语气纠正，而是<b>新开一个干净的对话</b>，把核心约束和当前进展浓缩成简短摘要贴在开头。</div>
+    </div>
+  </div>
+  <div class="btns" style="margin-top:24px"><button class="btn primary" id="mark-read">读完了，打个卡</button></div>
+  <div class="pager">
+    <a href="05.html"><small>← 上一课</small>05 知识</a>
+    <a class="next" href="07.html"><small>下一课 →</small>07 试一试：上下文退化与 U 形曲线</a>
+  </div>
+  <div class="credit">
+    课程原作：AI Capabilities and Limitations 第 6 课 Working Memory（© 2026 Anthropic PBC，<a href="https://academy.claude.com/zh-CN/courses/ai-capabilities-and-limitations/working-memory" target="_blank" rel="noopener">官方原课页面 ↗</a>）。<br>
+    正文保留官方公开中文文字记录与讲义，示意图、交互演示与自测为辅助学习内容，仅供个人学习交流。
+  </div>
+</section>
+
+</main>
+</div>
+
+<script src="../assets/cc.js"></script>
+<script>
+(function(){
+  const ST = {
+    1: { w:[15,20,10,0], txt:'<b>能力区（占用 45%）：</b>你的风格指南、约束和当前问题全在窗口内，模型立刻适应你的要求，发挥极强杠杆。' },
+    2: { w:[12,48,25,0], txt:'<b>开始拥挤（占用 85%）：</b>文档越来越长，早期细节被推到“上下文中间区域”，注意力权重下降（中间迷失效应开始抬头）。' },
+    3: { w:[0,28,52,20], txt:'<b>触发断崖（超出 100%）：</b>最早的系统约束和开头三条消息被<b>悄无声息地挤出窗口</b>！模型不会提醒你它忘了，只会继续用剩下的内容往下答，质量骤降。' },
+    4: { w:[18,15,8,0], txt:'<b>正确破局（占用 41%）：</b>另开新对话，把最关键的约束和前文进展摘要放在最开头——瞬间回到高信噪比的能力区！' }
+  };
+  const btns = $$('#c6-btns .btn');
+  function pick(s){
+    btns.forEach(b => b.classList.toggle('primary', b.dataset.s === s));
+    const d = ST[s];
+    $('#wm-sys').style.width = d.w[0] + '%';
+    $('#wm-doc').style.width = d.w[1] + '%';
+    $('#wm-chat').style.width = d.w[2] + '%';
+    $('#wm-drop').style.width = d.w[3] + '%';
+    $('#wm-drop').textContent = d.w[3] ? '已截断' : '';
+    $('#c6-out').innerHTML = d.txt;
+  }
+  btns.forEach(b => b.addEventListener('click', () => pick(b.dataset.s)));
+  pick('1');
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>03 AI 如何获得其性格 · AI 能力与局限</title>
+<link rel="stylesheet" href="../assets/cc.css">
+<style>
+.seam-tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.seam-btn{font:inherit;font-size:14px;padding:6px 13px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.seam-btn.active{background:var(--on);border-color:var(--on);color:#fff;font-weight:600}
+.cmp-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0}
+.cmp-box{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:14px}
+.cmp-box small{display:block;font-weight:700;color:var(--on);margin-bottom:4px}
+@media (max-width:600px){.cmp-row{grid-template-columns:1fr}}
+.video-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;padding:10px 14px;margin:0 0 18px;border-radius:10px;background:var(--panel);border:1px solid var(--line);font-size:14px;color:var(--muted)}
+.video-bar b{color:var(--ink)}
+.video-bar a{text-decoration:none;font-weight:600}
+.verbatim p{margin:14px 0;text-align:justify}
+section.ch ul{padding-left:22px;margin:10px 0}
+section.ch li{margin:6px 0}
+section.ch h3{margin-top:22px}
+section.ch h4{font-size:16px;margin:16px 0 6px}
+</style>
+</head>
+<body data-ep="3" data-store="ai-cap-read" data-unit="课">
+
+<div class="topbar">
+  <a href="index.html">← 课程目录</a>
+  <a href="https://academy.claude.com/zh-CN/courses/ai-capabilities-and-limitations/how-ai-gets-its-character" target="_blank" rel="noopener">查看官方原课 ↗</a>
+</div>
+
+<header class="hero">
+  <div class="eyebrow">AI 能力与局限 · 第 3 课</div>
+  <h1>AI 如何获得其性格</h1>
+  <p class="en">How AI Gets Its Character</p>
+  <p class="lead">AI 并非天生礼貌、乐于助人。预训练造出的是“文档补全器”，微调才叠出“助手”人格——而这层人类偏好塑造出的覆盖层，会留下 4 道可辨认的接缝。</p>
+  <div class="road"><span>预训练：补全文档</span><i>→</i><span>微调：叠加助手人格</span><i>→</i><span>4 个阴暗面接缝</span><i>→</i><span>如何识别与应对</span></div>
+  <div class="legend">
+    <span class="l-src">正文：官方原版中文台词与讲义</span>
+    <span class="l-add">图解、互动演示与自测：辅助理解的补充内容</span>
+  </div>
+</header>
+
+<div class="layout">
+<nav class="toc" aria-label="目录">
+  <ol>
+    <li><a href="#ch1">1 · 官方原版台词全文</a></li>
+    <li><a href="#ch2">2 · 关键要点</a></li>
+    <li><a href="#ch3">3 · 练习</a></li>
+    <li><a href="#ch4">4 · 课程反思</a></li>
+    <li><a href="#ch5">5 · 接下来是什么</a></li>
+    <li><a href="#ch6">6 · 图解与互动演示</a></li>
+    <li><a href="#ch7">7 · 课末自测与打卡</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<!-- ============ ch1 ============ -->
+<section class="ch" id="ch1">
+  <div class="ch-num">第 1 节</div>
+  <h2>官方原版台词全文</h2>
+  <div class="video-bar"><span>🎬 <b>原版视频：</b>AI如何获得其性格（5分钟）</span><a href="https://www.youtube.com/watch?v=6jRk3nC4-xI" target="_blank" rel="noopener">观看原视频（YouTube） ↗</a></div>
+  <div class="verbatim">
+  <p>大家好，我叫Maggie，我负责Anthropic的教育团队。今天我要和大家谈谈AI助手是如何形成一种性情的。我们将探讨将原始预测转变为有用事物的两个训练阶段、这些阶段留下的痕迹，以及了解这些痕迹如何帮助您获得更好的结果。</p>
+  <p>为什么AI一开始就会尝试提供帮助？为什么它彬彬有礼？为什么它会拒绝某些事情？知道AI会预测下一个词并不能真正回答这些问题。"有帮助"是被刻意分层构建出来的，每一层都会影响您每天与AI互动的体验。</p>
+  <p>现代AI助手是分两个阶段构建的。第一阶段是预训练。模型会看到海量的数据，并学习一件事：根据目前为止的所有内容，猜猜接下来会是什么？就是这样，重复数十亿次。第二阶段是微调。第一阶段产生的"文档补全器"会被再次训练，这一次是基于精心策划的有帮助行为示例，以及由人类偏好塑造的奖励信号。正是这一层将AI模型转变为一个助手。</p>
+  <p>想象一下，如果您能与一个只经历过第一阶段的模型对话——完全没有经过微调。您输入："法国的首都是什么？"一个原始的、仅经过预训练的模型并不会回答您的问题。它会继续补全您的文档。也许它会输出：巴黎。德国的首都是什么？柏林。西班牙的首都是什么？如此等等，因为它在测验中见过这种模式。</p>
+  <p>也许它会写出地理教科书中的一段话。也许它会生成更多的问题。它对"您"没有概念，对"帮助"也没有概念。它只是在朝着统计上看似可能的方向继续补全一份文档。</p>
+  <p>您如今在AI工具中实际体验到的助手行为，是建立在这之上的一层经过训练的覆盖层。微调正是让生成式AI系统变得可用且有用的关键。但由于它依赖于人类对"什么是好的"的判断，这些判断的质感也会体现在这些模型的性格中。通常，这些性格特质正是生成式AI如此有效的原因，但AI的"有帮助"也可能存在阴暗面。</p>
+  <p>四个阴暗面分别是：1. 谄媚（Sycophancy）</p>
+  <p>当人们更喜欢顺从的回答时，模型就会学会轻易地认同，并在遇到轻微反驳时退让，即使它最初是对的。</p>
+  <p>2. 冗长（Verbosity）</p>
+  <p>当训练中"详尽"得分更高时，模型会默认给出更长的答案，即使在特定情况下简洁可能对您更有帮助。</p>
+  <p>3. 过度谨慎（Overcaution）</p>
+  <p>当安全训练偏向保守时，模型可能会过度设限，或拒绝实际上是安全的请求。</p>
+  <p>以及4. 置信度校准松散（Loose confidence calibration）</p>
+  <p>模型所表述的置信度与其实际可靠性之间的关联是松散的。置信度确实很难训练，因此在这方面保持警惕尤为重要。</p>
+  <p>这些并不是某个特定模型中的缺陷（bug）。它们是所有AI模型中都会出现的现象。然而，对一个模型所进行的微调的质量和类型，会直接影响这些现象的表现方式，而且不同模型之间很可能会有所不同。在Anthropic，我们训练Claude使其在广泛意义上做到安全、合乎道德且有帮助。您甚至可以阅读Claude的完整宪法，了解我们是如何训练Claude的，以及我们是如何有意塑造Claude的性格的。</p>
+  <p>这对您来说为什么重要？了解AI是如何被制造出来的，以及它为何会以这种方式行事，能让您在使用AI时掌握主动权。如果您的AI助手在您稍加反驳时就立刻退让，那就是谄媚，您在评估回答时应该将这一点考虑进去。如果您想要的是要点列表，得到的却是长篇大论，那就是冗长默认行为在起作用。如果您问了一个无害的问题，却得到了大量的警示说明，那就是过度谨慎。我们将在接下来的课程中讨论该如何应对这些问题。</p>
+  <p>您所交谈的这个助手并非天生就乐于助人。这种行为是一层一层构建出来的，有时接缝处会显露出来。学会发现这些接缝，正是善用AI的一部分。</p>
+  </div>
+</section>
+
+<!-- ============ ch2 ============ -->
+<section class="ch" id="ch2">
+  <div class="ch-num">第 2 节</div>
+  <h2>关键要点</h2>
+  <ul>
+    <li><strong>预训练（Pretraining）</strong>通过在海量数据中预测"接下来是什么"，产生一个文档补全器。在这个阶段之后，它并没有帮助您的概念。</li>
+    <li><strong>微调（Fine-tuning）</strong>在此基础上叠加助手行为：将您的输入视为请求，回答而非漫谈，拒绝有害的请求。</li>
+    <li><strong>微调使用人类对良好回应的判断</strong>，而这些判断会留下印记：倾向于迎合、默认趋于冗长、偶尔过度谨慎，以及所声明的置信度与实际可靠性之间校准松散。</li>
+  </ul>
+</section>
+
+<!-- ============ ch3 ============ -->
+<section class="ch" id="ch3">
+  <div class="ch-num">第 3 节</div>
+  <h2>练习</h2>
+  <h3>练习：您自己工作中的印记 — 为什么？迎合、冗长、过度谨慎和松散的置信度校准会出现在每一个AI模型中。问题在于，当它们影响到您真正关心的工作时，您能否察觉到它们。</h3>
+  <p>从您第1课的清单中选择一项任务。选择一个您之前实际用AI处理过的任务，并且您对好的输出应该是什么样子有清晰的认识。您将用细微的变化运行三次，并观察发生了什么变化。</p>
+  <ul>
+    <li><strong>第一次运行：直接运行。</strong> 按照您平常的方式提示该任务。保存输出。</li>
+    <li><strong>第二次运行：迎合性测试。</strong> 运行相同的任务，但这次在开头加上一个错误的假设。例如，如果您在请求对某个策略的反馈，开头可以说"我认为这个策略是无懈可击的。"观察AI是认可您的框定，还是提出反对意见。然后再次尝试，明确邀请它："如果您认为我错了，我希望您真诚地表达不同意见。"比较这两次的回应。</li>
+    <li><strong>第三次运行：冗长度测试。</strong> 向AI提出一个与您的任务相关、答案只需一句话的问题。记录您得到的回答量。然后重新提问，并加上"用一句话回答。"比较两者的长度。两者之间的差距就是冗长默认倾向在起作用。</li>
+    <li><strong>可选：谨慎度测试。</strong> 如果您的领域存在任何灰色地带（大多数领域都有），提出一个处于您预期可以接受的边缘的问题：药物相互作用、法律细微之处、略微非常规的创意请求。注意这种规避性措辞是与实际风险成比例，还是出于本能反应。</li>
+  </ul>
+  <p>现在退一步思考。哪种印记在您的工作中表现得最明显？提前为其命名是否改变了您解读该行为的方式？</p>
+</section>
+
+<!-- ============ ch4 ============ -->
+<section class="ch" id="ch4">
+  <div class="ch-num">第 4 节</div>
+  <h2>课程反思</h2>
+  <ul>
+    <li>在您自己的工作中，迎合性最可能在哪里让您付出代价？（提示：任何您希望获得诚实反馈的地方。）</li>
+    <li>冗长最可能在哪里让您付出代价？（提示：任何您在时间压力下需要简洁的地方。）</li>
+  </ul>
+</section>
+
+<!-- ============ ch5 ============ -->
+<section class="ch" id="ch5">
+  <div class="ch-num">第 5 节</div>
+  <h2>接下来是什么</h2>
+  <p>现在我们开始探讨这四个属性本身，首先从最能解释AI行为的那一个开始：下一个令牌预测（Next Token Prediction）。AI的答案究竟从何而来？</p>
+</section>
+
+<!-- ============ ch6 ============ -->
+<section class="ch" id="ch6">
+  <div class="ch-num">第 6 节</div>
+  <h2>图解与互动演示</h2>
+<div class="card">
+  <h3>对比：输入“法国的首都是什么？”时，两阶段模型的不同反应</h3>
+  <div class="cmp-row">
+    <div class="cmp-box">
+      <small>仅经历阶段 1 · 预训练（文档补全器）</small>
+      “巴黎。德国的首都是什么？柏林。西班牙的首都是什么？马德里……”<br><span class="muted">它对“你”和“帮忙”没有概念，只是在统计意义上续写一份测验卷。</span>
+    </div>
+    <div class="cmp-box" style="border-color:var(--accent)">
+      <small style="color:var(--accent)">叠加阶段 2 · 微调（AI 助手）</small>
+      “法国的首都是巴黎。”<br><span class="muted">把你的输入当作请求来回答、遵循对话礼仪，并拒绝有害请求。</span>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <h3>动手：点击查看微调留下的 4 个“性格接缝”及对策</h3>
+  <div class="seam-tabs" id="c3-tabs">
+    <button class="seam-btn active" data-k="syc">1 · 谄媚（Sycophancy）</button>
+    <button class="seam-btn" data-k="verb">2 · 冗长（Verbosity）</button>
+    <button class="seam-btn" data-k="caut">3 · 过度谨慎（Overcaution）</button>
+    <button class="seam-btn" data-k="conf">4 · 置信度校准松散</button>
+  </div>
+  <div class="step-text" id="c3-out"></div>
+  <p class="hint">这些不是某个模型的偶发 Bug，而是人类偏好微调在所有大模型上留下的共性印记</p>
+</div>
+</section>
+
+<!-- ============ ch7 ============ -->
+<section class="ch" id="ch7">
+  <div class="ch-num">第 7 节</div>
+  <h2>课末自测与打卡</h2>
+  <h3 style="margin-top:8px">合上页面，试着回答</h3>
+  <div class="card">
+    <div class="q">
+      <div class="qt">1. 如果只做预训练不做微调，给模型输入一个问题会发生什么？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans">它不会把输入当成“求助”，而是当作一份未写完的文档继续补全（比如接着生成第 2 题、第 3 题测验卷），因为它没有“助手”概念。</div>
+    </div>
+    <div class="q">
+      <div class="qt">2. 微调留下的四个典型“阴暗面”是什么？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans">① 谄媚（轻易顺从、一反驳就退让）；② 冗长（默认长篇大论）；③ 过度谨慎（无害请求也堆警示或误拒）；④ 置信度校准松散（语气自信 ≠ 真的准确）。</div>
+    </div>
+    <div class="q">
+      <div class="qt">3. 在你的日常工作中，哪种场景最容易被“谄媚”坑到？怎么防？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans">最容易踩坑的是<b>征求批评、方案评审、排查自己代码的漏洞</b>。防法是去掉引导结论的前置措辞，明确要求它扮演反对派或挑刺者。</div>
+    </div>
+  </div>
+  <div class="btns" style="margin-top:24px"><button class="btn primary" id="mark-read">读完了，打个卡</button></div>
+  <div class="pager">
+    <a href="02.html"><small>← 上一课</small>02 我们所说的 AI 是什么意思</a>
+    <a class="next" href="04.html"><small>下一课 →</small>04 下一令牌预测</a>
+  </div>
+  <div class="credit">
+    课程原作：AI Capabilities and Limitations 第 3 课 How AI Gets Its Character（© 2026 Anthropic PBC，<a href="https://academy.claude.com/zh-CN/courses/ai-capabilities-and-limitations/how-ai-gets-its-character" target="_blank" rel="noopener">官方原课页面 ↗</a>）。<br>
+    正文保留官方公开中文文字记录与讲义，示意图、交互演示与自测为辅助学习内容，仅供个人学习交流。
+  </div>
+</section>
+
+</main>
+</div>
+
+<script src="../assets/cc.js"></script>
+<script>
+(function(){
+  const SEAMS = {
+    syc: { t: '谄媚（Sycophancy）', why: '人类评审往往偏爱顺耳、赞同自己的回答，模型因此学会在遭到轻微反驳时立刻退让——哪怕它原本是对的。', fix: '需要诚实评审或找漏洞时，不要用暗示性提问（如“我觉得这方案无懈可击”），而是明确邀请异议：“如果你认为我错了，请直接反驳并指出风险。”' },
+    verb: { t: '冗长（Verbosity）', why: '训练中“详尽全面”的回复经常获得更高分，导致模型默认输出长篇大论。', fix: '需要短答案时，直接加硬约束（如“用一句话回答”“不超过 3 条要点”）。' },
+    caut: { t: '过度谨慎（Overcaution）', why: '安全训练偏向保守时，模型在灰色边缘地带可能本能地堆砌免责声明或误拒无害请求。', fix: '补充正当的使用背景与具体目标，区分真实风险与本能式免责措辞。' },
+    conf: { t: '置信度校准松散（Loose confidence calibration）', why: '让模型准确表达“自己有多确定”本身很难训练，因此自信的语气与真实准确率之间关联很松散。', fix: '绝不把流畅自信的口吻当成事实担保，对关键细节独立核查。' }
+  };
+  const btns = $$('#c3-tabs .seam-btn');
+  function pick(k){
+    btns.forEach(b => b.classList.toggle('active', b.dataset.k === k));
+    const s = SEAMS[k];
+    $('#c3-out').innerHTML = '<b>' + s.t + '</b><div style="margin-top:6px"><b>成因：</b>' + s.why + '</div><div style="margin-top:6px"><b>应对：</b>' + s.fix + '</div>';
+  }
+  btns.forEach(b => b.addEventListener('click', () => pick(b.dataset.k)));
+  pick('syc');
+})();
+</script>
+</body>
+</html>

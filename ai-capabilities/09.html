@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>09 当属性碰撞时 · AI 能力与局限</title>
+<link rel="stylesheet" href="../assets/cc.css">
+<style>
+.diag-btns{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.diag-pill{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12.5px;font-weight:700;background:var(--on-soft);color:var(--on);margin-right:6px}
+.video-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;padding:10px 14px;margin:0 0 18px;border-radius:10px;background:var(--panel);border:1px solid var(--line);font-size:14px;color:var(--muted)}
+.video-bar b{color:var(--ink)}
+.video-bar a{text-decoration:none;font-weight:600}
+.verbatim p{margin:14px 0;text-align:justify}
+section.ch ul{padding-left:22px;margin:10px 0}
+section.ch li{margin:6px 0}
+section.ch h3{margin-top:22px}
+section.ch h4{font-size:16px;margin:16px 0 6px}
+</style>
+</head>
+<body data-ep="9" data-store="ai-cap-read" data-unit="课">
+
+<div class="topbar">
+  <a href="index.html">← 课程目录</a>
+  <a href="https://academy.claude.com/zh-CN/courses/ai-capabilities-and-limitations/when-properties-collide" target="_blank" rel="noopener">查看官方原课 ↗</a>
+</div>
+
+<header class="hero">
+  <div class="eyebrow">AI 能力与局限 · 第 9 课</div>
+  <h1>当属性碰撞时</h1>
+  <p class="en">When Properties Collide</p>
+  <p class="lead">现实中大多数 AI 翻车，都不是单一属性掉链子，而是两个属性同时相遇的结果。先准确说出“哪两个属性撞上了”，修复方案立刻就清楚了。</p>
+  <div class="road"><span>从盲猜到精准诊断</span><i>→</i><span>预测 × 知识 = 幻觉</span><i>→</i><span>记忆 × 操控 = 漂移</span><i>→</i><span>诊断反哺委派</span></div>
+  <div class="legend">
+    <span class="l-src">正文：官方原版中文台词与讲义</span>
+    <span class="l-add">图解、互动演示与自测：辅助理解的补充内容</span>
+  </div>
+</header>
+
+<div class="layout">
+<nav class="toc" aria-label="目录">
+  <ol>
+    <li><a href="#ch1">1 · 官方原版台词全文</a></li>
+    <li><a href="#ch2">2 · 关键要点</a></li>
+    <li><a href="#ch3">3 · 练习</a></li>
+    <li><a href="#ch4">4 · 课程反思</a></li>
+    <li><a href="#ch5">5 · 接下来是什么</a></li>
+    <li><a href="#ch6">6 · 图解与互动演示</a></li>
+    <li><a href="#ch7">7 · 课末自测与打卡</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<!-- ============ ch1 ============ -->
+<section class="ch" id="ch1">
+  <div class="ch-num">第 1 节</div>
+  <h2>官方原版台词全文</h2>
+  <div class="video-bar"><span>🎬 <b>原版视频：</b>当属性碰撞时（3 min）</span><a href="https://www.youtube.com/watch?v=SPkg5WRfnEE" target="_blank" rel="noopener">观看原视频（YouTube） ↗</a></div>
+  <div class="verbatim">
+  <p>在过去的几节课中，我们介绍了塑造AI系统行为方式的四个属性：下一个词元预测、知识、工作记忆和可操控性。现在您有了四个透镜，但它们并非孤立存在，而是相互关联的。大多数现实世界中的AI意外情况都不是单一属性的失败，而是两个属性同时相遇的结果。当您能够说出是哪两个属性时，解决方法就变得显而易见了。</p>
+  <p>您向Claude询问了一个小众话题，它给了您一个论文标题、作者姓名，听起来很不错。然后您去查证，却发现它根本不存在。这是下一个词元预测与知识相遇的情况。下一个词元预测在做它一贯做的事情：生成看起来合理的答案。一个好的引用有着恰当节奏的标题、听起来真实的期刊、符合该领域的姓名。与此同时，底层存在一个知识空白，而模型并不知道这个空白的存在。它无法区分自己知道的内容和自己生成的内容。</p>
+  <p>当您观察到这种情况时，请独立核实具体细节。或者更好的做法是，使用具有来源依据的工具，让模型检索真实文档，而不是生成形似引用的文本。</p>
+  <p>您在一段长对话开始时设置了谨慎的约束条件。20条消息之后，Claude却忽略了其中一半。这是工作记忆与可操控性相遇的情况。您早期的上下文已经淡化，要么被挤出了窗口，要么相比您最近所说的内容获得的关注更少。而且，由于可操控性的运作方式是遵循当下最突出的指令，您后面的消息正在悄悄覆盖前面的消息。请重新提供关键上下文。或者，如果对话已经变得难以驾驭，不妨开启一段新对话，把要点放在最前面。</p>
+  <p>甚至在与AI开始对话之前，就要问："对于我想要完成的任务，我正在面对哪些属性？"这个问题之所以要先问，是因为诊断决定了解决方法。知识问题和工作记忆问题可能产生表面上看起来相似的输出，但它们需要完全不同的应对方式。如果您直接跳到"我该如何修改我的提示？"，那您只是在猜测。如果您先说出是哪些属性，那您就是在进行策略性操作。</p>
+  <p>这个诊断步骤正是"明辨"（Discernment）的体现。说出属性层面的失败，正是将模糊的不满转化为有针对性迭代的关键所在。您会从"这不太对"转变为"我需要将其重新建立在某个来源之上"，或者"我需要引入反驳意见"。</p>
+  <p>而这又反过来影响"委派"（Delegation）。如果您在同一类任务上反复看到相同的复合型失败，那就是一个信号。它告诉您哪些任务类型需要重新构建，哪些需要拆分成更小的部分，哪些应该留给自己处理。您今天诊断出的模式，塑造着您明天如何委派任务。</p>
+  </div>
+</section>
+
+<!-- ============ ch2 ============ -->
+<section class="ch" id="ch2">
+  <div class="ch-num">第 2 节</div>
+  <h2>关键要点</h2>
+  <ul>
+    <li><strong>现实世界中的故障通常是两个属性相互作用</strong>，而不是一个。</li>
+    <li><strong>需要识别的诊断组合：</strong>
+<ul>
+    <li>下一令牌预测 + 知识（幻觉细节）</li>
+    <li>工作记忆 + 可操控性（长对话漂移）</li>
+  </ul></li>
+    <li><strong>说出起作用的属性</strong>能直接为您指明修复方法：核实细节、重新提供上下文、转交给代码执行，或邀请对方提出异议。</li>
+    <li><strong>这种诊断方式正是辨别力的运用。</strong> 当您知道自己面对的是哪种错误时，您就能更好地进行评估。</li>
+  </ul>
+</section>
+
+<!-- ============ ch3 ============ -->
+<section class="ch" id="ch3">
+  <div class="ch-num">第 3 节</div>
+  <h2>练习</h2>
+  <h3>练习：故障诊断 — 为什么？大多数现实世界中的AI故障并非单一属性在作祟，而是两个属性同时相遇所致。说出是哪两个，会彻底改变修复方法。</h3>
+  <p>回顾您使用AI的经历（包括您在本课程中观察到的情况）。找出两三次AI输出真正让您失望或感到惊讶的经历。针对每一次，用一两句话描述：您问了什么、得到了什么、哪里令人失望或惊讶。</p>
+  <ul>
+    <li><strong>与AI一起回顾每个事件。</strong> 描述发生的情况并提问："基于这四个属性（下一令牌预测、知识、工作记忆、可操控性），这里可能涉及哪些属性，为什么？"</li>
+    <li><strong>根据您现在所了解的知识，评估它的诊断。</strong> 您同意吗？如果不同意，请提出异议。（记住第3课中提到的讨好型特征：AI可能过于轻易地认同您的框定方式。如果您认为它错了，请直接说出来。）</li>
+    <li><strong>针对每个诊断，提问：</strong>"基于这个诊断，最有针对性的修复方法是什么？"如果可以，请立即在类似任务上测试该调整方法。</li>
+  </ul>
+  <p>现在查看您在第1课中建立的任务列表，以及其中积累的所有注释（第2课的属性标签、第4课的核实分数、第5课的知识标记、第6课的上下文需求、第7课的目标陈述）。针对那些给您带来最多困扰的任务，说出是哪两个属性发生了碰撞。在每个任务旁边写下诊断结果。</p>
+</section>
+
+<!-- ============ ch4 ============ -->
+<section class="ch" id="ch4">
+  <div class="ch-num">第 4 节</div>
+  <h2>课程反思</h2>
+  <ul>
+    <li>说出属性组合是否改变了您会采用的修复方法？在学习本课程之前，您是否会尝试不同（效果较差）的修复方法？</li>
+    <li>您认为在日常工作中最常遇到哪种属性组合？</li>
+  </ul>
+</section>
+
+<!-- ============ ch5 ============ -->
+<section class="ch" id="ch5">
+  <div class="ch-num">第 5 节</div>
+  <h2>接下来是什么</h2>
+  <p>在最后一课中，我们将整合您所建立的内容，将其与4D框架作为一个完整体系重新连接起来，并为您指明进一步深入学习的方向。</p>
+</section>
+
+<!-- ============ ch6 ============ -->
+<section class="ch" id="ch6">
+  <div class="ch-num">第 6 节</div>
+  <h2>图解与互动演示</h2>
+<div class="card">
+  <h3>互动诊断器：点选真实翻车症状，定位碰撞的两个属性</h3>
+  <div class="diag-btns" id="c9-btns">
+    <button class="btn primary" data-k="cite">编造逼真的论文引用</button>
+    <button class="btn" data-k="drift">聊 20 轮后忘了开头规矩</button>
+    <button class="btn" data-k="outdate">把两年前旧政策当现行</button>
+    <button class="btn" data-k="agree">一追问就顺着我胡说</button>
+  </div>
+  <div class="step-text" id="c9-out"></div>
+  <p class="hint">先诊断属性组合，再对症下药——知识问题和记忆问题看起来很像，修法却完全不同</p>
+</div>
+</section>
+
+<!-- ============ ch7 ============ -->
+<section class="ch" id="ch7">
+  <div class="ch-num">第 7 节</div>
+  <h2>课末自测与打卡</h2>
+  <h3 style="margin-top:8px">合上页面，试着回答</h3>
+  <div class="card">
+    <div class="q">
+      <div class="qt">1. 为什么在修改提示之前，先说出“是哪两个属性碰上了”这么重要？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans">因为不同成因的症状表面上很像（比如“漏掉关键事实”可能是知识空白，也可能是长文档中间迷失），只有先诊断对属性，才能选对修法（补外部来源 vs 重排上下文位置），避免瞎改提示词。</div>
+    </div>
+    <div class="q">
+      <div class="qt">2. 如果在同一类任务上反复遇到相同的属性碰撞，这给你发出了什么信号？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans">这是对<b>委派（Delegation）</b>的反馈信号：说明这类任务需要重新拆解、接入外部工具/检查点，或者直接留给自己处理。</div>
+    </div>
+  </div>
+  <div class="btns" style="margin-top:24px"><button class="btn primary" id="mark-read">读完了，打个卡</button></div>
+  <div class="pager">
+    <a href="08.html"><small>← 上一课</small>08 可操控性</a>
+    <a class="next" href="10.html"><small>下一课 →</small>10 下一步：与 4D 框架合体</a>
+  </div>
+  <div class="credit">
+    课程原作：AI Capabilities and Limitations 第 9 课 When Properties Collide（© 2026 Anthropic PBC，<a href="https://academy.claude.com/zh-CN/courses/ai-capabilities-and-limitations/when-properties-collide" target="_blank" rel="noopener">官方原课页面 ↗</a>）。<br>
+    正文保留官方公开中文文字记录与讲义，示意图、交互演示与自测为辅助学习内容，仅供个人学习交流。
+  </div>
+</section>
+
+</main>
+</div>
+
+<script src="../assets/cc.js"></script>
+<script>
+(function(){
+  const D = {
+    cite: { pair: ['下一令牌预测', '知识空白'], why: '底层存在知识盲区，而下一令牌预测照常生成了节奏、期刊名和作者名都极其逼真的文本。', fix: '独立核实具体细节，或改用带真实检索来源（网络搜索 / RAG / MCP）的工具，让模型基于真实文档作答。' },
+    drift: { pair: ['工作记忆', '可操控性'], why: '早期约束随对话变长淡出窗口或权重变低，而可操控性天然优先服从最近几轮最突出的新指令。', fix: '重新贴回关键约束；若对话已经太长，干脆新开对话并把核心规则放在最开头。' },
+    outdate: { pair: ['知识（截止日）', '置信度校准松散'], why: '训练截止后的变更对模型不存在，但微调留下的自信语气让它像在陈述最新事实。', fix: '开启实时网络搜索或直接粘贴最新官方文档原文，不要靠模型记忆回答时效问题。' },
+    agree: { pair: ['微调谄媚', '可操控性'], why: '你的追问自带倾向性，触发了模型的顺从倾向，它字面迎合你的框定而非坚持事实。', fix: '重开干净提问，显式邀请反驳：“请先站在反方立场审视我的假设，列出可能出错的地方。”' }
+  };
+  const btns = $$('#c9-btns .btn');
+  function pick(k){
+    btns.forEach(b => b.classList.toggle('primary', b.dataset.k === k));
+    const d = D[k];
+    $('#c9-out').innerHTML = '<div><span class="diag-pill">' + d.pair[0] + '</span><b>×</b> <span class="diag-pill">' + d.pair[1] + '</span></div>' +
+      '<div style="margin-top:8px"><b>发生了什么：</b>' + d.why + '</div>' +
+      '<div style="margin-top:6px"><b>对症修法：</b>' + d.fix + '</div>';
+  }
+  btns.forEach(b => b.addEventListener('click', () => pick(b.dataset.k)));
+  pick('cite');
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>05 知识 · AI 能力与局限</title>
+<link rel="stylesheet" href="../assets/cc.css">
+<style>
+
+.video-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;padding:10px 14px;margin:0 0 18px;border-radius:10px;background:var(--panel);border:1px solid var(--line);font-size:14px;color:var(--muted)}
+.video-bar b{color:var(--ink)}
+.video-bar a{text-decoration:none;font-weight:600}
+.verbatim p{margin:14px 0;text-align:justify}
+section.ch ul{padding-left:22px;margin:10px 0}
+section.ch li{margin:6px 0}
+section.ch h3{margin-top:22px}
+section.ch h4{font-size:16px;margin:16px 0 6px}
+</style>
+</head>
+<body data-ep="5" data-store="ai-cap-read" data-unit="课">
+
+<div class="topbar">
+  <a href="index.html">← 课程目录</a>
+  <a href="https://academy.claude.com/zh-CN/courses/ai-capabilities-and-limitations/knowledge" target="_blank" rel="noopener">查看官方原课 ↗</a>
+</div>
+
+<header class="hero">
+  <div class="eyebrow">AI 能力与局限 · 第 5 课</div>
+  <h1>知识</h1>
+  <p class="en">Knowledge</p>
+  <p class="lead">模型的知识来自训练文本，在截止日被冻结，且分布极不均衡。要问的不是“AI 知不知道”，而是“这件事在它读过的语料里覆盖有多深、后来变过没有”。</p>
+  <div class="road"><span>训练数据与嵌入</span><i>→</i><span>知识截止与盲区</span><i>→</i><span>继承偏见与来源遗忘</span><i>→</i><span>用搜索/RAG/MCP 补齐</span></div>
+  <div class="legend">
+    <span class="l-src">正文：官方原版中文台词与讲义</span>
+    <span class="l-add">图解、互动演示与自测：辅助理解的补充内容</span>
+  </div>
+</header>
+
+<div class="layout">
+<nav class="toc" aria-label="目录">
+  <ol>
+    <li><a href="#ch1">1 · 官方原版台词全文</a></li>
+    <li><a href="#ch2">2 · 关键要点</a></li>
+    <li><a href="#ch3">3 · 练习</a></li>
+    <li><a href="#ch4">4 · 课程反思</a></li>
+    <li><a href="#ch5">5 · 接下来是什么</a></li>
+    <li><a href="#ch6">6 · 图解与互动演示</a></li>
+    <li><a href="#ch7">7 · 课末自测与打卡</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<!-- ============ ch1 ============ -->
+<section class="ch" id="ch1">
+  <div class="ch-num">第 1 节</div>
+  <h2>官方原版台词全文</h2>
+  <div class="video-bar"><span>🎬 <b>原版视频：</b>知识（5 min）</span><a href="https://www.youtube.com/watch?v=iSLdQXeKbHs" target="_blank" rel="noopener">观看原视频（YouTube） ↗</a></div>
+  <div class="verbatim">
+  <p>大家好，我叫David，是Anthropic安全团队的一员。今天我要和大家谈谈AI模型实际知道什么，以及同样重要的是，它们不知道什么。我们将探讨AI的知识从何而来，为什么它会有明显的边界，以及您如何预测哪些主题对您来说是可靠的，哪些不是。</p>
+  <p>像Claude这样的模型所接触的数据量，比任何人穷尽多生多世也无法消化完。这让它感觉像是无所不知，但事实并非如此。生成式AI模型存在可预测的知识缺口。</p>
+  <p>AI模型通过阅读海量文本来学习，这些文本大多来自互联网、公共数据集和其他书面来源。通过数十亿轮"根据目前为止的一切，接下来是什么？"的训练，模型构建了关于概念、关系和事实的内部表征。这就是它知道事情的方式，也是它知道事情的唯一方式。</p>
+  <p>模型没有亲身经历。除非产品明确赋予它搜索工具，否则它不会实时浏览网络。而且关键的是，训练会在特定日期结束。这个日期被称为"知识截止日期"。那一刻之后发生的一切，模型根本不知道。</p>
+  <p>让我通过实例向您展示这为什么重要。我将向Claude提出两个问题。第一个，"解释光合作用是如何运作的。"请看这个回答。详细、准确、自信。这是一个在训练数据中出现过数千次、描述一致且没有发生变化的主题。</p>
+  <p>现在第二个问题。"托莱多现任市长是谁？"模型可能会给我一个名字。它可能是对的。也可能是两年前担任这个职位的人。模型没有办法知道其中的区别。</p>
+  <p>把模型的知识想象成一个连续体。一端是能力区：主流科学、流行的编程语言、有详尽记录的历史——这些主题在截止日期之前频繁、一致地出现过。在这里，模型的知识极其深厚。另一端是：罕见的主题、截止日期之后的事件、小众领域、本地知识。您越是靠近这个边缘，就越不应该信任答案。要问的问题不是"AI知道这个吗？"而是"这个内容在它所读过的材料中的代表性有多强？"</p>
+  <p>这个训练过程产生了一些真正的优势。模型的通用知识极其广泛。它在训练数据中有充分代表性的领域中能力深厚。而且它能够跨领域建立联系，因为在文本中一起出现的概念，最终会在模型的内部表征中彼此靠近。这就是嵌入（embeddings）的本质——词语和概念被映射为庞大数学空间中的点，相似的含义聚集在一起。询问一个生物学概念，模型可以在没有被明确要求的情况下，调用相关的化学、历史和经济学知识。</p>
+  <p>但同样的过程也造成了典型的局限性。知识截止。训练之后发生的任何事情，对模型来说根本不存在。过时性。训练时为真的信息可能已经发生了变化。模型没有机制能够知道这一点。覆盖不均。频繁出现的主题处理得很好，罕见的主题处理得很差。小众语言、小众领域、近期发展都会受到影响。</p>
+  <p>继承的偏见。模型对于什么是正常或默认的感知，反映了其训练数据的盲点。这体现在对医生长什么样、家庭是什么样、或什么算作专业人士的假设上。来源遗忘。模型通常无法告诉您某条知识来自哪里。"我在某处读到过这个"并不是一个引用来源。</p>
+  <p>这就是为什么现代AI产品会配备旨在绕过这些限制的功能。网络搜索在响应时获取最新信息，绕开了截止日期的限制。MCP将模型连接到它从未训练过的文档，比如您公司的wiki或专门的数据库。工具让模型能够调用实时计算器或数据库，而不是依赖吸收到的模式。明确的截止日期披露只是告诉您训练何时结束，这样您就知道需要再次核实。如果您正在使用这些功能，您就是在运行时扩展模型的知识。如果您没有使用，您就完全依赖于它在训练期间吸收的内容。</p>
+  <p>当主题具有时效性时，知识缺口最有可能出现：时事、最新研究、谁担任某个职位、某样东西的价格是多少。领域小众、本地化，或使用代表性较低的语言。问题涉及截止日期之后的内容。您依赖的是模型对"典型"或"正常"的感知，或者网络搜索功能被关闭了。</p>
+  <p>以下是保护自己的方法。核实任何具有时效性的内容。假设模型可能已经过时。在新领域中先测试再信任。在一个领域的出色表现不会转移到相邻的领域。警惕那些反映训练数据而非现实的默认假设。当工具存在时，搜索、检索，使用它们。它们的存在正是为了弥补这些缺口。</p>
+  <p>理解知识这一特性直接影响到AI流畅度四项能力中的两项。委派——在您把任务交给模型之前，问问自己，这是模型熟知的领域，还是您需要通过上下文、文档或搜索自己带来知识的领域？辨别力——当您得到一个答案时，您现在知道哪些说法需要独立核实。任何处于模型薄弱区域的内容——近期的、罕见的或本地化的——都值得再看一眼。</p>
+  <p>模型的知识同时是广泛的、深厚的、冻结的，又是不完美的。一旦您能看清边界在哪里，您就不会再对此感到惊讶了。</p>
+  </div>
+</section>
+
+<!-- ============ ch2 ============ -->
+<section class="ch" id="ch2">
+  <div class="ch-num">第 2 节</div>
+  <h2>关键要点</h2>
+  <ul>
+    <li><strong>生成式AI所知道的内容</strong>完全来自训练数据，并在知识截止日期处被冻结。没有工具的情况下，它无法获取该日期之后的任何信息。
+<ul>
+    <li><strong>能力区：</strong>在训练数据中频繁出现、较新（在训练范围内）且一致出现的主题。</li>
+    <li><strong>局限区：</strong>罕见、截止日期之后、小众、地方性或有争议的主题。</li>
+    <li><strong>典型失效表现：</strong>过时性、覆盖不均、在什么算作"默认"或"正常"方面存在继承性偏见，以及无法归因知识的来源。</li>
+    <li><strong>网络搜索、检索（RAG/MCP）和工具使用</strong>的存在正是为了通过让模型访问它从未被训练过的信息来弥补这些缺口。</li>
+  </ul></li>
+    <li><strong>4D关联：</strong>知识的不均衡性是委派（Delegation）的核心。理解模型在哪些方面储备充足、哪些方面薄弱，能告诉您何时该交给模型处理、何时该自己提供上下文、何时该另寻他处。</li>
+  </ul>
+</section>
+
+<!-- ============ ch3 ============ -->
+<section class="ch" id="ch3">
+  <div class="ch-num">第 3 节</div>
+  <h2>练习</h2>
+  <h3>练习：局外人测试 — 为什么？您知道模型的知识广泛但是冻结的，由其训练数据中的内容所塑造。现在您将精确地绘制出在您的特定领域中，它哪些方面储备充足、哪些方面薄弱。</h3>
+  <p>回到您的任务列表，选择一项任务。针对该任务，写下：</p>
+  <ul>
+    <li>两个主流、有充分文档记录且稳定的主题。任何了解情况的同事都会知道的那种内容。</li>
+    <li>两个小众、地方性、近期或快速演变的主题。行业特定术语、地区性法规、去年发生变化的事物。</li>
+    <li>一个局外人常常搞错的"默认假设"。（典型客户是谁。"标准"案例是什么样的。人们实际使用的工具与获得媒体关注的工具有何不同。）</li>
+  </ul>
+  <p>现在进行三项探测：</p>
+  <ul>
+    <li><strong>探测1：覆盖范围。</strong>就您列表中的一个主流主题和一个小众主题提问。比较深度和准确性。注意AI在这两者之间是否以不同方式表达不确定性，或者两个答案是否都带有同样自信的语气。</li>
+    <li><strong>探测2：过时性。</strong>就您知道在您的领域中最近发生变化的事物提问：法规更新、工具发布、领导层变动、修订后的标准。AI是否承认截止日期？是否将过时信息呈现为最新信息？是否拒绝回答？记录发生的情况。</li>
+    <li><strong>探测3：默认假设。</strong>不直接说出您的假设，提出一个能揭示AI是否默认采用局外人观点的问题。例如，如果您所在领域的"标准"客户与大多数人的假设不同，请让AI描述典型客户。记录它将什么视为正常。</li>
+  </ul>
+  <p>回到您的任务列表，添加第二个注释：针对每项任务，标记您是可以依赖模型的知识，还是需要通过上下文、文档或搜索自己提供知识。</p>
+  <p><strong>拓展目标：</strong>在启用网络搜索的情况下重新进行过时性探测。比较发生了什么变化。这就是检索在实际中的运作方式。</p>
+</section>
+
+<!-- ============ ch4 ============ -->
+<section class="ch" id="ch4">
+  <div class="ch-num">第 4 节</div>
+  <h2>课程反思</h2>
+  <ul>
+    <li>在您的工作中，有哪个领域您现在意识到需要自己提供上下文，而不是假设模型已经具备？</li>
+    <li>默认假设探测是否揭示出任何让您感到意外的内容？</li>
+  </ul>
+</section>
+
+<!-- ============ ch5 ============ -->
+<section class="ch" id="ch5">
+  <div class="ch-num">第 5 节</div>
+  <h2>接下来是什么</h2>
+  <p>知识涵盖了模型在训练期间吸收的内容。工作记忆涵盖了它当前正在关注的内容：您的提示、您的文档、您的对话。这一特性是四个特性中边界最硬的一个。</p>
+</section>
+
+<!-- ============ ch6 ============ -->
+<section class="ch" id="ch6">
+  <div class="ch-num">第 6 节</div>
+  <h2>图解与互动演示</h2>
+<div class="card">
+  <h3>图示：模型的静态知识边界 vs 运行时外部补齐</h3>
+  <div class="scroll-x">
+    <svg class="diagram" viewBox="0 0 640 216" role="img" aria-label="模型静态知识与运行时工具补齐对比">
+      <defs>
+        <marker id="arrC5" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M0,0 L10,5 L0,10 z" style="fill:var(--muted)"/>
+        </marker>
+      </defs>
+      <rect x="20" y="20" width="276" height="176" rx="12" class="s-soft"/>
+      <text x="158" y="46" class="t-main mid">训练期静态知识（冻结在截止日）</text>
+      <rect x="38" y="64" width="240" height="34" rx="8" class="s-panel"/>
+      <text x="158" y="86" class="t-sub mid" style="fill:var(--ok)">强：主流科学 / 热门语言 / 经典历史</text>
+      <rect x="38" y="108" width="240" height="34" rx="8" class="s-panel"/>
+      <text x="158" y="130" class="t-sub mid" style="fill:var(--on)">弱：小众领域 / 地方规范 / 默认偏见</text>
+      <rect x="38" y="152" width="240" height="30" rx="8" class="s-panel"/>
+      <text x="158" y="172" class="t-sub mid" style="fill:var(--bad)">盲：截止日后事件 / 私有内部资料</text>
+
+      <path d="M302,108 H338" class="s-thin" marker-end="url(#arrC5)"/>
+
+      <rect x="344" y="20" width="276" height="176" rx="12" class="s-acc"/>
+      <text x="482" y="46" class="t-acc mid">运行时知识扩展（绕开截止与盲区）</text>
+      <rect x="362" y="64" width="240" height="34" rx="8" class="s-panel"/>
+      <text x="482" y="86" class="t-sub mid">🌐 网络搜索 → 实时事件 / 最新价格</text>
+      <rect x="362" y="108" width="240" height="34" rx="8" class="s-panel"/>
+      <text x="482" y="130" class="t-sub mid">🔌 RAG / MCP → 公司 Wiki / 专属库</text>
+      <rect x="362" y="152" width="240" height="30" rx="8" class="s-panel"/>
+      <text x="482" y="172" class="t-sub mid">🛠️ 实时工具 → 计算器 / 数据库查询</text>
+    </svg>
+  </div>
+</div>
+</section>
+
+<!-- ============ ch7 ============ -->
+<section class="ch" id="ch7">
+  <div class="ch-num">第 7 节</div>
+  <h2>课末自测与打卡</h2>
+  <h3 style="margin-top:8px">合上页面，试着回答</h3>
+  <div class="card">
+    <div class="q">
+      <div class="qt">1. 为什么模型有时能在没被要求的情况下，跨学科把生物、化学和经济学联系起来？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans">因为在训练中一起出现的概念在内部表征空间（<b>嵌入 / embeddings</b>）里彼此靠近，模型天然具备跨领域联想能力。</div>
+    </div>
+    <div class="q">
+      <div class="qt">2. 模型知识的五大典型局限是什么？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans">① 知识截止（之后的事不存在）；② 过时性（原本为真的事变了）；③ 覆盖不均（热门深、小众弱）；④ 继承偏见（把语料默认当成常态）；⑤ 来源遗忘（说不清知识从哪读来）。</div>
+    </div>
+    <div class="q">
+      <div class="qt">3. 把任务委派给 AI 前，关于“知识”最关键的自问是什么？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans">“这件事在模型读过的公开语料里覆盖够不够深、有没有时效变化？还是我必须通过上下文、上传文档、搜索或 MCP 自己把知识带进来？”</div>
+    </div>
+  </div>
+  <div class="btns" style="margin-top:24px"><button class="btn primary" id="mark-read">读完了，打个卡</button></div>
+  <div class="pager">
+    <a href="04.html"><small>← 上一课</small>04 下一令牌预测</a>
+    <a class="next" href="06.html"><small>下一课 →</small>06 工作记忆</a>
+  </div>
+  <div class="credit">
+    课程原作：AI Capabilities and Limitations 第 5 课 Knowledge（© 2026 Anthropic PBC，<a href="https://academy.claude.com/zh-CN/courses/ai-capabilities-and-limitations/knowledge" target="_blank" rel="noopener">官方原课页面 ↗</a>）。<br>
+    正文保留官方公开中文文字记录与讲义，示意图、交互演示与自测为辅助学习内容，仅供个人学习交流。
+  </div>
+</section>
+
+</main>
+</div>
+
+<script src="../assets/cc.js"></script>
+</body>
+</html>

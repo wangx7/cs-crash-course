@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>07 试一试：上下文退化与 U 形曲线 · AI 能力与局限</title>
+<link rel="stylesheet" href="../assets/cc.css">
+<style>
+.mem-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0}
+.mem-w{padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);text-align:center;font-weight:600;font-size:15px}
+.mem-chk{cursor:pointer;user-select:none}
+.mem-chk.picked{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+@media (max-width:600px){.mem-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.video-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;padding:10px 14px;margin:0 0 18px;border-radius:10px;background:var(--panel);border:1px solid var(--line);font-size:14px;color:var(--muted)}
+.video-bar b{color:var(--ink)}
+.video-bar a{text-decoration:none;font-weight:600}
+.verbatim p{margin:14px 0;text-align:justify}
+section.ch ul{padding-left:22px;margin:10px 0}
+section.ch li{margin:6px 0}
+section.ch h3{margin-top:22px}
+section.ch h4{font-size:16px;margin:16px 0 6px}
+</style>
+</head>
+<body data-ep="7" data-store="ai-cap-read" data-unit="课">
+
+<div class="topbar">
+  <a href="index.html">← 课程目录</a>
+  <a href="https://academy.claude.com/zh-CN/courses/ai-capabilities-and-limitations/try-it-out-q7hdjm9twcbt" target="_blank" rel="noopener">查看官方原课 ↗</a>
+</div>
+
+<header class="hero">
+  <div class="eyebrow">AI 能力与局限 · 第 7 课</div>
+  <h1>试一试：上下文退化与 U 形曲线</h1>
+  <p class="en">Try It Out: Context Rot &amp; U-Shaped Curve</p>
+  <p class="lead">“把所有资料一股脑全贴进去”为什么反而让效果变差？先用 15 秒亲手测一遍你自己的人类记忆，再看懂大模型同样逃不过的“序列位置效应”U 形曲线。</p>
+  <div class="road"><span>上下文退化</span><i>→</i><span>亲手做 12 词记忆测试</span><i>→</i><span>序列位置 U 形曲线</span><i>→</i><span>首尾放置策略</span></div>
+  <div class="legend">
+    <span class="l-src">正文：官方原版中文台词与讲义</span>
+    <span class="l-add">图解、互动演示与自测：辅助理解的补充内容</span>
+  </div>
+</header>
+
+<div class="layout">
+<nav class="toc" aria-label="目录">
+  <ol>
+    <li><a href="#ch1">1 · 上下文退化</a></li>
+    <li><a href="#ch2">2 · U形曲线</a></li>
+    <li><a href="#ch3">3 · 这对提示意味着什么</a></li>
+    <li><a href="#ch4">4 · 更大的图景</a></li>
+    <li><a href="#ch5">5 · 图解与互动演示</a></li>
+    <li><a href="#ch6">6 · 课末自测与打卡</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<!-- ============ ch1 ============ -->
+<section class="ch" id="ch1">
+  <div class="ch-num">第 1 节</div>
+  <h2>上下文退化</h2>
+  <p><em>当更多上下文反而让情况变得更糟时</em></p>
+  <p>使用AI时的一种自然本能是给它<strong>一切</strong>。粘贴整个文档。包含每一条消息。添加你能找到的所有上下文。信息越多意味着答案越好，对吗？</p>
+  <p>并非总是如此。有一种现象，任何临时抱佛脚准备考试的人都能凭直觉感知到：<strong>你一次能记住的内容是有限的</strong>。而处于中间位置的内容往往最先消失。</p>
+  <p>在我们讨论这如何影响AI模型之前，让我们先看看它如何影响<strong>您</strong>。</p>
+</section>
+
+<!-- ============ ch2 ============ -->
+<section class="ch" id="ch2">
+  <div class="ch-num">第 2 节</div>
+  <h2>U形曲线</h2>
+  <p>您刚刚经历的现象有一个名字：<strong>序列位置效应</strong>。心理学家已经研究了一个多世纪。列表开头的项目受益于<strong>首位效应</strong>（它们被复述得更多），而列表末尾的项目受益于<strong>近因效应</strong>（它们仍然新鲜）。中间的内容则两者都没有。</p>
+  <p>令人着迷的部分是：<strong>大型语言模型表现出相同的模式</strong>。2023年，斯坦福大学的研究人员测试了当你把一个关键事实放在长上下文窗口的不同位置时会发生什么。当事实出现在最开头或最末尾时，准确率最高——而当它被埋在中间时，准确率下降了超过30%。</p>
+  <p>这不是一个怪癖。它是结构性的。Transformer的注意力模式天然会更重地加权上下文窗口的边缘部分。</p>
+</section>
+
+<!-- ============ ch3 ============ -->
+<section class="ch" id="ch3">
+  <div class="ch-num">第 3 节</div>
+  <h2>这对提示意味着什么</h2>
+  <p>如果您将一份20页的文档粘贴到提示中，并询问第11页上某个内容的问题，模型更有可能错过它，而不是第1页或第20页上的内容。这对您如何构建上下文有实际的影响。</p>
+  <p>实用的建议很直接：<strong>将最重要的指令放在上下文的开头和结尾</strong>。如果某个约束条件必须被绝对遵守，请在系统提示的早期陈述它，并在接近末尾时再次陈述。不要依赖模型对中间的所有内容给予同等的重视。</p>
+  <p>这只是起点，而非上限。随着您越来越熟练，您会发现越来越精妙的方法来构建上下文，使模型能够可靠地理解什么才是重要的——利用信息在窗口中的位置、决定包含什么与删减什么，以及如何防止关键指令滑入死区。目标始终是一样的：让Claude清楚地知道您真正需要什么。</p>
+</section>
+
+<!-- ============ ch4 ============ -->
+<section class="ch" id="ch4">
+  <div class="ch-num">第 4 节</div>
+  <h2>更大的图景</h2>
+  <p>上下文退化正是"只要给它更多上下文"并非总是答案的原因。您添加的每一段上下文都会把其他内容进一步推向中间——也就是注意力死区。这正是<strong>上下文工程</strong>的核心张力：不仅要考虑包含什么，还要考虑放在哪里以及省略什么。</p>
+  <blockquote class="quote"><strong>关键要点</strong><br>更多上下文 ≠ 更好的结果。模型的注意力是有限的。请无情地筛选，<br>有策略地放置，并重复重要的内容。</blockquote>
+  <p>您自己的记忆测试已经告诉过您这一点。中间的词消失了。同样的事情也发生在每一次长对话、每一份粘贴的文档、每一个被填满到极限的上下文窗口中。解决方法不是更多——而是更聪明。</p>
+</section>
+
+<!-- ============ ch5 ============ -->
+<section class="ch" id="ch5">
+  <div class="ch-num">第 5 节</div>
+  <h2>图解与互动演示</h2>
+<div class="card">
+  <h3>动手实验：12 词记忆测试（亲自验证 U 形曲线）</h3>
+  <p class="muted" style="margin-top:0">按顺序浏览下面 12 个词（默记约 10 秒），然后点击「隐藏词语开始回忆」，勾选你记住的词，看看哪一段最容易忘：</p>
+  <div id="mem-stage"></div>
+  <div class="btns" id="mem-ctrl">
+    <button class="btn primary" id="mem-start" type="button">开始展示 12 个词</button>
+    <button class="btn" id="mem-hide" type="button" style="display:none">我记好了，开始回忆</button>
+    <button class="btn primary" id="mem-score" type="button" style="display:none">查看我的回忆分布</button>
+  </div>
+  <div class="step-text" id="mem-res" style="display:none"></div>
+</div>
+
+<div class="card">
+  <h3>图示：序列位置效应（首位效应 + 中间迷失 + 近因效应）</h3>
+  <div class="scroll-x">
+    <svg class="diagram" viewBox="0 0 640 210" role="img" aria-label="U 形注意力曲线与上下文放置策略">
+      <line x1="60" y1="165" x2="600" y2="165" class="s-thin"/>
+      <line x1="60" y1="25" x2="60" y2="165" class="s-thin"/>
+      <text x="26" y="40" class="t-sub">高</text>
+      <text x="16" y="100" class="t-sub">准确率</text>
+      <text x="26" y="162" class="t-sub">低</text>
+      <!-- U-curve -->
+      <path d="M 80,45 Q 150,52 220,120 Q 330,152 440,118 Q 510,55 580,48" fill="none" stroke="var(--on)" stroke-width="3.5"/>
+      <circle cx="95" cy="46" r="5" fill="var(--ok)"/>
+      <circle cx="330" cy="136" r="5" fill="var(--bad)"/>
+      <circle cx="565" cy="49" r="5" fill="var(--ok)"/>
+      <text x="115" y="34" class="t-main" style="fill:var(--ok)">首位效应（放核心规则）</text>
+      <text x="330" y="122" class="t-main mid" style="fill:var(--bad)">注意力死区（准确率降 &gt;30%）</text>
+      <text x="565" y="34" class="t-main end" style="fill:var(--ok)">近因效应（末尾重申关键约束）</text>
+      <text x="95" y="188" class="t-sub mid">上下文开头</text>
+      <text x="330" y="188" class="t-sub mid">长文档 / 长对话中间</text>
+      <text x="565" y="188" class="t-sub mid">上下文末尾</text>
+    </svg>
+  </div>
+</div>
+</section>
+
+<!-- ============ ch6 ============ -->
+<section class="ch" id="ch6">
+  <div class="ch-num">第 6 节</div>
+  <h2>课末自测与打卡</h2>
+  <h3 style="margin-top:8px">合上页面，试着回答</h3>
+  <div class="card">
+    <div class="q">
+      <div class="qt">1. 为什么说“每多塞一段无关上下文，都会伤害你原本最重要的指令”？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans">因为你每添加一段新材料，都在把已有内容往上下文窗口的<b>中间注意力死区</b>推。上下文工程的关键不仅是“放什么”，更是“删什么”和“放哪里”。</div>
+    </div>
+    <div class="q">
+      <div class="qt">2. 如果有一条绝对不能违反的核心约束，在长提示里应该怎么摆放？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans">利用首位效应与近因效应：<b>放在系统提示的开头，并在靠近末尾的位置再重申一次</b>，避免埋在长文档中间。</div>
+    </div>
+  </div>
+  <div class="btns" style="margin-top:24px"><button class="btn primary" id="mark-read">读完了，打个卡</button></div>
+  <div class="pager">
+    <a href="06.html"><small>← 上一课</small>06 工作记忆</a>
+    <a class="next" href="08.html"><small>下一课 →</small>08 可操控性</a>
+  </div>
+  <div class="credit">
+    课程原作：AI Capabilities and Limitations 第 7 课 Try It Out: Context Rot &amp; U-Shaped Curve（© 2026 Anthropic PBC，<a href="https://academy.claude.com/zh-CN/courses/ai-capabilities-and-limitations/try-it-out-q7hdjm9twcbt" target="_blank" rel="noopener">官方原课页面 ↗</a>）。<br>
+    正文保留官方公开中文文字记录与讲义，示意图、交互演示与自测为辅助学习内容，仅供个人学习交流。
+  </div>
+</section>
+
+</main>
+</div>
+
+<script src="../assets/cc.js"></script>
+<script>
+(function(){
+  const WORDS = ['灯塔','青柠','望远镜','松针','邮票','钟摆','陶罐','指南针','羽毛','码头','云梯','琥珀'];
+  const picked = new Set();
+  const stage = $('#mem-stage'), btnStart = $('#mem-start'), btnHide = $('#mem-hide'), btnScore = $('#mem-score'), res = $('#mem-res');
+  btnStart.addEventListener('click', () => {
+    picked.clear();
+    res.style.display = 'none';
+    stage.innerHTML = '<div class="mem-grid">' + WORDS.map((w, i) => '<div class="mem-w"><small class="muted">' + (i+1) + '.</small> ' + w + '</div>').join('') + '</div>';
+    btnStart.style.display = 'none';
+    btnHide.style.display = '';
+    btnScore.style.display = 'none';
+  });
+  btnHide.addEventListener('click', () => {
+    const shuffled = [...WORDS].map((w, idx) => ({ w, idx })).sort(() => Math.random() - 0.5);
+    stage.innerHTML = '<p style="font-size:14px;margin:0 0 8px">词语已打乱，请诚实勾选刚才<b>确实有印象</b>的词（没记住的不要勾）：</p><div class="mem-grid">' +
+      shuffled.map(x => '<button type="button" class="mem-w mem-chk" data-i="' + x.idx + '">' + x.w + '</button>').join('') + '</div>';
+    $$('.mem-chk', stage).forEach(b => b.addEventListener('click', () => {
+      const i = +b.dataset.i;
+      picked.has(i) ? picked.delete(i) : picked.add(i);
+      b.classList.toggle('picked', picked.has(i));
+    }));
+    btnHide.style.display = 'none';
+    btnScore.style.display = '';
+  });
+  btnScore.addEventListener('click', () => {
+    const head = [0,1,2,3].filter(i => picked.has(i)).length;
+    const mid = [4,5,6,7].filter(i => picked.has(i)).length;
+    const tail = [8,9,10,11].filter(i => picked.has(i)).length;
+    res.style.display = 'block';
+    res.innerHTML = '<b>你的回忆分布：</b>开头 4 词记住 <b>' + head + '/4</b> · 中间 4 词记住 <b>' + mid + '/4</b> · 末尾 4 词记住 <b>' + tail + '/4</b>。' +
+      '<div style="margin-top:4px;color:var(--muted)">绝大多数人都是两头高、中间低——大语言模型在长上下文里呈现出完全一样的 U 形规律！</div>';
+    btnStart.textContent = '再测一次';
+    btnStart.style.display = '';
+    btnScore.style.display = 'none';
+  });
+})();
+</script>
+</body>
+</html>

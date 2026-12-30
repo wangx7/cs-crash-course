@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>02 我们所说的 AI 是什么意思 · AI 能力与局限</title>
+<link rel="stylesheet" href="../assets/cc.css">
+<style>
+.spec-wrap{margin:12px 0}
+.spec-bar{height:14px;border-radius:999px;background:linear-gradient(90deg,var(--ok),var(--on),var(--bad));position:relative;margin:18px 0 8px}
+.spec-dot{position:absolute;top:-5px;width:24px;height:24px;border-radius:50%;background:var(--panel);border:3px solid var(--ink);transform:translateX(-50%);transition:left .25s}
+.spec-labels{display:flex;justify-content:space-between;font-size:12.5px;color:var(--muted)}
+.video-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;padding:10px 14px;margin:0 0 18px;border-radius:10px;background:var(--panel);border:1px solid var(--line);font-size:14px;color:var(--muted)}
+.video-bar b{color:var(--ink)}
+.video-bar a{text-decoration:none;font-weight:600}
+.verbatim p{margin:14px 0;text-align:justify}
+section.ch ul{padding-left:22px;margin:10px 0}
+section.ch li{margin:6px 0}
+section.ch h3{margin-top:22px}
+section.ch h4{font-size:16px;margin:16px 0 6px}
+</style>
+</head>
+<body data-ep="2" data-store="ai-cap-read" data-unit="课">
+
+<div class="topbar">
+  <a href="index.html">← 课程目录</a>
+  <a href="https://academy.claude.com/zh-CN/courses/ai-capabilities-and-limitations/what-we-mean-by-ai" target="_blank" rel="noopener">查看官方原课 ↗</a>
+</div>
+
+<header class="hero">
+  <div class="eyebrow">AI 能力与局限 · 第 2 课</div>
+  <h1>我们所说的 AI 是什么意思</h1>
+  <p class="en">What We Mean by AI</p>
+  <p class="lead">垃圾邮件过滤器和推荐引擎都是 AI，但它们做的是分类和排序；生成式 AI 的本质是预测引擎，同一套机制既造就了它的能力区，也划出了它的局限区。</p>
+  <div class="road"><span>判别式 vs 生成式</span><i>→</i><span>同一机制的两面</span><i>→</i><span>连续谱视角</span><i>→</i><span>校准信任</span></div>
+  <div class="legend">
+    <span class="l-src">正文：官方原版中文台词与讲义</span>
+    <span class="l-add">图解、互动演示与自测：辅助理解的补充内容</span>
+  </div>
+</header>
+
+<div class="layout">
+<nav class="toc" aria-label="目录">
+  <ol>
+    <li><a href="#ch1">1 · 官方原版台词全文</a></li>
+    <li><a href="#ch2">2 · 关键要点</a></li>
+    <li><a href="#ch3">3 · 练习</a></li>
+    <li><a href="#ch4">4 · 课程反思</a></li>
+    <li><a href="#ch5">5 · 接下来是什么</a></li>
+    <li><a href="#ch6">6 · 图解与互动演示</a></li>
+    <li><a href="#ch7">7 · 课末自测与打卡</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<!-- ============ ch1 ============ -->
+<section class="ch" id="ch1">
+  <div class="ch-num">第 1 节</div>
+  <h2>官方原版台词全文</h2>
+  <div class="video-bar"><span>🎬 <b>原版视频：</b>我们所说的AI是什么意思（4 分钟）</span><a href="https://www.youtube.com/watch?v=AiiiyYiEJa4" target="_blank" rel="noopener">观看原视频（YouTube） ↗</a></div>
+  <div class="verbatim">
+  <p>在我们开始之前，让我们先明确一下我们所说的AI是什么意思，因为这实际上是一个广泛的术语，意味着许多不同的东西。为您推荐下一个视频的推荐引擎、收件箱中的垃圾邮件过滤器、标记您卡上可疑消费的欺诈模型、路由您客服电话的系统，这些都是AI。然而，这些都不是生成式的。这些系统进行排序、分级、分类和预测。它们非常有用，并且一直在您生活的背景中运行。但它们也不是本系列要讨论的内容。</p>
+  <p>最近发生变化的是生成式AI的兴起。这些系统产生新内容，而不是对现有内容进行分类：文本、图像、代码、音频、视频。生成式AI通过两个阶段创建。首先，它在海量数据上进行训练以学习模式，这就是预训练。然后对其进行精炼，使其广泛地安全、合乎道德且有帮助。这就是微调。您将在下一课中了解更多相关内容。</p>
+  <p>生成式AI的核心是一个预测系统。AI的能力并非一致地强大，也并非一致地不可靠。它在特定的、可预测的维度上有强有弱。而且大多数时候，这种强弱来自机器的同一个底层特性。AI能够写出引人入胜的内容，是因为它是一个预测引擎。它也会产生幻觉，同样是因为它是一个预测引擎。一端是能力区域，另一端是局限区域。机制本身始终以相同的方式运作。变化的是您的具体任务落在这条线上的哪个位置。您在本系列中要培养的技能，就是学会感知这些边界所在的位置。</p>
+  <p>让我们快速概览一下您将在本课程中学到的生成式AI的四个特性。"下一个令牌预测"。答案究竟从何而来？除非您启用或指示它使用外部来源，否则模型并不是在查找信息。它是根据训练所用的内容，一次一个片段地写出接下来的内容。</p>
+  <p>"知识"。模型实际上知道什么？它的知识广泛但不均衡，冻结在某个训练截止时间点，并受其所学数据内容的塑造。</p>
+  <p>"工作记忆"。模型现在正在关注什么？就像人类一样，模型没有无限的记忆。上下文窗口中的内容，就是AI可用的内容。</p>
+  <p>"可操控性"。您能掌控多少？这些系统具有非常强的可引导性。但您的意图与实际结果之间可能存在差距。</p>
+  <p>我们将深入探讨这些特性中的每一个，以及了解它们如何能让您在使用AI时做出正确的决策。这里的目标不是让您不信任AI，也不是让您完全把所有任务都交给它。这是一种经过校准的信任，既不全盘给予，也不全盘保留。</p>
+  <p>在课程结束时，您将能够问自己："我的任务在生成式AI每个特性的连续谱上处于什么位置？""这是一片已被充分探索的领域，还是我正处于边缘地带？""如果我错了，风险是什么？"有了这个模型，生成式AI的行为开始变得可预测，而这让您掌握了主动权。</p>
+  </div>
+</section>
+
+<!-- ============ ch2 ============ -->
+<section class="ch" id="ch2">
+  <div class="ch-num">第 2 节</div>
+  <h2>关键要点</h2>
+  <ul>
+    <li><strong>生成式AI生成新内容</strong>，而不是对现有内容进行分类。</li>
+    <li><strong>AI并非在所有方面都同样强大，也并非在所有方面都同样不可靠。</strong>它在四个可预测的维度上各有强弱：下一个令牌预测、知识、工作记忆和可操控性。</li>
+    <li><strong>每个特性都是一个连续谱。</strong>同一机制既赋予了能力，也带来了局限性。</li>
+    <li><strong>校准信任</strong>意味着将您的任务定位在这个连续谱上，而不是全盘给予或拒绝信任。</li>
+  </ul>
+</section>
+
+<!-- ============ ch3 ============ -->
+<section class="ch" id="ch3">
+  <div class="ch-num">第 3 节</div>
+  <h2>练习</h2>
+  <h3>练习：是生成式还是非生成式？ — 为什么？您刚刚了解到，生成式AI与过滤您垃圾邮件、推荐您下一个视频的AI有着根本的不同。现在，您将把这种区分应用到自己的经验中。</h3>
+  <ul>
+    <li><strong>列出您本周接触过的五个AI驱动的功能。</strong>尽量广泛地列举：自动补全、照片标记、垃圾邮件过滤、聊天机器人回答、翻译、产品推荐、语音助手。</li>
+    <li><strong>针对每一项，记下您的判断：</strong>它是在生成新内容，还是在对现有内容进行排序、分级和分类？</li>
+    <li><strong>将您的列表分享给一个AI，并让它检查您的判断。</strong>对于任何您判断错误（或不确定）的项目，请它用一句话解释其中的区别。然后问："这五项中，哪一项最有可能出现本课程将帮助我理解的失败模式？"</li>
+    <li><strong>回到您第1课的任务列表。</strong>针对每个任务，用当下感觉最相关的特性问题为其打上标签：
+<ul>
+    <li>答案从何而来？（下一个令牌预测）</li>
+    <li>它知道什么？（知识）</li>
+    <li>它在关注什么？（工作记忆）</li>
+    <li>我能掌控多少？（可操控性）</li>
+  </ul></li>
+  </ul>
+  <p>您不需要保证答对这些问题。您正在创建一些预测，将在接下来的四节课中进行验证。</p>
+</section>
+
+<!-- ============ ch4 ============ -->
+<section class="ch" id="ch4">
+  <div class="ch-num">第 4 节</div>
+  <h2>课程反思</h2>
+  <ul>
+    <li>AI的生成式/分类式区分是否改变了您对所使用的某个工具的看法？</li>
+    <li>看看您是如何为任务列表打标签的。有没有哪个任务感觉可以归入多个特性之下？</li>
+  </ul>
+</section>
+
+<!-- ============ ch5 ============ -->
+<section class="ch" id="ch5">
+  <div class="ch-num">第 5 节</div>
+  <h2>接下来是什么</h2>
+  <p>在深入探讨这四个特性之前，我们将用一节课来讲解AI系统究竟是如何形成"个性"的。为什么它礼貌、乐于助人、诚实，为什么它有时过于轻易地表示同意，为什么它会拒绝某些事情。这个塑造过程会在之后的一切中留下痕迹。</p>
+</section>
+
+<!-- ============ ch6 ============ -->
+<section class="ch" id="ch6">
+  <div class="ch-num">第 6 节</div>
+  <h2>图解与互动演示</h2>
+<div class="card">
+  <h3>动手：把不同任务放到“能力区 ↔ 局限区”连续谱上</h3>
+  <div class="btns" id="c2-btns">
+    <button class="btn primary" data-k="sum">总结常见文章</button>
+    <button class="btn" data-k="email">起草客户邮件</button>
+    <button class="btn" data-k="law">核对最新地方法规</button>
+    <button class="btn" data-k="cite">列小众学者 3 篇论文</button>
+  </div>
+  <div class="spec-wrap">
+    <div class="spec-bar"><div class="spec-dot" id="c2-dot" style="left:15%"></div></div>
+    <div class="spec-labels"><span>◀ 能力区（高频熟悉模式）</span><span>过渡区</span><span>局限区（稀疏/边缘） ▶</span></div>
+  </div>
+  <div class="step-text" id="c2-out"></div>
+  <p class="hint">点击不同任务，观察为什么“校准信任”不是全信或全不信，而是先看任务落在线上的哪个位置</p>
+</div>
+</section>
+
+<!-- ============ ch7 ============ -->
+<section class="ch" id="ch7">
+  <div class="ch-num">第 7 节</div>
+  <h2>课末自测与打卡</h2>
+  <h3 style="margin-top:8px">合上页面，试着回答</h3>
+  <div class="card">
+    <div class="q">
+      <div class="qt">1. 生成式 AI 与推荐引擎、垃圾邮件过滤器最根本的区别是什么？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans">后者是非生成式 AI，核心动作是对已有内容进行<b>排序、分级和分类</b>；而生成式 AI 通过预训练和微调<b>生成全新的内容</b>（文本、代码、图像、音视频）。</div>
+    </div>
+    <div class="q">
+      <div class="qt">2. 为什么说 AI 的强项和幻觉来自同一个底层特性？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans">因为两者都来自<b>预测引擎</b>本身。在训练数据密集的“能力区”，逐词预测表现流畅准确；一旦进入稀疏的“局限区”，同一套机制依然流畅生成，只是脚下的模式支撑变薄了，从而产生幻觉。</div>
+    </div>
+    <div class="q">
+      <div class="qt">3. 什么是“经过校准的信任（calibrated trust）”？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans">既不盲目全盘信任，也不全盘排斥，而是先评估当前任务在四个属性的连续谱上处于什么位置（安全区还是边缘区）、出错的代价有多大，再决定投入多少验证和上下文。</div>
+    </div>
+  </div>
+  <div class="btns" style="margin-top:24px"><button class="btn primary" id="mark-read">读完了，打个卡</button></div>
+  <div class="pager">
+    <a href="01.html"><small>← 上一课</small>01 AI 能力与局限性简介</a>
+    <a class="next" href="03.html"><small>下一课 →</small>03 AI 如何获得其性格</a>
+  </div>
+  <div class="credit">
+    课程原作：AI Capabilities and Limitations 第 2 课 What We Mean by AI（© 2026 Anthropic PBC，<a href="https://academy.claude.com/zh-CN/courses/ai-capabilities-and-limitations/what-we-mean-by-ai" target="_blank" rel="noopener">官方原课页面 ↗</a>）。<br>
+    正文保留官方公开中文文字记录与讲义，示意图、交互演示与自测为辅助学习内容，仅供个人学习交流。
+  </div>
+</section>
+
+</main>
+</div>
+
+<script src="../assets/cc.js"></script>
+<script>
+(function(){
+  const DATA = {
+    sum: { pos: 14, title: '能力区：总结常见文章', desc: '模型见过无数同类文本与总结结构，模式密集且一致。校准策略：快速通读核对关键点即可放心采用。' },
+    email: { pos: 34, title: '能力区偏中：起草客户邮件', desc: '语言生成是强项，但具体的公司背景、语气分寸和承诺边界需要你放进上下文。校准策略：提供背景后审阅一遍再发。' },
+    law: { pos: 74, title: '偏向局限区：核对最新地方法规', desc: '触碰“知识截止日 + 地方小众覆盖不足”边缘。校准策略：必须开启搜索或自己提供最新法规原文，绝不能凭模型记忆直接下结论。' },
+    cite: { pos: 90, title: '典型局限区：列小众学者 3 篇论文与年份', desc: '稀疏知识撞上流畅的下一令牌预测，极易生成“看起来极像真的”虚构引用。校准策略：逐条外部检索核实，或使用带真实检索源的工具。' }
+  };
+  const btns = $$('#c2-btns .btn');
+  function pick(k){
+    btns.forEach(b => b.classList.toggle('primary', b.dataset.k === k));
+    const d = DATA[k];
+    $('#c2-dot').style.left = d.pos + '%';
+    $('#c2-out').innerHTML = '<b>' + d.title + '</b><div style="margin-top:4px">' + d.desc + '</div>';
+  }
+  btns.forEach(b => b.addEventListener('click', () => pick(b.dataset.k)));
+  pick('sum');
+})();
+</script>
+</body>
+</html>

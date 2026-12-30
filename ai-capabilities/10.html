@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>10 下一步：与 4D 框架合体 · AI 能力与局限</title>
+<link rel="stylesheet" href="../assets/cc.css">
+<style>
+.map-table{width:100%;border-collapse:collapse;font-size:14px;margin:12px 0;background:var(--panel)}
+.map-table th,.map-table td{border:1px solid var(--line);padding:9px 12px;text-align:left;vertical-align:top}
+.map-table th{background:var(--bg);font-weight:650}
+.video-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;padding:10px 14px;margin:0 0 18px;border-radius:10px;background:var(--panel);border:1px solid var(--line);font-size:14px;color:var(--muted)}
+.video-bar b{color:var(--ink)}
+.video-bar a{text-decoration:none;font-weight:600}
+.verbatim p{margin:14px 0;text-align:justify}
+section.ch ul{padding-left:22px;margin:10px 0}
+section.ch li{margin:6px 0}
+section.ch h3{margin-top:22px}
+section.ch h4{font-size:16px;margin:16px 0 6px}
+</style>
+</head>
+<body data-ep="10" data-store="ai-cap-read" data-unit="课">
+
+<div class="topbar">
+  <a href="index.html">← 课程目录</a>
+  <a href="https://academy.claude.com/zh-CN/courses/ai-capabilities-and-limitations/next-steps" target="_blank" rel="noopener">查看官方原课 ↗</a>
+</div>
+
+<header class="hero">
+  <div class="eyebrow">AI 能力与局限 · 第 10 课</div>
+  <h1>下一步：与 4D 框架合体</h1>
+  <p class="en">Next Steps: Connecting to 4D</p>
+  <p class="lead">4D 人类能力与 4 个机器属性不是两套独立的理论，而是同一枚硬币的两面。校准信任不是一种态度，而是每次委派前 5 秒钟的内部自检习惯。</p>
+  <div class="road"><span>全课总回顾</span><i>→</i><span>4D × 4 属性对照</span><i>→</i><span>校准信任习惯</span><i>→</i><span>持续测试新边界</span></div>
+  <div class="legend">
+    <span class="l-src">正文：官方原版中文台词与讲义</span>
+    <span class="l-add">图解、互动演示与自测：辅助理解的补充内容</span>
+  </div>
+</header>
+
+<div class="layout">
+<nav class="toc" aria-label="目录">
+  <ol>
+    <li><a href="#ch1">1 · 官方原版台词全文</a></li>
+    <li><a href="#ch2">2 · 关键要点</a></li>
+    <li><a href="#ch3">3 · 练习</a></li>
+    <li><a href="#ch4">4 · 课程反思</a></li>
+    <li><a href="#ch5">5 · 接下来是什么</a></li>
+    <li><a href="#ch6">6 · 图解与互动演示</a></li>
+    <li><a href="#ch7">7 · 课末自测与打卡</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<!-- ============ ch1 ============ -->
+<section class="ch" id="ch1">
+  <div class="ch-num">第 1 节</div>
+  <h2>官方原版台词全文</h2>
+  <div class="video-bar"><span>🎬 <b>原版视频：</b>下一步（5 min）</span><a href="https://www.youtube.com/watch?v=F7ciHDKAlCA" target="_blank" rel="noopener">观看原视频（YouTube） ↗</a></div>
+  <div class="verbatim">
+  <p>大家好，我是Anthropic教育团队的Kristen。当您开始这个系列课程时，您可能带着某个版本的问题：为什么AI会这样做？但您现在带走的不仅仅是一份答案清单。您带走的是一个结构，它能让您自己回答下一个"它为什么会这样做？"的问题。模型会变化，功能会上线，边缘情况会让人意外。但这些特性会保持不变。您在这门课程中建立起来的，是不再感到意外的能力。</p>
+  <p>让我们快速回顾一下您将带走的内容。首先，模型的训练分为两个阶段。预训练构建了一个文档补全器。微调在其之上叠加了一个助手。您看到的每一种行为，无论是有帮助的还是奇怪的，都可以追溯到这两个印记之一。</p>
+  <p>模型创建完成后，会表现出四种特性：下一个词元预测、知识、工作记忆和可引导性。每一种都是一个连续体，有能力区、局限区，以及将边界进一步推远的产品功能。运行的机制始终相同，唯一改变的是您的任务落在这条线上的哪个位置。</p>
+  <p>当出现问题时，几乎总是这些特性中的两个相遇所致。虚构的引用是下一个词元预测遇上了知识空白。长对话中的漂移是工作记忆逐渐消退，而可引导性对新指令理解得过于字面化。这就是您诊断和调整的方法。问题不是"哪里出错了？"，而是"哪两个因素碰撞了？"</p>
+  <p>现在，让我们把这一切与您可能已经了解的4D框架联系起来。这两个框架并不是您需要分别兼顾的独立事物。4D是您要做的事情：委派（Delegation）、描述（Description）、辨别（Discernment）和审慎（Diligence）。我们在这门课程中讨论的四种特性，则是您在执行这些操作时所要应对的对象。</p>
+  <p>理解下一个词元预测能让您在辨别方面做得更好，因为您知道流畅性和准确性是独立的变量。理解工作记忆能让您在描述方面做得更好，因为您知道上下文就是杠杆，您不再假设模型记得一切。理解可引导性能让您在委派方面做得更好，因为您知道哪里的控制力强，哪里的控制力不够精确。机器层面的理解会磨砺人的层面。这不是两个不同的系统，而只是同一枚硬币的两面。</p>
+  <p>人们谈论对AI的校准信任时，常把它说成是一种态度，但它其实是一种习惯。这意味着，在您把某件事交给AI之前，您会进行一次快速的内部检查：这是熟悉的领域还是稀疏的领域？这个话题是最新的还是稳定的？我的上下文窗口是否舒适地处于窗口范围之内？我的指令是具体的，还是我的措辞与意图之间存在空间？</p>
+  <p>然后您进行调整：在虚构可能集中出现的地方加强验证；在模型无法猜测您意图的地方提供更多上下文；在推理链过长时增加检查点。您要寻找能帮助您扩展模型能力的功能。</p>
+  <p>您不应该信任AI，但也不应该不信任它。您要定位任务，并相应地设定您的习惯。这就是AI流畅性的真正本质。</p>
+  <p>那么接下来该怎么做呢？在实际工作中练习。您脑海中的模型会随着您用实际输出不断检验它而变得更加敏锐。留意您对AI行为的预测在哪些地方是对的，在哪些地方是错的。如果您已经学过4D框架课程，不妨以全新的视角重新审视它。这四种特性会为您提供一个新的视角。如果您还没学过，这就是自然而然的下一步。</p>
+  <p>继续测试边界。模型会变得更好，上下文窗口会变得更大，功能会弥合曾经存在的差距。边界在移动，您需要通过不断试探来找到它们。</p>
+  <p>具体的数字会改变。随着模型的改进，每个边界的确切位置都会发生变化，但这些特性的形态会保持不变。AI将始终是一个预测器，其流畅性可能会超前于其准确性。它将始终拥有不均衡的知识，并带有一个截止日期。它将始终在一个有限的窗口内工作。它将始终遵循您的指令，尽管措辞与意图之间存在差距。这些事实不会因为版本号的提升而过期。</p>
+  <p>您已经建立了一个有意设计得持久耐用的心智模型。目标会不断移动，而现在您知道如何追踪它。</p>
+  </div>
+</section>
+
+<!-- ============ ch2 ============ -->
+<section class="ch" id="ch2">
+  <div class="ch-num">第 2 节</div>
+  <h2>关键要点</h2>
+  <ul>
+    <li><strong>您现在拥有一个可用的心智模型：</strong> 四个属性作为连续体，特征性失败作为属性的交叉点。</li>
+    <li><strong>这个框架和4D框架是同一系统的两个方面。</strong> 这些属性解释了4D能力所应对的内容。</li>
+    <li><strong>校准信任</strong> 意味着在每个连续体上定位您的任务，并使您的验证和上下文习惯与其所处位置相匹配。</li>
+    <li><strong>模型将持续变化。</strong> 即使确切的边界发生变化，这些属性的形态仍然保持有用。</li>
+  </ul>
+</section>
+
+<!-- ============ ch3 ============ -->
+<section class="ch" id="ch3">
+  <div class="ch-num">第 3 节</div>
+  <h2>练习</h2>
+  <h3>练习：您的承诺</h3>
+  <p>最后一次回到第1课中您的任务列表。对于每个任务，快速记下您的直觉判断：该任务在每个属性的连续体上处于什么位置，您可能需要哪些缓解措施？</p>
+  <p>现在，选择一个任务和一项您本周将做出的改变（一个验证步骤、一个常设上下文设置、一个检查点，或一个陈述目标而非仅仅格式的习惯）。把它写下来。</p>
+</section>
+
+<!-- ============ ch4 ============ -->
+<section class="ch" id="ch4">
+  <div class="ch-num">第 4 节</div>
+  <h2>课程反思</h2>
+  <ul>
+    <li>从第1课到现在，您对AI行为的思考方式发生的最大转变是什么？</li>
+    <li>在您在这里所学到的内容中，哪一个4D能力感觉最立即得到了提升？</li>
+  </ul>
+</section>
+
+<!-- ============ ch5 ============ -->
+<section class="ch" id="ch5">
+  <div class="ch-num">第 5 节</div>
+  <h2>接下来是什么</h2>
+  <p>如果您还没有学习AI Fluency框架与基础课程，那是自然的下一步。它深入探讨了本课程为您提供机器侧背景知识的人类能力。并继续测试边界：这些属性保持稳定，但随着模型的改进，边界所在的位置将持续变化。</p>
+</section>
+
+<!-- ============ ch6 ============ -->
+<section class="ch" id="ch6">
+  <div class="ch-num">第 6 节</div>
+  <h2>图解与互动演示</h2>
+<div class="card">
+  <h3>一张表带走全课：4 个机器属性 × 4D 人类能力</h3>
+  <table class="map-table">
+    <thead>
+      <tr><th>机器属性</th><th>核心边界</th><th>最直接赋能的 4D 能力</th><th>开工前 5 秒自检</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><b>下一令牌预测</b></td><td>流畅 ≠ 准确；具体性易幻觉</td><td><b>辨别</b> &amp; <b>委派</b></td><td>这是高频熟悉区还是冷门稀疏区？</td></tr>
+      <tr><td><b>知识</b></td><td>截止日冻结；覆盖不均</td><td><b>委派</b> &amp; <b>辨别</b></td><td>话题有时效或私有背景吗？要不要开搜索/传文档？</td></tr>
+      <tr><td><b>工作记忆</b></td><td>固定容量；断崖截断与中间迷失</td><td><b>描述</b></td><td>材料放得舒适吗？核心规则放首尾了吗？</td></tr>
+      <tr><td><b>可操控性</b></td><td>字面压过本意；长链条漂移</td><td><b>描述</b> &amp; <b>委派</b></td><td>我写清真实目标了吗？长任务加检查点了吗？</td></tr>
+    </tbody>
+  </table>
+</div>
+</section>
+
+<!-- ============ ch7 ============ -->
+<section class="ch" id="ch7">
+  <div class="ch-num">第 7 节</div>
+  <h2>课末自测与打卡</h2>
+  <h3 style="margin-top:8px">合上页面，试着回答</h3>
+  <div class="card">
+    <div class="q">
+      <div class="qt">1. 为什么说“校准信任是一种习惯，而不是一种态度”？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans">态度只是笼统的“信或不信”，而习惯是在每次交接任务前快速过一遍四个自检问题（路径熟悉度、时效性、窗口水位、目标清晰度），并据此动态调整验证强度和上下文策略。</div>
+    </div>
+    <div class="q">
+      <div class="qt">2. 随着新模型能力越来越强、上下文窗口越来越大，你应该怎么更新这套心智模型？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans">四个属性的形态保持不变，但各自“能力区 ↔ 局限区”的<b>边界位置会持续右移</b>——因此要在自己的真实工作里不断测试新边界，亲身感知它如今能稳稳接住哪些新任务。</div>
+    </div>
+    <div class="q">
+      <div class="qt">3. 学完《AI Fluency》和《AI 能力与局限》两门配套课后，最重要的第一步行动是什么？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans">回到第 1 课自己列出的日常任务清单，挑出最常用的一项任务，立刻落地一个具体改变（加验证步骤、建常驻项目上下文、设中间检查点，或把格式指令升级为目标陈述）。</div>
+    </div>
+  </div>
+  <div class="btns" style="margin-top:24px"><button class="btn primary" id="mark-read">读完了，打个卡</button></div>
+  <div class="pager">
+    <a href="09.html"><small>← 上一课</small>09 当属性碰撞时</a>
+    <a class="next" href="index.html"><small>课程目录 →</small>回到全课目录</a>
+  </div>
+  <div class="credit">
+    课程原作：AI Capabilities and Limitations 第 10 课 Next Steps: Connecting to 4D（© 2026 Anthropic PBC，<a href="https://academy.claude.com/zh-CN/courses/ai-capabilities-and-limitations/next-steps" target="_blank" rel="noopener">官方原课页面 ↗</a>）。<br>
+    正文保留官方公开中文文字记录与讲义，示意图、交互演示与自测为辅助学习内容，仅供个人学习交流。
+  </div>
+</section>
+
+</main>
+</div>
+
+<script src="../assets/cc.js"></script>
+</body>
+</html>

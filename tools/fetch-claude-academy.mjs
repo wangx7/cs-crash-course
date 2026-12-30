@@ -510,18 +510,17 @@ function fetchCourse(slug, { lang = 'zh-CN', force = false, sitemapData }) {
   const ccMatch = courseHtml.match(/CC BY[^<"\n]{0,30}/i);
   const license = ccMatch ? ccMatch[0].trim() : null;
 
-  // 提取课程页中按顺序出现的课时链接
-  const lessonRe = new RegExp(`href="${prefix}/courses/${slug}/([^"/#?]+)"`, 'g');
+  // 优先使用 sitemap.xml 中的官方课程真实章节顺序（避免课程主页顶部的「精选课程」卡片打乱顺序）
+  const smLessons = (lang === 'en' ? sitemapData.en.get(slug) : sitemapData.zh.get(slug)) || [];
   const ordered = [];
   const seen = new Set();
+  for (const s of smLessons) {
+    if (!seen.has(s)) { seen.add(s); ordered.push(s); }
+  }
+  const lessonRe = new RegExp(`href="${prefix}/courses/${slug}/([^"/#?]+)"`, 'g');
   let m;
   while ((m = lessonRe.exec(courseHtml))) {
     if (!seen.has(m[1])) { seen.add(m[1]); ordered.push(m[1]); }
-  }
-  // 如果首页没列出全部，补充 sitemap 里的课时
-  const smLessons = (lang === 'en' ? sitemapData.en.get(slug) : sitemapData.zh.get(slug)) || [];
-  for (const s of smLessons) {
-    if (!seen.has(s)) { seen.add(s); ordered.push(s); }
   }
 
   if (ordered.length === 0) {

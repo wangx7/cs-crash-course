@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI 能力与局限 · 图文版</title>
+<link rel="stylesheet" href="../assets/cc.css">
+<style>
+.wrap{max-width:900px;margin:0 auto;padding:0 24px 80px}
+.bar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:0 0 8px;font-size:14px;color:var(--muted)}
+.prog{flex:1;min-width:140px;height:6px;background:var(--line);border-radius:3px;overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--ok);transition:width .3s}
+.part{margin:34px 0 0;scroll-margin-top:20px}
+.part h2{font-size:20px;margin:0}
+.part h2 small{font-family:var(--mono);font-size:12px;color:var(--on);font-weight:700;letter-spacing:.06em;display:block;margin-bottom:2px}
+.part .ask{color:var(--muted);font-size:14px;margin:4px 0 12px}
+.eps{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.ep{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:12px;padding:11px 16px;background:var(--panel);border:1px solid var(--line);border-radius:12px}
+.ep .n{font-family:var(--mono);font-size:16px;font-weight:700;color:var(--muted);text-align:center}
+.ep.read .n{color:var(--ok)}
+.ep .zh{font-weight:600}
+.ep .en{font-size:13px;color:var(--muted)}
+.ep a.title{color:var(--ink);text-decoration:none}
+.ep a.title:hover .zh{color:var(--accent)}
+.ep .side{display:flex;align-items:center;gap:8px;font-size:12px;white-space:nowrap}
+.ep .side a{color:var(--muted);text-decoration:none}
+.ep .side a:hover{color:var(--accent)}
+.tag{padding:2px 8px;border-radius:999px;font-weight:600}
+.tag.done{background:var(--ok-soft);color:var(--ok)}
+@media (max-width:600px){
+  .wrap{padding:0 16px 60px}
+  .ep{grid-template-columns:34px minmax(0,1fr);padding:10px 12px}
+  .ep .side{grid-column:2;flex-wrap:wrap}
+}
+</style>
+</head>
+<body>
+<div class="topbar" style="max-width:900px">
+  <a href="../index.html">← 全部课程</a>
+  <a href="https://academy.claude.com/zh-CN/courses/ai-capabilities-and-limitations" target="_blank" rel="noopener">官方原课页面 ↗</a>
+</div>
+<header class="hero" style="max-width:900px">
+  <div class="eyebrow">AI CAPABILITIES &amp; LIMITATIONS · 图文版</div>
+  <h1>AI 能力与局限</h1>
+  <p class="lead">《AI Fluency：框架与基础》的官方姊妹篇：4D 框架讲的是人该做什么，这门课拆解当你发完提示后，机器在底层做了什么、为什么会这样表现——围绕<b>两阶段训练</b>与<b>四大核心属性（下一令牌预测、知识、工作记忆、可操控性）</b>建立一套长期不过时的心智模型。</p>
+  <p class="lead" style="font-size:15px;margin-top:10px">全 10 课已整理完毕：正文保留官方原版第一人称中文台词与讲义（含原版要点、练习与反思），并配套手绘 SVG 图解、可动手体验的互动实验与课末自测。</p>
+</header>
+<div class="wrap">
+  <div class="bar">
+    <div class="prog"><i id="prog"></i></div>
+    <span id="count"></span>
+  </div>
+  <div id="list"></div>
+  <div class="credit">
+    课程原作：<a href="https://academy.claude.com/zh-CN/courses/ai-capabilities-and-limitations" target="_blank" rel="noopener">AI Capabilities and Limitations</a>（© 2026 Anthropic PBC）。<br>
+    正文保留官方公开中文文字记录与讲义，示意图、互动实验与课末自测为辅助学习内容，仅供个人学习交流。
+  </div>
+</div>
+<script src="../assets/cc.js"></script>
+<script>
+const BASE = 'https://academy.claude.com/zh-CN/courses/ai-capabilities-and-limitations/';
+const MODULES = [
+  [1, '机器的心智模型与性格来源', '先弄清生成式 AI 怎么造出来、为什么礼貌又会踩坑。', [
+    [1, 'AI 能力与局限性简介', 'Intro to AI Capabilities & Limitations', 'intro-to-ai-capabilities-and-limitations', '15 分钟'],
+    [2, '我们所说的 AI 是什么意思', 'What We Mean by AI', 'what-we-mean-by-ai', '10 分钟'],
+    [3, 'AI 如何获得其性格', 'How AI Gets Its Character', 'how-ai-gets-its-character', '15 分钟'],
+  ]],
+  [2, '生成式 AI 的四大核心属性', '每个属性都是一条连续谱：看清能力区在哪，局限区在哪。', [
+    [4, '下一令牌预测', 'Next Token Prediction', 'next-token-prediction', '15 分钟'],
+    [5, '知识', 'Knowledge', 'knowledge', '15 分钟'],
+    [6, '工作记忆', 'Working Memory', 'working-memory', '15 分钟'],
+    [7, '试一试：上下文退化与 U 形曲线', 'Try It Out: Context Rot & U-Shaped Curve', 'try-it-out-q7hdjm9twcbt', '10 分钟'],
+    [8, '可操控性', 'Steerability', 'steerability', '15 分钟'],
+  ]],
+  [3, '故障诊断与 4D 合体', '现实中的翻车几乎都是两个属性撞上了——学会先诊断，再对症修复。', [
+    [9, '当属性碰撞时', 'When Properties Collide', 'when-properties-collide', '15 分钟'],
+    [10, '下一步：与 4D 框架合体', 'Next Steps: Connecting to 4D', 'next-steps', '15 分钟'],
+  ]],
+];
+
+const pad = n => String(n).padStart(2, '0');
+const read = new Set(ccStore.get('ai-cap-read', []));
+let total = 0, done = 0;
+
+$('#list').innerHTML = MODULES.map(([m, name, ask, eps]) => {
+  const rows = eps.map(([n, zh, en, slug, dur]) => {
+    const isRead = read.has(n);
+    total++; if (isRead) done++;
+    const title = `<div class="zh">${zh}</div><div class="en">${en} · 原课约 ${dur}</div>`;
+    return `<li class="ep${isRead ? ' read' : ''}">
+      <span class="n">${isRead ? '✓' : pad(n)}</span>
+      <a class="title" href="${pad(n)}.html">${title}</a>
+      <span class="side">
+        ${isRead ? '<span class="tag done">已读</span>' : ''}
+        <a href="${BASE}${slug}" target="_blank" rel="noopener">原课↗</a>
+      </span>
+    </li>`;
+  }).join('');
+  return `<section class="part" id="m${m}"><h2><small>模块 ${m}</small>${name}</h2><p class="ask">${ask}</p><ol class="eps">${rows}</ol></section>`;
+}).join('');
+
+$('#prog').style.width = (done / total * 100) + '%';
+$('#count').textContent = `已读 ${done} / ${total} 课`;
+</script>
+</body>
+</html>

@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>01 AI 能力与局限性简介 · AI 能力与局限</title>
+<link rel="stylesheet" href="../assets/cc.css">
+<style>
+.m4-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0}
+.m4-box{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:14px}
+.m4-box b{display:block;color:var(--ink);margin-bottom:3px}
+.m4-box span{color:var(--muted)}
+@media (max-width:600px){.m4-grid{grid-template-columns:1fr}}
+.video-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;padding:10px 14px;margin:0 0 18px;border-radius:10px;background:var(--panel);border:1px solid var(--line);font-size:14px;color:var(--muted)}
+.video-bar b{color:var(--ink)}
+.video-bar a{text-decoration:none;font-weight:600}
+.verbatim p{margin:14px 0;text-align:justify}
+section.ch ul{padding-left:22px;margin:10px 0}
+section.ch li{margin:6px 0}
+section.ch h3{margin-top:22px}
+section.ch h4{font-size:16px;margin:16px 0 6px}
+</style>
+</head>
+<body data-ep="1" data-store="ai-cap-read" data-unit="课">
+
+<div class="topbar">
+  <a href="index.html">← 课程目录</a>
+  <a href="https://academy.claude.com/zh-CN/courses/ai-capabilities-and-limitations/intro-to-ai-capabilities-and-limitations" target="_blank" rel="noopener">查看官方原课 ↗</a>
+</div>
+
+<header class="hero">
+  <div class="eyebrow">AI 能力与局限 · 第 1 课</div>
+  <h1>AI 能力与局限性简介</h1>
+  <p class="en">Intro to AI Capabilities &amp; Limitations</p>
+  <p class="lead">4D 框架讲的是人该做什么，这门配套课讲的是当你发完提示后，机器究竟在做什么、为什么会这样表现——帮你在模型快速迭代的时代搭一套持久的心智模型。</p>
+  <div class="road"><span>4D × 机器侧</span><i>→</i><span>两阶段训练</span><i>→</i><span>四大核心属性</span><i>→</i><span>属性碰撞诊断</span></div>
+  <div class="legend">
+    <span class="l-src">正文：官方原版中文台词与讲义</span>
+    <span class="l-add">图解、互动演示与自测：辅助理解的补充内容</span>
+  </div>
+</header>
+
+<div class="layout">
+<nav class="toc" aria-label="目录">
+  <ol>
+    <li><a href="#ch1">1 · 官方原版台词全文</a></li>
+    <li><a href="#ch2">2 · 关键要点</a></li>
+    <li><a href="#ch3">3 · 练习</a></li>
+    <li><a href="#ch4">4 · 课程反思</a></li>
+    <li><a href="#ch5">5 · 接下来</a></li>
+    <li><a href="#ch6">6 · 图解与互动演示</a></li>
+    <li><a href="#ch7">7 · 课末自测与打卡</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<!-- ============ ch1 ============ -->
+<section class="ch" id="ch1">
+  <div class="ch-num">第 1 节</div>
+  <h2>官方原版台词全文</h2>
+  <div class="video-bar"><span>🎬 <b>原版视频：</b>AI能力与局限性简介（4分钟）</span><a href="https://www.youtube.com/watch?v=Sj1yynxA9hw" target="_blank" rel="noopener">观看原视频（YouTube） ↗</a></div>
+  <div class="verbatim">
+  <p>您好，我叫Kristen，是Anthropic教育团队的一员。欢迎学习《AI能力与局限性》。如果您已经学习过我们的AI Fluency Framework and Foundations课程，您应该已经了解4D：Delegation（委派）、Description（描述）、Discernment（辨别）和Diligence（审慎）。这些是人类的能力。它们是您在与AI协作时所做的事情。</p>
+  <p>本课程是其配套内容。它关注的是当人类向机器发出提示时，机器做了什么，以及为什么这样做。我们将帮助您建立一个关于AI输出究竟从何而来的实用心智模型。重要的是，本课程聚焦于AI是如何被创造出来的，因此即使AI模型和产品不断变化，它依然会保持实用性和相关性。</p>
+  <p>如果不了解模型的强项和弱项，您就无法将任务委派给AI。如果对输出是如何产生的以及需要注意什么没有一定的了解，您就无法辨别AI输出的质量。您在本课程中学到的一切都可以通过4D付诸行动。理解AI是一个预测引擎，会改变您向它描述任务的方式。理解上下文窗口，会改变您委派长任务的方式。这两个框架是相辅相成的。</p>
+  <p>以下是本课程的路线图。首先，我们将了解赋予AI"性格"的两个训练阶段，以及每个阶段在最终系统上留下的印记：预训练和微调。预训练构建的是一个文档补全器，而微调则将AI塑造成一个助手。这两个阶段对于理解模型为何会如此表现都至关重要。</p>
+  <p>接下来，我们将介绍生成式AI的四个核心属性：下一个词元预测、知识、工作记忆和可引导性。每个属性都是一个连续体。您将学会评估您的任务在每个属性的连续体上处于什么位置——是处于能力范围之内，还是正在向边缘漂移。</p>
+  <p>最后，我们将探讨这一切是如何相互关联的。现实世界中大多数AI失败案例，都是两种属性相遇的结果。一个虚构的引用，是下一个词元预测遇上了知识空白。长对话中的漂移，是工作记忆遇上了可引导性。当您能够说出这种组合的名字时，您就知道它为什么会发生，以及该如何应对。</p>
+  <p>模型会不断变化。上下文窗口会不断扩大。幻觉率会不断下降。新功能每个月都会上线。具体细节在不断变化。但这些属性的形态始终保持实用。一年后，下一个词元预测仍然是下一个词元预测。知识截止日期可能会推移，但它始终存在。上下文窗口可能会变大，但它始终是一个边界。您在这里建立的，是一个持久的心智模型，一个能够经受住日常产品更新和模型发布考验的模型。</p>
+  <p>和所有课程一样，真正动手实践的人才是真正学到东西的人。为了充分利用本课程，请花时间完成练习。学习正是在练习中发生的。我们设计这些练习，是为了让您在自己擅长的领域中，用自己的实际工作来检验每个属性。这是刻意为之的。您需要去探索那些您能够真正判断出问题所在的情境。</p>
+  <p>所以，请带上真实的任务。运行真实的提示。当我们讲到工作记忆时，请载入您实际的长文档。当我们讲到下一个词元预测时，请询问您实际的小众话题。目标是培养一种您能够切身感受到的校准能力，而不是一份需要死记硬背的术语清单。</p>
+  <p>好了，很高兴能与您以及我们团队的其他成员一起踏上这段学习旅程。让我们一起揭开AI运作方式的神秘面纱，学习如何利用它来增强您的思考和工作。</p>
+  </div>
+</section>
+
+<!-- ============ ch2 ============ -->
+<section class="ch" id="ch2">
+  <div class="ch-num">第 2 节</div>
+  <h2>关键要点</h2>
+  <ul>
+    <li><strong>AI流畅度框架（4D）</strong>描述了人类能力。本课程描述了这些能力所对应的机器属性。</li>
+    <li><strong>生成式AI具有四个核心属性：</strong>下一个令牌预测、知识、工作记忆和可操控性。</li>
+    <li><strong>这些材料具有持久性</strong>，因为即使模型不断改进，这些属性也保持稳定。边界会发生变化，但属性保持不变。</li>
+  </ul>
+</section>
+
+<!-- ============ ch3 ============ -->
+<section class="ch" id="ch3">
+  <div class="ch-num">第 3 节</div>
+  <h2>练习</h2>
+  <h3>练习：梳理您当前的AI使用情况 — 为什么？这是本课程后续所有练习的基础。</h3>
+  <ul>
+    <li><strong>列出过去两周内您实际使用AI完成的4-6项任务。</strong> 如果您还没有太多使用AI的经验，请列出您希望用AI完成的任务。要具体："起草了一封向客户解释项目延误的邮件"能告诉您一些信息，而"写作"则不能。</li>
+    <li><strong>针对每项任务，记录一行说明：</strong>输出结果是一次成功，还是需要重新调整才能使用？不要过度思考，快速凭直觉判断即可。</li>
+    <li><strong>现在将您的列表分享给Claude（或任何AI助手），并提问：</strong>"对于这些任务中的每一项，如果我不留意，可能会出什么问题？"看看它所列出的失败模式是否与您的经历相符。如果不符，请反驳："这与我的经历不符。实际发生的情况是……"</li>
+  </ul>
+  <p>保留这份列表。您将在每一课中回顾它，每次回顾时它都会有所不同。</p>
+</section>
+
+<!-- ============ ch4 ============ -->
+<section class="ch" id="ch4">
+  <div class="ch-num">第 4 节</div>
+  <h2>课程反思</h2>
+  <ul>
+    <li>您列出的任务中，哪些交给AI处理感觉"安全"，哪些感觉有风险？您现在能说清楚原因吗？</li>
+    <li>您注意到的哪一种AI行为（无论好坏）是您当时无法解释的？</li>
+  </ul>
+</section>
+
+<!-- ============ ch5 ============ -->
+<section class="ch" id="ch5">
+  <div class="ch-num">第 5 节</div>
+  <h2>接下来</h2>
+  <p>在介绍这四个属性之前，我们需要先界定本课程中"AI"的含义。我们具体讨论的是生成式AI，以及它与其他形式AI的区别。</p>
+</section>
+
+<!-- ============ ch6 ============ -->
+<section class="ch" id="ch6">
+  <div class="ch-num">第 6 节</div>
+  <h2>图解与互动演示</h2>
+<div class="card">
+  <h3>全课全景：两阶段训练 + 四大核心属性</h3>
+  <div class="scroll-x">
+    <svg class="diagram" viewBox="0 0 640 248" role="img" aria-label="AI 能力与局限课程全景图">
+      <defs>
+        <marker id="arrC1" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M0,0 L10,5 L0,10 z" style="fill:var(--muted)"/>
+        </marker>
+      </defs>
+      <rect x="20" y="16" width="275" height="62" rx="10" class="s-soft"/>
+      <text x="157" y="40" class="t-main mid">阶段 1 · 预训练（Pretraining）</text>
+      <text x="157" y="61" class="t-sub mid">构建“文档补全器”：预测下一个词元</text>
+      <path d="M298,47 H340" class="s-thin" marker-end="url(#arrC1)"/>
+      <rect x="345" y="16" width="275" height="62" rx="10" class="s-acc"/>
+      <text x="482" y="40" class="t-acc mid">阶段 2 · 微调（Fine-tuning）</text>
+      <text x="482" y="61" class="t-sub mid">塑造成有帮助的“助手”与性格特质</text>
+      <path d="M320,82 V106" class="s-thin" marker-end="url(#arrC1)"/>
+      <rect x="20" y="112" width="142" height="118" rx="10" class="s-panel"/>
+      <text x="91" y="138" class="t-mono mid t-on" style="font-size:11px">属性 1</text>
+      <text x="91" y="160" class="t-main mid">下一令牌预测</text>
+      <text x="91" y="182" class="t-sub mid">答案从哪来？</text>
+      <text x="91" y="206" class="t-sub mid">流畅 ↔ 幻觉</text>
+
+      <rect x="172" y="112" width="142" height="118" rx="10" class="s-panel"/>
+      <text x="243" y="138" class="t-mono mid t-on" style="font-size:11px">属性 2</text>
+      <text x="243" y="160" class="t-main mid">知识</text>
+      <text x="243" y="182" class="t-sub mid">它知道什么？</text>
+      <text x="243" y="206" class="t-sub mid">广博 ↔ 截止/盲区</text>
+
+      <rect x="324" y="112" width="142" height="118" rx="10" class="s-panel"/>
+      <text x="395" y="138" class="t-mono mid t-on" style="font-size:11px">属性 3</text>
+      <text x="395" y="160" class="t-main mid">工作记忆</text>
+      <text x="395" y="182" class="t-sub mid">正关注什么？</text>
+      <text x="395" y="206" class="t-sub mid">上下文 ↔ 断崖截断</text>
+
+      <rect x="476" y="112" width="144" height="118" rx="10" class="s-panel"/>
+      <text x="548" y="138" class="t-mono mid t-on" style="font-size:11px">属性 4</text>
+      <text x="548" y="160" class="t-main mid">可操控性</text>
+      <text x="548" y="182" class="t-sub mid">你能掌控多少？</text>
+      <text x="548" y="206" class="t-sub mid">听话 ↔ 字面跑偏</text>
+    </svg>
+  </div>
+  <figcaption>模型版本与窗口大小每月都在变，但这四个底层属性的形态长期稳定。</figcaption>
+</div>
+</section>
+
+<!-- ============ ch7 ============ -->
+<section class="ch" id="ch7">
+  <div class="ch-num">第 7 节</div>
+  <h2>课末自测与打卡</h2>
+  <h3 style="margin-top:8px">合上页面，试着回答</h3>
+  <div class="card">
+    <div class="q">
+      <div class="qt">1. 《AI 能力与局限》和《AI Fluency（4D 框架）》是什么关系？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans">4D 框架描述的是<b>人类侧的能力</b>（委派、描述、辨别、审慎），而本课程描述的是对应的<b>机器侧属性</b>。两者是同一枚硬币的两面：懂机器怎么运作，才能更好地做委派和辨别。</div>
+    </div>
+    <div class="q">
+      <div class="qt">2. 为什么说这门课的心智模型不会因为下个月出新模型而过时？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans">因为具体指标（上下文长度、幻觉率、知识截止日）会持续移动，但四个底层属性的形态不变——模型始终是下一词元预测器、知识始终有截止点、上下文窗口始终有边界、措辞与意图之间始终存在缝隙。</div>
+    </div>
+    <div class="q">
+      <div class="qt">3. 课程举了哪两个“两种属性碰撞导致失败”的例子？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans">① <b>虚构引用</b> = 下一词元预测 × 知识空白；② <b>长对话漂移</b> = 工作记忆 × 可引导性。</div>
+    </div>
+  </div>
+  <div class="btns" style="margin-top:24px"><button class="btn primary" id="mark-read">读完了，打个卡</button></div>
+  <div class="pager">
+    <a class="off" href="#"><small>← 上一课</small>已是第 1 课</a>
+    <a class="next" href="02.html"><small>下一课 →</small>02 我们所说的 AI 是什么意思</a>
+  </div>
+  <div class="credit">
+    课程原作：AI Capabilities and Limitations 第 1 课 Intro to AI Capabilities &amp; Limitations（© 2026 Anthropic PBC，<a href="https://academy.claude.com/zh-CN/courses/ai-capabilities-and-limitations/intro-to-ai-capabilities-and-limitations" target="_blank" rel="noopener">官方原课页面 ↗</a>）。<br>
+    正文保留官方公开中文文字记录与讲义，示意图、交互演示与自测为辅助学习内容，仅供个人学习交流。
+  </div>
+</section>
+
+</main>
+</div>
+
+<script src="../assets/cc.js"></script>
+</body>
+</html>

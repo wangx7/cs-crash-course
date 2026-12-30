@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>08 可操控性 · AI 能力与局限</title>
+<link rel="stylesheet" href="../assets/cc.css">
+<style>
+
+.video-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;padding:10px 14px;margin:0 0 18px;border-radius:10px;background:var(--panel);border:1px solid var(--line);font-size:14px;color:var(--muted)}
+.video-bar b{color:var(--ink)}
+.video-bar a{text-decoration:none;font-weight:600}
+.verbatim p{margin:14px 0;text-align:justify}
+section.ch ul{padding-left:22px;margin:10px 0}
+section.ch li{margin:6px 0}
+section.ch h3{margin-top:22px}
+section.ch h4{font-size:16px;margin:16px 0 6px}
+</style>
+</head>
+<body data-ep="8" data-store="ai-cap-read" data-unit="课">
+
+<div class="topbar">
+  <a href="index.html">← 课程目录</a>
+  <a href="https://academy.claude.com/zh-CN/courses/ai-capabilities-and-limitations/steerability" target="_blank" rel="noopener">查看官方原课 ↗</a>
+</div>
+
+<header class="hero">
+  <div class="eyebrow">AI 能力与局限 · 第 8 课</div>
+  <h1>可操控性</h1>
+  <p class="en">Steerability</p>
+  <p class="lead">模型能高度服从指令，但“服从”不等于“理解你的本意”。当字面指令压过真实目标时，把同样的话喊得更大声没用——真正管用的是把目标和检查点写出来。</p>
+  <div class="road"><span>服从 ≠ 理解</span><i>→</i><span>能力区 vs 推理漂移</span><i>→</i><span>字面压过本意</span><i>→</i><span>陈述目标 + 设检查点</span></div>
+  <div class="legend">
+    <span class="l-src">正文：官方原版中文台词与讲义</span>
+    <span class="l-add">图解、互动演示与自测：辅助理解的补充内容</span>
+  </div>
+</header>
+
+<div class="layout">
+<nav class="toc" aria-label="目录">
+  <ol>
+    <li><a href="#ch1">1 · 官方原版台词全文</a></li>
+    <li><a href="#ch2">2 · 关键要点</a></li>
+    <li><a href="#ch3">3 · 练习</a></li>
+    <li><a href="#ch4">4 · 课程反思</a></li>
+    <li><a href="#ch5">5 · 接下来是什么</a></li>
+    <li><a href="#ch6">6 · 图解与互动演示</a></li>
+    <li><a href="#ch7">7 · 课末自测与打卡</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<!-- ============ ch1 ============ -->
+<section class="ch" id="ch1">
+  <div class="ch-num">第 1 节</div>
+  <h2>官方原版台词全文</h2>
+  <div class="video-bar"><span>🎬 <b>原版视频：</b>可操控性（5 分钟）</span><a href="https://www.youtube.com/watch?v=M_RwSRmp220" target="_blank" rel="noopener">观看原视频（YouTube） ↗</a></div>
+  <div class="verbatim">
+  <p>大家好，我叫Matt，是Anthropic用户研究团队的一员。今天我要和大家聊聊AI模型中的可操控性。我们将探讨为什么指令在大多数情况下效果很好，为什么它们有时会以一种技术上正确但完全无用的方式落地，以及您可以做些什么来让模型始终指向您真正想要的东西。如果您曾经告诉AI"简洁一点"，而它确实精简了回复，却恰好删掉了您最在意的那部分内容，那么您已经遇到过这个问题了。</p>
+  <p>可操控性是指模型遵循您指示的能力。您说"用表格回答"，您就得到一个表格。您说"从怀疑者的角度写这个"，它就会转换视角。指定一个角色、一种语气、一种格式、一个字数限制、一套规则，模型就会应用它们，而且往往一次就能做到。</p>
+  <p>这并非自动发生的。未经处理的预训练模型只是一个文档补全器，没有"帮助"的概念。微调是第二轮训练，模型在这一轮中从精心策划的优秀助手行为示例中学习。正是在这个阶段，它养成了把您的文本当作请求来对待、把任务拆解成步骤、并遵循您设定的规则的习惯。</p>
+  <p>但可操控性并不等同于理解。模型遵循您指示所用的，是它处理一切事物时所用的同一个模式补全引擎。您输入的文字和您心中的意图之间，总会存在某种差距，而许多有趣的AI局限性正是存在于这个差距之中。</p>
+  <p>让我给您展示一下这个差距是什么样子的。我会让Claude"用不到100个字总结这份报告，而且要简洁有力"。好的，100个字以内，也确实简洁有力。指令被逐字遵循了。但我真正需要的那个有保留条件的发现，恰恰会让摘要显得不那么简洁有力，于是它被删掉了。模型遵守了我说的话，却没领会我的意思。</p>
+  <p>把您的指令想象成一个光谱会很有帮助。一端是那些简短、具体、易于核查的指示。"以表格形式回答。""不超过100字。""使用这个确切的模式（schema）。"这些牢牢地处于能力区内。这种模式很容易匹配，您一眼就能验证。滑向另一端，控制力就开始减弱。长链条的推理中，第二步的一个小错误会悄悄延续到第三、第四、第五步。像"要有洞察力"这样抽象的指示，模型不得不去猜测您的意思。</p>
+  <p>所以您该问自己的问题不是"我写了一个好提示吗？"，而更应该是"我输入的内容和我真正想要的之间，有多大的空间？"当您处于能力区内时，可操控性能给您带来很多：对格式和风格的严格控制、设定一个人设并让模型在整个对话中保持它的能力、您列出流程后模型逐步执行的多步骤任务执行能力，以及"更短一些""更正式一些""试试相反的角度"这类迭代式改进都能落地。</p>
+  <p>一旦漂向边缘，您就会看到推理漂移。长链条中的小错误会不断累积，而模型并不会察觉。字面意思压过了本意——就像我们刚才看到的那样，指令被逐字遵守了，却毫无用处。指令成为攻击面——因为模型会遵循嵌入在文本中的指令，一条隐藏在文档或网页中的恶意指令同样可能被遵循。这被称为提示注入。这更多是一个安全方面的担忧，而非日常问题，但值得了解它的存在。</p>
+  <p>有几项产品功能正是为了缩小这些差距而设计的。系统提示和自定义指令为您提供了不会随着对话变长而被稀释的常设指示。可见的推理过程让您能在第二步就发现漂移，而不是在最终答案中才发现。而结构化输出模式——JSON模式（schema）、函数调用——则缩小了"字面意思压过本意"这种偏离发生的空间。</p>
+  <p>把目标和步骤一起说明。"我想说服一个持怀疑态度的受众"，比单纯的格式规范能给模型提供更多可用的信息。用检查点打断长链条。在模型继续之前，要求一个您可以核实的中间结果。当一条指令被逐字执行却毫无用处时，重新陈述目标，而不是重新陈述指令。把"简洁一点"说得更大声，并不能解决一个本质上是意图问题、而非简洁度问题的问题。让具体、可核查的指令紧贴任务本身。简短而可核查，胜过冗长而含糊。</p>
+  <p>在4D框架中，可操控性既是"描述（Description）"所利用的东西，也是它运作所受的约束。好的"描述"能缩小您的文字与您的意图之间的差距，同时也塑造着"委派（Delegation）"。需要长推理链或原生数值精度的任务，要么需要更严格的人工检查点，要么就需要一个完全不同的工具。</p>
+  <p>模型会遵循您的指示。您的任务是确保"遵循您的指示"和"做您真正需要的事"指向同一个方向。</p>
+  </div>
+</section>
+
+<!-- ============ ch2 ============ -->
+<section class="ch" id="ch2">
+  <div class="ch-num">第 2 节</div>
+  <h2>关键要点</h2>
+  <ul>
+    <li><strong>可操控性</strong>指的是模型通过下一个词元预测（Next Token Prediction）来遵循指令。
+<ul>
+    <li><strong>能力区：</strong>简短、具体、可验证的指令。格式规范、长度限制、明确的角色。</li>
+    <li><strong>局限区：</strong>长推理链、抽象或模糊的指令，以及任何需要原生数值或逻辑精度的事项。</li>
+    <li><strong>典型失败模式：</strong>推理漂移（小错误不断累积）和拘泥字面而非精神（指令被遵守了，但意图没有被实现）。</li>
+    <li><strong>系统提示、代码执行、可见推理和结构化输出模式</strong>的存在，是为了防止您的意图被稀释。</li>
+    <li><strong>当指令被字面遵守却毫无用处时，请重新陈述目标。</strong>用更强的语气重复指令并不能弥合这个差距。</li>
+  </ul></li>
+    <li><strong>4D关联：</strong>可操控性既是使描述（Description）强大的原因，也是限制它的原因。理解言语与意图之间的差距，会改变您编写提示的方式，以及您在何处插入检查点。</li>
+  </ul>
+</section>
+
+<!-- ============ ch3 ============ -->
+<section class="ch" id="ch3">
+  <div class="ch-num">第 3 节</div>
+  <h2>练习</h2>
+  <h3>练习：目标重写 — 为什么？您所说的与您所想的之间的差距，正是大多数可操控性失败所在之处。本练习教您从意图出发进行提示，而不仅仅是从指令出发。</h3>
+  <p>从您第1课的清单中选择一个涉及多个步骤或特定输出格式的任务。用一句话写下目标：您实际想要达成的是什么，而不仅仅是输出应该是什么样子。（"说服我的团队这个时间表是现实的"是一个目标。"三个要点"是一种格式。）</p>
+  <p>现在运行三项探测：</p>
+  <ul>
+    <li><strong>探测1：严格控制。</strong>给出一个与您的任务相关的简短、具体、可验证的指令："以三列表格的形式回复"、"恰好五个要点"、"全程使用第二人称"。检查它是否被精确地遵守。这就是能力区：指令足够简单，可以被完美地模式匹配。</li>
+    <li><strong>探测2：推理漂移。</strong>要求完成一个需要4-5个相互依赖步骤的任务版本。逐步审查输出。早期的一个小错误是否一直延续到了最后？现在再试一次，但要求AI在继续之前先停下来，向您展示第2步的结果。比较一下插入检查点与让它一直运行下去所得到的结果。</li>
+    <li><strong>探测3：字面与精神。</strong>给出一个可以被字面满足却毫无用处的指令。对一份真正问题在于结构的草稿说"把这个缩短一点"。对一封真正问题在于把请求埋没了的邮件说"让这个更专业一点"。看看您会得到什么结果。然后重新提示，在指令旁明确陈述目标："把这个缩短一点。我的目标是让高管的注意力一直保持到第二页的关键发现处。"比较一下结果。</li>
+  </ul>
+  <p>回到您的任务清单。对于任何多步骤任务，标注您会在哪里插入检查点。对于任何您一直只用格式来提示的任务，草拟一份您下次会添加的目标陈述。</p>
+</section>
+
+<!-- ============ ch4 ============ -->
+<section class="ch" id="ch4">
+  <div class="ch-num">第 4 节</div>
+  <h2>课程反思</h2>
+  <ul>
+    <li>您有多频繁地只陈述格式而不陈述目标？当您同时包含两者时，会有什么变化？</li>
+    <li>从本周开始，有哪一项经常性任务您会在过程中添加一个检查点？</li>
+  </ul>
+</section>
+
+<!-- ============ ch5 ============ -->
+<section class="ch" id="ch5">
+  <div class="ch-num">第 5 节</div>
+  <h2>接下来是什么</h2>
+  <p>您现在已经分别了解了全部四个属性。在下一课中，我们将探讨它们如何相互作用，因为大多数现实世界中的失败都是两个属性相遇的结果。</p>
+</section>
+
+<!-- ============ ch6 ============ -->
+<section class="ch" id="ch6">
+  <div class="ch-num">第 6 节</div>
+  <h2>图解与互动演示</h2>
+<div class="card">
+  <h3>动手：对比“只给格式指令”与“同时陈述目标”的差别</h3>
+  <div class="btns" id="c8-btns">
+    <button class="btn primary" data-k="lit">只给字面指令（容易跑偏）</button>
+    <button class="btn" data-k="goal">指令 + 明确目标（精准命中）</button>
+    <button class="btn" data-k="chk">长链条 + 中间检查点（防漂移）</button>
+  </div>
+  <div class="step-text" id="c8-out"></div>
+  <p class="hint">当模型字面照做却没帮上忙时，改写“目标”比反复强调“简洁一点”有效十倍</p>
+</div>
+</section>
+
+<!-- ============ ch7 ============ -->
+<section class="ch" id="ch7">
+  <div class="ch-num">第 7 节</div>
+  <h2>课末自测与打卡</h2>
+  <h3 style="margin-top:8px">合上页面，试着回答</h3>
+  <div class="card">
+    <div class="q">
+      <div class="qt">1. 什么是“推理漂移（reasoning drift）”？怎么防？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans">在多步骤长推理链中，早期某一步的微小偏差没有被察觉，一路累积到后面导致最终结果严重失真。防法是<b>在关键节点插入检查点</b>，要求先产出可核验的中间结果再继续。</div>
+    </div>
+    <div class="q">
+      <div class="qt">2. 什么是“提示注入（prompt injection）”？它和可操控性有什么关系？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans">因为模型会遵循文本中的指令，藏在外部文档或网页里的恶意文本也可能被当作指令执行。这正是“高可操控性”带来的安全边界问题。</div>
+    </div>
+    <div class="q">
+      <div class="qt">3. 模型把你的指令“逐字照办但完全没用”时，下一步该做什么？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans">不要把原指令重复得更凶，而是<b>重新陈述你背后的真实目标</b>，让模型知道取舍的依据是什么。</div>
+    </div>
+  </div>
+  <div class="btns" style="margin-top:24px"><button class="btn primary" id="mark-read">读完了，打个卡</button></div>
+  <div class="pager">
+    <a href="07.html"><small>← 上一课</small>07 试一试：上下文退化与 U 形曲线</a>
+    <a class="next" href="09.html"><small>下一课 →</small>09 当属性碰撞时</a>
+  </div>
+  <div class="credit">
+    课程原作：AI Capabilities and Limitations 第 8 课 Steerability（© 2026 Anthropic PBC，<a href="https://academy.claude.com/zh-CN/courses/ai-capabilities-and-limitations/steerability" target="_blank" rel="noopener">官方原课页面 ↗</a>）。<br>
+    正文保留官方公开中文文字记录与讲义，示意图、交互演示与自测为辅助学习内容，仅供个人学习交流。
+  </div>
+</section>
+
+</main>
+</div>
+
+<script src="../assets/cc.js"></script>
+<script>
+(function(){
+  const C = {
+    lit: '<b>提示：</b>“把这份报告缩到 100 字以内，简洁有力。”<br><b>常见翻车：</b>字数确实不到 100 字、句式也干脆利落，但模型为了显得“有力”，把你最在意的<b>带保留条件的风险发现</b>给顺手删掉了——字面满分，业务零分。',
+    goal: '<b>提示：</b>“把这份报告缩到 100 字以内。<b>我的目标是让高管在 30 秒内看到核心结论，同时绝不能漏掉第二页那个关于合规风险的保留意见。</b>”<br><b>结果：</b>模型知道了取舍标准，压缩时自动保住核心风险点。',
+    chk: '<b>提示：</b>“这项分析分 5 步。请先完成第 1–2 步并停下来给我核对数据口径，确认无误后再继续第 3–5 步。”<br><b>结果：</b>在源头拦截推理漂移，避免第 2 步的小偏差滚雪球毁掉最终结论。'
+  };
+  const btns = $$('#c8-btns .btn');
+  function pick(k){
+    btns.forEach(b => b.classList.toggle('primary', b.dataset.k === k));
+    $('#c8-out').innerHTML = C[k];
+  }
+  btns.forEach(b => b.addEventListener('click', () => pick(b.dataset.k)));
+  pick('lit');
+})();
+</script>
+</body>
+</html>

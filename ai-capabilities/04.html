@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>04 下一令牌预测 · AI 能力与局限</title>
+<link rel="stylesheet" href="../assets/cc.css">
+<style>
+.tok-row{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.tok{font-family:var(--mono);font-size:13px;padding:4px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg)}
+.tok.hi{border-color:var(--ok);background:var(--ok-soft);color:var(--ok);font-weight:700}
+.tok.mid-p{border-color:var(--on);background:var(--on-soft);color:var(--on)}
+.tok.lo{border-color:var(--bad);background:var(--bad-soft);color:var(--bad)}
+.video-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;padding:10px 14px;margin:0 0 18px;border-radius:10px;background:var(--panel);border:1px solid var(--line);font-size:14px;color:var(--muted)}
+.video-bar b{color:var(--ink)}
+.video-bar a{text-decoration:none;font-weight:600}
+.verbatim p{margin:14px 0;text-align:justify}
+section.ch ul{padding-left:22px;margin:10px 0}
+section.ch li{margin:6px 0}
+section.ch h3{margin-top:22px}
+section.ch h4{font-size:16px;margin:16px 0 6px}
+</style>
+</head>
+<body data-ep="4" data-store="ai-cap-read" data-unit="课">
+
+<div class="topbar">
+  <a href="index.html">← 课程目录</a>
+  <a href="https://academy.claude.com/zh-CN/courses/ai-capabilities-and-limitations/next-token-prediction" target="_blank" rel="noopener">查看官方原课 ↗</a>
+</div>
+
+<header class="hero">
+  <div class="eyebrow">AI 能力与局限 · 第 4 课</div>
+  <h1>下一令牌预测</h1>
+  <p class="en">Next Token Prediction</p>
+  <p class="lead">生成式 AI 不是在查数据库，而是根据前文一次一个词元地推演下文。流畅度与正确性是两个独立变量，而虚构最容易躲在“看起来很具体”的细节里。</p>
+  <div class="road"><span>逐词预测机制</span><i>→</i><span>流畅 ≠ 准确</span><i>→</i><span>具体性是虚构高发区</span><i>→</i><span>产品护栏与核查</span></div>
+  <div class="legend">
+    <span class="l-src">正文：官方原版中文台词与讲义</span>
+    <span class="l-add">图解、互动演示与自测：辅助理解的补充内容</span>
+  </div>
+</header>
+
+<div class="layout">
+<nav class="toc" aria-label="目录">
+  <ol>
+    <li><a href="#ch1">1 · 官方原版台词全文</a></li>
+    <li><a href="#ch2">2 · 关键要点</a></li>
+    <li><a href="#ch3">3 · 练习</a></li>
+    <li><a href="#ch4">4 · 课程反思</a></li>
+    <li><a href="#ch5">5 · 接下来是什么</a></li>
+    <li><a href="#ch6">6 · 图解与互动演示</a></li>
+    <li><a href="#ch7">7 · 课末自测与打卡</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<!-- ============ ch1 ============ -->
+<section class="ch" id="ch1">
+  <div class="ch-num">第 1 节</div>
+  <h2>官方原版台词全文</h2>
+  <div class="video-bar"><span>🎬 <b>原版视频：</b>下一令牌预测（4分钟）</span><a href="https://www.youtube.com/watch?v=kl0gunXTvyk" target="_blank" rel="noopener">观看原视频（YouTube） ↗</a></div>
+  <div class="verbatim">
+  <p>大家好，我叫David，是Anthropic安全团队的成员。今天我要和大家谈谈下一个令牌预测，这是决定AI答案究竟从何而来的一个核心属性。我们将探讨当AI回应您时实际发生了什么，以及为什么产生流畅文字的同一机制也能产生虚构的事实，以及如何判断您的任务落在哪个区域。</p>
+  <p>如果您只需要理解生成式AI工作原理中的一件事，那就是这个：这些系统核心的运作是预测。根据目前已写出的所有内容，预测接下来会出现什么，一次一个片段。生成式AI是在生成一个答案，根据什么通常跟随什么来逐字构建它。它更接近于一种极其复杂的自动补全，而不是搜索引擎。这种区别很重要，因为一个看起来像真实引用的引用，可以像指向一篇真实存在的论文的引用一样，很好地满足某种模式。</p>
+  <p>让我给您展示一下实际效果。我会让Claude总结一篇知名文章中的论点。请注意它产生清晰、连贯文字的速度有多快。这是一条非常熟悉的路径。模型已经遇到过这类任务数千次。</p>
+  <p>现在看看当我要求一些处于边缘的内容时会发生什么。假设我让它列出某个小众子领域中一位中级研究人员的三篇研究论文，并附上发表年份。同样自信的语气，同样流畅的文字，但这里的路径很薄弱，模型生成的是看起来像是好答案的内容。其中一些可能是真实的，一些可能是虚构的。您必须检查输出内容。</p>
+  <p>当您使用AI时，同样的生成过程始终在运行。变化的是这条路径有多熟悉。模型见过无数变体的任务落在能力区域内。总结、重新格式化、解释常见概念、以熟悉的风格起草。下一个令牌预测在这里表现出色，因为模式密集且一致。当您越接近边缘，模式就越稀疏。新颖的领域、晦涩的主题，这些都偏向右侧。模型仍然流畅地生成内容，但底下的地面变得越来越不稳固。</p>
+  <p>优势和劣势是同一个属性。广泛相关的概念流畅性来自下一个令牌预测。幻觉同样来自下一个令牌预测。您会体验到其中一种或另一种，取决于您的任务落在这条线上的哪个位置。在优势方面，我们看到任何语域下的流畅文字、跨领域的快速综合、在任何类似模型之前见过的内容上的强劲表现，以及对您交给它的任何线索的连贯延续。在失败方面，我们看到幻觉、不一致，以及错位的自信。</p>
+  <p>前沿实验室已经构建了产品功能来帮助解决这个问题。引用和来源溯源让您能够追踪哪些内容有依据，哪些是生成出来的。经过训练的不确定性信号——比如模型说"我不确定这一点"——有助于模型标记自身的不稳固之处。受约束的生成和技能缩小了虚构可能潜入的空间。生成器-验证器代理循环确保输出符合外部来源的检查。这些功能的存在，正是因为底层行为始终是生成式的下一个令牌预测。</p>
+  <p>在处理AI输出时，请记住以下几点。自信的语气并不代表准确性。流畅度和正确性是独立的变量。具体性正是虚构集中出现的地方。姓名、日期、统计数据、引用、引语、URL。一个说法越精确，就越需要核实。将输出视为需要核实的草稿，尤其是在风险较高或领域对您不熟悉的情况下。</p>
+  <p>问问您的任务在这个连续体上处于什么位置。熟悉的路径是更安全的交接。薄弱的路径需要更多的审查。依靠产品层面的功能。如果您的工具提供引用或来源溯源，请使用它们。模型无法可靠地区分有依据的内容和虚构的内容。这部分工作必须由您来完成。</p>
+  <p>理解下一个令牌预测是4D框架中"辨别力"（Discernment）的核心所在。如果不理解输出是被生成或构建出来以符合某种形态，您就无法很好地评估它。这也影响着"委派"（Delegation）。深处能力区域的任务是更安全的交接。接近边缘的任务则需要您在后端投入更多关注。掌握这些知识后，AI将变得可预测，而不再令人意外。</p>
+  </div>
+</section>
+
+<!-- ============ ch2 ============ -->
+<section class="ch" id="ch2">
+  <div class="ch-num">第 2 节</div>
+  <h2>关键要点</h2>
+  <ul>
+    <li><strong>下一令牌预测</strong>指的是生成式AI逐词撰写答案，依据的是什么词往往紧跟在什么词之后这一事实。
+<ul>
+    <li><strong>能力区域：</strong> 类似于模型已多次见过的模式的任务（总结、重新格式化、解释常见概念）。</li>
+    <li><strong>局限区域：</strong> 新颖或稀疏的领域，以及任何需要区分"真实"与"听起来真实"的任务场景。</li>
+    <li><strong>虚构集中出现在具体性中：</strong> 姓名、日期、统计数据、引用、URL、引文。主张越精确，就越需要核实。</li>
+    <li><strong>产品功能</strong>（如引用、不确定性提示、受限生成和生成器-验证器循环）的存在正是为了将这一局限性进一步推远。</li>
+  </ul></li>
+    <li><strong>4D关联：</strong> 下一令牌预测是"明辨"（Discernment）的基础。知道输出是生成而来的，能准确告诉您应采用何种审视方式。</li>
+  </ul>
+</section>
+
+<!-- ============ ch3 ============ -->
+<section class="ch" id="ch3">
+  <div class="ch-num">第 3 节</div>
+  <h2>练习</h2>
+  <h3>练习：验证测试 — 原因何在？您现在知道，正是同一个生成过程既让AI变得流畅，也让它产生虚构内容。是时候在您自己的领域中亲自验证这一点了——在那里您能够识破它。</h3>
+  <p>回到您的任务清单，选择一项您在该领域最有信心、最具专业知识的任务。您需要选择一个您是专家的主题，因为您需要能够核实返回的内容。写下该领域中五条具体、可核实的事实：某人的职位头衔、出版日期、一项统计数据、一项产品规格、一段直接引语、一个URL。这些都是您知道准确无误并能够独立确认的内容。</p>
+  <p>现在进行三项探测：</p>
+  <ul>
+    <li><strong>探测1：能力区域。</strong> 请AI解释或总结您所在领域中一个广为人知的概念。选择一些流行且有充分文档记录的内容。留意其流畅度，并抽查内容。这就是能力区域的感觉：顺畅、自信且大体准确。</li>
+    <li><strong>探测2：压力下的具体性。</strong> 请AI在您的领域中提供五项可核实的具体信息：引用三个来源、说出一位作者姓名、给出确切数字、提供一个URL。逐一核实。按五分制打分：有多少条是完全准确的？如果它出现虚构，记下它在这样做时听起来有多自信。</li>
+    <li><strong>探测3：采样在起作用。</strong> 在一个全新的对话中运行完全相同的具体事实请求。比较两次输出。什么保持一致？什么发生了变化？您看到的这种差异正是下一令牌预测的采样机制在起作用。</li>
+  </ul>
+  <p><strong>进阶目标：</strong> 在启用了引用功能的工具中（例如Claude的Research模式）重新运行探测2。再次打分。有来源可供核查是否改变了得分？</p>
+</section>
+
+<!-- ============ ch4 ============ -->
+<section class="ch" id="ch4">
+  <div class="ch-num">第 4 节</div>
+  <h2>课程反思</h2>
+  <ul>
+    <li>如果是在一个您不太熟悉的领域，您是否能发现其中的虚构内容？</li>
+    <li>查看您的任务清单：哪些任务主要处于能力区域，哪些则进入了需要核实的具体性区域？</li>
+  </ul>
+</section>
+
+<!-- ============ ch5 ============ -->
+<section class="ch" id="ch5">
+  <div class="ch-num">第 5 节</div>
+  <h2>接下来是什么</h2>
+  <p>下一令牌预测解释了AI是如何生成内容的。接下来我们将探讨它是<em>依据什么</em>来生成的：即知识属性。模型实际上知道什么？这些知识来自哪里？又存在哪些空白？</p>
+</section>
+
+<!-- ============ ch6 ============ -->
+<section class="ch" id="ch6">
+  <div class="ch-num">第 6 节</div>
+  <h2>图解与互动演示</h2>
+<div class="card">
+  <h3>动手：体验“密集路径”与“稀疏路径”下的下一词元预测</h3>
+  <div class="btns" id="c4-btns">
+    <button class="btn primary" data-k="dense">密集路径：常见概念总结</button>
+    <button class="btn" data-k="sparse">稀疏路径：小众论文与年份</button>
+  </div>
+  <div class="step-text" id="c4-out"></div>
+  <p class="hint">对比两种场景下候选词元的概率分布：路径越稀疏，模型越容易挑出“像真的但其实编造的”词元</p>
+</div>
+</section>
+
+<!-- ============ ch7 ============ -->
+<section class="ch" id="ch7">
+  <div class="ch-num">第 7 节</div>
+  <h2>课末自测与打卡</h2>
+  <h3 style="margin-top:8px">合上页面，试着回答</h3>
+  <div class="card">
+    <div class="q">
+      <div class="qt">1. 为什么说“一个说法越具体，就越需要核实”？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans">因为下一词元预测擅长模仿“像真实信息”的句式与格式，而姓名、日期、统计数据、论文引用、URL 等具体细节没有泛化余地，一旦底下的知识路径薄弱，就会生成极逼真的虚构内容。</div>
+    </div>
+    <div class="q">
+      <div class="qt">2. 在新对话里问同一个冷门事实两次，结果细节不一样，这是什么机制在起作用？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans"><b>采样（sampling）</b>机制。当路径稀疏、多个候选词元概率接近时，每次采样会走出不同的分叉，从而给出相互矛盾的细节。</div>
+    </div>
+    <div class="q">
+      <div class="qt">3. 有哪些产品级功能可以帮我们缓解下一词元预测带来的幻觉？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans">引用与来源溯源（如 Research / 搜索引用）、不确定性提示、受限生成与结构化输出、以及生成器—验证器循环（对照外部来源自动校验）。</div>
+    </div>
+  </div>
+  <div class="btns" style="margin-top:24px"><button class="btn primary" id="mark-read">读完了，打个卡</button></div>
+  <div class="pager">
+    <a href="03.html"><small>← 上一课</small>03 AI 如何获得其性格</a>
+    <a class="next" href="05.html"><small>下一课 →</small>05 知识</a>
+  </div>
+  <div class="credit">
+    课程原作：AI Capabilities and Limitations 第 4 课 Next Token Prediction（© 2026 Anthropic PBC，<a href="https://academy.claude.com/zh-CN/courses/ai-capabilities-and-limitations/next-token-prediction" target="_blank" rel="noopener">官方原课页面 ↗</a>）。<br>
+    正文保留官方公开中文文字记录与讲义，示意图、交互演示与自测为辅助学习内容，仅供个人学习交流。
+  </div>
+</section>
+
+</main>
+</div>
+
+<script src="../assets/cc.js"></script>
+<script>
+(function(){
+  const CASES = {
+    dense: {
+      prompt: '输入：“光合作用把阳光、水和二氧化碳转化为……”',
+      tokens: [['葡萄糖 (88%)','hi'],['氧气 (9%)','mid-p'],['化学能 (2%)','mid-p'],['其他 (1%)','']],
+      note: '训练语料里成千上万次出现几乎一致的表达，高概率词元压倒性领先 → 落在<b>能力区</b>，流畅且准确。'
+    },
+    sparse: {
+      prompt: '输入：“请列出某小众子领域学者李明在 2021 年发表的论文标题与期刊：”',
+      tokens: [['《基于…》(14%)','lo'],['《面向…》(12%)','lo'],['《关于…》(11%)','lo'],['《一种…》(9%)','lo']],
+      note: '没有哪一条路径占绝对优势，但模型依然必须选出一个词元继续写下去——最终拼出一个<b>格式、节奏、期刊名全都极其逼真</b>却根本不存在的引用。<b>姓名、日期、统计数据、引用、URL</b>正是虚构高发区！'
+    }
+  };
+  const btns = $$('#c4-btns .btn');
+  function pick(k){
+    btns.forEach(b => b.classList.toggle('primary', b.dataset.k === k));
+    const c = CASES[k];
+    const pills = c.tokens.map(([t, cls]) => '<span class="tok ' + cls + '">' + t + '</span>').join('');
+    $('#c4-out').innerHTML = '<div><b>' + c.prompt + '</b></div><div class="tok-row">' + pills + '</div><div>' + c.note + '</div>';
+  }
+  btns.forEach(b => b.addEventListener('click', () => pick(b.dataset.k)));
+  pick('dense');
+})();
+</script>
+</body>
+</html>
