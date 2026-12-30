@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>01 何时使用哪种模型 · Agent 工程核心三件套</title>
+<link rel="stylesheet" href="../assets/cc.css">
+<style>
+
+.video-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;padding:10px 14px;margin:0 0 18px;border-radius:10px;background:var(--panel);border:1px solid var(--line);font-size:14px;color:var(--muted)}
+.video-bar b{color:var(--ink)}
+.video-bar a{text-decoration:none;font-weight:600}
+.verbatim p{margin:14px 0;text-align:justify}
+.table-wrap{overflow-x:auto;margin:16px 0;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+table.doc-table{width:100%;border-collapse:collapse;font-size:14px;line-height:1.65}
+table.doc-table th,table.doc-table td{border-bottom:1px solid var(--line);padding:9px 13px;text-align:left;vertical-align:top}
+table.doc-table tr:last-child td{border-bottom:none}
+table.doc-table th{background:var(--bg);font-weight:650;white-space:nowrap}
+.code-box{margin:14px 0 18px;border:1px solid var(--line);border-radius:12px;background:var(--panel);overflow:hidden}
+.code-head{display:flex;align-items:center;justify-content:space-between;padding:6px 14px;background:var(--bg);border-bottom:1px solid var(--line);font-size:12.5px;color:var(--muted)}
+.copy-btn{font:inherit;font-size:12px;padding:2px 10px;border-radius:7px;border:1px solid var(--line);background:var(--panel);color:var(--muted);cursor:pointer}
+.copy-btn:hover{border-color:var(--accent);color:var(--accent)}
+.copy-btn.copied{border-color:var(--ok);color:var(--ok);background:var(--ok-soft)}
+.code-box pre{margin:0;padding:13px 16px;font-family:var(--mono);font-size:13.5px;line-height:1.65;overflow-x:auto;white-space:pre;color:var(--ink)}
+section.ch ul{padding-left:22px;margin:10px 0}
+section.ch li{margin:6px 0}
+section.ch h3{margin-top:22px}
+section.ch h4{font-size:16px;margin:16px 0 6px}
+</style>
+</head>
+<body data-ep="1" data-store="agent-core-read" data-unit="课">
+
+<div class="topbar">
+  <a href="index.html">← 课程目录</a>
+  <a href="https://academy.claude.com/zh-CN/courses/introduction-to-evals/when-to-use-what-model" target="_blank" rel="noopener">查看官方原课 ↗</a>
+</div>
+
+<header class="hero">
+  <div class="eyebrow">AGENT 工程核心三件套 · 模块 1 · Evals 入门 · 第 1 课</div>
+  <h1>何时使用哪种模型</h1>
+  <p class="en">When to Use What Model</p>
+  <p class="lead">别凭感觉选最贵的旗舰模型，也别盲目贪便宜。先定准确率门槛，再用同一批真实案例给不同模型打分并算清“每完成一单的真实成本”，在达标线之上选最划算的那一个。</p>
+  <div class="road"><span>定准确率门槛</span><i>→</i><span>同案例打分</span><i>→</i><span>算单任务真实成本</span><i>→</i><span>达标中选最省</span></div>
+  <div class="legend">
+    <span class="l-src">正文：官方原版中文台词与讲义</span>
+    <span class="l-add">图解、互动演示与自测：辅助理解的补充内容</span>
+  </div>
+</header>
+
+<div class="layout">
+<nav class="toc" aria-label="目录">
+  <ol>
+    <li><a href="#ch1">1 · 概述</a></li>
+    <li><a href="#ch2">2 · 确定模型必须达到多高的准确率</a></li>
+    <li><a href="#ch3">3 · 在相同的案例上为每个模型打分</a></li>
+    <li><a href="#ch4">4 · 算出一次调用的成本</a></li>
+    <li><a href="#ch5">5 · 按每个模型完成的任务成本来比较各模型</a></li>
+    <li><a href="#ch6">6 · 在满足所需准确率的模型中，选择成本最低的那一个</a></li>
+    <li><a href="#ch7">7 · 降低运行评测的成本</a></li>
+    <li><a href="#ch8">8 · 图解与互动演示</a></li>
+    <li><a href="#ch9">9 · 小结</a></li>
+    <li><a href="#ch10">10 · 课末自测与打卡</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<!-- ============ ch1 ============ -->
+<section class="ch" id="ch1">
+  <div class="ch-num">第 1 节</div>
+  <h2>概述</h2>
+  <div class="video-bar"><span>🎬 <b>原版视频：</b>何时使用哪种模型</span><a href="https://www.youtube.com/watch?v=FWtxyIlkIGc" target="_blank" rel="noopener">观看原视频（YouTube） ↗</a></div>
+  <p><em>本视频中的演示录制于 2026 年 8 月。它运行在 Claude Haiku 4.5、Claude Sonnet 5 和 Claude Opus 5 上。在更新的模型上结果会有所不同。每节课的演示都是一次独立的评测运行，因此其分数和成本不会与其他课程中的一致。</em></p>
+  <p>在为某项任务选择 Claude 模型时，您可能凭直觉行事，或者听从同事的建议。Claude 的各个模型在<a href="https://platform.claude.com/docs/en/about-claude/models/choosing-a-model" target="_blank" rel="noopener">能力、速度和成本</a>上确实各不相同，但是没有任何已发布的对比评测见过您具体的提示，因此它们都无法告诉您某个模型在您的任务上会表现如何。<strong>正确的选择方法是测量每个模型正确完成您任务的频率，然后再来看每个模型的成本。</strong></p>
+  <p>这很像是为了够到一面墙的顶部而买一把梯子。在看价格之前，您要先弄清楚墙有多高，因为一把太短的梯子无论多便宜都没用。靠猜测无法告诉您哪些梯子够得到，所以您要去测量它们，在够得到的那些当中，买最便宜的那一把。一面更高的墙需要一把更长的梯子，即使它更贵，那也是正确的选择。</p>
+  <p>对于模型而言，这种测量是由评测（eval）完成的，评测是您在每个模型上都运行一遍的一组案例。每个案例都是您的提示会看到的一个输入，以及您期望得到的答案，并且这个答案是由人在任何模型运行之前根据输入写出的。每次运行之后都会得到一个分数，表示模型正确完成了多少个案例。</p>
+  <p>本课以 Meridian 为例。它每个月会收到 50 份 Markdown 格式的项目报告，一个提示会从每份报告中提取三个字段：项目 ID、进度状态和最大风险。它的案例就是某个月的这 50 份报告，而它目前还不知道的是应该用哪个模型来运行这个提示。</p>
+  <p>Meridian 通过五个步骤来弄清楚这一点，您也可以用自己的提示按此操作：</p>
+  <ul>
+    <li>确定模型必须达到多高的准确率</li>
+    <li>在相同的案例上为每个模型打分</li>
+    <li>算出一次调用的成本</li>
+    <li>按每个模型完成的任务成本来比较各模型</li>
+    <li>在满足所需准确率的模型中，选择成本最低的那一个</li>
+  </ul>
+</section>
+
+<!-- ============ ch2 ============ -->
+<section class="ch" id="ch2">
+  <div class="ch-num">第 2 节</div>
+  <h2>确定模型必须达到多高的准确率</h2>
+  <p>这就是墙的高度，您要在看任何成本之前先确定它。您的准确率底线是模型在您愿意将其投入使用之前必须正确完成的案例比例。<strong>要确定这个底线，先算出一次答错会给您造成多大成本，因为代价越高，底线就应该定得越高。</strong> 对 Meridian 来说，一个错误答案意味着有人必须手动检查那份报告，这大约需要 5 分钟。它的工程师每月能承受 5 次这样的检查，由于 50 份中的 5 份是 10%，所以 Meridian 的底线是 90%。 另一项不同的任务可能会把底线推得高得多。假设一个错误答案会让您损失 1000 美元，也许是因为它已经送达了客户手中。那么底线就要升到 100%，这时模型的成本几乎无关紧要。</p>
+</section>
+
+<!-- ============ ch3 ============ -->
+<section class="ch" id="ch3">
+  <div class="ch-num">第 3 节</div>
+  <h2>在相同的案例上为每个模型打分</h2>
+  <p>在您用底线去衡量模型之前，底线只是一个数字。<strong>用相同的提示在相同的案例上运行每一个模型，这样从一次运行到下一次运行，唯一变化的就是模型本身。</strong> Meridian 用一个提示在三个模型上运行了它的 50 份报告：Claude Haiku 4.5、Claude Sonnet 5 和 Claude Opus 5。 Meridian 的一个脚本会把每个字段与预期答案进行比对。项目 ID 和进度状态必须完全匹配，但最大风险是一句话，因此脚本对它的比对更宽松，允许措辞上有细微差异。每个案例就是一项任务，对 Meridian 来说，这意味着从一份报告中提取三个字段。只有当模型把三个字段都答对时，才算完成了这项任务。 在这 50 个案例中，30 个是典型报告，10 个涉及多个项目，10 个没有风险部分。下表按这三种类型细分了每个模型的得分。</p>
+  <div class="table-wrap"><table class="doc-table"><thead><tr><th>模型</th><th>典型</th><th>多项目</th><th>缺失风险</th><th>总体</th></tr></thead><tbody><tr><td>Haiku 4.5</td><td>90%</td><td>100%</td><td>50%</td><td>84%</td></tr><tr><td>Sonnet 5</td><td>100%</td><td>100%</td><td>100%</td><td>100%</td></tr><tr><td>Opus 5</td><td>100%</td><td>100%</td><td>100%</td><td>100%</td></tr></tbody></table></div>
+  <p><em>在相同提示和 90% 底线下，按报告类型划分的每个模型正确完成的案例比例</em> Sonnet 5 和 Opus 5 都 50 题全对。Haiku 4.5 答对了 50 题中的 42 题，即 84%，因此在这项任务和这个提示下，它没有达到底线。</p>
+</section>
+
+<!-- ============ ch4 ============ -->
+<section class="ch" id="ch4">
+  <div class="ch-num">第 4 节</div>
+  <h2>算出一次调用的成本</h2>
+  <p>既然已经有两个模型达到了底线，接下来就该考虑成本了。您是按令牌（token，模型处理文本的一个片段单位）计费的，Messages API 的每一次响应都包含一个 <code>usage</code> 区块，其中记录了您被计费的确切令牌数。下面的例子是一个示意，它是一次与 Meridian 某次调用规模相当的 Sonnet 5 调用，有 780 个输入令牌和 41 个输出令牌。</p>
+  <div class="code-box"><div class="code-head"><span>JSON</span><button class="copy-btn" type="button">复制</button></div><pre>"usage": {
+  "input_tokens": 780,
+  "output_tokens": 41
+}</pre></div>
+  <p>请从每个模型的 <code>usage</code> 中读取这些计数，而不要凭文本去估算。一个模型的分词器（tokenizer）是将文本拆分为令牌的部分，而并非每个模型都使用同一种分词器。因此相同的文本在不同模型上可能会得到不同数量的令牌。Sonnet 5 和 Opus 5 使用<a href="https://platform.claude.com/docs/en/about-claude/pricing#model-pricing" target="_blank" rel="noopener">一种更新的分词器，对相同的文本会产生大约多 30% 的令牌</a>，而 Haiku 4.5 使用的是之前那一种。 输入令牌和输出令牌的费率各不相同，都是按每百万令牌计价的。下表列出了截至 2026 年 8 月（即 Meridian 运行该评测时）三个模型的费率，<a href="https://claude.com/pricing" target="_blank" rel="noopener">Claude 的定价页面</a>上有当前适用的费率。</p>
+  <div class="table-wrap"><table class="doc-table"><thead><tr><th>模型</th><th>输入</th><th>输出</th></tr></thead><tbody><tr><td>Haiku 4.5</td><td>$1</td><td>$5</td></tr><tr><td>Sonnet 5</td><td>$2</td><td>$10</td></tr><tr><td>Opus 5</td><td>$5</td><td>$25</td></tr></tbody></table></div>
+  <p><em>截至 2026 年 8 月，每个模型每百万输入和输出令牌的费率</em> <strong>一次调用的成本等于其输入令牌数乘以输入费率，加上其输出令牌数乘以输出费率。</strong> 这个例子是一次 Sonnet 5 调用，因此用的是上表中 Sonnet 5 的费率。</p>
+  <div class="code-box"><div class="code-head"><span>TEXT</span><button class="copy-btn" type="button">复制</button></div><pre>780 input tokens  × $2 per million  = $0.0016
+ 41 output tokens × $10 per million = $0.0004
+                              total = $0.0020</pre></div>
+</section>
+
+<!-- ============ ch5 ============ -->
+<section class="ch" id="ch5">
+  <div class="ch-num">第 5 节</div>
+  <h2>按每个模型完成的任务成本来比较各模型</h2>
+  <p>把一次运行中每次调用的成本加起来，总和被称为运行成本（run cost）。<strong>用运行成本除以该模型完成的任务数，就得到每个完成任务的成本，这正是您用来<a href="https://platform.claude.com/docs/en/about-claude/models/optimizing-for-cost-and-intelligence#compare-models-on-cost-per-task" target="_blank" rel="noopener">比较各模型</a>的数字。</strong> 您是除以完成的任务数，而不是除以调用次数。这是因为每次调用都要计费，即使是答错任务的那次调用也不例外。因此，一个模型答错的次数会增加该模型所完成的每个任务的成本。</p>
+  <div class="table-wrap"><table class="doc-table"><thead><tr><th>模型</th><th>完成数</th><th>运行成本</th><th>每个完成任务的成本</th></tr></thead><tbody><tr><td>Haiku 4.5</td><td>50 中 42</td><td>$0.0380</td><td>$0.0009</td></tr><tr><td>Sonnet 5</td><td>50 中 50</td><td>$0.0984</td><td>$0.0020</td></tr><tr><td>Opus 5</td><td>50 中 50</td><td>$0.2323</td><td>$0.0046</td></tr></tbody></table></div>
+  <p><em>按 2026 年 8 月列出的费率，50 个案例的运行成本和每个完成任务的成本</em></p>
+</section>
+
+<!-- ============ ch6 ============ -->
+<section class="ch" id="ch6">
+  <div class="ch-num">第 6 节</div>
+  <h2>在满足所需准确率的模型中，选择成本最低的那一个</h2>
+  <p><strong>您的底线决定了哪些模型是候选模型，在这些候选模型中，您选择每个完成任务成本最低的那一个。</strong> Sonnet 5 和 Opus 5 都是 50 中 50，每个完成任务的成本分别为 $0.0020 和 $0.0046，因此在这项任务上，Meridian 选择了 Sonnet 5。Haiku 4.5 的 $0.0009 是表中最低的数字，但它并不是候选模型，因为它没有达到底线。 在更难的任务上，能力最强的模型可能是唯一能达到底线的那一个，此时它就是正确的选择。每个结果也都与所用的提示和评测所用的案例绑定。只要更改提示或案例，正确的模型选择也可能随之改变，因此只要更改了其中任何一项，就要重新运行评测。 这个评测没有测量延迟。如果您的用户要等待答案，就应在您自己的案例上对响应计时，就像您在这里为准确率打分一样。</p>
+</section>
+
+<!-- ============ ch7 ============ -->
+<section class="ch" id="ch7">
+  <div class="ch-num">第 7 节</div>
+  <h2>降低运行评测的成本</h2>
+  <p>这五个步骤能帮您选出一个模型，此外还有一种方法可以进一步降低评测本身的成本。没有人会在等着评测的答案，所以您可以通过<a href="https://platform.claude.com/docs/en/build-with-claude/batch-processing" target="_blank" rel="noopener">批量 API</a>来发送它，该 API 以异步方式处理请求。<strong>批量 API 以<a href="https://platform.claude.com/docs/en/about-claude/pricing#batch-processing" target="_blank" rel="noopener">输入和输出令牌半价</a>运行相同的模型。</strong> 在比较模型时，不要在同一次比较中混用批量费率和标准费率。要么按批量费率计算每个模型的成本，要么按标准费率计算每个模型的成本。</p>
+</section>
+
+<!-- ============ ch8 ============ -->
+<section class="ch" id="ch8">
+  <div class="ch-num">第 8 节</div>
+  <h2>图解与互动演示</h2>
+<div class="card">
+  <h3>动手：按业务准确率门槛，选最划算的模型</h3>
+  <div class="btns" id="ac1-btns">
+    <button class="btn primary" data-k="80">门槛 80%（轻量分类）</button>
+    <button class="btn" data-k="90">门槛 90%（客服抽取）</button>
+    <button class="btn" data-k="96">门槛 96%（高风险合规）</button>
+  </div>
+  <div class="step-text" id="ac1-out"></div>
+  <p class="hint">评测选型的铁律：先过准确率红线，再比“每完成一个合格任务的成本”</p>
+</div>
+</section>
+
+<!-- ============ ch9 ============ -->
+<section class="ch" id="ch9">
+  <div class="ch-num">第 9 节</div>
+  <h2>小结</h2>
+  <ul>
+    <li>先根据一个错误答案会给您造成的代价，确定您的准确率底线。</li>
+    <li>让每个模型都在相同的案例上运行，并淘汰任何得分低于底线的模型。</li>
+    <li>从每次调用的 <code>usage</code> 区块中取得其成本，然后用运行成本除以该模型完成的任务数。</li>
+    <li>在达到或超过底线的模型中，选择每个完成任务成本最低的那一个。</li>
+  </ul>
+</section>
+
+<!-- ============ ch10 ============ -->
+<section class="ch" id="ch10">
+  <div class="ch-num">第 10 节</div>
+  <h2>课末自测与打卡</h2>
+  <h3 style="margin-top:8px">合上页面，试着回答</h3>
+  <div class="card">
+    <div class="q">
+      <div class="qt">1. 为什么选模型时不能只看“单次 API 调用价格”，而要算“每完成一个合格任务的成本”？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans">如果便宜模型准确率偏低，需要额外重试、人工兜底或造成业务返工，折算下来每完成一个合格任务的综合成本可能反而高于准确率更高的模型。</div>
+    </div>
+    <div class="q">
+      <div class="qt">2. 评测选型的核心决策准则是什么？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans">先确定业务必须达到的<b>准确率最低门槛</b>，在所有满足门槛的模型里，选择成本最低的那一个。</div>
+    </div>
+  </div>
+  <div class="btns" style="margin-top:24px"><button class="btn primary" id="mark-read">读完了，打个卡</button></div>
+  <div class="pager">
+    <a class="off" href="#"><small>← 上一课</small>已是第 1 课</a>
+    <a class="next" href="02.html"><small>下一课 →</small>02 构建最小可行评估</a>
+  </div>
+  <div class="credit">
+    课程原作：Evals 入门 · When to Use What Model（© 2026 Anthropic PBC，<a href="https://academy.claude.com/zh-CN/courses/introduction-to-evals/when-to-use-what-model" target="_blank" rel="noopener">官方原课页面 ↗</a>）。<br>
+    正文保留官方公开中文文字记录、讲义与配置示例，示意图、互动演示与自测为辅助学习内容，仅供个人学习交流。
+  </div>
+</section>
+
+</main>
+</div>
+
+<script src="../assets/cc.js"></script>
+<script>
+$$('.code-box .copy-btn').forEach(btn => {
+  btn.addEventListener('click', async () => {
+    const text = btn.closest('.code-box').querySelector('pre').textContent;
+    try { await navigator.clipboard.writeText(text); } catch {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+    }
+    btn.textContent = '✓ 已复制';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = '复制'; btn.classList.remove('copied'); }, 1500);
+  });
+});
+
+(function(){
+  const R = {
+    80: '<b>推荐：最轻最快模型（如 Haiku）</b><div style="margin-top:4px">三个档位模型都能过 80% 红线，直接选单任务成本最低、延迟最小的轻量模型，省下数倍预算。</div>',
+    90: '<b>推荐：中档主力模型（如 Sonnet）</b><div style="margin-top:4px">轻量模型若在 85% 卡壳（算上失败重试反而不划算），而中档模型达到 92%，选达标中成本最低的中档模型最稳。</div>',
+    96: '<b>推荐：旗舰模型（如 Opus）+ 迭代提示词</b><div style="margin-top:4px">高风险场景容错极低，先用旗舰守住准确率底线，同时按第 3 课的方法优化提示词看中档模型能否被拉过红线。</div>'
+  };
+  const btns = $$('#ac1-btns .btn');
+  function pick(k){ btns.forEach(b => b.classList.toggle('primary', b.dataset.k === k)); $('#ac1-out').innerHTML = R[k]; }
+  btns.forEach(b => b.addEventListener('click', () => pick(b.dataset.k)));
+  pick('80');
+})();
+</script>
+</body>
+</html>

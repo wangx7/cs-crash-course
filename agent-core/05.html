@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>05 什么是技能？ · Agent 工程核心三件套</title>
+<link rel="stylesheet" href="../assets/cc.css">
+<style>
+
+.video-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;padding:10px 14px;margin:0 0 18px;border-radius:10px;background:var(--panel);border:1px solid var(--line);font-size:14px;color:var(--muted)}
+.video-bar b{color:var(--ink)}
+.video-bar a{text-decoration:none;font-weight:600}
+.verbatim p{margin:14px 0;text-align:justify}
+.table-wrap{overflow-x:auto;margin:16px 0;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+table.doc-table{width:100%;border-collapse:collapse;font-size:14px;line-height:1.65}
+table.doc-table th,table.doc-table td{border-bottom:1px solid var(--line);padding:9px 13px;text-align:left;vertical-align:top}
+table.doc-table tr:last-child td{border-bottom:none}
+table.doc-table th{background:var(--bg);font-weight:650;white-space:nowrap}
+.code-box{margin:14px 0 18px;border:1px solid var(--line);border-radius:12px;background:var(--panel);overflow:hidden}
+.code-head{display:flex;align-items:center;justify-content:space-between;padding:6px 14px;background:var(--bg);border-bottom:1px solid var(--line);font-size:12.5px;color:var(--muted)}
+.copy-btn{font:inherit;font-size:12px;padding:2px 10px;border-radius:7px;border:1px solid var(--line);background:var(--panel);color:var(--muted);cursor:pointer}
+.copy-btn:hover{border-color:var(--accent);color:var(--accent)}
+.copy-btn.copied{border-color:var(--ok);color:var(--ok);background:var(--ok-soft)}
+.code-box pre{margin:0;padding:13px 16px;font-family:var(--mono);font-size:13.5px;line-height:1.65;overflow-x:auto;white-space:pre;color:var(--ink)}
+section.ch ul{padding-left:22px;margin:10px 0}
+section.ch li{margin:6px 0}
+section.ch h3{margin-top:22px}
+section.ch h4{font-size:16px;margin:16px 0 6px}
+</style>
+</head>
+<body data-ep="5" data-store="agent-core-read" data-unit="课">
+
+<div class="topbar">
+  <a href="index.html">← 课程目录</a>
+  <a href="https://academy.claude.com/zh-CN/courses/introduction-to-agent-skills/what-are-skills" target="_blank" rel="noopener">查看官方原课 ↗</a>
+</div>
+
+<header class="hero">
+  <div class="eyebrow">AGENT 工程核心三件套 · 模块 2 · 智能体技能入门 · 第 5 课</div>
+  <h1>什么是技能？</h1>
+  <p class="en">What Are Skills?</p>
+  <p class="lead">技能（Skills）是可复用、按需自动触发的指令与资源包。理解技能存放在哪里，以及它与 CLAUDE.md、斜杠命令的本质区别。</p>
+  <div class="road"><span>按需加载的能力包</span><i>→</i><span>项目级 vs 个人级目录</span><i>→</i><span>vs CLAUDE.md / 命令</span><i>→</i><span>何时做成技能</span></div>
+  <div class="legend">
+    <span class="l-src">正文：官方原版中文台词与讲义</span>
+    <span class="l-add">图解、互动演示与自测：辅助理解的补充内容</span>
+  </div>
+</header>
+
+<div class="layout">
+<nav class="toc" aria-label="目录">
+  <ol>
+    <li><a href="#ch1">1 · 官方原版台词全文</a></li>
+    <li><a href="#ch2">2 · 图解与互动演示</a></li>
+    <li><a href="#ch3">3 · 关键要点</a></li>
+    <li><a href="#ch4">4 · 技能是什么</a></li>
+    <li><a href="#ch5">5 · 技能存放在哪里</a></li>
+    <li><a href="#ch6">6 · 技能 vs. CLAUDE.md vs. 斜杠命令</a></li>
+    <li><a href="#ch7">7 · 何时使用技能</a></li>
+    <li><a href="#ch8">8 · 课程反思</a></li>
+    <li><a href="#ch9">9 · 课末自测与打卡</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<!-- ============ ch1 ============ -->
+<section class="ch" id="ch1">
+  <div class="ch-num">第 1 节</div>
+  <h2>官方原版台词全文</h2>
+  <div class="video-bar"><span>🎬 <b>原版视频：</b>什么是技能？（3 分钟）</span><a href="https://www.youtube.com/watch?v=bjdBVZa66oU" target="_blank" rel="noopener">观看原视频（YouTube） ↗</a></div>
+  <div class="verbatim">
+  <p>更正：视频中说斜杠命令需要您手动输入。自定义命令已经合并到 skills 中，所以 Claude 也可以自己运行它们。括号中的文字（出现在 2:17 处）是对视频内容的更正。</p>
+  <p>每次您向 Claude 解释团队的编码规范，您都在重复自己。每次 PR 审查，您都要重新描述您希望反馈的结构方式。每次提交消息，您都要提醒 Claude 您偏好的格式。而 skills 解决了这个问题。</p>
+  <p>Skill 是一个 markdown 文件，它教会 Claude 如何完成某件事一次，之后 Claude 会在相关的时候自动运用这项知识。Agent skills（代理技能）是由说明、脚本和资源组成的文件夹，代理可以发现并使用它们，从而更准确、更高效地完成任务。</p>
+  <p>在 Claude Code 中，我们有 SKILL.md 文件。description（描述）是 Claude 决定是否使用该 skill 的依据。当您要求 Claude 审查这个 PR 时，它会将您的请求与可用的 skill 描述进行匹配，并找到这一个。Claude 会读取您的请求，将其与所有可用的 skill 描述进行比对，并激活匹配的那些。</p>
+  <p>您可以根据谁需要使用，将 skills 存放在几个不同的位置。个人 skills 存放在主目录的 .claude/skills 中，并会跟随您出现在所有项目里。这些是您的个人偏好，您的提交消息风格，您的文档格式，以及您喜欢的代码讲解方式。项目 skills 存放在您代码仓库根目录内的 .claude/skills 中。任何克隆该代码仓库的人都会自动获得这些 skills。团队标准就存放在这里，比如您公司的品牌指南、用于网页设计的首选字体和颜色。</p>
+  <p>Claude Code 有多种方式来自定义行为。Skills 的独特之处在于它们是自动的，并且针对特定任务。CLAUDE.md 文件会加载到每一次对话中。如果您希望 Claude 始终使用 TypeScript 严格模式，那应该放在您的 CLAUDE.md 文件里。而 skills 则是在匹配您的请求时按需加载。它只会加载名称和描述，所以不会占满您的整个上下文窗口。当您在调试代码时，您的 PR 审查清单不需要出现在上下文中。只有当您真正请求审查时，它才会加载。</p>
+  <p>[您可以输入 /name 来运行某个 skill 或自定义命令，Claude 在识别到相应情境时也可以自行运行两者中的任意一个]。Skills 最适合用于适用于特定任务的专业知识。比如您团队遵循的代码审查标准、您偏好的提交消息格式、您组织的品牌指南。如果您发现自己在反复向 Claude 解释同一件事，那么，这正是一个等待被写成 skill 的时机。</p>
+  </div>
+</section>
+
+<!-- ============ ch2 ============ -->
+<section class="ch" id="ch2">
+  <div class="ch-num">第 2 节</div>
+  <h2>图解与互动演示</h2>
+<div class="card">
+  <h3>图示：技能（Skills）的两类存放位置与生效范围</h3>
+  <div class="scroll-x">
+    <svg class="diagram" viewBox="0 0 640 124" role="img" aria-label="技能存放位置对比">
+      <rect x="20" y="18" width="288" height="88" rx="10" class="s-acc"/>
+      <text x="164" y="44" class="t-acc mid">项目级技能（团队共享）</text>
+      <text x="164" y="68" class="t-mono mid" style="font-size:12px">.claude/skills/&lt;skill-name&gt;/SKILL.md</text>
+      <text x="164" y="90" class="t-sub mid">提交进 Git 仓库，全团队自动继承</text>
+
+      <rect x="332" y="18" width="288" height="88" rx="10" class="s-soft"/>
+      <text x="476" y="44" class="t-main mid">个人级技能（跨项目复用）</text>
+      <text x="476" y="68" class="t-mono mid" style="font-size:12px">~/.claude/skills/&lt;skill-name&gt;/SKILL.md</text>
+      <text x="476" y="90" class="t-sub mid">仅本机生效，跟随你所有个人项目</text>
+    </svg>
+  </div>
+</div>
+</section>
+
+<!-- ============ ch3 ============ -->
+<section class="ch" id="ch3">
+  <div class="ch-num">第 3 节</div>
+  <h2>关键要点</h2>
+  <ul>
+    <li><strong>技能是一组指令文件夹</strong>，Claude Code 可以发现并使用它们来更准确地处理任务。每个技能都存放在一个 <code>SKILL.md</code> 文件中，该文件的 frontmatter 中包含名称和描述</li>
+    <li><strong>Claude 使用描述将技能与请求匹配。</strong> 当您要求 Claude 做某事时，它会将您的请求与可用的技能描述进行比较，并激活匹配的技能</li>
+    <li><strong>个人技能</strong>存放在 <code>~/.claude/skills</code> 中，并跟随您应用于所有项目。<strong>项目技能</strong>存放在代码仓库内的 <code>.claude/skills</code> 中，并与克隆该仓库的任何人共享</li>
+    <li><strong>技能按需加载</strong>：与 CLAUDE.md（会加载到每次对话中）不同，技能会在 Claude 识别出相应情况时自动激活</li>
+    <li>如果您发现自己<strong>反复向 Claude 解释同一件事</strong>，那就是一个等待被编写的技能</li>
+  </ul>
+  <p>每次您向 Claude 解释团队的编码标准时，您都是在重复自己。每次 PR 审查，您都要重新描述希望反馈如何组织。每次提交信息，您都要提醒 Claude 您偏好的格式。技能解决了这个问题。 技能是一个 markdown 文件，只需教会 Claude 一次如何做某件事。之后，只要相关，Claude 就会自动应用这些知识。</p>
+</section>
+
+<!-- ============ ch4 ============ -->
+<section class="ch" id="ch4">
+  <div class="ch-num">第 4 节</div>
+  <h2>技能是什么</h2>
+  <p>技能是指令和资源的文件夹，Claude Code 可以发现并使用它们来更准确地处理任务。每个技能都存放在一个 <code>SKILL.md</code> 文件中，该文件的 frontmatter 中包含名称和描述。 描述是 Claude 判断是否使用该技能的依据。当您要求 Claude 审查 PR 时，它会将您的请求与可用的技能描述进行匹配，并找到相关的技能。Claude 会阅读您的请求，将其与所有可用的技能描述进行比较，并激活匹配的技能。 以下是技能 frontmatter 的样子：</p>
+  <div class="code-box"><div class="code-head"><span>YAML</span><button class="copy-btn" type="button">复制</button></div><pre>---
+name: pr-review
+description: Reviews pull requests for code quality. Use when reviewing PRs or checking code changes.
+---</pre></div>
+  <p>在 frontmatter 下方，您编写实际的指令——您的审查清单、格式偏好，或 Claude 完成该任务所需了解的任何内容。</p>
+</section>
+
+<!-- ============ ch5 ============ -->
+<section class="ch" id="ch5">
+  <div class="ch-num">第 5 节</div>
+  <h2>技能存放在哪里</h2>
+  <p>您可以根据谁需要这些技能，将它们存放在不同的位置：</p>
+  <ul>
+    <li><strong>个人技能</strong>存放在 <code>~/.claude/skills</code>（您的主目录）中。这些技能会跟随您应用于所有项目——您的提交信息风格、文档格式，以及您喜欢的代码解释方式。</li>
+    <li><strong>项目技能</strong>存放在代码仓库根目录内的 <code>.claude/skills</code> 中。任何克隆该仓库的人都会自动获得这些技能。团队标准就存放在这里，比如公司的品牌指南，以及网页设计中偏好的字体和颜色。</li>
+  </ul>
+  <p>在 Windows 系统上，个人技能存放在 <code>C:/Users/&lt;your-user&gt;/.claude/skills</code> 中。 项目技能会与您的代码一起提交到版本控制系统，因此整个团队都能共享这些技能。</p>
+</section>
+
+<!-- ============ ch6 ============ -->
+<section class="ch" id="ch6">
+  <div class="ch-num">第 6 节</div>
+  <h2>技能 vs. CLAUDE.md vs. 斜杠命令</h2>
+  <p>Claude Code 有多种方式可以自定义行为。技能会自动加载，且仅针对当前手头的任务加载。以下是它们的比较：</p>
+  <ul>
+    <li><strong>CLAUDE.md</strong> 文件会加载到每次对话中。如果您希望 Claude 始终使用 TypeScript 的严格模式，这应该写在 CLAUDE.md 中。</li>
+    <li><strong>技能</strong>会在匹配您的请求时按需加载。Claude 最初只加载名称和描述，因此它们不会占满您整个上下文窗口。当您在调试时，PR 审查清单不需要出现在上下文中——它只会在您实际请求审查时加载。</li>
+    <li><strong>斜杠命令</strong>是您自己输入以运行某项操作的方式。视频中提到它们只有在您输入时才会运行，但自定义命令已经<a href="https://code.claude.com/docs/en/skills" target="_blank" rel="noopener">合并到技能中</a>：您可以输入 <code>/name</code> 来运行一个技能或自定义命令，而 Claude 在识别出相应情况时也可以自行运行其中任何一个。若要阻止 Claude 自行运行某个技能，请在其 frontmatter 中添加 <code>disable-model-invocation: true</code>。</li>
+  </ul>
+  <p>当 Claude 将某个技能与您的请求匹配时，您会在终端中看到它被加载：</p>
+</section>
+
+<!-- ============ ch7 ============ -->
+<section class="ch" id="ch7">
+  <div class="ch-num">第 7 节</div>
+  <h2>何时使用技能</h2>
+  <p>技能最适合应用于特定任务的专业知识：</p>
+  <ul>
+    <li>团队遵循的代码审查标准</li>
+    <li>您偏好的提交信息格式</li>
+    <li>组织的品牌指南</li>
+    <li>特定类型文档的文档模板</li>
+    <li>特定框架的调试清单</li>
+  </ul>
+  <p>经验法则很简单：如果您发现自己反复向 Claude 解释同一件事，那就是一个等待被编写的技能。</p>
+</section>
+
+<!-- ============ ch8 ============ -->
+<section class="ch" id="ch8">
+  <div class="ch-num">第 8 节</div>
+  <h2>课程反思</h2>
+  <ul>
+    <li>回想一下您最近与 Claude Code 的互动。有哪些指令是您发现自己反复说明的？一个技能本可以如何为您节省时间？</li>
+    <li>思考一下团队的工作流程。哪些标准或流程最适合编码为技能？</li>
+  </ul>
+</section>
+
+<!-- ============ ch9 ============ -->
+<section class="ch" id="ch9">
+  <div class="ch-num">第 9 节</div>
+  <h2>课末自测与打卡</h2>
+  <h3 style="margin-top:8px">合上页面，试着回答</h3>
+  <div class="card">
+    <div class="q">
+      <div class="qt">1. 技能（Skill）和 `CLAUDE.md` 最核心的加载机制区别是什么？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans">`CLAUDE.md` 会在每次会话启动时<b>全部加载</b>；技能在启动时只加载极短的名称和描述，只有当任务与描述匹配时才<b>按需加载</b>完整指令，大幅节省上下文窗口。</div>
+    </div>
+    <div class="q">
+      <div class="qt">2. 技能和手动触发的斜杠命令有什么不同？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans">斜杠命令通常需要你显式输入命令名触发；技能靠清晰的 `description` 让 Claude 根据当前任务语义<b>自动识别并调用</b>（也可手动调用）。</div>
+    </div>
+  </div>
+  <div class="callout" style="margin-top:24px"><span class="t">接下来</span>  <p>在下一课中，您将从零开始创建您的第一个技能，并了解 Claude Code 在幕后如何发现、匹配和加载技能。</p></div>
+  <div class="btns" style="margin-top:24px"><button class="btn primary" id="mark-read">读完了，打个卡</button></div>
+  <div class="pager">
+    <a href="04.html"><small>← 上一课</small>04 生产环境中的评估：CI、批处理和漂移</a>
+    <a class="next" href="06.html"><small>下一课 →</small>06 创建您的第一个技能</a>
+  </div>
+  <div class="credit">
+    课程原作：智能体技能入门 · What Are Skills?（© 2026 Anthropic PBC，<a href="https://academy.claude.com/zh-CN/courses/introduction-to-agent-skills/what-are-skills" target="_blank" rel="noopener">官方原课页面 ↗</a>）。<br>
+    正文保留官方公开中文文字记录、讲义与配置示例，示意图、互动演示与自测为辅助学习内容，仅供个人学习交流。
+  </div>
+</section>
+
+</main>
+</div>
+
+<script src="../assets/cc.js"></script>
+<script>
+$$('.code-box .copy-btn').forEach(btn => {
+  btn.addEventListener('click', async () => {
+    const text = btn.closest('.code-box').querySelector('pre').textContent;
+    try { await navigator.clipboard.writeText(text); } catch {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+    }
+    btn.textContent = '✓ 已复制';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = '复制'; btn.classList.remove('copied'); }, 1500);
+  });
+});
+</script>
+</body>
+</html>

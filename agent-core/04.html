@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>04 生产环境中的评估：CI、批处理和漂移 · Agent 工程核心三件套</title>
+<link rel="stylesheet" href="../assets/cc.css">
+<style>
+
+.video-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;padding:10px 14px;margin:0 0 18px;border-radius:10px;background:var(--panel);border:1px solid var(--line);font-size:14px;color:var(--muted)}
+.video-bar b{color:var(--ink)}
+.video-bar a{text-decoration:none;font-weight:600}
+.verbatim p{margin:14px 0;text-align:justify}
+.table-wrap{overflow-x:auto;margin:16px 0;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+table.doc-table{width:100%;border-collapse:collapse;font-size:14px;line-height:1.65}
+table.doc-table th,table.doc-table td{border-bottom:1px solid var(--line);padding:9px 13px;text-align:left;vertical-align:top}
+table.doc-table tr:last-child td{border-bottom:none}
+table.doc-table th{background:var(--bg);font-weight:650;white-space:nowrap}
+.code-box{margin:14px 0 18px;border:1px solid var(--line);border-radius:12px;background:var(--panel);overflow:hidden}
+.code-head{display:flex;align-items:center;justify-content:space-between;padding:6px 14px;background:var(--bg);border-bottom:1px solid var(--line);font-size:12.5px;color:var(--muted)}
+.copy-btn{font:inherit;font-size:12px;padding:2px 10px;border-radius:7px;border:1px solid var(--line);background:var(--panel);color:var(--muted);cursor:pointer}
+.copy-btn:hover{border-color:var(--accent);color:var(--accent)}
+.copy-btn.copied{border-color:var(--ok);color:var(--ok);background:var(--ok-soft)}
+.code-box pre{margin:0;padding:13px 16px;font-family:var(--mono);font-size:13.5px;line-height:1.65;overflow-x:auto;white-space:pre;color:var(--ink)}
+section.ch ul{padding-left:22px;margin:10px 0}
+section.ch li{margin:6px 0}
+section.ch h3{margin-top:22px}
+section.ch h4{font-size:16px;margin:16px 0 6px}
+</style>
+</head>
+<body data-ep="4" data-store="agent-core-read" data-unit="课">
+
+<div class="topbar">
+  <a href="index.html">← 课程目录</a>
+  <a href="https://academy.claude.com/zh-CN/courses/introduction-to-evals/evals-in-production" target="_blank" rel="noopener">查看官方原课 ↗</a>
+</div>
+
+<header class="hero">
+  <div class="eyebrow">AGENT 工程核心三件套 · 模块 1 · Evals 入门 · 第 4 课</div>
+  <h1>生产环境中的评估：CI、批处理和漂移</h1>
+  <p class="en">Evals in Production: CI, Batch &amp; Drift</p>
+  <p class="lead">把评测从一次性实验变成生产防线：PR 上跑轻量快检卡住退化、定时用 Batch API 跑全量套件省一半成本、每晚抽样真实线上流量揪出数据漂移。</p>
+  <div class="road"><span>PR 轻量快检阻断合并</span><i>→</i><span>Batch API 跑完整套件</span><i>→</i><span>每晚抽样线上流量</span><i>→</i><span>发现漂移反哺用例集</span></div>
+  <div class="legend">
+    <span class="l-src">正文：官方原版中文台词与讲义</span>
+    <span class="l-add">图解、互动演示与自测：辅助理解的补充内容</span>
+  </div>
+</header>
+
+<div class="layout">
+<nav class="toc" aria-label="目录">
+  <ol>
+    <li><a href="#ch1">1 · 概述</a></li>
+    <li><a href="#ch2">2 · 在每个拉取请求上运行少量用例</a></li>
+    <li><a href="#ch3">3 · 在评估通过之前，阻止拉取请求合并</a></li>
+    <li><a href="#ch4">4 · 将完整套件作为一个批次运行</a></li>
+    <li><a href="#ch5">5 · 每晚对实时流量抽样打分</a></li>
+    <li><a href="#ch6">6 · 图解与互动演示</a></li>
+    <li><a href="#ch7">7 · 要点总结</a></li>
+    <li><a href="#ch8">8 · 课末自测与打卡</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<!-- ============ ch1 ============ -->
+<section class="ch" id="ch1">
+  <div class="ch-num">第 1 节</div>
+  <h2>概述</h2>
+  <div class="video-bar"><span>🎬 <b>原版视频：</b>生产环境中的评估：CI、批处理和漂移</span><a href="https://www.youtube.com/watch?v=qpSyAg0_lHY" target="_blank" rel="noopener">观看原视频（YouTube） ↗</a></div>
+  <p><em>本视频中的演示录制于2026年8月。它运行在Claude Haiku 4.5、Claude Sonnet 5和Claude Opus 5上。在更新的模型上结果会有所不同。<a href="https://platform.claude.com/docs/en/models/overview" target="_blank" rel="noopener">模型概览</a>对比了当前的产品系列。每节课的演示都是一次独立的评估运行，因此其分数和成本不会与其他课程中的一致。</em></p>
+  <p><strong>您的评估在上线后仍会运行，因为有两件事在不断变化。</strong> 您的团队会编辑提示，而一次编辑可能破坏原本正确的答案。真实输入也会变化，直到它们不再像您测试时的那样。因此，评估会在每次改动上线前运行一次，并在上线后对实时流量运行。</p>
+  <p>本课以Meridian为例——一家虚构的工程咨询公司，其提示读取每份月度项目报告，并返回三个字段：项目ID、进度状态和首要风险。Meridian的评估有50个用例。每个用例是一份报告加上您期望的答案，这50个用例共同构成了完整套件。</p>
+  <p>以下四个步骤让Meridian的评估在上线后持续发挥作用：</p>
+  <ul>
+    <li>在每个拉取请求上运行少量用例。</li>
+    <li>在评估通过之前，阻止拉取请求合并。</li>
+    <li>将完整套件作为一个批次运行。</li>
+    <li>每晚对实时流量抽样打分。</li>
+  </ul>
+</section>
+
+<!-- ============ ch2 ============ -->
+<section class="ch" id="ch2">
+  <div class="ch-num">第 2 节</div>
+  <h2>在每个拉取请求上运行少量用例</h2>
+  <p><strong>在CI（持续集成，continuous integration的缩写）中添加一个工作流，使其在每个拉取请求上运行。</strong> 该工作流运行一个冒烟评估（smoke eval），它只取完整套件中足够少的用例，使您能在等待期间完成。它的分数决定拉取请求上一项检查的通过或失败。Meridian从其50个用例中挑选了10个，以覆盖每一类报告，在2026年8月的演示中，这些用例在Claude Haiku 4.5上运行，耗时约一分钟。 阈值是通过所需的最低分数，Meridian的阈值是88%，因此十个用例中必须有九个成功。该工作流按以下顺序执行四项任务：</p>
+  <ul>
+    <li>运行评估脚本，并将其返回结果保存为JSON。</li>
+    <li>根据阈值为这些结果打分。</li>
+    <li>在拉取请求上评论结果。</li>
+    <li>如果分数低于阈值，则使检查失败。</li>
+  </ul>
+  <p>Meridian为此使用GitHub Actions，但任何能够运行您的评估脚本的CI系统都可以完成同样的四项任务。该文件本身位于下方的方框中。</p>
+</section>
+
+<!-- ============ ch3 ============ -->
+<section class="ch" id="ch3">
+  <div class="ch-num">第 3 节</div>
+  <h2>在评估通过之前，阻止拉取请求合并</h2>
+  <p><strong>启用一条分支保护规则，使冒烟评估成为一项<a href="https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches#require-status-checks-before-merging" target="_blank" rel="noopener">必需检查</a>，即拉取请求合并之前必须通过的检查。</strong> 这条规则属于分支，而非工作流文件，没有它，一个红色的叉号就只是一个警告而已。 在Meridian，一位工程师打开了一个名为"简化提取提示"的拉取请求，删除了两条规则。其中一条告诉Claude，当报告没有给出首要风险时返回<code>null</code>，另一条则要求Claude在回答之前先引用风险所在的那一行。 该次运行得分80%，低于88%的阈值。两个失败的用例都是缺失风险的用例——即没有风险部分的报告，本应返回<code>null</code>，但Claude还是给出了一个风险。 <em>冒烟评估得分80%，未达到88%的阈值，因为在两个缺失风险的用例中，Claude给出了报告中从未提及的风险。</em> 红色检查标记使合并按钮保持灰色，其评论告诉工程师哪些用例出了问题：r041和r042。一旦提示被修复并推送，检查就会变绿，合并即可继续进行，因此没有任何客户见过那个有问题的提示。 <em>修复后，每个用例都以100%的分数通过，合并不再被阻止。</em></p>
+</section>
+
+<!-- ============ ch4 ============ -->
+<section class="ch" id="ch4">
+  <div class="ch-num">第 4 节</div>
+  <h2>将完整套件作为一个批次运行</h2>
+  <p><strong><a href="https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents#how-evals-fit-with-other-methods-for-a-holistic-understanding-of-agents" target="_blank" rel="noopener">每当您更改提示或模型时</a>，运行完整套件，并通过<a href="https://platform.claude.com/docs/en/build-with-claude/batch-processing" target="_blank" rel="noopener">Batch API</a>发送。</strong> 2026年8月的演示比较了Haiku 4.5、Claude Sonnet 5和Claude Opus 5，因此其批次包含150个请求，即每个模型对应全部50个用例。Batch API以<a href="https://platform.claude.com/docs/en/about-claude/pricing#batch-processing" target="_blank" rel="noopener">常规输入和输出令牌价格的一半</a>运行所有请求，您稍后收集答案，<a href="https://platform.claude.com/docs/en/build-with-claude/batch-processing#message-batches-api" target="_blank" rel="noopener">通常在一小时之内</a>即可完成。</p>
+  <div class="table-wrap"><table class="doc-table"><thead><tr><th>模型</th><th>标准价格</th><th>Batch API价格</th></tr></thead><tbody><tr><td>Haiku 4.5</td><td>$0.0468</td><td>$0.0234</td></tr><tr><td>Sonnet 5</td><td>$0.1301</td><td>$0.0650</td></tr><tr><td>Opus 5</td><td>$0.3432</td><td>$0.1716</td></tr></tbody></table></div>
+  <p><em>截至2026年8月，在每个模型上完整运行一遍Meridian的50个用例的标准价格和Batch API价格。<a href="https://claude.com/pricing" target="_blank" rel="noopener">今天的价格</a>。</em> <a href="https://platform.claude.com/docs/en/about-claude/models/optimizing-for-cost-and-intelligence#batch-work-that-can-wait" target="_blank" rel="noopener">将没有人等待的请求批处理，而有人等待的请求则使用标准请求</a>。只有合并所等待的冒烟评估仍然使用<code>client.messages.create(...)</code>。 评估脚本需要两处改动。 <strong>为每个请求打上<code>custom_id</code>标签。</strong> <a href="https://platform.claude.com/docs/en/build-with-claude/batch-processing#best-practices-for-effective-batching" target="_blank" rel="noopener">结果可能以任意顺序返回</a>，因此您需要用这个标签来匹配它们，而且它在这个批次中必须是唯一的。每个用例会发送给您所比较的每一个模型，因此要把用例ID和模型拼接在一起，例如<code>r041_claude-haiku-5-5</code>表示在当前的Haiku，即Claude Haiku 5.5上的一次运行。</p>
+  <div class="code-box"><div class="code-head"><span>PYTHON</span><button class="copy-btn" type="button">复制</button></div><pre>batch = client.messages.batches.create(
+    requests=[
+        {
+            "custom_id": f"{case['id']}_{model}",
+            "params": {
+                "model": model,
+                "max_tokens": 1024,
+                "messages": [{"role": "user", "content": case["prompt"]}],
+            },
+        }
+        for model in MODELS
+        for case in CASES
+    ]
+)</pre></div>
+  <p>如果您在Claude Haiku 5.5上运行它，请为思考留出空间。<a href="https://platform.claude.com/docs/en/models/haiku-5-5/migration-guide" target="_blank" rel="noopener">思考令牌计入<code>max_tokens</code></a>，因此过小的<code>max_tokens</code>可能在一个<code>thinking</code>块之后、任何文本之前就使请求停止。 <strong>在打分前先读取<code>request_counts</code>。</strong> 它统计每种结束方式的请求数量，能显示出某次运行何时出现了缺漏。<a href="https://platform.claude.com/docs/en/build-with-claude/batch-processing#batch-limitations" target="_blank" rel="noopener">未在24小时内完成的批处理会过期</a>，而<a href="https://platform.claude.com/docs/en/build-with-claude/batch-processing#retrieving-batch-results" target="_blank" rel="noopener">已过期的请求不收费，但也没有答案</a>。</p>
+  <div class="code-box"><div class="code-head"><span>PYTHON</span><button class="copy-btn" type="button">复制</button></div><pre>batch = client.messages.batches.retrieve(batch.id)
+print(batch.request_counts)
+answers = {}
+for result in client.messages.batches.results(batch.id):
+    if result.result.type == "succeeded":
+        answers[result.custom_id] = result.result.message</pre></div>
+</section>
+
+<!-- ============ ch5 ============ -->
+<section class="ch" id="ch5">
+  <div class="ch-num">第 5 节</div>
+  <h2>每晚对实时流量抽样打分</h2>
+  <p><strong>每晚对一小部分实时流量——即您的应用处理的真实请求——进行打分。</strong> 完整套件只了解您在构建它时所拥有的报告，因此如果有新客户开始以任何用例都没有覆盖的格式发送报告，您的CI会一直保持绿色，而答案质量却在变差。这种缓慢的准确度损失就是漂移。 具体做法如下：</p>
+  <ul>
+    <li><strong>抽样。</strong> 从实时流量中抽取1%到5%之间的比例。</li>
+    <li><strong>用<a href="https://platform.claude.com/docs/en/test-and-evaluate/develop-tests#grade-your-evaluations" target="_blank" rel="noopener">LLM评判者</a>为样本打分。</strong> 这是第二个模型，它仅根据报告、Claude的答案以及一份书面规则的评分标准（rubric）来为每个答案打分，因此它不需要期望答案——而实时流量恰恰没有这些。尽管如此，<a href="https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents#how-evals-fit-with-other-methods-for-a-holistic-understanding-of-agents" target="_blank" rel="noopener">您仍应时不时亲自阅读几个答案</a>，因为评判者本身也需要人来检查。</li>
+    <li><strong>只在真正的下降时发出警报。</strong> 即某一晚的分数比最近几晚的平均值（即滚动基线）低两个标准差以上。两个标准差代表的变化幅度大于正常一晚所带来的波动。</li>
+    <li><strong>把评判者判为错误的每个答案都做成一个用例。</strong> 写下它的期望答案，然后将该用例加入完整套件，因为<a href="https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents#collect-tasks-for-the-initial-eval-dataset" target="_blank" rel="noopener">源自真实失败的用例</a>能让套件始终贴近真实使用场景。</li>
+  </ul>
+  <p>实时流量会向您展示完整套件遗漏了什么，而您添加的每一个失败用例都会缩小这一差距。请把1%到5%以及两个标准差当作起点，再根据您自己的流量进行调整。</p>
+</section>
+
+<!-- ============ ch6 ============ -->
+<section class="ch" id="ch6">
+  <div class="ch-num">第 6 节</div>
+  <h2>图解与互动演示</h2>
+<div class="card">
+  <h3>动手：三层生产评测防线对比</h3>
+  <div class="btns" id="ac4-btns">
+    <button class="btn primary" data-k="pr">第 1 层：PR 合并前快检</button>
+    <button class="btn" data-k="batch">第 2 层：定时全量批处理</button>
+    <button class="btn" data-k="prod">第 3 层：每晚线上流量抽样</button>
+  </div>
+  <div class="step-text" id="ac4-out"></div>
+</div>
+</section>
+
+<!-- ============ ch7 ============ -->
+<section class="ch" id="ch7">
+  <div class="ch-num">第 7 节</div>
+  <h2>要点总结</h2>
+  <ul>
+    <li>让冒烟评估在每个拉取请求上运行，并用它的分数决定检查的通过或失败。</li>
+    <li>把该检查设为必需，这样低分才能真正阻止合并。</li>
+    <li>将完整套件作为一个批次运行，这样成本只有一半，因为没有人在等它。</li>
+    <li>每晚对实时流量抽样打分，当分数下降超出正常幅度时发出警报，并把每一次失败都变成完整套件中的一个新用例。</li>
+  </ul>
+</section>
+
+<!-- ============ ch8 ============ -->
+<section class="ch" id="ch8">
+  <div class="ch-num">第 8 节</div>
+  <h2>课末自测与打卡</h2>
+  <h3 style="margin-top:8px">合上页面，试着回答</h3>
+  <div class="card">
+    <div class="q">
+      <div class="qt">1. 即使 PR 检查和全量离线评测都 100% 通过，为什么还要每晚对线上实时流量抽样打分？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans">因为线下评测集是静态的，而真实用户的输入分布、业务术语和场景会随时间发生<b>漂移（drift）</b>。线上抽样能第一时间发现静态评测覆盖不到的新故障。</div>
+    </div>
+    <div class="q">
+      <div class="qt">2. PR 关卡和定时全量套件怎么分工才兼顾速度和覆盖度？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans">PR 上只跑精挑细选的少量高信号核心用例，保证反馈快、不拖慢开发；完整的大套件则用异步批处理（Batch）按定时节奏跑，兼顾全面性与成本。</div>
+    </div>
+  </div>
+  <div class="btns" style="margin-top:24px"><button class="btn primary" id="mark-read">读完了，打个卡</button></div>
+  <div class="pager">
+    <a href="03.html"><small>← 上一课</small>03 在升级模型之前先迭代提示</a>
+    <a class="next" href="05.html"><small>下一课 →</small>05 什么是技能？</a>
+  </div>
+  <div class="credit">
+    课程原作：Evals 入门 · Evals in Production: CI, Batch &amp; Drift（© 2026 Anthropic PBC，<a href="https://academy.claude.com/zh-CN/courses/introduction-to-evals/evals-in-production" target="_blank" rel="noopener">官方原课页面 ↗</a>）。<br>
+    正文保留官方公开中文文字记录、讲义与配置示例，示意图、互动演示与自测为辅助学习内容，仅供个人学习交流。
+  </div>
+</section>
+
+</main>
+</div>
+
+<script src="../assets/cc.js"></script>
+<script>
+$$('.code-box .copy-btn').forEach(btn => {
+  btn.addEventListener('click', async () => {
+    const text = btn.closest('.code-box').querySelector('pre').textContent;
+    try { await navigator.clipboard.writeText(text); } catch {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+    }
+    btn.textContent = '✓ 已复制';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = '复制'; btn.classList.remove('copied'); }, 1500);
+  });
+});
+
+(function(){
+  const L = {
+    pr: '<b>PR 合并前快检（少量核心用例）：</b>每次改提示词或逻辑时在 CI 秒级/分钟级跑完，未达标直接阻断 PR 合并，防止明显退化进入主干。',
+    batch: '<b>定时全量批处理（Batch API）：</b>把完整的上百条评测套件打包成异步批次跑，既覆盖长尾边界情况，又能大幅降低评测 API 成本。',
+    prod: '<b>每晚抽样实时流量（防漂移）：</b>用户真实提问会随季节、新业务不断变化（数据漂移）。每晚抽样线上真实请求自动打分，把新暴露的失败案例补进评测集。'
+  };
+  const btns = $$('#ac4-btns .btn');
+  function pick(k){ btns.forEach(b => b.classList.toggle('primary', b.dataset.k === k)); $('#ac4-out').innerHTML = L[k]; }
+  btns.forEach(b => b.addEventListener('click', () => pick(b.dataset.k)));
+  pick('pr');
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>02 构建最小可行评估 · Agent 工程核心三件套</title>
+<link rel="stylesheet" href="../assets/cc.css">
+<style>
+
+.video-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;padding:10px 14px;margin:0 0 18px;border-radius:10px;background:var(--panel);border:1px solid var(--line);font-size:14px;color:var(--muted)}
+.video-bar b{color:var(--ink)}
+.video-bar a{text-decoration:none;font-weight:600}
+.verbatim p{margin:14px 0;text-align:justify}
+.table-wrap{overflow-x:auto;margin:16px 0;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+table.doc-table{width:100%;border-collapse:collapse;font-size:14px;line-height:1.65}
+table.doc-table th,table.doc-table td{border-bottom:1px solid var(--line);padding:9px 13px;text-align:left;vertical-align:top}
+table.doc-table tr:last-child td{border-bottom:none}
+table.doc-table th{background:var(--bg);font-weight:650;white-space:nowrap}
+.code-box{margin:14px 0 18px;border:1px solid var(--line);border-radius:12px;background:var(--panel);overflow:hidden}
+.code-head{display:flex;align-items:center;justify-content:space-between;padding:6px 14px;background:var(--bg);border-bottom:1px solid var(--line);font-size:12.5px;color:var(--muted)}
+.copy-btn{font:inherit;font-size:12px;padding:2px 10px;border-radius:7px;border:1px solid var(--line);background:var(--panel);color:var(--muted);cursor:pointer}
+.copy-btn:hover{border-color:var(--accent);color:var(--accent)}
+.copy-btn.copied{border-color:var(--ok);color:var(--ok);background:var(--ok-soft)}
+.code-box pre{margin:0;padding:13px 16px;font-family:var(--mono);font-size:13.5px;line-height:1.65;overflow-x:auto;white-space:pre;color:var(--ink)}
+section.ch ul{padding-left:22px;margin:10px 0}
+section.ch li{margin:6px 0}
+section.ch h3{margin-top:22px}
+section.ch h4{font-size:16px;margin:16px 0 6px}
+</style>
+</head>
+<body data-ep="2" data-store="agent-core-read" data-unit="课">
+
+<div class="topbar">
+  <a href="index.html">← 课程目录</a>
+  <a href="https://academy.claude.com/zh-CN/courses/introduction-to-evals/build-a-minimum-viable-eval" target="_blank" rel="noopener">查看官方原课 ↗</a>
+</div>
+
+<header class="hero">
+  <div class="eyebrow">AGENT 工程核心三件套 · 模块 1 · Evals 入门 · 第 2 课</div>
+  <h1>构建最小可行评估</h1>
+  <p class="en">Build a Minimum Viable Eval</p>
+  <p class="lead">不需要大平台就能搭出真正管用的评测集：按字段类型选确定性评分器或 LLM 判断器，整理一批带预期答案的真实案例，并在信任自动判断器前先用人工打分校准一遍。</p>
+  <div class="road"><span>字段选评分器</span><i>→</i><span>设计代表性案例</span><i>→</i><span>LLM 判断器抓最大风险</span><i>→</i><span>人工抽样校准判断器</span></div>
+  <div class="legend">
+    <span class="l-src">正文：官方原版中文台词与讲义</span>
+    <span class="l-add">图解、互动演示与自测：辅助理解的补充内容</span>
+  </div>
+</header>
+
+<div class="layout">
+<nav class="toc" aria-label="目录">
+  <ol>
+    <li><a href="#ch1">1 · 概述</a></li>
+    <li><a href="#ch2">2 · 为每个字段选择一个评分器</a></li>
+    <li><a href="#ch3">3 · 设计案例集合</a></li>
+    <li><a href="#ch4">4 · 写下预期答案</a></li>
+    <li><a href="#ch5">5 · 为最大风险设置LLM判断器</a></li>
+    <li><a href="#ch6">6 · 运行模型并为其答案评分</a></li>
+    <li><a href="#ch7">7 · 在信任判断器之前先人工评分一个样本</a></li>
+    <li><a href="#ch8">8 · 图解与互动演示</a></li>
+    <li><a href="#ch9">9 · 要点总结</a></li>
+    <li><a href="#ch10">10 · 课末自测与打卡</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<!-- ============ ch1 ============ -->
+<section class="ch" id="ch1">
+  <div class="ch-num">第 1 节</div>
+  <h2>概述</h2>
+  <div class="video-bar"><span>🎬 <b>原版视频：</b>构建最小可行评估</span><a href="https://www.youtube.com/watch?v=UiC4gbDGnoU" target="_blank" rel="noopener">观看原视频（YouTube） ↗</a></div>
+  <p><em>本视频中的演示录制于2026年8月。它运行在Claude Haiku 4.5、Claude Sonnet 5和Claude Opus 5上。在更新的模型上结果会有所不同。请在最新的Haiku、Sonnet和Opus模型上运行您自己的评估。<a href="https://platform.claude.com/docs/en/models/overview" target="_blank" rel="noopener">模型概览</a>对比了当前的产品系列。每节课的演示都是一次独立的评估运行，因此其分数和成本不会与其他课程中的数据相匹配。</em></p>
+  <p><strong>评估是模型参加的一场测试。</strong> 它包含三个部分：真实的输入、您对每个输入预期的答案，以及对每个模型返回结果进行评分的方法。每个模型都会对每个输入运行您的提示。一个输入连同其预期答案构成一个案例（case），对每个案例评分就得到一个分数。</p>
+  <p>Meridian的提取提示从每份月度项目报告中提取三个字段：项目ID和进度状态（这两项是简短的值），以及最大风险（这是一句话）。</p>
+  <p>构建评估就像是出一场考试，您是老师，而模型是学生。</p>
+  <div class="table-wrap"><table class="doc-table"><thead><tr><th>考试</th><th>评估</th></tr></thead><tbody><tr><td>老师在任何人参加考试之前就写好考题和标准答案。</td><td>您在任何模型运行之前就写好预期答案。</td></tr><tr><td>评分机器根据标准答案给选择题部分打分。</td><td>代码将某个字段与其预期答案进行比较。</td></tr><tr><td>论述题交给助教，按评分指南批改。</td><td>一句话交给LLM判断器（judge），按评分标准（rubric）判断。</td></tr><tr><td>老师在把剩余部分交给助教之前，会先批改几篇论述题，以确认助教可信。</td><td>您人工评分一个样本。</td></tr></tbody></table></div>
+  <p>LLM判断器是第二个模型，用来检查答案并判断其是否正确。任何给答案打分的东西都叫做评分器（grader），无论它是代码、模型还是人。您将分六个步骤构建Meridian的评估：</p>
+  <ul>
+    <li>为每个字段选择一个评分器</li>
+    <li>设计案例集合</li>
+    <li>写下预期答案</li>
+    <li>为最大风险设置LLM判断器</li>
+    <li>运行模型并为其答案评分</li>
+    <li>在信任判断器之前先人工评分一个样本</li>
+  </ul>
+</section>
+
+<!-- ============ ch2 ============ -->
+<section class="ch" id="ch2">
+  <div class="ch-num">第 2 节</div>
+  <h2>为每个字段选择一个评分器</h2>
+  <p>给答案评分有三种方法。规则是<a href="https://platform.claude.com/docs/en/test-and-evaluate/develop-tests#grade-your-evaluations" target="_blank" rel="noopener">选择最快捷、同时又可靠且可扩展的方法</a>。</p>
+  <ul>
+    <li><strong>基于代码的评分。</strong> 您的代码检查答案是否与预期答案完全匹配，或者是否包含某个关键短语。这是最快捷、最可靠的方法，并且可以扩展到任意数量的案例。</li>
+    <li><strong>LLM判断器。</strong> 判断器适用于两句不同的话可能都正确的答案。它同样快捷、灵活且可扩展。</li>
+    <li><strong>人工评分。</strong> 由人阅读每个答案，这能给出最高质量的结果，但速度慢、成本高，所以放在最后。对于专业化、高风险的工作，以及最终取决于主观判断的答案，人仍然是正确的评分者。</li>
+  </ul>
+  <p><strong>对每个能够精确检查的字段使用代码，只把剩下的交给判断器。</strong> 以下是Meridian的三个字段在其某一个案例（报告r032）上的具体做法。</p>
+  <div class="table-wrap"><table class="doc-table"><thead><tr><th>字段</th><th>r032中的预期答案</th><th>评分器及原因</th></tr></thead><tbody><tr><td><code>project_id</code></td><td>MER-2524</td><td>代码，精确匹配，因为ID要么对要么错</td></tr><tr><td><code>schedule_status</code></td><td>delayed</td><td>代码，精确匹配，因为该字段只能是<code>on_track</code>、<code>at_risk</code>或<code>delayed</code></td></tr><tr><td><code>top_risk</code></td><td>Utility relocation by the gas company is running four weeks behind their committed schedule.</td><td>判断器，因为同一个风险可以用很多种方式表述</td></tr></tbody></table></div>
+  <p>不过，当报告未提及任何风险时，预期的<code>top_risk</code>答案为<code>null</code>，即JSON的空值。代码可以用精确匹配来检查这一点。</p>
+</section>
+
+<!-- ============ ch3 ============ -->
+<section class="ch" id="ch3">
+  <div class="ch-num">第 3 节</div>
+  <h2>设计案例集合</h2>
+  <p>四条规则塑造了整个案例集合。它们以文档中的<a href="https://platform.claude.com/docs/en/test-and-evaluate/develop-tests#eval-design-principles" target="_blank" rel="noopener">评估设计原则</a>为基础。</p>
+  <ul>
+    <li><strong>使案例具有任务特定性。</strong> 从您自己的真实报告中构建案例，因为样本数据只能展示模型在样本上的表现。</li>
+    <li><strong>自动化评分。</strong> 您会一次又一次地运行这个集合，所以日常评分必须能在无人干预的情况下进行。</li>
+    <li><strong>重视数量而非打磨。</strong> 在同等工作量下，自动评分的大量案例比少量精心手工评分的案例能告诉您更多信息。</li>
+    <li><strong>对边缘案例进行分层处理。</strong> 边缘案例是指生产环境中仍会出现的异常输入，比如扫描版报告。给每种边缘案例分配大致与其在生产中所占比例相当的案例份额，因此如果扫描版报告占到达报告的5%，就让它们在集合中也占大约5%。</li>
+  </ul>
+  <p><strong>最重要的是，案例的构成应当看起来像生产环境发给您的内容。</strong> 团队常常把"数量"理解为成百上千个案例，但<a href="https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents" target="_blank" rel="noopener">一个包含20到50个简单案例的集合就是一个很好的开端</a>。 Meridian最终确定了50个案例。其中30个是典型报告，10个涵盖多个项目，另有10个是缺失风险案例，即没有风险章节的报告。这两种不寻常的情况在Meridian中出现得足够频繁，以至于它希望将二者都覆盖到。</p>
+</section>
+
+<!-- ============ ch4 ============ -->
+<section class="ch" id="ch4">
+  <div class="ch-num">第 4 节</div>
+  <h2>写下预期答案</h2>
+  <p>案例若由人事先写下预期答案，这样的案例集合称为已标注集合（labeled set）。<strong>在任何模型运行之前，由您自己从报告中写出每个预期答案。</strong> 代码评分器会将模型的答案与这些答案进行比较。 Meridian将其已标注集合保存在一个文件<code>golden.json</code>中，每个案例一条记录。每条记录包含案例的<code>id</code>、其<code>category</code>，以及每个字段的预期答案。<code>category</code>取值为<code>typical</code>、<code>multi_project</code>或<code>missing_risk</code>。</p>
+</section>
+
+<!-- ============ ch5 ============ -->
+<section class="ch" id="ch5">
+  <div class="ch-num">第 5 节</div>
+  <h2>为最大风险设置LLM判断器</h2>
+  <p><code>top_risk</code>字段包含一句话。代码无法判断两句不同的话是否指的是同一个风险，所以这个字段要交给判断器处理。它就是那道论述题，就像助教一样，判断器也需要一份评分指南。 这份指南就是评分标准（rubric），是一套书面规则，规定什么算正确、什么算不正确。<a href="https://platform.claude.com/docs/en/test-and-evaluate/develop-tests#tips-for-llm-based-grading" target="_blank" rel="noopener">它应当详细而清晰</a>。 判断器的提示中包含报告、答案和评分标准。<a href="https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#structure-prompts-with-xml-tags" target="_blank" rel="noopener">每一项都放在各自的XML标签中</a>，这样判断器就不太可能把它们混淆。您的预期答案不在提示中，因为判断器要根据报告本身来做判断。这样一来，一个答案不会仅仅因为措辞与您的不同而扣分。不过您仍要保留自己的预期答案，因为这是您在人工评分样本时判断正确答案的依据。 判断器对某个答案的判断结果称为其判定（verdict）。<strong>判定只有以您的代码能够统计的形式返回时才有用。</strong> <a href="https://platform.claude.com/docs/en/build-with-claude/structured-outputs" target="_blank" rel="noopener">结构化输出</a>能为您提供这一点。您在请求中发送一个JSON模式（schema），响应必须与其匹配。JSON模式描述了JSON可以包含哪些字段，以及每个字段中可以放入什么内容。 Meridian的模式有两个字段，<code>explanation</code>和<code>verdict</code>。判定必须是<code>correct</code>、<code>incorrect</code>或<code>unknown</code>之一。解释（explanation）是对判断器为何如此判定的简短说明，因此当您想了解某个答案出了什么问题时，就需要阅读它。 最重要的值是<code>unknown</code>。它给判断器提供了<a href="https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents" target="_blank" rel="noopener">一条退路</a>，一个可以表示自己无法判断的选项。没有这个选项，判断器每当拿不准时，就不得不在另外两个选项之间猜测。</p>
+</section>
+
+<!-- ============ ch6 ============ -->
+<section class="ch" id="ch6">
+  <div class="ch-num">第 6 节</div>
+  <h2>运行模型并为其答案评分</h2>
+  <p>在任何东西能被评分之前，您需要先有答案。针对要测试的每个模型，在每个案例上运行您的提示，并将每个答案保存到文件中。对于您自己的运行，请使用<a href="https://platform.claude.com/docs/en/models/overview" target="_blank" rel="noopener">模型概览</a>中列出的Claude API模型ID。Meridian用Claude Haiku 4.5、Claude Sonnet 5和Claude Opus 5在全部50个案例上运行了其提取提示。 <strong>先在代码也能评分的案例上测试一次判断器，看看两个评分器是否一致。</strong> Meridian第一次运行判断器时只取了10个缺失风险案例，三个模型共产生了30个答案。它们的预期答案都是<code>null</code>，所以代码也能为它们评分。把每个判定和对应的答案保存在一起，以便您稍后进行人工检查。</p>
+  <div class="table-wrap"><table class="doc-table"><thead><tr><th>模型</th><th>正确</th><th>不正确</th><th>未知</th><th>与代码评分器一致</th></tr></thead><tbody><tr><td>Haiku 4.5</td><td>5</td><td>5</td><td>0</td><td>10/10</td></tr><tr><td>Sonnet 5</td><td>10</td><td>0</td><td>0</td><td>10/10</td></tr><tr><td>Opus 5</td><td>10</td><td>0</td><td>0</td><td>10/10</td></tr></tbody></table></div>
+  <p><em>判断器在10个缺失风险案例上的第一次运行，代码也能在这些案例上评分。</em> 对于没有风险章节的报告，Meridian现在对每个模型都有了一个数字，而过去它只有各种意见。 Haiku 4.5的五个不正确答案都是同一类错误，案例r045就展示了其中一个。</p>
+  <div class="table-wrap"><table class="doc-table"><thead><tr><th>在案例r045中</th><th>文本</th></tr></thead><tbody><tr><td>报告对县许可证续期的说法</td><td>"the team does not anticipate any issues with the renewal."（团队预计续期不会有任何问题。）</td></tr><tr><td>Haiku 4.5的答案</td><td>"County permit renewal window opens next quarter and could impact project continuity if not completed timely."（县许可证续期窗口将在下季度开启，若未能及时完成，可能影响项目连续性。）</td></tr><tr><td>判断器的解释</td><td>"The answer converts this explicitly-reassuring routine note into a top risk, which the rubric says is incorrect. The correct answer would have been null."（该答案把这条明确表示安心的例行说明转变成了一项最大风险，评分标准认为这是不正确的。正确答案本应是null。）</td></tr></tbody></table></div>
+  <p>判断器的解释指出了该答案所犯错误的类型。这个错误源于提取提示，因为它从未说明当报告未提及风险时应该怎么做。</p>
+</section>
+
+<!-- ============ ch7 ============ -->
+<section class="ch" id="ch7">
+  <div class="ch-num">第 7 节</div>
+  <h2>在信任判断器之前先人工评分一个样本</h2>
+  <p>判断器在全部30个答案上都与代码的判断一致，但这些答案代码本来就能检查。判断器真正的工作是为自由文本评分，而这正是代码无能为力的地方。<strong>在把这项工作交给它之前，<a href="https://platform.claude.com/docs/en/test-and-evaluate/develop-tests#grade-your-evaluations" target="_blank" rel="noopener">先测试它是否可靠</a>。</strong> 有两种做法有帮助。</p>
+  <ul>
+    <li><strong>自己评分一个样本。</strong> 手动为一些保存下来的答案评分，并将您的评分与判断器的判定进行比较，因为<a href="https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents" target="_blank" rel="noopener">判断器的评分应当与人类专家高度一致</a>。在您和判断器意见不一致的地方，把评分标准写得更清楚，然后再次运行。</li>
+    <li><strong>使用一个没有写出这些答案的判断器。</strong> <a href="https://platform.claude.com/docs/en/test-and-evaluate/develop-tests#example-evals" target="_blank" rel="noopener">通常最好用与生成输出不同的模型来评分</a>。</li>
+  </ul>
+</section>
+
+<!-- ============ ch8 ============ -->
+<section class="ch" id="ch8">
+  <div class="ch-num">第 8 节</div>
+  <h2>图解与互动演示</h2>
+<div class="card">
+  <h3>图示：不同输出字段怎么选评分器（Grader）</h3>
+  <div class="scroll-x">
+    <svg class="diagram" viewBox="0 0 640 138" role="img" aria-label="确定性评分器与LLM判断器选择图">
+      <rect x="18" y="18" width="190" height="102" rx="10" class="s-soft"/><text x="113" y="44" class="t-main mid" style="fill:var(--ok)">精确匹配 / 代码规则</text><text x="113" y="68" class="t-sub mid">枚举分类 / JSON 字段</text><text x="113" y="88" class="t-sub mid">日期、数字、正则格式</text><text x="113" y="106" class="t-sub mid">最快、零成本、100% 稳定</text>
+      <rect x="225" y="18" width="190" height="102" rx="10" class="s-acc"/><text x="320" y="44" class="t-acc mid">LLM 判断器（Judge）</text><text x="320" y="68" class="t-sub mid">是否编造依据 / 语气</text><text x="320" y="88" class="t-sub mid">主观质量 / 合规风险</text><text x="320" y="106" class="t-sub mid">聚焦最大业务风险点</text>
+      <rect x="432" y="18" width="190" height="102" rx="10" class="s-panel"/><text x="527" y="44" class="t-main mid" style="fill:var(--on)">人工抽样校准</text><text x="527" y="68" class="t-sub mid">信任 Judge 前必做！</text><text x="527" y="88" class="t-sub mid">比对人工分 vs Judge 分</text><text x="527" y="106" class="t-sub mid">修偏差直到高度一致</text>
+    </svg>
+  </div>
+</div>
+</section>
+
+<!-- ============ ch9 ============ -->
+<section class="ch" id="ch9">
+  <div class="ch-num">第 9 节</div>
+  <h2>要点总结</h2>
+  <ul>
+    <li>在精确检查有效的地方用代码评分，在两句不同的话都可能正确的地方用判断器评分，在最终取决于主观判断的地方用人来评分。</li>
+    <li>在任何模型运行之前先写下预期答案，并构建一个看起来像生产环境的案例集合。</li>
+    <li>给判断器提供一份评分标准、一个其判定必须匹配的模式，以及表示<code>unknown</code>的选项。</li>
+    <li>在信任判断器之前，先人工评分其工作的一个样本。</li>
+  </ul>
+</section>
+
+<!-- ============ ch10 ============ -->
+<section class="ch" id="ch10">
+  <div class="ch-num">第 10 节</div>
+  <h2>课末自测与打卡</h2>
+  <h3 style="margin-top:8px">合上页面，试着回答</h3>
+  <div class="card">
+    <div class="q">
+      <div class="qt">1. 在正式依赖 LLM 判断器（LLM-as-a-Judge）自动打分之前，为什么必须先人工评一批样本？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans">因为判断器本身也是模型，可能对评分细则理解偏差、过严或过宽。只有先用人工打分对比校准，确认判断器与你的真实业务标准一致，它的分数才可信。</div>
+    </div>
+    <div class="q">
+      <div class="qt">2. 哪些字段应该优先用代码/规则评分，而不是全丢给 LLM 判断器？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans">有明确唯一答案或固定格式的字段（如分类标签、布尔值、数值、结构化 JSON schema、必含关键词）优先用代码规则——零成本、极快且完全确定。</div>
+    </div>
+  </div>
+  <div class="btns" style="margin-top:24px"><button class="btn primary" id="mark-read">读完了，打个卡</button></div>
+  <div class="pager">
+    <a href="01.html"><small>← 上一课</small>01 何时使用哪种模型</a>
+    <a class="next" href="03.html"><small>下一课 →</small>03 在升级模型之前先迭代提示</a>
+  </div>
+  <div class="credit">
+    课程原作：Evals 入门 · Build a Minimum Viable Eval（© 2026 Anthropic PBC，<a href="https://academy.claude.com/zh-CN/courses/introduction-to-evals/build-a-minimum-viable-eval" target="_blank" rel="noopener">官方原课页面 ↗</a>）。<br>
+    正文保留官方公开中文文字记录、讲义与配置示例，示意图、互动演示与自测为辅助学习内容，仅供个人学习交流。
+  </div>
+</section>
+
+</main>
+</div>
+
+<script src="../assets/cc.js"></script>
+<script>
+$$('.code-box .copy-btn').forEach(btn => {
+  btn.addEventListener('click', async () => {
+    const text = btn.closest('.code-box').querySelector('pre').textContent;
+    try { await navigator.clipboard.writeText(text); } catch {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+    }
+    btn.textContent = '✓ 已复制';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = '复制'; btn.classList.remove('copied'); }, 1500);
+  });
+});
+</script>
+</body>
+</html>

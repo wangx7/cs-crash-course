@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>10 排查技能问题 · Agent 工程核心三件套</title>
+<link rel="stylesheet" href="../assets/cc.css">
+<style>
+
+.video-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;padding:10px 14px;margin:0 0 18px;border-radius:10px;background:var(--panel);border:1px solid var(--line);font-size:14px;color:var(--muted)}
+.video-bar b{color:var(--ink)}
+.video-bar a{text-decoration:none;font-weight:600}
+.verbatim p{margin:14px 0;text-align:justify}
+.table-wrap{overflow-x:auto;margin:16px 0;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+table.doc-table{width:100%;border-collapse:collapse;font-size:14px;line-height:1.65}
+table.doc-table th,table.doc-table td{border-bottom:1px solid var(--line);padding:9px 13px;text-align:left;vertical-align:top}
+table.doc-table tr:last-child td{border-bottom:none}
+table.doc-table th{background:var(--bg);font-weight:650;white-space:nowrap}
+.code-box{margin:14px 0 18px;border:1px solid var(--line);border-radius:12px;background:var(--panel);overflow:hidden}
+.code-head{display:flex;align-items:center;justify-content:space-between;padding:6px 14px;background:var(--bg);border-bottom:1px solid var(--line);font-size:12.5px;color:var(--muted)}
+.copy-btn{font:inherit;font-size:12px;padding:2px 10px;border-radius:7px;border:1px solid var(--line);background:var(--panel);color:var(--muted);cursor:pointer}
+.copy-btn:hover{border-color:var(--accent);color:var(--accent)}
+.copy-btn.copied{border-color:var(--ok);color:var(--ok);background:var(--ok-soft)}
+.code-box pre{margin:0;padding:13px 16px;font-family:var(--mono);font-size:13.5px;line-height:1.65;overflow-x:auto;white-space:pre;color:var(--ink)}
+section.ch ul{padding-left:22px;margin:10px 0}
+section.ch li{margin:6px 0}
+section.ch h3{margin-top:22px}
+section.ch h4{font-size:16px;margin:16px 0 6px}
+</style>
+</head>
+<body data-ep="10" data-store="agent-core-read" data-unit="课">
+
+<div class="topbar">
+  <a href="index.html">← 课程目录</a>
+  <a href="https://academy.claude.com/zh-CN/courses/introduction-to-agent-skills/troubleshooting-skills" target="_blank" rel="noopener">查看官方原课 ↗</a>
+</div>
+
+<header class="hero">
+  <div class="eyebrow">AGENT 工程核心三件套 · 模块 2 · 智能体技能入门 · 第 10 课</div>
+  <h1>排查技能问题</h1>
+  <p class="en">Troubleshooting Skills</p>
+  <p class="lead">技能写好了却不触发、报错加载失败、或者错触发了另一个技能？按这份 6 类常见故障排查清单逐项定位，几分钟就能把技能调顺。</p>
+  <div class="road"><span>技能验证器先扫一遍</span><i>→</i><span>无法触发/加载排查</span><i>→</i><span>误触发与优先级冲突</span><i>→</i><span>脚本与运行时排错</span></div>
+  <div class="legend">
+    <span class="l-src">正文：官方原版中文台词与讲义</span>
+    <span class="l-add">图解、互动演示与自测：辅助理解的补充内容</span>
+  </div>
+</header>
+
+<div class="layout">
+<nav class="toc" aria-label="目录">
+  <ol>
+    <li><a href="#ch1">1 · 官方原版台词全文</a></li>
+    <li><a href="#ch2">2 · 图解与互动演示</a></li>
+    <li><a href="#ch3">3 · 关键要点</a></li>
+    <li><a href="#ch4">4 · 使用技能验证器</a></li>
+    <li><a href="#ch5">5 · 技能无法触发</a></li>
+    <li><a href="#ch6">6 · 技能无法加载</a></li>
+    <li><a href="#ch7">7 · 使用了错误的技能</a></li>
+    <li><a href="#ch8">8 · 技能优先级冲突</a></li>
+    <li><a href="#ch9">9 · 插件技能未出现</a></li>
+    <li><a href="#ch10">10 · 运行时错误</a></li>
+    <li><a href="#ch11">11 · 快速故障排查清单</a></li>
+    <li><a href="#ch12">12 · 课程反思</a></li>
+    <li><a href="#ch13">13 · 课程总结</a></li>
+    <li><a href="#ch14">14 · 课末自测与打卡</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<!-- ============ ch1 ============ -->
+<section class="ch" id="ch1">
+  <div class="ch-num">第 1 节</div>
+  <h2>官方原版台词全文</h2>
+  <div class="video-bar"><span>🎬 <b>原版视频：</b>排查技能问题（4 分钟）</span><a href="https://www.youtube.com/watch?v=YBa1cwaG7is" target="_blank" rel="noopener">观看原视频（YouTube） ↗</a></div>
+  <div class="verbatim">
+  <p>当技能不起作用时，问题通常属于以下几类之一：技能不触发、不加载、存在冲突，或在运行时失败。但好消息是，大多数修复方法都相当简单。下面介绍其中一些。</p>
+  <p>我们可以做的第一件事是尝试使用 AgentSkillsVerifier 命令。根据您的操作系统不同，安装步骤会有所差异，但我们建议使用 uv，因为这是最快安装它的方式。安装完成后，要么导航到您的技能目录，要么从任意位置运行此命令。</p>
+  <p>您的技能存在，也通过了验证器，但 Claude 在预期情况下却没有使用它。嗯。其实，原因几乎总是出在描述上。Claude 使用语义匹配，因此您的请求需要与描述的含义有所重叠。如果重叠不够……就不会匹配。请对照您提出请求的措辞来检查您的描述。添加用户实际会说的触发短语。用各种变体进行测试。"帮我分析一下这个。""为什么这个这么慢？""让这个更快一点。"如果有任何一个没有触发，就把这些关键词加到您的描述中。</p>
+  <p>如果您询问 Claude 有哪些可用技能时，您的技能没有出现，那么请检查以下几点。技能必须位于正确的位置，并具有正确的结构。SKILL.md 文件必须位于一个命名目录内，而不是直接放在技能根目录下。文件名必须严格为 SKILL.md——skill 部分全大写，md 部分小写。这里只是在逐项排查而已，好吗？只是逐项排除。运行 claude --debug 来查看加载错误。留意提到您技能名称的消息。有时这样就能直接解决问题。</p>
+  <p>如果 Claude 使用了错误的技能，或者看起来很困惑，那么您的描述很可能过于相似了。让它们变得更有区分度。请记住，尽可能具体不仅有助于 Claude 决定何时使用您的技能，还能避免与其他听起来相似的技能发生冲突。</p>
+  <p>如果您的个人技能被忽略了，可能是某个企业级或更高优先级的技能使用了相同的名称。所以请调查一下这个情况。如果您有一个企业级的代码审查技能，同时也有一个个人的代码审查技能，那么企业级的那个每次都会胜出。所以您的解决方案是把您的技能重命名为更具区分度的名称。可以和您的管理员谈谈企业技能的事，但第一种方法可能更有效。</p>
+  <p>安装了插件却看不到它的技能？那就清除缓存。重启 Claude Code 并重新安装。如果技能仍然没有出现，那么插件结构可能就是有问题的。这时候使用验证器工具就很有意义了。</p>
+  <p>技能能加载，但在执行过程中失败。如果您的技能使用了外部包，这些包必须已安装。把这个信息添加到您的描述中。脚本需要有执行权限。请始终使用正斜杠，即使在 Windows 上也是如此。</p>
+  <p>那么这里有一份快速检查清单。不触发？改进您的描述和触发短语。不加载？检查您的路径、文件名、YAML 语法。用错了技能？让您的描述更有区分度一些。被遮蔽了？检查优先级，必要时重命名。插件缺失？清除缓存并重新安装。运行时失败？检查依赖项、权限和路径。</p>
+  </div>
+</section>
+
+<!-- ============ ch2 ============ -->
+<section class="ch" id="ch2">
+  <div class="ch-num">第 2 节</div>
+  <h2>图解与互动演示</h2>
+<div class="card">
+  <h3>动手：技能故障快速定位器</h3>
+  <div class="btns" id="ac10-btns">
+    <button class="btn primary" data-k="trig">技能不触发</button>
+    <button class="btn" data-k="load">技能加载不出来</button>
+    <button class="btn" data-k="wrong">触发了错的技能</button>
+    <button class="btn" data-k="run">脚本运行时报错</button>
+  </div>
+  <div class="step-text" id="ac10-out"></div>
+</div>
+</section>
+
+<!-- ============ ch3 ============ -->
+<section class="ch" id="ch3">
+  <div class="ch-num">第 3 节</div>
+  <h2>关键要点</h2>
+  <ul>
+    <li>从<strong>技能验证器工具</strong>开始——它能在您花时间调试其他问题之前捕获结构性问题</li>
+    <li>如果技能<strong>无法触发</strong>，原因几乎总是出在描述上——添加与您实际表达请求方式相匹配的触发短语</li>
+    <li>如果技能<strong>无法加载</strong>，请检查 <code>SKILL.md</code> 是否位于一个命名目录内（而不是在技能根目录下），并且文件名是否恰好为 <code>SKILL.md</code></li>
+    <li>如果<strong>使用了错误的技能</strong>，说明您的描述过于相似——让它们更具区分度</li>
+    <li>对于<strong>运行时错误</strong>，请检查依赖项、文件权限（<code>chmod +x</code>）以及路径分隔符（始终使用正斜杠）</li>
+  </ul>
+  <p>当技能无法正常工作时，问题通常属于以下几类之一：技能不触发、不加载、存在冲突，或在运行时失败。好消息是，大多数修复方法都相当直接。</p>
+</section>
+
+<!-- ============ ch4 ============ -->
+<section class="ch" id="ch4">
+  <div class="ch-num">第 4 节</div>
+  <h2>使用技能验证器</h2>
+  <p>首先要尝试的是 <code>claude plugin validate</code> 命令。在您的 shell 中，对于个人技能运行 <code>claude plugin validate ~/.claude/skills</code>，对于项目技能运行 <code>claude plugin validate .claude/skills</code>。该命令需要 Claude Code v2.1.233 或更高版本。 验证器会找出那些 frontmatter 无法解析的 <code>SKILL.md</code> 文件，这样您就能在花时间调试其他问题之前先发现这个问题。上面的视频展示了一个单独的验证工具，您可以通过 <code>uv</code> 安装它。</p>
+</section>
+
+<!-- ============ ch5 ============ -->
+<section class="ch" id="ch5">
+  <div class="ch-num">第 5 节</div>
+  <h2>技能无法触发</h2>
+  <p>您的技能存在且通过了验证，但 Claude 在您期望的时候没有使用它。原因几乎总是出在描述上。 Claude 使用语义匹配，因此您的请求需要与描述的含义有所重叠。如果重叠不够，就不会匹配。以下是应对方法：</p>
+  <ul>
+    <li>对照您实际表达请求的方式检查您的描述</li>
+    <li>添加用户实际会说的触发短语</li>
+    <li>用诸如"帮我分析一下这个的性能"、"为什么这个这么慢？"、"让这个更快一点"之类的变体进行测试</li>
+    <li>如果任何变体未能触发，请将这些关键词添加到您的描述中</li>
+  </ul>
+</section>
+
+<!-- ============ ch6 ============ -->
+<section class="ch" id="ch6">
+  <div class="ch-num">第 6 节</div>
+  <h2>技能无法加载</h2>
+  <p>如果当您询问 Claude"有哪些可用技能"时，您的技能没有出现，请检查以下结构性要求：</p>
+  <ul>
+    <li><code>SKILL.md</code> 文件必须位于一个命名目录内，而不是在技能根目录下</li>
+    <li>文件名必须恰好为 <code>SKILL.md</code>——"SKILL"全部大写，"md"小写</li>
+  </ul>
+  <p>运行 <code>claude --debug</code>，然后打开 <code>~/.claude/debug/</code> 中最新的日志，查看加载错误。在其中搜索您的技能的目录名。有时仅凭这一点就能直接指出问题所在。该日志不会列出违反上述两项要求的文件，因此请您自行检查这两项。</p>
+</section>
+
+<!-- ============ ch7 ============ -->
+<section class="ch" id="ch7">
+  <div class="ch-num">第 7 节</div>
+  <h2>使用了错误的技能</h2>
+  <p>如果 Claude 使用了错误的技能，或者在多个技能之间似乎感到困惑，您的描述很可能过于相似。让它们更具区分度。尽可能具体不仅有助于 Claude 决定何时使用您的技能——还能防止与其他听起来相似的技能发生冲突。</p>
+</section>
+
+<!-- ============ ch8 ============ -->
+<section class="ch" id="ch8">
+  <div class="ch-num">第 8 节</div>
+  <h2>技能优先级冲突</h2>
+  <p>如果您的个人技能被忽略，可能是有一个企业级或更高优先级的技能使用了相同的名称。 例如，如果存在一个企业级的"code-review"技能，而您也有一个个人的"code-review"技能，企业级的那个每次都会胜出。您的选择：</p>
+  <ul>
+    <li>将您技能的目录重命名为更独特的名称，因为目录名相同的技能会发生冲突。然后更新 <code>name</code> 以使其匹配。重命名通常是更简单的方式。</li>
+    <li>与您的管理员沟通该企业级技能的情况</li>
+  </ul>
+</section>
+
+<!-- ============ ch9 ============ -->
+<section class="ch" id="ch9">
+  <div class="ch-num">第 9 节</div>
+  <h2>插件技能未出现</h2>
+  <p>安装了插件但看不到它的技能？运行 <code>/plugin</code> 并检查该插件是否列在<strong>已安装</strong>下并已启用，然后查看<strong>错误</strong>标签页。如果您是在本次会话中安装的，请运行 <code>/reload-plugins</code>。 如果之后技能仍未出现，可能是插件结构有误。技能应从插件根目录下的 <code>skills/</code> 目录加载，而不是从 <code>.claude-plugin/</code> 内部加载。在您的 shell 中，对该插件的目录运行 <code>claude plugin validate</code>，以检查其清单文件以及每个技能的 frontmatter。</p>
+</section>
+
+<!-- ============ ch10 ============ -->
+<section class="ch" id="ch10">
+  <div class="ch-num">第 10 节</div>
+  <h2>运行时错误</h2>
+  <p>技能能够加载，但在执行过程中失败。几个常见原因：</p>
+  <ul>
+    <li><strong>缺少依赖项：</strong> 如果您的技能使用了外部软件包，必须先安装它们。将依赖信息添加到您的技能描述中，让 Claude 知道需要什么。</li>
+    <li><strong>权限问题：</strong> 脚本需要执行权限。对您的技能所引用的任何脚本运行 <code>chmod +x</code>。</li>
+    <li><strong>路径分隔符：</strong> 始终使用正斜杠，即使在 Windows 上也是如此。</li>
+  </ul>
+</section>
+
+<!-- ============ ch11 ============ -->
+<section class="ch" id="ch11">
+  <div class="ch-num">第 11 节</div>
+  <h2>快速故障排查清单</h2>
+  <ul>
+    <li><strong>无法触发？</strong> 改进您的描述并添加触发短语。</li>
+    <li><strong>无法加载？</strong> 检查您的路径、文件名和 YAML 语法。</li>
+    <li><strong>使用了错误的技能？</strong> 让各个描述之间更具区分度。</li>
+    <li><strong>被遮蔽了？</strong> 检查优先级层级结构，必要时重命名。</li>
+    <li><strong>插件技能缺失？</strong> 检查 <code>/plugin</code> 中的错误，然后运行 <code>/reload-plugins</code>。</li>
+    <li><strong>运行时失败？</strong> 检查依赖项、权限和路径。</li>
+  </ul>
+</section>
+
+<!-- ============ ch12 ============ -->
+<section class="ch" id="ch12">
+  <div class="ch-num">第 12 节</div>
+  <h2>课程反思</h2>
+  <ul>
+    <li>您在自己的工作中遇到过这些故障排查场景吗？哪种修复方法能为您节省最多时间？</li>
+    <li>您会如何建立一套流程，在与团队分享技能之前先对其进行验证？</li>
+  </ul>
+</section>
+
+<!-- ============ ch13 ============ -->
+<section class="ch" id="ch13">
+  <div class="ch-num">第 13 节</div>
+  <h2>课程总结</h2>
+  <p>恭喜您完成了《Agent Skills 入门》课程！您已经学会了如何在 Claude Code 中创建、配置、分享和排查技能问题。当您开始为自己的工作流构建技能时，请记住：最好的技能往往来自真实的痛点——从您发现自己最常重复的那些指令开始。</p>
+</section>
+
+<!-- ============ ch14 ============ -->
+<section class="ch" id="ch14">
+  <div class="ch-num">第 14 节</div>
+  <h2>课末自测与打卡</h2>
+  <h3 style="margin-top:8px">合上页面，试着回答</h3>
+  <div class="card">
+    <div class="q">
+      <div class="qt">1. 技能文件放对了目录却始终不触发，最常见的两个原因是什么？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans">① 顶部 YAML frontmatter 格式有语法错误导致加载失败；② `description` 写得太笼统或缺少触发关键词，Claude 没看出当前任务与它匹配。</div>
+    </div>
+    <div class="q">
+      <div class="qt">2. 如果两个技能经常“抢活”或触发了错误的那一个，怎么修？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans">检查是否存在同名优先级冲突，并把两个技能的 `description` 边界写清楚（显式写明各自适用和不适用的场景）。</div>
+    </div>
+  </div>
+  <div class="btns" style="margin-top:24px"><button class="btn primary" id="mark-read">读完了，打个卡</button></div>
+  <div class="pager">
+    <a href="09.html"><small>← 上一课</small>09 共享技能</a>
+    <a class="next" href="11.html"><small>下一课 →</small>11 什么是子代理？</a>
+  </div>
+  <div class="credit">
+    课程原作：智能体技能入门 · Troubleshooting Skills（© 2026 Anthropic PBC，<a href="https://academy.claude.com/zh-CN/courses/introduction-to-agent-skills/troubleshooting-skills" target="_blank" rel="noopener">官方原课页面 ↗</a>）。<br>
+    正文保留官方公开中文文字记录、讲义与配置示例，示意图、互动演示与自测为辅助学习内容，仅供个人学习交流。
+  </div>
+</section>
+
+</main>
+</div>
+
+<script src="../assets/cc.js"></script>
+<script>
+$$('.code-box .copy-btn').forEach(btn => {
+  btn.addEventListener('click', async () => {
+    const text = btn.closest('.code-box').querySelector('pre').textContent;
+    try { await navigator.clipboard.writeText(text); } catch {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+    }
+    btn.textContent = '✓ 已复制';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = '复制'; btn.classList.remove('copied'); }, 1500);
+  });
+});
+
+(function(){
+  const T = {
+    trig: '<b>排查方向：</b>检查 <code>description</code> 是否过于抽象、没包含用户真实会用的关键词；确认没有把触发范围写得太窄。',
+    load: '<b>排查方向：</b>核对文件名是否严格叫 <code>SKILL.md</code>、目录路径是否在 <code>.claude/skills/&lt;name&gt;/</code>、顶部 YAML frontmatter 缩进与引号语法是否合法（先跑技能验证器）。',
+    wrong: '<b>排查方向：</b>两个技能的 <code>description</code> 重叠度过高，或存在同名优先级覆盖——收紧各自触发边界，明确“适用场景”与“不适用场景”。',
+    run: '<b>排查方向：</b>检查附带脚本是否具备可执行权限（<code>chmod +x</code>）、路径是否用了相对技能目录的正确写法，以及所需工具是否在 <code>allowed-tools</code> 里放行。'
+  };
+  const btns = $$('#ac10-btns .btn');
+  function pick(k){ btns.forEach(b => b.classList.toggle('primary', b.dataset.k === k)); $('#ac10-out').innerHTML = T[k]; }
+  btns.forEach(b => b.addEventListener('click', () => pick(b.dataset.k)));
+  pick('trig');
+})();
+</script>
+</body>
+</html>

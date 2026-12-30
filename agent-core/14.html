@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>14 有效使用子代理 · Agent 工程核心三件套</title>
+<link rel="stylesheet" href="../assets/cc.css">
+<style>
+
+.video-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;padding:10px 14px;margin:0 0 18px;border-radius:10px;background:var(--panel);border:1px solid var(--line);font-size:14px;color:var(--muted)}
+.video-bar b{color:var(--ink)}
+.video-bar a{text-decoration:none;font-weight:600}
+.verbatim p{margin:14px 0;text-align:justify}
+.table-wrap{overflow-x:auto;margin:16px 0;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+table.doc-table{width:100%;border-collapse:collapse;font-size:14px;line-height:1.65}
+table.doc-table th,table.doc-table td{border-bottom:1px solid var(--line);padding:9px 13px;text-align:left;vertical-align:top}
+table.doc-table tr:last-child td{border-bottom:none}
+table.doc-table th{background:var(--bg);font-weight:650;white-space:nowrap}
+.code-box{margin:14px 0 18px;border:1px solid var(--line);border-radius:12px;background:var(--panel);overflow:hidden}
+.code-head{display:flex;align-items:center;justify-content:space-between;padding:6px 14px;background:var(--bg);border-bottom:1px solid var(--line);font-size:12.5px;color:var(--muted)}
+.copy-btn{font:inherit;font-size:12px;padding:2px 10px;border-radius:7px;border:1px solid var(--line);background:var(--panel);color:var(--muted);cursor:pointer}
+.copy-btn:hover{border-color:var(--accent);color:var(--accent)}
+.copy-btn.copied{border-color:var(--ok);color:var(--ok);background:var(--ok-soft)}
+.code-box pre{margin:0;padding:13px 16px;font-family:var(--mono);font-size:13.5px;line-height:1.65;overflow-x:auto;white-space:pre;color:var(--ink)}
+section.ch ul{padding-left:22px;margin:10px 0}
+section.ch li{margin:6px 0}
+section.ch h3{margin-top:22px}
+section.ch h4{font-size:16px;margin:16px 0 6px}
+</style>
+</head>
+<body data-ep="14" data-store="agent-core-read" data-unit="课">
+
+<div class="topbar">
+  <a href="index.html">← 课程目录</a>
+  <a href="https://academy.claude.com/zh-CN/courses/introduction-to-subagents/using-subagents-effectively" target="_blank" rel="noopener">查看官方原课 ↗</a>
+</div>
+
+<header class="hero">
+  <div class="eyebrow">AGENT 工程核心三件套 · 模块 3 · 子代理简介 · 第 14 课</div>
+  <h1>有效使用子代理</h1>
+  <p class="en">Using Subagents Effectively</p>
+  <p class="lead">子代理不是万能银弹。看清它大放异彩的两大王牌场景（重度代码库调研、独立代码审查），以及什么时候用了反而帮倒忙，带走一条一眼就能拍板的决策规则。</p>
+  <div class="road"><span>王牌场景：调研与审查</span><i>→</i><span>自定义专业视角</span><i>→</i><span>何时反而帮倒忙</span><i>→</i><span>一句话决策规则</span></div>
+  <div class="legend">
+    <span class="l-src">正文：官方原版中文台词与讲义</span>
+    <span class="l-add">图解、互动演示与自测：辅助理解的补充内容</span>
+  </div>
+</header>
+
+<div class="layout">
+<nav class="toc" aria-label="目录">
+  <ol>
+    <li><a href="#ch1">1 · 官方原版台词全文</a></li>
+    <li><a href="#ch2">2 · 图解与互动演示</a></li>
+    <li><a href="#ch3">3 · 子代理大放异彩的场景</a></li>
+    <li><a href="#ch4">4 · 研究类任务</a></li>
+    <li><a href="#ch5">5 · 代码审查</a></li>
+    <li><a href="#ch6">6 · 自定义系统提示</a></li>
+    <li><a href="#ch7">7 · 子代理何时会帮倒忙</a></li>
+    <li><a href="#ch8">8 · 决策规则</a></li>
+    <li><a href="#ch9">9 · 课末自测与打卡</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<!-- ============ ch1 ============ -->
+<section class="ch" id="ch1">
+  <div class="ch-num">第 1 节</div>
+  <h2>官方原版台词全文</h2>
+  <div class="video-bar"><span>🎬 <b>原版视频：</b>有效使用子代理</span><a href="https://www.youtube.com/watch?v=n5LoKZ8Oa-A" target="_blank" rel="noopener">观看原视频（YouTube） ↗</a></div>
+  <div class="verbatim">
+  <p>您已经知道如何创建子代理并将其设计得当。现在，让我们来谈谈它们何时真正有帮助，何时反而碍事。</p>
+  <p>简单来说，区别就在于中间过程是否对您的主线程重要。当探索与执行相分离时，子代理就能大放异彩。而当每一步都依赖于上一步发现的内容时，那么，信息就会在交接过程中丢失。</p>
+  <p>子代理擅长处理那些您只需要答案、而不需要过程的研究任务。设想一下，调查一个陌生代码库中的身份验证是如何工作的。主线程可能需要知道JWT是在哪里被验证的，但不需要看到搜索过的每一个文件。一个研究型子代理可以读取数十个文件，追踪函数调用，探索不同的代码路径。所有这些探索都留在子代理的上下文中。您的主线程收到的是："JWT验证发生在middleware/auth.js的第42行，由Express路由器和routes/api.js调用"，诸如此类。</p>
+  <p>当代码被呈现为由他人编写时，代码审查的效果会更好。如果您在主线程中经过多轮对话构建了一个功能，然后让主线程去审查它，往往得不到最好的反馈。因为Claude参与了创建过程，所以它很难以全新的眼光来看待它。一个审查者子代理会在一个独立的上下文中查看这些更改。它运行git diff，读取修改过的文件，并应用其专门的审查标准，而不带有代码是如何编写出来的历史记忆。而且这种分离还让您能够在子代理的系统提示中编码特定于项目的审查标准，从而确保整个团队的审查标准保持一致。</p>
+  <p>Claude Code的默认系统提示强调简洁、以代码为中心的响应。这对编码来说效果很好，但并非适用于所有场景。因此，可以运行一个带有关于语气、受众和风格说明的文案撰写子代理。这会比主线程产出更好的营销文案。Claude Code的默认提示倾向于简洁、技术性的写作风格，而这恰恰不是您想要用在落地页或邮件营销活动上的风格——除非您想让客户昏昏欲睡。一个文案撰写子代理可以拥有关于语调和结构的完全不同的指令。</p>
+  <p>一个@提及您的设计系统文件的样式子代理会应用一致的CSS模式。当该子代理运行时，那些文件会自动加载到上下文中，因此它在开始编写任何CSS之前，就已经了解您的颜色变量、间距约定和组件模式。</p>
+  <p>那些声称自己具有专业知识的子代理很少有帮助。像"你是一位Python专家"或"你是一位Kubernetes专家"这样的提示没有任何附加价值，因为Claude本来就具备这些知识。启动一个子代理、失去对其工作过程的可见性、并将其发现压缩成摘要，这些开销只有在子代理能做一些主线程做不到的事情时才有意义——比如应用自定义系统提示，或者将探索性工作隔离开来。</p>
+  <p>顺序式的子代理流水线会产生问题。设想一个三代理流程：一个用来复现bug，一个用来调试它，一个用来修复它。当任务真正相互独立时，流水线才能正常工作。而当每一步都依赖于上一步的发现时，它们就会失败。</p>
+  <p>测试运行器子代理往往会隐藏您需要的信息。当测试失败时，您需要完整的输出来诊断问题。一个只返回"测试失败"的子代理会迫使您创建额外的调试脚本，来获取那些本来在直接输出中就能看到的细节。测试表明，测试运行器模式在所有配置中表现最差。</p>
+  <p>纵观整个系列，我们介绍了子代理如何作为返回摘要的独立线程来工作，如何使用/agents命令创建它们，以及如何通过结构化输出和具体的描述来设计它们。将它们用于研究、审查以及需要自定义系统提示的任务。但要避免将它们用于专业知识声明、多步骤流水线和测试运行器。</p>
+  <p>关键问题是：中间过程重要吗？如果不重要，那就委托出去。</p>
+  </div>
+</section>
+
+<!-- ============ ch2 ============ -->
+<section class="ch" id="ch2">
+  <div class="ch-num">第 2 节</div>
+  <h2>图解与互动演示</h2>
+<div class="card">
+  <h3>动手：这个任务该不该派给子代理？（决策速测）</h3>
+  <div class="btns" id="ac14-btns">
+    <button class="btn primary" data-k="res">跨 15 个文件查清数据流</button>
+    <button class="btn" data-k="rev">以安全专家视角独立审 PR</button>
+    <button class="btn" data-k="iter">边写代码边和用户来回打磨</button>
+    <button class="btn" data-k="tiny">已知路径改 3 行小 Bug</button>
+  </div>
+  <div class="step-text" id="ac14-out"></div>
+</div>
+</section>
+
+<!-- ============ ch3 ============ -->
+<section class="ch" id="ch3">
+  <div class="ch-num">第 3 节</div>
+  <h2>子代理大放异彩的场景</h2>
+  <p>当探索工作与执行工作相互独立时，子代理的效果最好。如果任务中的每一步都依赖于上一步的发现，那么这部分工作应该留在您的主线程中。但如果您只需要一个答案，而不关心得出答案的过程，那就把它委托出去。 子代理在以下任务中表现出色：</p>
+  <ul>
+    <li>您需要的是结果，而不是寻找结果的逐步过程</li>
+    <li>探索性工作会使主线程的上下文变得杂乱</li>
+    <li>该任务能从全新视角或自定义系统提示中受益</li>
+  </ul>
+</section>
+
+<!-- ============ ch4 ============ -->
+<section class="ch" id="ch4">
+  <div class="ch-num">第 4 节</div>
+  <h2>研究类任务</h2>
+  <p>研究是子代理的经典使用场景。设想一下，您要调查一个陌生代码库中的身份验证是如何工作的。您的主线程需要知道 JWT 是在<em>哪里</em>被验证的，但它不需要看到沿途搜索过的每一个文件。 研究型子代理可以读取数十个文件，追踪函数调用，并探索不同的代码路径。所有这些探索都留在子代理的上下文中。您的主线程收到的是一份简洁的摘要，例如：</p>
+  <div class="code-box"><div class="code-head"><span>代码 / 配置</span><button class="copy-btn" type="button">复制</button></div><pre>JWT validation happens in middleware/auth.js line 42,
+called from the Express router in route/api.js</pre></div>
+  <p>繁重的工作由子代理完成。您的主线程恰好得到了继续推进所需的内容。</p>
+</section>
+
+<!-- ============ ch5 ============ -->
+<section class="ch" id="ch5">
+  <div class="ch-num">第 5 节</div>
+  <h2>代码审查</h2>
+  <p>当代码被呈现为由他人编写时，Claude 的代码审查会更有效。如果您在主线程中经过多轮对话构建了一个功能，再让同一个线程去审查它，往往会得到较弱的反馈。因为 Claude 参与了该功能的创建，所以很难以全新的眼光去看待它。 审查型子代理会在一个独立的上下文中查看这些改动。它会运行 <code>git diff</code>，读取被修改的文件，并应用其专门的审查标准，而不受代码编写历史的影响。这种隔离还能让您将项目特定的审查标准编码到子代理的系统提示中，从而确保团队内审查标准的一致性。</p>
+</section>
+
+<!-- ============ ch6 ============ -->
+<section class="ch" id="ch6">
+  <div class="ch-num">第 6 节</div>
+  <h2>自定义系统提示</h2>
+  <p>Claude Code 的默认系统提示强调简洁、以代码为中心的回复。这对编码来说效果很好，但并不适用于所有场景。 以下是两种自定义系统提示能让子代理真正优于主线程的情况：</p>
+  <ul>
+    <li><strong>文案撰写子代理</strong>——为它提供关于语气、受众和风格的指示。Claude Code 的默认提示倾向于简洁的技术写作，而这恰恰不是您在撰写落地页或邮件营销活动时想要的。文案撰写子代理可以拥有关于语调和结构的完全不同的指示。</li>
+    <li><strong>样式设计子代理</strong>——在其系统提示中告诉它先阅读您的设计系统文件，这样它在开始编写任何 CSS 之前，就已经了解您的颜色变量、间距约定和组件模式。</li>
+  </ul>
+</section>
+
+<!-- ============ ch7 ============ -->
+<section class="ch" id="ch7">
+  <div class="ch-num">第 7 节</div>
+  <h2>子代理何时会帮倒忙</h2>
+  <p>启动子代理的开销——将其工作对主线程隐藏，并将其发现压缩成一份摘要——只有在子代理能做到主线程做不到的事情时才有意义。有三种常见的反模式需要警惕。</p>
+  <h3>专家式声明</h3>
+  <p>声称自己是专家的子代理很少真正有帮助。像"你是一名 Python 专家"或"你是一名 Kubernetes 专家"这样的提示没有任何附加价值，因为 Claude 本来就具备这些知识。所谓的专家子代理能做的事情，您的主线程完全可以直接做到。</p>
+  <h3>顺序流水线</h3>
+  <p>顺序式子代理流水线会带来问题。设想一个三代理流程：一个用来复现 bug，一个用来调试它，一个用来修复它。当任务真正相互独立时，流水线才能正常工作。而当每一步都依赖于上一步的发现时，流水线就会失败——而修复 bug 几乎总是如此。信息会在代理之间的交接过程中丢失。</p>
+  <h3>测试运行器</h3>
+  <p>测试运行器子代理往往会隐藏您需要的信息。当测试失败时，您需要完整的输出来诊断问题。一个只返回"测试失败"的子代理，会迫使您创建额外的调试脚本，才能获取本应在直接输出中就能看到的细节。测试结果表明，在所有配置中，测试运行器这种模式的表现最差。</p>
+</section>
+
+<!-- ============ ch8 ============ -->
+<section class="ch" id="ch8">
+  <div class="ch-num">第 8 节</div>
+  <h2>决策规则</h2>
+  <p>在决定是否使用子代理时，问自己一个问题：<strong>中间过程重要吗？</strong> 如果答案是否定的——您只需要最终结果——那就把它委托给子代理。如果答案是肯定的——您需要看到并对过程中发生的事情做出反应——那就把它留在主线程中。 在以下情况使用子代理：</p>
+  <ul>
+    <li>研究与探索</li>
+    <li>代码审查</li>
+    <li>需要自定义系统提示的任务</li>
+  </ul>
+  <p>在以下情况避免使用子代理：</p>
+  <ul>
+    <li>不能带来真正能力提升的"专家"人设</li>
+    <li>每一步都依赖上一步的多步骤流水线</li>
+    <li>需要完整输出以便调试的测试运行</li>
+  </ul>
+</section>
+
+<!-- ============ ch9 ============ -->
+<section class="ch" id="ch9">
+  <div class="ch-num">第 9 节</div>
+  <h2>课末自测与打卡</h2>
+  <h3 style="margin-top:8px">合上页面，试着回答</h3>
+  <div class="card">
+    <div class="q">
+      <div class="qt">1. 什么类型的任务交给子代理反而会“帮倒忙”？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans">① 需要频繁与你交互澄清的迭代任务；② 高度依赖主对话完整上下文的任务；③ 几秒钟就能直接完成的单文件简单改动（启动子代理反增开销和延迟）。</div>
+    </div>
+    <div class="q">
+      <div class="qt">2. 把《Evals》《Skills》《Subagents》三门课连起来看，它们怎样共同支撑一个可靠的生产级 Agent？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans"><b>Skills</b> 沉淀可复用的标准流程，<b>Subagents</b> 用独立上下文承载并行调研与冷静审查，<b>Evals</b> 用持续数据检验提示词、技能和模型变更是否真的变好了。</div>
+    </div>
+  </div>
+  <div class="btns" style="margin-top:24px"><button class="btn primary" id="mark-read">读完了，打个卡</button></div>
+  <div class="pager">
+    <a href="13.html"><small>← 上一课</small>13 设计有效的子代理</a>
+    <a class="next" href="index.html"><small>课程目录 →</small>回到全课目录</a>
+  </div>
+  <div class="credit">
+    课程原作：子代理简介 · Using Subagents Effectively（© 2026 Anthropic PBC，<a href="https://academy.claude.com/zh-CN/courses/introduction-to-subagents/using-subagents-effectively" target="_blank" rel="noopener">官方原课页面 ↗</a>）。<br>
+    正文保留官方公开中文文字记录、讲义与配置示例，示意图、互动演示与自测为辅助学习内容，仅供个人学习交流。
+  </div>
+</section>
+
+</main>
+</div>
+
+<script src="../assets/cc.js"></script>
+<script>
+$$('.code-box .copy-btn').forEach(btn => {
+  btn.addEventListener('click', async () => {
+    const text = btn.closest('.code-box').querySelector('pre').textContent;
+    try { await navigator.clipboard.writeText(text); } catch {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+    }
+    btn.textContent = '✓ 已复制';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = '复制'; btn.classList.remove('copied'); }, 1500);
+  });
+});
+
+(function(){
+  const D = {
+    res: '<b>✅ 强烈推荐用子代理：</b>典型重度调研任务——中间读取噪音极大，最终主会话只需要一个清晰结论，上下文隔离收益最大化。',
+    rev: '<b>✅ 强烈推荐用子代理：</b>独立审查需要“全新无偏见视角”和专职系统提示，子代理天然不受开发过程中的自我说服影响。',
+    iter: '<b>❌ 不要用子代理（会帮倒忙）：</b>需要频繁来回沟通、共享完整对话演进上下文的协作任务，留在主会话里效率最高。',
+    tiny: '<b>❌ 不要用子代理（杀鸡用牛刀）：</b>已知路径的小修改直接读改几秒钟搞定，派子代理只会平白增加启动延迟和重复读文件开销。'
+  };
+  const btns = $$('#ac14-btns .btn');
+  function pick(k){ btns.forEach(b => b.classList.toggle('primary', b.dataset.k === k)); $('#ac14-out').innerHTML = D[k]; }
+  btns.forEach(b => b.addEventListener('click', () => pick(b.dataset.k)));
+  pick('res');
+})();
+</script>
+</body>
+</html>

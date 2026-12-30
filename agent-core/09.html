@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>09 共享技能 · Agent 工程核心三件套</title>
+<link rel="stylesheet" href="../assets/cc.css">
+<style>
+
+.video-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;padding:10px 14px;margin:0 0 18px;border-radius:10px;background:var(--panel);border:1px solid var(--line);font-size:14px;color:var(--muted)}
+.video-bar b{color:var(--ink)}
+.video-bar a{text-decoration:none;font-weight:600}
+.verbatim p{margin:14px 0;text-align:justify}
+.table-wrap{overflow-x:auto;margin:16px 0;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+table.doc-table{width:100%;border-collapse:collapse;font-size:14px;line-height:1.65}
+table.doc-table th,table.doc-table td{border-bottom:1px solid var(--line);padding:9px 13px;text-align:left;vertical-align:top}
+table.doc-table tr:last-child td{border-bottom:none}
+table.doc-table th{background:var(--bg);font-weight:650;white-space:nowrap}
+.code-box{margin:14px 0 18px;border:1px solid var(--line);border-radius:12px;background:var(--panel);overflow:hidden}
+.code-head{display:flex;align-items:center;justify-content:space-between;padding:6px 14px;background:var(--bg);border-bottom:1px solid var(--line);font-size:12.5px;color:var(--muted)}
+.copy-btn{font:inherit;font-size:12px;padding:2px 10px;border-radius:7px;border:1px solid var(--line);background:var(--panel);color:var(--muted);cursor:pointer}
+.copy-btn:hover{border-color:var(--accent);color:var(--accent)}
+.copy-btn.copied{border-color:var(--ok);color:var(--ok);background:var(--ok-soft)}
+.code-box pre{margin:0;padding:13px 16px;font-family:var(--mono);font-size:13.5px;line-height:1.65;overflow-x:auto;white-space:pre;color:var(--ink)}
+section.ch ul{padding-left:22px;margin:10px 0}
+section.ch li{margin:6px 0}
+section.ch h3{margin-top:22px}
+section.ch h4{font-size:16px;margin:16px 0 6px}
+</style>
+</head>
+<body data-ep="9" data-store="agent-core-read" data-unit="课">
+
+<div class="topbar">
+  <a href="index.html">← 课程目录</a>
+  <a href="https://academy.claude.com/zh-CN/courses/introduction-to-agent-skills/sharing-skills" target="_blank" rel="noopener">查看官方原课 ↗</a>
+</div>
+
+<header class="hero">
+  <div class="eyebrow">AGENT 工程核心三件套 · 模块 2 · 智能体技能入门 · 第 9 课</div>
+  <h1>共享技能</h1>
+  <p class="en">Sharing Skills</p>
+  <p class="lead">好技能不能只留在自己电脑里。从单仓库提交 `.claude/skills`，到跨仓库打包成插件（Plugin），再到企业级托管设置统一部署，按团队规模选对分发通道。</p>
+  <div class="road"><span>单仓库 Git 提交</span><i>→</i><span>跨仓库插件分发</span><i>→</i><span>企业托管统一部署</span><i>→</i><span>技能与子代理联动</span></div>
+  <div class="legend">
+    <span class="l-src">正文：官方原版中文台词与讲义</span>
+    <span class="l-add">图解、互动演示与自测：辅助理解的补充内容</span>
+  </div>
+</header>
+
+<div class="layout">
+<nav class="toc" aria-label="目录">
+  <ol>
+    <li><a href="#ch1">1 · 官方原版台词全文</a></li>
+    <li><a href="#ch2">2 · 图解与互动演示</a></li>
+    <li><a href="#ch3">3 · 关键要点</a></li>
+    <li><a href="#ch4">4 · 将技能提交到您的仓库</a></li>
+    <li><a href="#ch5">5 · 通过插件分发技能</a></li>
+    <li><a href="#ch6">6 · 通过托管设置进行企业部署</a></li>
+    <li><a href="#ch7">7 · 技能与子代理</a></li>
+    <li><a href="#ch8">8 · 课程反思</a></li>
+    <li><a href="#ch9">9 · 课末自测与打卡</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<!-- ============ ch1 ============ -->
+<section class="ch" id="ch1">
+  <div class="ch-num">第 1 节</div>
+  <h2>官方原版台词全文</h2>
+  <div class="video-bar"><span>🎬 <b>原版视频：</b>共享技能（4 分钟）</span><a href="https://www.youtube.com/watch?v=OCBi3eScNLk" target="_blank" rel="noopener">观看原视频（YouTube） ↗</a></div>
+  <div class="verbatim">
+  <p>更正：视频中说内置子代理无法使用技能，并且自定义子代理只能使用您列出的技能。拥有 Skill 工具的子代理可以查找并调用技能。方括号中的文字，出现在 1:56 和 2:04 处，是对视频所说内容的更正。</p>
+  <p>技能在共享后会变得更有价值。一个只有您自己使用的 PR 审查技能是有帮助的。而将同一个技能在团队中共享，可以标准化代码审查，并在整个组织中提供一致的体验，这会好得多。以下是一些共享技能的方法。</p>
+  <p>首先，最简单的共享方法是将技能提交到您的代码仓库中。将它们放在 .claude/skills 目录下。任何克隆该仓库的人都会自动获得这些技能，无需额外安装。这正是您已经在做的事情。当您推送更新时，每个人在下一次拉取时都会获得这些更新。这种方式非常适用于团队编码规范、项目特定的工作流，以及引用了您代码库结构的技能。</p>
+  <p>另一种分发技能的方式是通过插件。可以将插件视为使用自定义功能扩展 Claude Code 的方式，但它们是专为跨团队和跨项目共享而设计的。在您的插件项目中，创建一个名为 skills 的目录。这样，其文件结构就会与我们项目中的 .claude 目录类似，每个技能的名称对应一个包含 SKILL.md 文件的目录。在您将插件分发到市场之后，其他用户就可以将其下载到自己的 Claude Code 中使用。如果您的技能功能不太局限于特定项目，并且可以被社区成员使用，那么这种方式是最合适的。</p>
+  <p>管理员可以通过托管设置在整个组织范围内部署技能。企业技能具有最高优先级。正如我们之前讨论过的，它们会覆盖同名的个人、项目和插件技能。这适用于强制性标准、安全要求、合规工作流，以及必须在整个组织中保持一致的编码实践。关键词是"必须"。</p>
+  <p>这里有一点会让人感到意外。[子代理看不到您已经调用过的技能。] 是的。当您将任务委派给子代理时，它会以一个全新、干净的上下文开始。[像 Explore 和 Plan 这样的内置代理不会预加载技能，但拥有 Skill 工具的子代理仍然可以查找并调用它们。只有您自己定义的自定义子代理才能预加载技能，而且只能预加载您所列出的那些。]</p>
+  <p>要创建一个带有技能的自定义子代理，需要在 .claude/agents 中添加一个 agent.md 文件。skills 字段列出了要加载哪些技能。这些技能会在子代理启动时加载，而不是像在主对话中那样按需加载。所以请将这一点考虑在内。首先要确保这些技能确实存在。好的，它存在。然后使用 Claude Code 子代理创建器来创建子代理。如果您已经有一个想要添加这些技能的子代理，那么只需打开现有的 agent.md 文件。之后，创建 skills 字段并添加您的技能。当您将任务委派给该子代理时，它会同时加载两个技能，并将它们应用于每一次审查。</p>
+  <p>这种模式在您需要具备特定专业能力的独立任务委派时效果非常好。不同的子代理需要不同的技能，比如前端审查者与后端审查者。您希望在不依赖提示的情况下，对被委派的工作强制执行标准。只应列出那些始终与该子代理用途相关的技能。</p>
+  <p>通过项目目录共享技能以供团队访问，通过插件实现跨仓库分发，或通过企业部署实现组织范围的标准化。子代理不会自动继承技能，因此需要在子代理的 skills 字段中明确列出它们。内置代理无法访问技能，只有您在 .claude/agents 中定义的自定义子代理才可以。技能会在子代理启动时加载，所以只应列出那些始终与其用途相关的技能。</p>
+  </div>
+</section>
+
+<!-- ============ ch2 ============ -->
+<section class="ch" id="ch2">
+  <div class="ch-num">第 2 节</div>
+  <h2>图解与互动演示</h2>
+<div class="card">
+  <h3>图示：技能分发的 3 个规模台阶</h3>
+  <div class="scroll-x">
+    <svg class="diagram" viewBox="0 0 640 124" role="img" aria-label="技能分发三级台阶">
+      <rect x="18" y="20" width="190" height="86" rx="10" class="s-soft"/><text x="113" y="46" class="t-main mid">1 · 单仓库团队</text><text x="113" y="68" class="t-mono mid" style="font-size:11.5px">.claude/skills/</text><text x="113" y="90" class="t-sub mid">git pull 即自动同步</text>
+      <rect x="225" y="20" width="190" height="86" rx="10" class="s-acc"/><text x="320" y="46" class="t-acc mid">2 · 跨仓库多团队</text><text x="320" y="68" class="t-main mid">打包为 Plugin</text><text x="320" y="90" class="t-sub mid">私有市场 + 版本号管理</text>
+      <rect x="432" y="20" width="190" height="86" rx="10" class="s-panel"/><text x="527" y="46" class="t-main mid">3 · 大型企业合规</text><text x="527" y="68" class="t-main mid">托管设置统一分发</text><text x="527" y="90" class="t-sub mid">强制启用 + 统一审计</text>
+    </svg>
+  </div>
+</div>
+</section>
+
+<!-- ============ ch3 ============ -->
+<section class="ch" id="ch3">
+  <div class="ch-num">第 3 节</div>
+  <h2>关键要点</h2>
+  <ul>
+    <li><strong>项目技能</strong>位于 <code>.claude/skills</code> 中，会通过 Git 自动共享——任何克隆该仓库的人都会获得这些技能</li>
+    <li><strong>插件</strong>让您可以通过市场在各个仓库之间分发技能，以供更广泛的社区使用</li>
+    <li><strong>企业托管设置</strong>以最高优先级在整个组织范围内部署技能，非常适合强制性标准和合规要求</li>
+    <li><strong>子代理看不到您已经调用过的技能</strong>。如果它们拥有 Skill 工具，它们仍然可以查找并调用技能</li>
+    <li>内置代理（如 Explore 和 Plan）<strong>不会预加载技能</strong>。只有自定义子代理才能在其 <code>skills</code> 字段中列出要在启动时加载的技能</li>
+  </ul>
+  <p>当技能被共享时，它们会变得更有价值。一个只有您自己使用的 PR 审查技能固然有帮助，但当这同一个技能在整个团队中共享时，它就能统一代码审查标准，并在整个组织中创造一致的体验。让我们来看看分发技能的几种不同方式。</p>
+</section>
+
+<!-- ============ ch4 ============ -->
+<section class="ch" id="ch4">
+  <div class="ch-num">第 4 节</div>
+  <h2>将技能提交到您的仓库</h2>
+  <p>最简单的共享方式是将技能直接提交到您的仓库。将它们放在 <code>.claude/skills</code> 中，任何克隆该仓库的人都会自动获得这些技能——无需额外安装。 当您推送更新后，每个人在下次拉取时都会获得更新。这种方式适用于：</p>
+  <ul>
+    <li>团队编码标准</li>
+    <li>特定于项目的工作流程</li>
+    <li>引用您代码库结构的技能</li>
+  </ul>
+  <p><code>.claude</code> 目录包含您的代理、钩子、技能和设置——所有这些都经过版本控制，并通过常规的 Git 工作流程与团队共享。</p>
+</section>
+
+<!-- ============ ch5 ============ -->
+<section class="ch" id="ch5">
+  <div class="ch-num">第 5 节</div>
+  <h2>通过插件分发技能</h2>
+  <p>插件是一种扩展 Claude Code 的方式，具有专为跨团队和跨项目共享而设计的自定义功能。在您的插件项目中，创建一个 <code>skills</code> 目录，其文件结构与 <code>.claude</code> 目录类似——每个技能都有自己的文件夹，其中包含一个 <code>SKILL.md</code> 文件。 当您将插件分发到市场后，其他用户可以发现它，并将其安装到自己的 Claude Code 中。 当您的技能不是过于特定于某个项目、并且对您直接团队以外的社区成员也有用时，这种方式最为适合。</p>
+</section>
+
+<!-- ============ ch6 ============ -->
+<section class="ch" id="ch6">
+  <div class="ch-num">第 6 节</div>
+  <h2>通过托管设置进行企业部署</h2>
+  <p>管理员可以通过托管设置在整个组织范围内部署技能。每个技能都放在每台机器上托管设置目录内的 <code>.claude/skills/</code> 中，例如在 Linux 上的 <code>/etc/claude-code/.claude/skills/</code>。企业技能拥有最高优先级：它们会覆盖同名的个人和项目技能。 托管设置还控制插件。例如，<code>strictKnownMarketplaces</code> 限制了人们可以从哪些市场添加和安装插件。上图中包含一个 <code>npm</code> 条目，但它与任何内容都不匹配，因此本示例改用 <code>url</code> 条目：</p>
+  <div class="code-box"><div class="code-head"><span>JSON</span><button class="copy-btn" type="button">复制</button></div><pre>"strictKnownMarketplaces": [
+  {
+    "source": "github",
+    "repo": "acme-corp/approved-plugins"
+  },
+  {
+    "source": "url",
+    "url": "https://plugins.example.com/marketplace.json"
+  }
+]</pre></div>
+  <p>企业部署是强制性标准、安全要求、合规工作流程以及在整个组织中<strong>必须</strong>保持一致的编码实践的正确选择。这里的关键词是"必须"。</p>
+</section>
+
+<!-- ============ ch7 ============ -->
+<section class="ch" id="ch7">
+  <div class="ch-num">第 7 节</div>
+  <h2>技能与子代理</h2>
+  <p>有一点会让人感到意外：子代理看不到您已经调用过的技能。当您将任务委派给子代理时，它会以一个全新、干净的上下文启动，除非它是一个<a href="https://code.claude.com/docs/en/sub-agents#fork-the-current-conversation" target="_blank" rel="noopener">分支</a>，分支会以您对话的副本作为起点。即使一个子代理以全新状态启动，只要它拥有 Skill 工具，它仍然可以通过该工具查找并调用技能。 这里有一些需要理解的重要区别：</p>
+  <ul>
+    <li><strong>内置代理</strong>（如 Explore 和 Plan）不会预加载技能</li>
+    <li>您定义的<strong>自定义子代理</strong>可以预加载您在其 <code>skills</code> 字段中列出的技能。如果您为某个子代理设置了 <code>tools</code> 列表，请在其中保留 <code>Skill</code>，这样该子代理仍然可以调用未列出的技能</li>
+    <li>预加载的技能会在子代理启动时完整加载，而不是像在主对话中那样按需加载</li>
+  </ul>
+  <p>要创建一个带有技能的自定义子代理，请在 <code>.claude/agents</code> 中添加一个代理 markdown 文件。您可以自己编写该文件，也可以让 Claude 为您创建。如果在您的会话开始时 <code>.claude/agents</code> 还不存在，请重启 Claude Code 以加载新的子代理。下面的截图展示了 <code>/agents</code> 向导，该向导已在 Claude Code v2.1.198 中被移除。 代理文件的 <code>skills</code> 字段列出了要加载哪些技能。frontmatter 看起来是这样的：</p>
+  <div class="code-box"><div class="code-head"><span>YAML</span><button class="copy-btn" type="button">复制</button></div><pre>---
+name: frontend-security-accessibility-reviewer
+description: "Use this agent when you need to review frontend code for accessibility..."
+tools: Bash, Glob, Grep, Read, WebFetch, WebSearch, Skill
+model: sonnet
+color: blue
+skills: accessibility-audit, performance-check
+---</pre></div>
+  <p>当您将任务委派给这个子代理时，它会加载这两项技能，并将它们应用于每一次审查。首先请确保这些技能存在于您的 <code>.claude/skills</code> 目录中，然后要么创建一个新的子代理，要么将 <code>skills</code> 字段添加到现有代理的 markdown 文件中。 这种模式在以下情况下效果非常好：</p>
+  <ul>
+    <li>您希望进行隔离的任务委派，并使用特定的专业能力</li>
+    <li>不同的子代理需要不同的技能（前端审查者与后端审查者）</li>
+    <li>您希望在委派的工作中强制执行标准，而不依赖于提示</li>
+  </ul>
+</section>
+
+<!-- ============ ch8 ============ -->
+<section class="ch" id="ch8">
+  <div class="ch-num">第 8 节</div>
+  <h2>课程反思</h2>
+  <ul>
+    <li>对于您一直在考虑构建的技能，哪种共享方式（仓库、插件、企业）最合适？</li>
+    <li>您是否有一些工作流程，使用具有特定技能的自定义子代理可以提高委派工作的一致性？</li>
+  </ul>
+</section>
+
+<!-- ============ ch9 ============ -->
+<section class="ch" id="ch9">
+  <div class="ch-num">第 9 节</div>
+  <h2>课末自测与打卡</h2>
+  <h3 style="margin-top:8px">合上页面，试着回答</h3>
+  <div class="card">
+    <div class="q">
+      <div class="qt">1. 什么时候把技能直接提交到仓库 `.claude/skills/` 就够了，什么时候该升级成插件分发？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans">如果技能强绑定单一代码库，直接提交到该仓库 `.claude/skills/` 最简单；如果同一套技能要在十几个不同仓库间复用并统一升级版本，就应该打包成插件通过私有市场分发。</div>
+    </div>
+  </div>
+  <div class="callout" style="margin-top:24px"><span class="t">下一步</span>  <p>在最后一课中，您将学习如何排查常见的技能问题——从不触发的技能，到优先级冲突，再到运行时错误——并配有一份随时可以参考的实用检查清单。</p></div>
+  <div class="btns" style="margin-top:24px"><button class="btn primary" id="mark-read">读完了，打个卡</button></div>
+  <div class="pager">
+    <a href="08.html"><small>← 上一课</small>08 Skills 与其他 Claude Code 功能的比较</a>
+    <a class="next" href="10.html"><small>下一课 →</small>10 排查技能问题</a>
+  </div>
+  <div class="credit">
+    课程原作：智能体技能入门 · Sharing Skills（© 2026 Anthropic PBC，<a href="https://academy.claude.com/zh-CN/courses/introduction-to-agent-skills/sharing-skills" target="_blank" rel="noopener">官方原课页面 ↗</a>）。<br>
+    正文保留官方公开中文文字记录、讲义与配置示例，示意图、互动演示与自测为辅助学习内容，仅供个人学习交流。
+  </div>
+</section>
+
+</main>
+</div>
+
+<script src="../assets/cc.js"></script>
+<script>
+$$('.code-box .copy-btn').forEach(btn => {
+  btn.addEventListener('click', async () => {
+    const text = btn.closest('.code-box').querySelector('pre').textContent;
+    try { await navigator.clipboard.writeText(text); } catch {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+    }
+    btn.textContent = '✓ 已复制';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = '复制'; btn.classList.remove('copied'); }, 1500);
+  });
+});
+</script>
+</body>
+</html>

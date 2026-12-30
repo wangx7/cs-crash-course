@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>07 配置与多文件技能 · Agent 工程核心三件套</title>
+<link rel="stylesheet" href="../assets/cc.css">
+<style>
+
+.video-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;padding:10px 14px;margin:0 0 18px;border-radius:10px;background:var(--panel);border:1px solid var(--line);font-size:14px;color:var(--muted)}
+.video-bar b{color:var(--ink)}
+.video-bar a{text-decoration:none;font-weight:600}
+.verbatim p{margin:14px 0;text-align:justify}
+.table-wrap{overflow-x:auto;margin:16px 0;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+table.doc-table{width:100%;border-collapse:collapse;font-size:14px;line-height:1.65}
+table.doc-table th,table.doc-table td{border-bottom:1px solid var(--line);padding:9px 13px;text-align:left;vertical-align:top}
+table.doc-table tr:last-child td{border-bottom:none}
+table.doc-table th{background:var(--bg);font-weight:650;white-space:nowrap}
+.code-box{margin:14px 0 18px;border:1px solid var(--line);border-radius:12px;background:var(--panel);overflow:hidden}
+.code-head{display:flex;align-items:center;justify-content:space-between;padding:6px 14px;background:var(--bg);border-bottom:1px solid var(--line);font-size:12.5px;color:var(--muted)}
+.copy-btn{font:inherit;font-size:12px;padding:2px 10px;border-radius:7px;border:1px solid var(--line);background:var(--panel);color:var(--muted);cursor:pointer}
+.copy-btn:hover{border-color:var(--accent);color:var(--accent)}
+.copy-btn.copied{border-color:var(--ok);color:var(--ok);background:var(--ok-soft)}
+.code-box pre{margin:0;padding:13px 16px;font-family:var(--mono);font-size:13.5px;line-height:1.65;overflow-x:auto;white-space:pre;color:var(--ink)}
+section.ch ul{padding-left:22px;margin:10px 0}
+section.ch li{margin:6px 0}
+section.ch h3{margin-top:22px}
+section.ch h4{font-size:16px;margin:16px 0 6px}
+</style>
+</head>
+<body data-ep="7" data-store="agent-core-read" data-unit="课">
+
+<div class="topbar">
+  <a href="index.html">← 课程目录</a>
+  <a href="https://academy.claude.com/zh-CN/courses/introduction-to-agent-skills/configuration-and-multi-file-skills" target="_blank" rel="noopener">查看官方原课 ↗</a>
+</div>
+
+<header class="hero">
+  <div class="eyebrow">AGENT 工程核心三件套 · 模块 2 · 智能体技能入门 · 第 7 课</div>
+  <h1>配置与多文件技能</h1>
+  <p class="en">Configuration &amp; Multi-File Skills</p>
+  <p class="lead">用 `allowed-tools` 收紧工具权限，用“渐进式披露”把厚重参考拆到旁支文件，再把确定性步骤交给随附脚本直接执行——让主 `SKILL.md` 永远精简高效。</p>
+  <div class="road"><span>元数据与描述写法</span><i>→</i><span>allowed-tools 预批准</span><i>→</i><span>渐进式披露分层</span><i>→</i><span>附带脚本直接执行</span></div>
+  <div class="legend">
+    <span class="l-src">正文：官方原版中文台词与讲义</span>
+    <span class="l-add">图解、互动演示与自测：辅助理解的补充内容</span>
+  </div>
+</header>
+
+<div class="layout">
+<nav class="toc" aria-label="目录">
+  <ol>
+    <li><a href="#ch1">1 · 关键要点</a></li>
+    <li><a href="#ch2">2 · 技能元数据字段</a></li>
+    <li><a href="#ch3">3 · 编写有效的描述</a></li>
+    <li><a href="#ch4">4 · 使用 allowed-tools 预先批准工具</a></li>
+    <li><a href="#ch5">5 · 渐进式披露</a></li>
+    <li><a href="#ch6">6 · 高效使用脚本</a></li>
+    <li><a href="#ch7">7 · 图解与互动演示</a></li>
+    <li><a href="#ch8">8 · 课程反思</a></li>
+    <li><a href="#ch9">9 · 课末自测与打卡</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<!-- ============ ch1 ============ -->
+<section class="ch" id="ch1">
+  <div class="ch-num">第 1 节</div>
+  <h2>关键要点</h2>
+  <ul>
+    <li><strong>在 Claude Code 中，每个 frontmatter 字段都是可选的</strong>，只有 <code>description</code> 是推荐设置的。<code>allowed-tools</code> 和 <code>model</code> 是两个最有用的附加字段</li>
+    <li>一个好的描述要<strong>回答两个问题</strong>：这个技能做什么？Claude 应该在什么时候使用它？</li>
+    <li><strong><code>allowed-tools</code></strong> 会在技能处于活动状态期间预先批准所列出的工具，这样 Claude 就可以在无需询问的情况下使用它们，同时它并不会把 Claude 限制为只能使用这些工具</li>
+    <li><strong>渐进式披露</strong>：将 SKILL.md 保持在 500 行以内，并链接到支持性文件（参考资料、脚本、资源文件），Claude 只会在需要时才读取这些文件</li>
+    <li><strong>脚本的执行不会把其内容加载到上下文中</strong>——只有输出会消耗令牌，从而保持上下文的高效利用</li>
+  </ul>
+  <p>一个基础的技能只需要名称和描述就能工作，但有若干高级技巧可以让您的技能在 Claude Code 中发挥更大的效用。让我们来了解一下关键字段、撰写描述的最佳实践、工具权限，以及如何组织较大的技能结构。</p>
+</section>
+
+<!-- ============ ch2 ============ -->
+<section class="ch" id="ch2">
+  <div class="ch-num">第 2 节</div>
+  <h2>技能元数据字段</h2>
+  <p>Agent Skills 开放标准定义了 SKILL.md frontmatter 中的核心字段，而 Claude Code 在此基础上添加了许多自己的字段，比如 <code>model</code>。在 Claude Code 中，所有字段都是可选的，只有 <code>description</code> 是推荐设置的。以下四个字段是不错的入门起点（其余字段请参阅 <a href="https://code.claude.com/docs/en/skills#frontmatter-reference" target="_blank" rel="noopener">frontmatter 参考</a>）：</p>
+  <ul>
+    <li><strong>name</strong>（可选）— 标识您的技能。默认为目录名称。如果您将该技能上传到 Claude.ai 或 Claude API，则此字段为必填项，并限定为小写字母、数字和连字符，最多 64 个字符。</li>
+    <li><strong>description</strong>（推荐）— 告诉 Claude 何时使用该技能。如果您将该技能上传到 Claude.ai 或 Claude API，则此字段为必填项，并且上限为 1,024 个字符。这是最重要的字段，因为 Claude 会用它来进行匹配。</li>
+    <li><strong>allowed-tools</strong>（可选）— 预先批准所列出的工具，这样在该技能处于活动状态期间，Claude 就可以使用这些工具而无需请求许可。</li>
+    <li><strong>model</strong>（可选）— 当您以 <code>/skill-name</code> 开头发送消息时，为这一轮对话设置 Claude 模型。当 Claude 自行运行该技能时，会话会保留其原有模型。即使您输入了技能名称，会话也可能保留其原有模型。这种情况可能发生在计划模式下、自动模式下，或者当您的组织或设置对模型有限制时。</li>
+  </ul>
+</section>
+
+<!-- ============ ch3 ============ -->
+<section class="ch" id="ch3">
+  <div class="ch-num">第 3 节</div>
+  <h2>编写有效的描述</h2>
+  <p>在说明中要明确具体。如果有人告诉您"你的工作是帮助处理文档"，您也不会知道具体该做什么——Claude 的思考方式也是如此。 一个好的描述要回答两个问题：</p>
+  <ul>
+    <li>这个技能做什么？</li>
+    <li>Claude 应该在什么时候使用它？</li>
+  </ul>
+  <p>如果您的技能没有在预期的时候触发，可以尝试添加更多与您实际表达请求方式相匹配的关键词。描述是 Claude 用来判断某个技能是否相关的依据，因此措辞很重要。</p>
+</section>
+
+<!-- ============ ch4 ============ -->
+<section class="ch" id="ch4">
+  <div class="ch-num">第 4 节</div>
+  <h2>使用 allowed-tools 预先批准工具</h2>
+  <p>有时一个技能每次运行都依赖于相同的少数几个工具，而您并不想每次都手动批准每一次调用。<code>allowed-tools</code> 字段会预先批准您列出的工具，这样在调用该技能的这一轮对话剩余时间内，Claude 就可以使用这些工具而无需弹出权限提示。当您发送下一条消息时，该授权就会被清除。 在这个示例中，<code>allowed-tools</code> 字段被设置为 <code>Read, Grep, Glob, Bash</code>。当该技能处于活动状态时，Claude 可以使用这四个工具而无需请求许可。它并不会因此失去对其他事物的访问权限：如果该技能的说明导致 Claude 去编辑或写入文件，那仍会像任何其他工具调用一样经过您的常规权限设置。需要注意的一点：单独列出 <code>Bash</code> 会笼统地预先批准所有 shell 命令，因此请仅在您信任的技能中使用它，或者将其限定为类似 <code>Bash(git status *)</code> 这样的模式。</p>
+  <div class="code-box"><div class="code-head"><span>YAML</span><button class="copy-btn" type="button">复制</button></div><pre>---
+name: codebase-onboarding
+description: Helps new developers understand how the system works.
+allowed-tools: Read, Grep, Glob, Bash
+model: sonnet
+---</pre></div>
+  <p>如果您完全省略 <code>allowed-tools</code>，则不会预先批准任何内容，Claude 会对每个工具都使用其正常的权限模型。如果您想反过来，在某个技能处于活动状态时取消某些工具的使用权限，可以使用另一个 Claude Code frontmatter 字段 <code>disallowed-tools</code>，它会从 Claude 可用的工具集中移除您所列出的工具。</p>
+</section>
+
+<!-- ============ ch5 ============ -->
+<section class="ch" id="ch5">
+  <div class="ch-num">第 5 节</div>
+  <h2>渐进式披露</h2>
+  <p>技能与您的对话共享 Claude 的上下文窗口。当 Claude 激活某个技能时，它会将该 SKILL.md 的内容加载到上下文中。但有时您需要该技能所依赖的参考资料、示例或实用脚本。 把所有内容都塞进一个 2,000 行的文件会带来两个问题：它会占用大量上下文窗口空间，而且维护起来也不轻松。 渐进式披露解决了这个问题。将必要的说明保留在 SKILL.md 中，并将详细的参考资料放在单独的文件中，Claude 只会在需要时才读取这些文件。 该开放标准建议按以下方式组织您的技能目录：</p>
+  <ul>
+    <li><strong>scripts/</strong> — 可执行代码</li>
+    <li><strong>references/</strong> — 附加文档</li>
+    <li><strong>assets/</strong> — 图片、模板或其他数据文件</li>
+  </ul>
+  <p>然后在 SKILL.md 中链接到这些支持文件，并清楚说明何时加载它们： 在这个示例中，Claude 只有在有人询问系统设计时才会读取 <code>architecture-guide.md</code>。如果对方问的是该在哪里添加组件，它就根本不会加载那个文件。这就像在上下文窗口中放了一份目录，而不是整份文档。 一个不错的经验法则是：<strong>将 SKILL.md 保持在 500 行以内</strong>。如果超出了这个限制，可以考虑是否应该把内容拆分到单独的参考文件中。</p>
+</section>
+
+<!-- ============ ch6 ============ -->
+<section class="ch" id="ch6">
+  <div class="ch-num">第 6 节</div>
+  <h2>高效使用脚本</h2>
+  <p>您技能目录中的脚本可以在不将其内容加载到上下文中的情况下运行。脚本会执行，而只有输出会消耗令牌。在您的 SKILL.md 中需要包含的关键说明是告诉 Claude 去 <em>运行（run）</em> 该脚本，而不是 <em>读取（read）</em> 它。 这在以下情况下特别有用：</p>
+  <ul>
+    <li>环境验证</li>
+    <li>需要保持一致性的数据转换</li>
+    <li>用经过测试的代码执行比用生成的代码执行更可靠的操作</li>
+  </ul>
+</section>
+
+<!-- ============ ch7 ============ -->
+<section class="ch" id="ch7">
+  <div class="ch-num">第 7 节</div>
+  <h2>图解与互动演示</h2>
+<div class="card">
+  <h3>图示：多文件技能的“渐进式披露（Progressive Disclosure）”三层加载</h3>
+  <div class="scroll-x">
+    <svg class="diagram" viewBox="0 0 640 132" role="img" aria-label="渐进式披露三层加载图">
+      <defs><marker id="arrSk7" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--muted)"/></marker></defs>
+      <rect x="18" y="20" width="186" height="90" rx="10" class="s-soft"/><text x="111" y="46" class="t-mono mid t-on" style="font-size:11px">第 1 层 · 启动常驻</text><text x="111" y="68" class="t-main mid">name + description</text><text x="111" y="90" class="t-sub mid">极省 Token，仅作触发索引</text>
+      <path d="M208,65 H232" class="s-thin" marker-end="url(#arrSk7)"/>
+      <rect x="236" y="20" width="186" height="90" rx="10" class="s-acc"/><text x="329" y="46" class="t-mono mid t-acc" style="font-size:11px">第 2 层 · 触发时读</text><text x="329" y="68" class="t-acc mid">SKILL.md 主流程</text><text x="329" y="90" class="t-sub mid">精简步骤 + allowed-tools</text>
+      <path d="M426,65 H450" class="s-thin" marker-end="url(#arrSk7)"/>
+      <rect x="454" y="20" width="168" height="90" rx="10" class="s-panel"/><text x="538" y="46" class="t-mono mid t-on" style="font-size:11px">第 3 层 · 按需深读/执行</text><text x="538" y="68" class="t-main mid">reference.md / scripts/</text><text x="538" y="90" class="t-sub mid">脚本只执行不占上下文！</text>
+    </svg>
+  </div>
+</div>
+</section>
+
+<!-- ============ ch8 ============ -->
+<section class="ch" id="ch8">
+  <div class="ch-num">第 8 节</div>
+  <h2>课程反思</h2>
+  <ul>
+    <li>想一想您希望构建的一个涉及多个文件的技能。您会如何组织 SKILL.md 与支持性参考文件之间的结构？</li>
+    <li>对于您团队共享的一个技能，您会用 <code>allowed-tools</code> 预先批准哪些工具，又希望 Claude 继续就哪些工具征求许可？</li>
+  </ul>
+</section>
+
+<!-- ============ ch9 ============ -->
+<section class="ch" id="ch9">
+  <div class="ch-num">第 9 节</div>
+  <h2>课末自测与打卡</h2>
+  <h3 style="margin-top:8px">合上页面，试着回答</h3>
+  <div class="card">
+    <div class="q">
+      <div class="qt">1. 什么是多文件技能里的“渐进式披露（Progressive Disclosure）”？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans">把内容按需分层：启动只加载几十字的元数据，触发时读精简的 `SKILL.md`，只有碰到深层细节才读旁支 `reference.md`；而附带脚本只执行、不把代码塞进上下文。</div>
+    </div>
+    <div class="q">
+      <div class="qt">2. 在技能元数据里配置 `allowed-tools` 有什么作用？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans">预先批准该技能执行期间所需的特定工具（例如只读工具或特定校验命令），既减少频繁弹窗打断，又能把技能权限限制在最小安全范围内。</div>
+    </div>
+  </div>
+  <div class="callout" style="margin-top:24px"><span class="t">接下来是什么</span>  <p>在下一课中，我们将把技能与您自定义 Claude Code 的其他方式——CLAUDE.md、子智能体、钩子和 MCP 服务器——进行比较，以便您能够为每种情况选择合适的工具。</p></div>
+  <div class="btns" style="margin-top:24px"><button class="btn primary" id="mark-read">读完了，打个卡</button></div>
+  <div class="pager">
+    <a href="06.html"><small>← 上一课</small>06 创建您的第一个技能</a>
+    <a class="next" href="08.html"><small>下一课 →</small>08 Skills 与其他 Claude Code 功能的比较</a>
+  </div>
+  <div class="credit">
+    课程原作：智能体技能入门 · Configuration &amp; Multi-File Skills（© 2026 Anthropic PBC，<a href="https://academy.claude.com/zh-CN/courses/introduction-to-agent-skills/configuration-and-multi-file-skills" target="_blank" rel="noopener">官方原课页面 ↗</a>）。<br>
+    正文保留官方公开中文文字记录、讲义与配置示例，示意图、互动演示与自测为辅助学习内容，仅供个人学习交流。
+  </div>
+</section>
+
+</main>
+</div>
+
+<script src="../assets/cc.js"></script>
+<script>
+$$('.code-box .copy-btn').forEach(btn => {
+  btn.addEventListener('click', async () => {
+    const text = btn.closest('.code-box').querySelector('pre').textContent;
+    try { await navigator.clipboard.writeText(text); } catch {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+    }
+    btn.textContent = '✓ 已复制';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = '复制'; btn.classList.remove('copied'); }, 1500);
+  });
+});
+</script>
+</body>
+</html>

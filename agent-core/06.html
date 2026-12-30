@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>06 创建您的第一个技能 · Agent 工程核心三件套</title>
+<link rel="stylesheet" href="../assets/cc.css">
+<style>
+
+.video-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;padding:10px 14px;margin:0 0 18px;border-radius:10px;background:var(--panel);border:1px solid var(--line);font-size:14px;color:var(--muted)}
+.video-bar b{color:var(--ink)}
+.video-bar a{text-decoration:none;font-weight:600}
+.verbatim p{margin:14px 0;text-align:justify}
+.table-wrap{overflow-x:auto;margin:16px 0;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+table.doc-table{width:100%;border-collapse:collapse;font-size:14px;line-height:1.65}
+table.doc-table th,table.doc-table td{border-bottom:1px solid var(--line);padding:9px 13px;text-align:left;vertical-align:top}
+table.doc-table tr:last-child td{border-bottom:none}
+table.doc-table th{background:var(--bg);font-weight:650;white-space:nowrap}
+.code-box{margin:14px 0 18px;border:1px solid var(--line);border-radius:12px;background:var(--panel);overflow:hidden}
+.code-head{display:flex;align-items:center;justify-content:space-between;padding:6px 14px;background:var(--bg);border-bottom:1px solid var(--line);font-size:12.5px;color:var(--muted)}
+.copy-btn{font:inherit;font-size:12px;padding:2px 10px;border-radius:7px;border:1px solid var(--line);background:var(--panel);color:var(--muted);cursor:pointer}
+.copy-btn:hover{border-color:var(--accent);color:var(--accent)}
+.copy-btn.copied{border-color:var(--ok);color:var(--ok);background:var(--ok-soft)}
+.code-box pre{margin:0;padding:13px 16px;font-family:var(--mono);font-size:13.5px;line-height:1.65;overflow-x:auto;white-space:pre;color:var(--ink)}
+section.ch ul{padding-left:22px;margin:10px 0}
+section.ch li{margin:6px 0}
+section.ch h3{margin-top:22px}
+section.ch h4{font-size:16px;margin:16px 0 6px}
+</style>
+</head>
+<body data-ep="6" data-store="agent-core-read" data-unit="课">
+
+<div class="topbar">
+  <a href="index.html">← 课程目录</a>
+  <a href="https://academy.claude.com/zh-CN/courses/introduction-to-agent-skills/creating-your-first-skill" target="_blank" rel="noopener">查看官方原课 ↗</a>
+</div>
+
+<header class="hero">
+  <div class="eyebrow">AGENT 工程核心三件套 · 模块 2 · 智能体技能入门 · 第 6 课</div>
+  <h1>创建您的第一个技能</h1>
+  <p class="en">Creating Your First Skill</p>
+  <p class="lead">动手写一个带 YAML frontmatter 的 `SKILL.md`：看清 Claude 是如何根据描述做语义匹配的、同名技能在不同位置的优先级规则，以及怎么测试它是否真的被触发。</p>
+  <div class="road"><span>SKILL.md 最小结构</span><i>→</i><span>语义匹配原理</span><i>→</i><span>同名优先级顺序</span><i>→</i><span>触发测试与迭代</span></div>
+  <div class="legend">
+    <span class="l-src">正文：官方原版中文台词与讲义</span>
+    <span class="l-add">图解、互动演示与自测：辅助理解的补充内容</span>
+  </div>
+</header>
+
+<div class="layout">
+<nav class="toc" aria-label="目录">
+  <ol>
+    <li><a href="#ch1">1 · 官方原版台词全文</a></li>
+    <li><a href="#ch2">2 · 图解与互动演示</a></li>
+    <li><a href="#ch3">3 · 关键要点</a></li>
+    <li><a href="#ch4">4 · 创建一个技能</a></li>
+    <li><a href="#ch5">5 · 测试您的技能</a></li>
+    <li><a href="#ch6">6 · 技能匹配的工作原理</a></li>
+    <li><a href="#ch7">7 · 技能优先级</a></li>
+    <li><a href="#ch8">8 · 更新和删除技能</a></li>
+    <li><a href="#ch9">9 · 课程反思</a></li>
+    <li><a href="#ch10">10 · 课末自测与打卡</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<!-- ============ ch1 ============ -->
+<section class="ch" id="ch1">
+  <div class="ch-num">第 1 节</div>
+  <h2>官方原版台词全文</h2>
+  <div class="video-bar"><span>🎬 <b>原版视频：</b>创建您的第一个技能（4 min）</span><a href="https://www.youtube.com/watch?v=Wx6_vjFFyHM" target="_blank" rel="noopener">观看原视频（YouTube） ↗</a></div>
+  <div class="verbatim">
+  <p>那么让我们来创建一个技能。这个技能将教会Claude如何按照我们希望的方式，使用可视化图表和类比来解释代码。然后我们将看看Claude使用它时底层发生了什么。</p>
+  <p>首先，让我们为您的技能创建一个目录。我们将要创建一个个人技能，因此它会存在于许多项目中。所以它会放在您的主目录中。请注意，我们是在skills目录内创建一个以技能名称命名的目录。</p>
+  <p>现在创建这个技能。名称用于标识您的技能。描述告诉Claude何时使用它。这就是匹配标准。而第二个双破折号之后的所有内容，就是Claude要遵循的指令。</p>
+  <p>Claude Code在启动时加载技能，所以请重启您的会话。然后验证它是否可用。您应该能在列表中看到PR description。现在测试一下。在分支上做一些更改，然后说：为我的更改写一份PR描述。Claude随后会向您显示它正在使用PR description技能。之后，它会检查您的diff并按照您的模板编写描述。每次都是相同的格式。</p>
+  <p>当Claude Code启动时，它会扫描四个位置来查找技能：企业路径、您的个人Claude技能、项目的Claude技能，以及已安装的插件。它只加载每个技能的名称和描述，而不是完整内容。这一点在后面很重要。当您发送请求时，Claude会将其与您的技能描述进行比较。"解释这个函数的作用"会匹配一个描述为"用可视化图表解释代码"的技能，因为意图是重叠的。然后它会要求您确认加载该技能。这个确认步骤让您始终了解Claude正在使用的上下文。确认之后，Claude会读取完整文件并遵循其中的指令。</p>
+  <p>现在假设您克隆了一个Git仓库，并且有一个同名的技能。那么，哪一个会胜出呢？这里是优先级列表。最高的是企业级，它存在于托管设置中。第二是个人级，就像我们现在正在做的这样，存在于您的根目录配置中。第三是项目级，也就是您仓库内部的.claude目录。最低的是插件级，也就是您存放从网上获取的插件的地方。这使得组织能够强制执行标准，同时允许通过不同命名的技能进行个性化定制。如果您的公司有一个企业级代码审查技能，而您又创建了一个个人代码审查技能，那么该技能的企业版本将优先生效。为避免冲突，请使用描述性的名称。不要使用"review"，而是使用"frontend PR review"或"security review"。</p>
+  <p>要更新一个技能，编辑它的SKILL.md文件即可，很简单。要删除一个技能，删除它的目录即可。更改后请重启Claude Code以使其生效。</p>
+  <p>创建技能意味着创建一个包含SKILL.md文件的目录，该文件包含元数据和指令。Claude在启动时加载技能的名称和描述，将传入的请求与这些描述进行匹配，并在加载完整内容之前请求确认。优先级规则用于处理名称冲突：企业级覆盖个人级，个人级覆盖项目级，项目级覆盖插件级。编辑SKILL.md文件以更新技能，并重启Claude Code以使更改生效。</p>
+  </div>
+</section>
+
+<!-- ============ ch2 ============ -->
+<section class="ch" id="ch2">
+  <div class="ch-num">第 2 节</div>
+  <h2>图解与互动演示</h2>
+<div class="card">
+  <h3>图示：同名技能优先级（谁覆盖谁）</h3>
+  <div class="scroll-x">
+    <svg class="diagram" viewBox="0 0 640 106" role="img" aria-label="技能优先级从高到低">
+      <defs><marker id="arrSk6" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--muted)"/></marker></defs>
+      <rect x="20" y="22" width="136" height="60" rx="10" class="s-acc"/><text x="88" y="48" class="t-acc mid">1 · 企业托管</text><text x="88" y="68" class="t-sub mid">最高优先级</text>
+      <path d="M160,52 H186" class="s-thin" marker-end="url(#arrSk6)"/>
+      <rect x="190" y="22" width="136" height="60" rx="10" class="s-panel"/><text x="258" y="48" class="t-main mid">2 · 个人级</text><text x="258" y="68" class="t-mono mid" style="font-size:11px">~/.claude/skills</text>
+      <path d="M330,52 H356" class="s-thin" marker-end="url(#arrSk6)"/>
+      <rect x="360" y="22" width="136" height="60" rx="10" class="s-soft"/><text x="428" y="48" class="t-main mid">3 · 项目级</text><text x="428" y="68" class="t-mono mid" style="font-size:11px">.claude/skills</text>
+      <path d="M500,52 H526" class="s-thin" marker-end="url(#arrSk6)"/>
+      <rect x="530" y="22" width="90" height="60" rx="10" class="s-soft"/><text x="575" y="48" class="t-main mid">4 · 插件</text><text x="575" y="68" class="t-sub mid">带命名空间</text>
+    </svg>
+  </div>
+</div>
+</section>
+
+<!-- ============ ch3 ============ -->
+<section class="ch" id="ch3">
+  <div class="ch-num">第 3 节</div>
+  <h2>关键要点</h2>
+  <ul>
+    <li>一个技能是一个<strong>包含 <code>SKILL.md</code> 文件的目录</strong>，该文件的 frontmatter 中包含元数据（名称、描述），下方是说明</li>
+    <li>Claude 在启动时<strong>仅加载技能的名称和描述</strong>，然后使用语义匹配将传入的请求与这些描述进行匹配</li>
+    <li>匹配成功后，仅包含名称、描述和说明的技能<strong>会在不征求您同意的情况下完整加载</strong>。如果某个技能预先批准了工具或添加了 hooks，Claude Code 可能会先征求您的批准</li>
+    <li>名称冲突的优先级为：<strong>Enterprise → Personal → Project</strong>。插件技能是带命名空间的，因此它们会与同名技能一起加载</li>
+    <li>要更新某个技能，编辑其 <code>SKILL.md</code>。要删除某个技能，删除其目录。Claude Code 会在当前会话中<strong>直接识别该更改</strong>，无需重启。如果 <code>~/.claude/skills</code> 在本次会话中是新建的，请在每次更改后运行 <code>/reload-skills</code></li>
+  </ul>
+  <p>让我们通过从零创建一个技能，来了解 Claude Code 在幕后实际上是如何加载和匹配技能的。</p>
+</section>
+
+<!-- ============ ch4 ============ -->
+<section class="ch" id="ch4">
+  <div class="ch-num">第 4 节</div>
+  <h2>创建一个技能</h2>
+  <p>我们将构建一个个人技能，教 Claude 如何以一致的格式编写 PR 描述。由于这是一个个人技能，它存放在您的主目录中，并适用于您所有的项目。 首先，在 skills 文件夹内为您的技能创建一个目录。目录名称应与您的技能名称一致： mkdir -p ~/.claude/skills/pr-description 然后在该目录内创建一个 <code>SKILL.md</code> 文件。该文件有两部分，以 frontmatter 分隔线分开：</p>
+  <div class="code-box"><div class="code-head"><span>MARKDOWN</span><button class="copy-btn" type="button">复制</button></div><pre>---
+name: pr-description
+description: Writes pull request descriptions. Use when creating a PR, writing a PR, or when the user asks to summarize changes for a pull request.
+---
+When writing a PR description:
+1. Run `git diff main...HEAD` to see all changes on this branch
+2. Write a description following this format:
+## What
+One sentence explaining what this PR does.
+## Why
+Brief context on why this change is needed
+## Changes
+- Bullet points of specific changes made
+- Group related changes together
+- Mention any files deleted or renamed</pre></div>
+  <p><strong>name</strong>（名称）用于标识您的技能。<strong>description</strong>（描述）告诉 Claude 何时使用它——这就是匹配标准。第二组分隔线之后的所有内容都是技能被激活时 Claude 遵循的说明。</p>
+</section>
+
+<!-- ============ ch5 ============ -->
+<section class="ch" id="ch5">
+  <div class="ch-num">第 5 节</div>
+  <h2>测试您的技能</h2>
+  <p>Claude Code 会监视您的技能目录，因此新技能在当前会话中无需重启即可使用。如果新技能没有出现，请运行 <code>/reload-skills</code>。您可以通过查看可用技能列表来验证您的技能是否可用。 您应该能看到您的技能列在其中。要测试它，请在某个分支上提交一些更改，因为该技能的 <code>git diff</code> 只会显示已提交的工作。如果您的默认分支不是 <code>main</code>，请更新技能中的该命令。然后说一些类似“为我的更改写一个 PR 描述”的话。Claude 会表明它正在使用 PR description 技能，检查您的 diff，并按照您的模板编写描述——每次格式都一致。</p>
+</section>
+
+<!-- ============ ch6 ============ -->
+<section class="ch" id="ch6">
+  <div class="ch-num">第 6 节</div>
+  <h2>技能匹配的工作原理</h2>
+  <p>当 Claude Code 启动时，它会扫描多个位置查找技能，但只加载<strong>名称和描述</strong>，而不是完整内容。这是一个重要的细节。 当您发送请求时，Claude 会将您的消息与所有可用技能的描述进行比较。例如，"explain what this function does"（解释这个函数的作用）会匹配一个描述为 "explain code with visual diagrams"（用可视化图表解释代码）的技能，因为二者的意图存在重叠。 一旦找到匹配项，Claude 会读取完整的 <code>SKILL.md</code> 文件并遵循其中的说明。仅包含名称、描述和说明的技能（如 <code>pr-description</code>）会在不征求您同意的情况下加载。如果某个技能预先批准了工具或添加了 hooks，根据您的权限模式，Claude Code 可能会要求您先批准它。上方视频和下方图片展示了 Claude Code v2.1.19 为类似 <code>pr-description</code> 这样的技能移除的批准步骤。</p>
+</section>
+
+<!-- ============ ch7 ============ -->
+<section class="ch" id="ch7">
+  <div class="ch-num">第 7 节</div>
+  <h2>技能优先级</h2>
+  <p>如果您克隆了一个仓库，其中有一个技能与您某个个人技能同名，哪一个会胜出？这里有明确的优先级顺序：</p>
+  <ul>
+    <li><strong>Enterprise</strong>——托管设置，最高优先级</li>
+    <li><strong>Personal</strong>——您的主目录（<code>~/.claude/skills</code>）</li>
+    <li><strong>Project</strong>——仓库内的 <code>.claude/skills</code> 目录</li>
+  </ul>
+  <p>这使得组织能够通过企业级技能强制执行标准，同时仍然允许个人进行自定义。如果您的公司有一个企业级的 "code-review" 技能，而您创建了一个同名的个人 "code-review" 技能，企业级版本将优先生效。来自已安装插件的技能不在此顺序之内。它们以 <code>/plugin-name:skill-name</code> 的形式带命名空间，因此一个插件技能和另一个同名的技能会同时加载。 为避免冲突，请使用更具描述性的名称。不要只用 "review"，而应使用类似 "frontend-review" 或 "backend-review" 这样的名称。</p>
+</section>
+
+<!-- ============ ch8 ============ -->
+<section class="ch" id="ch8">
+  <div class="ch-num">第 8 节</div>
+  <h2>更新和删除技能</h2>
+  <p>要更新某个技能，编辑其 <code>SKILL.md</code> 文件。要删除某个技能，删除其目录。Claude Code 会在当前会话中识别该更改，因此您无需重启。如果您在本次会话中早些时候由于 <code>~/.claude/skills</code> 是新建的而运行过 <code>/reload-skills</code>，请在每次更改后再次运行它。</p>
+</section>
+
+<!-- ============ ch9 ============ -->
+<section class="ch" id="ch9">
+  <div class="ch-num">第 9 节</div>
+  <h2>课程反思</h2>
+  <ul>
+    <li>在您的日常工作流程中，有哪一项任务现在就可以转化为一个技能？这个技能的描述会是什么样的？</li>
+    <li>优先级层次结构可能会如何影响您团队的技能管理策略？您会更依赖个人级别的技能，还是项目级别的技能？</li>
+  </ul>
+</section>
+
+<!-- ============ ch10 ============ -->
+<section class="ch" id="ch10">
+  <div class="ch-num">第 10 节</div>
+  <h2>课末自测与打卡</h2>
+  <h3 style="margin-top:8px">合上页面，试着回答</h3>
+  <div class="card">
+    <div class="q">
+      <div class="qt">1. 一个 `SKILL.md` 文件顶部的 YAML frontmatter 里，决定 Claude 何时自动调用它的核心字段是哪一个？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans"><b>`description`</b> 字段。Claude 依据这段描述来判断当前用户请求是否匹配该技能，所以描述必须写明“做什么”和“什么时候触发”。</div>
+    </div>
+    <div class="q">
+      <div class="qt">2. 写好第一个技能后，最直接的测试方法是什么？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans">发一条符合技能描述触发词的自然语言请求（不要点名技能），观察 Claude 是否主动加载并严格按照 `SKILL.md` 的步骤执行。</div>
+    </div>
+  </div>
+  <div class="callout" style="margin-top:24px"><span class="t">下一步</span>  <p>在下一课中，您将学习高级配置选项，包括元数据字段、使用 <code>allowed-tools</code> 预先批准工具，以及如何利用渐进式披露和多文件组织来构建更大型的技能。</p></div>
+  <div class="btns" style="margin-top:24px"><button class="btn primary" id="mark-read">读完了，打个卡</button></div>
+  <div class="pager">
+    <a href="05.html"><small>← 上一课</small>05 什么是技能？</a>
+    <a class="next" href="07.html"><small>下一课 →</small>07 配置与多文件技能</a>
+  </div>
+  <div class="credit">
+    课程原作：智能体技能入门 · Creating Your First Skill（© 2026 Anthropic PBC，<a href="https://academy.claude.com/zh-CN/courses/introduction-to-agent-skills/creating-your-first-skill" target="_blank" rel="noopener">官方原课页面 ↗</a>）。<br>
+    正文保留官方公开中文文字记录、讲义与配置示例，示意图、互动演示与自测为辅助学习内容，仅供个人学习交流。
+  </div>
+</section>
+
+</main>
+</div>
+
+<script src="../assets/cc.js"></script>
+<script>
+$$('.code-box .copy-btn').forEach(btn => {
+  btn.addEventListener('click', async () => {
+    const text = btn.closest('.code-box').querySelector('pre').textContent;
+    try { await navigator.clipboard.writeText(text); } catch {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+    }
+    btn.textContent = '✓ 已复制';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = '复制'; btn.classList.remove('copied'); }, 1500);
+  });
+});
+</script>
+</body>
+</html>

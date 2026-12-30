@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>08 Skills 与其他 Claude Code 功能的比较 · Agent 工程核心三件套</title>
+<link rel="stylesheet" href="../assets/cc.css">
+<style>
+
+.video-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;padding:10px 14px;margin:0 0 18px;border-radius:10px;background:var(--panel);border:1px solid var(--line);font-size:14px;color:var(--muted)}
+.video-bar b{color:var(--ink)}
+.video-bar a{text-decoration:none;font-weight:600}
+.verbatim p{margin:14px 0;text-align:justify}
+.table-wrap{overflow-x:auto;margin:16px 0;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+table.doc-table{width:100%;border-collapse:collapse;font-size:14px;line-height:1.65}
+table.doc-table th,table.doc-table td{border-bottom:1px solid var(--line);padding:9px 13px;text-align:left;vertical-align:top}
+table.doc-table tr:last-child td{border-bottom:none}
+table.doc-table th{background:var(--bg);font-weight:650;white-space:nowrap}
+.code-box{margin:14px 0 18px;border:1px solid var(--line);border-radius:12px;background:var(--panel);overflow:hidden}
+.code-head{display:flex;align-items:center;justify-content:space-between;padding:6px 14px;background:var(--bg);border-bottom:1px solid var(--line);font-size:12.5px;color:var(--muted)}
+.copy-btn{font:inherit;font-size:12px;padding:2px 10px;border-radius:7px;border:1px solid var(--line);background:var(--panel);color:var(--muted);cursor:pointer}
+.copy-btn:hover{border-color:var(--accent);color:var(--accent)}
+.copy-btn.copied{border-color:var(--ok);color:var(--ok);background:var(--ok-soft)}
+.code-box pre{margin:0;padding:13px 16px;font-family:var(--mono);font-size:13.5px;line-height:1.65;overflow-x:auto;white-space:pre;color:var(--ink)}
+section.ch ul{padding-left:22px;margin:10px 0}
+section.ch li{margin:6px 0}
+section.ch h3{margin-top:22px}
+section.ch h4{font-size:16px;margin:16px 0 6px}
+</style>
+</head>
+<body data-ep="8" data-store="agent-core-read" data-unit="课">
+
+<div class="topbar">
+  <a href="index.html">← 课程目录</a>
+  <a href="https://academy.claude.com/zh-CN/courses/introduction-to-agent-skills/skills-vs-other-claude-code-features" target="_blank" rel="noopener">查看官方原课 ↗</a>
+</div>
+
+<header class="hero">
+  <div class="eyebrow">AGENT 工程核心三件套 · 模块 2 · 智能体技能入门 · 第 8 课</div>
+  <h1>Skills 与其他 Claude Code 功能的比较</h1>
+  <p class="en">Skills vs Other Claude Code Features</p>
+  <p class="lead">CLAUDE.md、Skills、Subagents、Hooks 四大机制各有专长。彻底理清谁负责全局常识、谁负责按需流程、谁负责隔离上下文、谁负责硬性代码拦截。</p>
+  <div class="road"><span>CLAUDE.md vs Skills</span><i>→</i><span>Skills vs Subagents</span><i>→</i><span>Skills vs Hooks</span><i>→</i><span>四者组合拳</span></div>
+  <div class="legend">
+    <span class="l-src">正文：官方原版中文台词与讲义</span>
+    <span class="l-add">图解、互动演示与自测：辅助理解的补充内容</span>
+  </div>
+</header>
+
+<div class="layout">
+<nav class="toc" aria-label="目录">
+  <ol>
+    <li><a href="#ch1">1 · 官方原版台词全文</a></li>
+    <li><a href="#ch2">2 · 图解与互动演示</a></li>
+    <li><a href="#ch3">3 · 关键要点</a></li>
+    <li><a href="#ch4">4 · CLAUDE.md 与 Skills</a></li>
+    <li><a href="#ch5">5 · Skills 与 Subagents</a></li>
+    <li><a href="#ch6">6 · Skills 与 Hooks</a></li>
+    <li><a href="#ch7">7 · 整合所有功能</a></li>
+    <li><a href="#ch8">8 · 课程反思</a></li>
+    <li><a href="#ch9">9 · 课末自测与打卡</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<!-- ============ ch1 ============ -->
+<section class="ch" id="ch1">
+  <div class="ch-num">第 1 节</div>
+  <h2>官方原版台词全文</h2>
+  <div class="video-bar"><span>🎬 <b>原版视频：</b>Skills 与其他 Claude Code 功能的比较（3 分钟）</span><a href="https://www.youtube.com/watch?v=IgNN4v0BJdU" target="_blank" rel="noopener">观看原视频（YouTube） ↗</a></div>
+  <div class="verbatim">
+  <p>Claude Code 提供了多种自定义选项。Skills、CLAUDE.md、子代理（subagents）、钩子（hooks）、MCP 服务器。它们解决的是不同的问题。了解何时使用哪一种，可以避免您构建出错误的东西。那么让我们来逐一梳理一下。</p>
+  <p>CLAUDE.md 会加载到每一次对话中，始终如此。因此，如果您希望 Claude 在这个项目中使用 TypeScript 严格模式，那就把它写进您的 CLAUDE.md 文件里。Skills 则是在 Claude 匹配到某个请求时按需加载。您的 PR 审查清单不需要在您编写新代码时就出现在上下文中。它只在您请求进行审查时才会被激活。所以，请将 CLAUDE.md 用于那些始终适用的项目级标准，例如"永远不要修改数据库模式"这样的约束、框架偏好以及编码风格。而将 skills 用于特定任务的专业知识、只在某些情况下才相关的知识，以及那些会把每次对话都搞得杂乱无章的详细流程。</p>
+  <p>Skills 会为您当前的对话添加知识。当某个 skill 被激活时，它的指令会加入到现有的上下文中。子代理则运行在一个独立的上下文中。它们接收一个任务，独立完成工作，然后返回结果。它们与主对话是隔离的。当您想把某项任务委托给一个独立的执行上下文时，请使用子代理。您需要与主对话不同的工具访问权限。您希望将委托出去的工作与您的主上下文隔离开来。当您想增强 Claude 在当前任务中的知识时，请使用 skills。这种专业知识会贯穿整个对话始终适用。</p>
+  <p>钩子是由事件触发的。一个钩子可能会在 Claude 每次保存文件时运行一个代码检查工具（linter），或者在某些工具调用之前验证输入。它们都是事件驱动的，而 skills 则是请求驱动的。它们根据您所请求的内容来激活。所以，对于应该在每次文件保存时运行的操作、特定工具调用之前的验证，或者 Claude 行为的自动化副作用，请使用钩子。而对于那些能指导 Claude 如何处理请求的知识、影响 Claude 推理方式的指导原则，请使用 skills。</p>
+  <p>一个典型的配置可能包括：用于始终生效的项目标准的 CLAUDE.md 文件、用于特定任务专业知识的 skills、用于自动化操作的钩子。每一种都各司其职。当其他选项更合适时，不要强行把所有东西都塞进 skills 里。您可以同时使用多种功能。</p>
+  <p>Skills 提供自动化的、特定任务的专业知识。CLAUDE.md 用于始终生效的指令。子代理运行在隔离的上下文中。钩子由事件触发。MCP 提供外部工具。当您拥有的知识应该在相关主题出现时由 Claude 自动应用时，请使用 skills，并将它们与其他功能结合起来，以实现全面的自定义。</p>
+  </div>
+</section>
+
+<!-- ============ ch2 ============ -->
+<section class="ch" id="ch2">
+  <div class="ch-num">第 2 节</div>
+  <h2>图解与互动演示</h2>
+<div class="card">
+  <h3>动手：四大机制职责一键速查</h3>
+  <div class="btns" id="ac8-btns">
+    <button class="btn primary" data-k="cm">CLAUDE.md</button>
+    <button class="btn" data-k="sk">Skills（技能）</button>
+    <button class="btn" data-k="sub">Subagents（子代理）</button>
+    <button class="btn" data-k="hk">Hooks（钩子）</button>
+  </div>
+  <div class="step-text" id="ac8-out"></div>
+</div>
+</section>
+
+<!-- ============ ch3 ============ -->
+<section class="ch" id="ch3">
+  <div class="ch-num">第 3 节</div>
+  <h2>关键要点</h2>
+  <ul>
+    <li><strong>CLAUDE.md</strong> 会加载到每次对话中，最适合用于始终生效的项目标准。<strong>Skills</strong> 按需加载，最适合用于特定任务的专业知识</li>
+    <li><strong>Subagents</strong> 在隔离的执行环境中运行——用于委派工作。<strong>Skills</strong> 则为您当前的对话添加知识</li>
+    <li><strong>Hooks</strong> 是事件驱动的（在文件保存、工具调用时触发）。<strong>Skills</strong> 是请求驱动的（根据您的请求激活）</li>
+    <li><strong>MCP servers</strong> 提供外部工具和集成——与 skills 完全是不同的类别</li>
+    <li>每个功能都各有专长——<strong>将它们结合使用</strong>，而不是把所有事情都硬塞进一种方案中</li>
+  </ul>
+  <p>Claude Code 提供了多种定制选项：Skills、CLAUDE.md、subagents、hooks 和 MCP servers。它们解决不同的问题，了解何时使用每一种可以避免您构建错误的方案。让我们逐一分析。</p>
+</section>
+
+<!-- ============ ch4 ============ -->
+<section class="ch" id="ch4">
+  <div class="ch-num">第 4 节</div>
+  <h2>CLAUDE.md 与 Skills</h2>
+  <p>CLAUDE.md 始终会加载到每次对话中。如果您希望 Claude 在您的项目中使用 TypeScript 严格模式，请将其写入您的 CLAUDE.md 文件中。 Skills 按需加载。当 Claude 将请求与某个 skill 匹配时，该 skill 的指令就会加入对话。您的 PR 审查清单在您编写新代码时不需要出现在上下文中——它只在您请求审查时才会激活。 <strong>将 CLAUDE.md 用于：</strong></p>
+  <ul>
+    <li>始终适用的项目级标准</li>
+    <li>诸如"永不修改数据库 schema"之类的约束</li>
+    <li>框架偏好和编码风格</li>
+  </ul>
+  <p><strong>将 Skills 用于：</strong></p>
+  <ul>
+    <li>特定任务的专业知识</li>
+    <li>仅在某些情况下相关的知识</li>
+    <li>会使每次对话变得杂乱的详细流程</li>
+  </ul>
+</section>
+
+<!-- ============ ch5 ============ -->
+<section class="ch" id="ch5">
+  <div class="ch-num">第 5 节</div>
+  <h2>Skills 与 Subagents</h2>
+  <p>Skills 会为您当前的对话添加知识。当某个 skill 激活时，其指令会加入现有上下文。 Subagents 在独立的上下文中运行。它们接收任务，独立完成工作，并返回结果。它们与主对话是隔离的。 <strong>在以下情况下使用 Subagents：</strong></p>
+  <ul>
+    <li>您想将任务委派给一个独立的执行环境</li>
+    <li>您需要与主对话不同的工具访问权限</li>
+    <li>您希望委派的工作与主上下文之间保持隔离</li>
+  </ul>
+  <p><strong>在以下情况下使用 Skills：</strong></p>
+  <ul>
+    <li>您想为当前任务增强 Claude 的知识</li>
+    <li>该专业知识适用于整个对话过程</li>
+  </ul>
+</section>
+
+<!-- ============ ch6 ============ -->
+<section class="ch" id="ch6">
+  <div class="ch-num">第 6 节</div>
+  <h2>Skills 与 Hooks</h2>
+  <p>Hooks 在事件发生时触发。一个 hook 可能会在 Claude 每次保存文件时运行 linter，或在某些工具调用之前验证输入。它们是事件驱动的。 Skills 是请求驱动的。它们根据您的请求来激活。 <strong>将 Hooks 用于：</strong></p>
+  <ul>
+    <li>应在每次保存文件时运行的操作</li>
+    <li>在特定工具调用之前进行验证</li>
+    <li>Claude 操作的自动化副作用</li>
+  </ul>
+  <p><strong>将 Skills 用于：</strong></p>
+  <ul>
+    <li>影响 Claude 处理请求方式的知识</li>
+    <li>影响 Claude 推理过程的指导原则</li>
+  </ul>
+</section>
+
+<!-- ============ ch7 ============ -->
+<section class="ch" id="ch7">
+  <div class="ch-num">第 7 节</div>
+  <h2>整合所有功能</h2>
+  <p>一个典型的配置可能包括：</p>
+  <ul>
+    <li><strong>CLAUDE.md</strong> ——始终生效的项目标准</li>
+    <li><strong>Skills</strong> ——按需加载的特定任务专业知识</li>
+    <li><strong>Hooks</strong> ——由事件触发的自动化操作</li>
+    <li><strong>Subagents</strong> ——用于委派工作的隔离执行环境</li>
+    <li><strong>MCP servers</strong> ——外部工具和集成</li>
+  </ul>
+  <p>每个功能都各有专长。当另一个选项更合适时，不要把所有事情都硬塞进 skills 中——而且您可以同时使用多个功能。Skills 提供自动化的特定任务专业知识，CLAUDE.md 用于始终生效的指令，subagents 在隔离的上下文中运行，hooks 在事件发生时触发，而 MCP 提供外部工具。 当您拥有 Claude 应在相关主题出现时自动应用的知识时，请使用 skills，并将其与其他功能结合使用以实现全面的定制。</p>
+</section>
+
+<!-- ============ ch8 ============ -->
+<section class="ch" id="ch8">
+  <div class="ch-num">第 8 节</div>
+  <h2>课程反思</h2>
+  <ul>
+    <li>查看您当前的 CLAUDE.md 文件。其中是否有内容更适合作为 skill（仅在相关时加载）？</li>
+    <li>思考一下您团队的开发工作流程。哪种 Claude Code 功能组合（skills、hooks、subagents、MCP）能够解决您最常见的痛点？</li>
+  </ul>
+</section>
+
+<!-- ============ ch9 ============ -->
+<section class="ch" id="ch9">
+  <div class="ch-num">第 9 节</div>
+  <h2>课末自测与打卡</h2>
+  <h3 style="margin-top:8px">合上页面，试着回答</h3>
+  <div class="card">
+    <div class="q">
+      <div class="qt">1. 如果一个任务既需要一套固定专业流程，又会产生大量中间搜索噪音，应该怎么组合使用 Skills 和 Subagents？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans">把专业流程写成 Skill，同时让一个独立上下文的 Subagent 挂载或调用该 Skill 去执行——主会话既享受到标准化流程，又不被中间噪音污染。</div>
+    </div>
+    <div class="q">
+      <div class="qt">2. 为什么说 Hooks 不能被 Skills 替代？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans">Skills 依然属于给模型看的指令，存在极小概率被忽略；Hooks 是生命周期节点上确定性运行的外部脚本代码，用于把关零容忍的硬性规则。</div>
+    </div>
+  </div>
+  <div class="callout" style="margin-top:24px"><span class="t">接下来是什么</span>  <p>在下一课中，您将学习如何与您的团队和组织共享 skills——从将它们提交到代码仓库，到通过插件分发，再到通过托管设置进行企业级部署。</p></div>
+  <div class="btns" style="margin-top:24px"><button class="btn primary" id="mark-read">读完了，打个卡</button></div>
+  <div class="pager">
+    <a href="07.html"><small>← 上一课</small>07 配置与多文件技能</a>
+    <a class="next" href="09.html"><small>下一课 →</small>09 共享技能</a>
+  </div>
+  <div class="credit">
+    课程原作：智能体技能入门 · Skills vs Other Claude Code Features（© 2026 Anthropic PBC，<a href="https://academy.claude.com/zh-CN/courses/introduction-to-agent-skills/skills-vs-other-claude-code-features" target="_blank" rel="noopener">官方原课页面 ↗</a>）。<br>
+    正文保留官方公开中文文字记录、讲义与配置示例，示意图、互动演示与自测为辅助学习内容，仅供个人学习交流。
+  </div>
+</section>
+
+</main>
+</div>
+
+<script src="../assets/cc.js"></script>
+<script>
+$$('.code-box .copy-btn').forEach(btn => {
+  btn.addEventListener('click', async () => {
+    const text = btn.closest('.code-box').querySelector('pre').textContent;
+    try { await navigator.clipboard.writeText(text); } catch {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+    }
+    btn.textContent = '✓ 已复制';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = '复制'; btn.classList.remove('copied'); }, 1500);
+  });
+});
+
+(function(){
+  const F = {
+    cm: '<b>CLAUDE.md（每次启动常驻）：</b>放项目全局约定、常用命令、架构边界。适合“几乎每个任务都要知道”的精简背景。',
+    sk: '<b>Skills（按需触发的知识包）：</b>放特定任务的标准作业流程（SOP）、模板、参考文档与配套脚本，不触发不占上下文。',
+    sub: '<b>Subagents（独立上下文的专职助手）：</b>放需要隔离海量探索噪音或并行推进的子任务（如深度代码库调研、独立安全审查）。',
+    hk: '<b>Hooks（确定性代码拦截器）：</b>放绝不能靠“模型自觉”来保证的硬红线（禁止推 main、防密钥泄露、强制跑测试与格式化）。'
+  };
+  const btns = $$('#ac8-btns .btn');
+  function pick(k){ btns.forEach(b => b.classList.toggle('primary', b.dataset.k === k)); $('#ac8-out').innerHTML = F[k]; }
+  btns.forEach(b => b.addEventListener('click', () => pick(b.dataset.k)));
+  pick('cm');
+})();
+</script>
+</body>
+</html>

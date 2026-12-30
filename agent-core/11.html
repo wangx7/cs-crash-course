@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>11 什么是子代理？ · Agent 工程核心三件套</title>
+<link rel="stylesheet" href="../assets/cc.css">
+<style>
+
+.video-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;padding:10px 14px;margin:0 0 18px;border-radius:10px;background:var(--panel);border:1px solid var(--line);font-size:14px;color:var(--muted)}
+.video-bar b{color:var(--ink)}
+.video-bar a{text-decoration:none;font-weight:600}
+.verbatim p{margin:14px 0;text-align:justify}
+.table-wrap{overflow-x:auto;margin:16px 0;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+table.doc-table{width:100%;border-collapse:collapse;font-size:14px;line-height:1.65}
+table.doc-table th,table.doc-table td{border-bottom:1px solid var(--line);padding:9px 13px;text-align:left;vertical-align:top}
+table.doc-table tr:last-child td{border-bottom:none}
+table.doc-table th{background:var(--bg);font-weight:650;white-space:nowrap}
+.code-box{margin:14px 0 18px;border:1px solid var(--line);border-radius:12px;background:var(--panel);overflow:hidden}
+.code-head{display:flex;align-items:center;justify-content:space-between;padding:6px 14px;background:var(--bg);border-bottom:1px solid var(--line);font-size:12.5px;color:var(--muted)}
+.copy-btn{font:inherit;font-size:12px;padding:2px 10px;border-radius:7px;border:1px solid var(--line);background:var(--panel);color:var(--muted);cursor:pointer}
+.copy-btn:hover{border-color:var(--accent);color:var(--accent)}
+.copy-btn.copied{border-color:var(--ok);color:var(--ok);background:var(--ok-soft)}
+.code-box pre{margin:0;padding:13px 16px;font-family:var(--mono);font-size:13.5px;line-height:1.65;overflow-x:auto;white-space:pre;color:var(--ink)}
+section.ch ul{padding-left:22px;margin:10px 0}
+section.ch li{margin:6px 0}
+section.ch h3{margin-top:22px}
+section.ch h4{font-size:16px;margin:16px 0 6px}
+</style>
+</head>
+<body data-ep="11" data-store="agent-core-read" data-unit="课">
+
+<div class="topbar">
+  <a href="index.html">← 课程目录</a>
+  <a href="https://academy.claude.com/zh-CN/courses/introduction-to-subagents/what-are-subagents" target="_blank" rel="noopener">查看官方原课 ↗</a>
+</div>
+
+<header class="hero">
+  <div class="eyebrow">AGENT 工程核心三件套 · 模块 3 · 子代理简介 · 第 11 课</div>
+  <h1>什么是子代理？</h1>
+  <p class="en">What Are Subagents?</p>
+  <p class="lead">每次工具调用和文件读取都在消耗主上下文窗口。子代理在完全独立的上下文中完成挖掘，只把聚焦摘要带回主线程——看清它的收益与取舍。</p>
+  <div class="road"><span>独立上下文隔离</span><i>→</i><span>退款系统排查案例</span><i>→</i><span>内置三大子代理</span><i>→</i><span>收益与可见性代价</span></div>
+  <div class="legend">
+    <span class="l-src">正文：官方原版中文台词与讲义</span>
+    <span class="l-add">图解、互动演示与自测：辅助理解的补充内容</span>
+  </div>
+</header>
+
+<div class="layout">
+<nav class="toc" aria-label="目录">
+  <ol>
+    <li><a href="#ch1">1 · 官方原版台词全文</a></li>
+    <li><a href="#ch2">2 · 图解与互动演示</a></li>
+    <li><a href="#ch3">3 · 为什么子代理很重要</a></li>
+    <li><a href="#ch4">4 · 一个实际示例</a></li>
+    <li><a href="#ch5">5 · 内置子代理</a></li>
+    <li><a href="#ch6">6 · 自定义子代理</a></li>
+    <li><a href="#ch7">7 · 关键要点</a></li>
+    <li><a href="#ch8">8 · 课末自测与打卡</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<!-- ============ ch1 ============ -->
+<section class="ch" id="ch1">
+  <div class="ch-num">第 1 节</div>
+  <h2>官方原版台词全文</h2>
+  <div class="video-bar"><span>🎬 <b>原版视频：</b>什么是子代理？</span><a href="https://www.youtube.com/watch?v=jKErNxuxPXg" target="_blank" rel="noopener">观看原视频（YouTube） ↗</a></div>
+  <div class="verbatim">
+  <p>子代理（subagents）是 Claude Code 可以将任务委派给的专门助手。每个子代理都在其自己的对话上下文窗口中运行，并带有您定义的自定义系统提示。完成后，它会向主线程返回一份摘要，而所有中间工作都保持隔离。</p>
+  <p>子代理的主要优势之一是它们有助于管理上下文窗口的使用。当您与 Claude Code 对话时，您是在向主上下文窗口添加内容。每次工具调用及其结果都会存储在这个主上下文窗口中。因此，当 Claude 使用子代理时，会启动一个单独的窗口。子代理接收两个输入：来自您配置文件的自定义系统提示，以及由父级或父代理根据您的请求编写的任务描述。</p>
+  <p>然后子代理会自主工作。当它读取文件、编辑文件或使用工具时，这些都不会出现在主对话中。只有一份摘要会被返回。整个子代理对话随后会被完全丢弃。</p>
+  <p>考虑这样一个任务：在一个不熟悉的代码库中调查支付系统的工作原理。也许您正在尝试使用 Claude Code 来弄清楚哪个服务处理退款。如果没有子代理，Claude 可能需要读取 15 个文件、运行多次搜索，并追踪多个函数调用。所有这些上下文都会填满您的上下文窗口，即使您只需要一个事实：哪个服务处理退款。使用子代理，您可以直接得到答案而无需经历整个过程。子代理进行探索、发现答案，并返回一份聚焦的摘要，从而保持您主上下文的整洁。但主窗口会失去对子代理如何得出结论以及它在此过程中发现了什么的可见性。</p>
+  <p>Claude Code 包含几个您可以立即使用的内置子代理，例如通用子代理——用于需要探索和操作的多步骤任务。探索子代理——用于快速搜索代码库。规划子代理——在规划模式下用于在呈现计划之前对代码库进行研究和分析。您也可以创建自己的子代理，配置自定义系统提示和工具访问权限。</p>
+  <p>子代理让 Claude Code 能够将工作拆分为聚焦的部分，保持您主上下文窗口的整洁，并只带回您需要的内容。无论您使用的是内置子代理还是创建自己的子代理，它们都是在更长的 Claude Code 会话中获得更多收益的实用方法。</p>
+  </div>
+</section>
+
+<!-- ============ ch2 ============ -->
+<section class="ch" id="ch2">
+  <div class="ch-num">第 2 节</div>
+  <h2>图解与互动演示</h2>
+<div class="card">
+  <h3>图示：子代理如何保护主上下文窗口不被噪音撑爆</h3>
+  <div class="scroll-x">
+    <svg class="diagram" viewBox="0 0 640 166" role="img" aria-label="子代理独立上下文隔离图">
+      <defs><marker id="arrSub11" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--muted)"/></marker></defs>
+      <rect x="18" y="24" width="210" height="118" rx="10" class="s-acc"/>
+      <text x="123" y="50" class="t-acc mid">主对话上下文（保持整洁）</text>
+      <text x="123" y="76" class="t-sub mid">1. 你的问题：哪个服务处理退款？</text>
+      <text x="123" y="100" class="t-sub mid">2. 仅收到聚焦摘要答案</text>
+      <text x="123" y="124" class="t-sub mid" style="fill:var(--ok)">省下 15 个文件的阅读 Token！</text>
+
+      <path d="M232,62 H346" class="s-thin" marker-end="url(#arrSub11)"/>
+      <text x="289" y="54" class="t-sub mid">任务描述 + 系统提示</text>
+      <path d="M346,104 H232" class="s-thin" marker-end="url(#arrSub11)"/>
+      <text x="289" y="122" class="t-sub mid">仅返回聚焦摘要</text>
+
+      <rect x="350" y="24" width="272" height="118" rx="10" class="s-soft"/>
+      <text x="486" y="50" class="t-main mid">子代理独立上下文（用完即弃）</text>
+      <text x="486" y="76" class="t-sub mid">读取 15 个文件 · 多次 grep 搜索</text>
+      <text x="486" y="98" class="t-sub mid">追踪函数调用链 · 排查中间死胡同</text>
+      <text x="486" y="124" class="t-sub mid" style="fill:var(--on)">代价：主窗口看不到中间探索过程</text>
+    </svg>
+  </div>
+</div>
+</section>
+
+<!-- ============ ch3 ============ -->
+<section class="ch" id="ch3">
+  <div class="ch-num">第 3 节</div>
+  <h2>为什么子代理很重要</h2>
+  <p>每次您与 Claude Code 对话时，都在向主上下文窗口添加内容。每一次工具调用、每一次文件读取、每一个搜索结果都会存储在那里。这个空间是有限的，一旦填满，Claude 就会开始丢失对话早期部分的信息。 子代理通过启动一个独立的上下文窗口来解决这个问题。子代理的初始上下文包括：</p>
+  <ul>
+    <li><strong>自定义系统提示</strong>，来自您的配置文件，定义了子代理的角色和行为</li>
+    <li><strong>任务描述</strong>，由父代理根据您的请求编写</li>
+  </ul>
+  <p>然后子代理独立工作。它读取文件、运行搜索、编辑代码——无论需要做什么。完成后，只有摘要会返回到您的主对话中。Claude Code 会将子代理对话的其余部分保存在一个单独的记录文件中。 这意味着您的主上下文保持干净。您得到的是答案，而不会被寻找答案过程中的所有噪音所干扰。代价是您的主对话看不到子代理是如何得出结论的。</p>
+</section>
+
+<!-- ============ ch4 ============ -->
+<section class="ch" id="ch4">
+  <div class="ch-num">第 4 节</div>
+  <h2>一个实际示例</h2>
+  <p>假设您正在探索一个不熟悉的代码库，想知道哪个服务处理退款。如果没有子代理，Claude 可能需要读取 15 个文件，运行多次搜索，并追踪多个函数调用。所有这些都会填满您的上下文窗口，即使您只需要一个事实。 有了子代理，体验就干净得多。您提出问题，Explore 子代理启动，在自己的上下文中完成所有这些挖掘工作，然后返回一个聚焦的答案。 您的主上下文窗口只记录问题和摘要——而不是沿途读取的那 15 个文件。</p>
+</section>
+
+<!-- ============ ch5 ============ -->
+<section class="ch" id="ch5">
+  <div class="ch-num">第 5 节</div>
+  <h2>内置子代理</h2>
+  <p>Claude Code 附带了几个可以立即使用的内置子代理：</p>
+  <ul>
+    <li><strong>通用子代理</strong>——用于需要探索和操作的多步骤任务</li>
+    <li><strong>Explore</strong>——用于快速搜索和浏览代码库</li>
+    <li><strong>Plan</strong>——在计划模式下使用，用于在呈现计划之前对代码库进行研究和分析</li>
+  </ul>
+</section>
+
+<!-- ============ ch6 ============ -->
+<section class="ch" id="ch6">
+  <div class="ch-num">第 6 节</div>
+  <h2>自定义子代理</h2>
+  <p>除了内置选项之外，您还可以创建具有自定义系统提示和工具访问权限的自己的子代理。这让您能够定义适合自己工作流程的专门代理——代码审查员、测试编写者、文档生成器，或您需要的任何其他代理。</p>
+</section>
+
+<!-- ============ ch7 ============ -->
+<section class="ch" id="ch7">
+  <div class="ch-num">第 7 节</div>
+  <h2>关键要点</h2>
+  <p>子代理为您带来三大主要好处：</p>
+  <ul>
+    <li>它们将工作拆分为专注的部分，让每个子代理专注于特定任务</li>
+    <li>它们通过隔离所有中间工作，保持您的主上下文窗口干净</li>
+    <li>它们以简洁摘要的形式，只带回您需要的信息</li>
+  </ul>
+  <p>无论您使用的是内置子代理还是创建自己的子代理，它们都是在更长的 Claude Code 会话中获得更多收益的实用方法。主上下文中的噪音越少，您就能工作得越久、越有效。</p>
+</section>
+
+<!-- ============ ch8 ============ -->
+<section class="ch" id="ch8">
+  <div class="ch-num">第 8 节</div>
+  <h2>课末自测与打卡</h2>
+  <h3 style="margin-top:8px">合上页面，试着回答</h3>
+  <div class="card">
+    <div class="q">
+      <div class="qt">1. 使用子代理最大的收益是什么？对应的代价又是什么？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans"><b>收益：</b>把大量中间搜索和文件读取隔离在独立窗口中，主上下文只保留干净的问题与聚焦摘要；<b>代价：</b>主对话失去对子代理中间推导过程与沿途发现的直接可见性。</div>
+    </div>
+    <div class="q">
+      <div class="qt">2. Claude Code 内置了哪三种常用子代理？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans">通用子代理（多步骤探索与操作）、探索子代理 Explore（快速搜索代码库）、规划子代理 Plan（规划模式下先研究分析再出计划）。</div>
+    </div>
+  </div>
+  <div class="btns" style="margin-top:24px"><button class="btn primary" id="mark-read">读完了，打个卡</button></div>
+  <div class="pager">
+    <a href="10.html"><small>← 上一课</small>10 排查技能问题</a>
+    <a class="next" href="12.html"><small>下一课 →</small>12 创建子智能体</a>
+  </div>
+  <div class="credit">
+    课程原作：子代理简介 · What Are Subagents?（© 2026 Anthropic PBC，<a href="https://academy.claude.com/zh-CN/courses/introduction-to-subagents/what-are-subagents" target="_blank" rel="noopener">官方原课页面 ↗</a>）。<br>
+    正文保留官方公开中文文字记录、讲义与配置示例，示意图、互动演示与自测为辅助学习内容，仅供个人学习交流。
+  </div>
+</section>
+
+</main>
+</div>
+
+<script src="../assets/cc.js"></script>
+<script>
+$$('.code-box .copy-btn').forEach(btn => {
+  btn.addEventListener('click', async () => {
+    const text = btn.closest('.code-box').querySelector('pre').textContent;
+    try { await navigator.clipboard.writeText(text); } catch {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+    }
+    btn.textContent = '✓ 已复制';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = '复制'; btn.classList.remove('copied'); }, 1500);
+  });
+});
+</script>
+</body>
+</html>

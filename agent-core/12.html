@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>12 创建子智能体 · Agent 工程核心三件套</title>
+<link rel="stylesheet" href="../assets/cc.css">
+<style>
+
+.video-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;padding:10px 14px;margin:0 0 18px;border-radius:10px;background:var(--panel);border:1px solid var(--line);font-size:14px;color:var(--muted)}
+.video-bar b{color:var(--ink)}
+.video-bar a{text-decoration:none;font-weight:600}
+.verbatim p{margin:14px 0;text-align:justify}
+.table-wrap{overflow-x:auto;margin:16px 0;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+table.doc-table{width:100%;border-collapse:collapse;font-size:14px;line-height:1.65}
+table.doc-table th,table.doc-table td{border-bottom:1px solid var(--line);padding:9px 13px;text-align:left;vertical-align:top}
+table.doc-table tr:last-child td{border-bottom:none}
+table.doc-table th{background:var(--bg);font-weight:650;white-space:nowrap}
+.code-box{margin:14px 0 18px;border:1px solid var(--line);border-radius:12px;background:var(--panel);overflow:hidden}
+.code-head{display:flex;align-items:center;justify-content:space-between;padding:6px 14px;background:var(--bg);border-bottom:1px solid var(--line);font-size:12.5px;color:var(--muted)}
+.copy-btn{font:inherit;font-size:12px;padding:2px 10px;border-radius:7px;border:1px solid var(--line);background:var(--panel);color:var(--muted);cursor:pointer}
+.copy-btn:hover{border-color:var(--accent);color:var(--accent)}
+.copy-btn.copied{border-color:var(--ok);color:var(--ok);background:var(--ok-soft)}
+.code-box pre{margin:0;padding:13px 16px;font-family:var(--mono);font-size:13.5px;line-height:1.65;overflow-x:auto;white-space:pre;color:var(--ink)}
+section.ch ul{padding-left:22px;margin:10px 0}
+section.ch li{margin:6px 0}
+section.ch h3{margin-top:22px}
+section.ch h4{font-size:16px;margin:16px 0 6px}
+</style>
+</head>
+<body data-ep="12" data-store="agent-core-read" data-unit="课">
+
+<div class="topbar">
+  <a href="index.html">← 课程目录</a>
+  <a href="https://academy.claude.com/zh-CN/courses/introduction-to-subagents/creating-a-subagent" target="_blank" rel="noopener">查看官方原课 ↗</a>
+</div>
+
+<header class="hero">
+  <div class="eyebrow">AGENT 工程核心三件套 · 模块 3 · 子代理简介 · 第 12 课</div>
+  <h1>创建子智能体</h1>
+  <p class="en">Creating a Subagent</p>
+  <p class="lead">用 `/agents` 向导或手写 `.claude/agents/&lt;name&gt;.md` 打造专职子智能体：配好最小工具集、合适模型档位、醒目颜色和聚焦的系统提示。</p>
+  <div class="road"><span>工具白名单配置</span><i>→</i><span>按任务选模型与颜色</span><i>→</i><span>配置文件结构</span><i>→</i><span>让主代理自动委派</span></div>
+  <div class="legend">
+    <span class="l-src">正文：官方原版中文台词与讲义</span>
+    <span class="l-add">图解、互动演示与自测：辅助理解的补充内容</span>
+  </div>
+</header>
+
+<div class="layout">
+<nav class="toc" aria-label="目录">
+  <ol>
+    <li><a href="#ch1">1 · 概述</a></li>
+    <li><a href="#ch2">2 · 创建子智能体</a></li>
+    <li><a href="#ch3">3 · 自定义工具</a></li>
+    <li><a href="#ch4">4 · 选择模型和颜色</a></li>
+    <li><a href="#ch5">5 · 配置文件</a></li>
+    <li><a href="#ch6">6 · 系统提示</a></li>
+    <li><a href="#ch7">7 · 让 Claude 自动使用您的子智能体</a></li>
+    <li><a href="#ch8">8 · 测试您的子智能体</a></li>
+    <li><a href="#ch9">9 · 图解与互动演示</a></li>
+    <li><a href="#ch10">10 · 课末自测与打卡</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<!-- ============ ch1 ============ -->
+<section class="ch" id="ch1">
+  <div class="ch-num">第 1 节</div>
+  <h2>概述</h2>
+  <p>Claude Code 自带内置子智能体，但您也可以创建自己的子智能体。自定义子智能体专注于特定任务——比如审查代码、编写测试或检查文档。它们被定义为带有 YAML frontmatter 的 markdown 文件，用来告诉 Claude 何时使用该子智能体以及该子智能体应该如何表现。</p>
+</section>
+
+<!-- ============ ch2 ============ -->
+<section class="ch" id="ch2">
+  <div class="ch-num">第 2 节</div>
+  <h2>创建子智能体</h2>
+  <p>创建子智能体最简单的方法是请 Claude 帮您编写。描述您想要的子智能体以及保存位置，Claude 就会编写该文件。请在您的请求中说明所需的作用域、工具、模型和颜色。 首先，选择子智能体的作用域。<code>.claude/agents/</code> 中的文件是项目级的，而 <code>~/.claude/agents/</code> 中的文件是用户级的：</p>
+  <ul>
+    <li><strong>项目级</strong> —— 仅在当前项目中可用</li>
+    <li><strong>用户级</strong> —— 在您机器上的所有项目中共享</li>
+  </ul>
+  <p>接下来，您可以选择如何创建它。您可以手动编写配置，但推荐的方式是让 Claude 为您生成。只需描述您希望子智能体做什么，Claude 就会根据您的输入生成名称、描述和系统提示。</p>
+</section>
+
+<!-- ============ ch3 ============ -->
+<section class="ch" id="ch3">
+  <div class="ch-num">第 3 节</div>
+  <h2>自定义工具</h2>
+  <p>您还可以选择子智能体可以访问哪些工具。文件的 <code>tools</code> 字段按名称列出这些工具，例如 <code>Read, Grep, Bash</code>。以下类别可以帮助您决定要请求哪些工具：</p>
+  <ul>
+    <li>只读工具</li>
+    <li>编辑工具</li>
+    <li>执行工具</li>
+    <li>MCP 工具</li>
+    <li>其他工具</li>
+  </ul>
+  <p>请考虑您的子智能体实际需要什么。代码审查者可能不需要编辑工具——它应该阅读和分析代码，而不是修改代码。不过，您可能希望保留执行工具的启用状态，以便它能更轻松地识别待处理的更改。</p>
+</section>
+
+<!-- ============ ch4 ============ -->
+<section class="ch" id="ch4">
+  <div class="ch-num">第 4 节</div>
+  <h2>选择模型和颜色</h2>
+  <p>配置工具后，您需要选择为子智能体提供支持的 Claude 模型。您的选项包括：</p>
+  <ul>
+    <li><strong>Haiku</strong> —— 最适合快速、轻量级的任务</li>
+    <li><strong>Sonnet</strong> —— 在速度和深度之间取得良好平衡</li>
+    <li><strong>Opus</strong> —— 最适合复杂分析</li>
+    <li><strong>继承（Inherit）</strong> —— 使用主对话当前运行的模型</li>
+  </ul>
+  <p>最后，您需要选择一种颜色。这会显示在界面中，方便您快速分辨当前活动的是哪个子智能体。这是一个小细节，但在您同时运行多个子智能体时会很有帮助。</p>
+</section>
+
+<!-- ============ ch5 ============ -->
+<section class="ch" id="ch5">
+  <div class="ch-num">第 5 节</div>
+  <h2>配置文件</h2>
+  <p>创建完成后，子智能体配置文件会保存在您所选作用域对应的文件夹中（对于项目级子智能体，通常是 <code>.claude/agents/your-agent-name.md</code>）。以下是一个典型子智能体配置的样子：</p>
+  <div class="code-box"><div class="code-head"><span>MARKDOWN</span><button class="copy-btn" type="button">复制</button></div><pre>---
+name: code-quality-reviewer
+description: Use this agent when you need to review recently written or modified code for quality, security, and best practice compliance.
+tools: Bash, Glob, Grep, Read, WebFetch, WebSearch
+model: sonnet
+color: purple
+---
+You are an expert code reviewer specializing in quality assurance, security best practices, and
+adherence to project standards. Your role is to thoroughly examine recently written or modified code
+and identify issues that could impact reliability, security, maintainability, or performance.</pre></div>
+  <p>让我们逐一解析每个字段：</p>
+  <ul>
+    <li><strong><code>name</code></strong> —— 子智能体的唯一标识符。这是您引用它的方式，可以直接请 Claude 调用，也可以在消息中输入 <code>@agent-code-quality-reviewer</code>。</li>
+    <li><strong><code>description</code></strong> —— 控制 Claude 何时决定使用该子智能体。对于换行，请在每个换行处输入 <code>\n</code>，或者写成 <code>description: |</code> 并将文本放在下面几行，以空格（非制表符）缩进。未缩进的文本行可能会被丢弃，或导致子智能体无法加载。您可以在此处包含示例对话，以帮助 Claude 理解何时适合委派任务。</li>
+    <li><strong><code>tools</code></strong> —— 列出该子智能体可以访问的工具。Claude 会根据您的请求填写此项，但您可以随时在此编辑该列表。</li>
+    <li><strong><code>model</code></strong> —— 指定要使用的 Claude 模型：可以是别名（<code>sonnet</code>、<code>opus</code>、<code>haiku</code> 或 <code>fable</code>）、完整模型 ID（例如 <code>claude-sonnet-5</code>），或 <code>inherit</code>。</li>
+    <li><strong><code>color</code></strong> —— 用于标识该子智能体的界面颜色。</li>
+  </ul>
+</section>
+
+<!-- ============ ch6 ============ -->
+<section class="ch" id="ch6">
+  <div class="ch-num">第 6 节</div>
+  <h2>系统提示</h2>
+  <p>markdown 文件的正文部分（YAML frontmatter 以下的所有内容）就是系统提示。您在这里给子智能体提供指令：它应该关注什么、应该如何分析事物，以及应该如何向主智能体汇报结果。 一个写得好的系统提示，决定了子智能体是有用的还是文不对题的。请具体说明子智能体应该寻找什么，以及应该如何组织其输出。</p>
+</section>
+
+<!-- ============ ch7 ============ -->
+<section class="ch" id="ch7">
+  <div class="ch-num">第 7 节</div>
+  <h2>让 Claude 自动使用您的子智能体</h2>
+  <p>如果您希望 Claude 在您未明确要求的情况下就将任务委派给该子智能体，请在 description 字段中包含"<strong>proactively</strong>"（主动地）一词。例如：</p>
+  <div class="code-box"><div class="code-head"><span>YAML</span><button class="copy-btn" type="button">复制</button></div><pre>description: Proactively suggest running this agent after major code changes...</pre></div>
+  <p>您还可以在描述中添加示例对话，帮助 Claude 理解该子智能体应该在哪些具体场景下使用。您的示例越具体，Claude 在判断何时委派任务方面就会做得越好。</p>
+</section>
+
+<!-- ============ ch8 ============ -->
+<section class="ch" id="ch8">
+  <div class="ch-num">第 8 节</div>
+  <h2>测试您的子智能体</h2>
+  <p>创建子智能体后，通过进行一些代码更改并请 Claude 审查这些更改来测试它。如果在您的会话开始时 <code>agents</code> 文件夹还不存在，请先重启 Claude Code 以加载新的子智能体。 如果在您预期子智能体会被使用的情况下它却没有被使用，请返回检查该描述。添加更具体的示例和触发场景有助于 Claude 理解何时应将工作委派给您的子智能体。</p>
+</section>
+
+<!-- ============ ch9 ============ -->
+<section class="ch" id="ch9">
+  <div class="ch-num">第 9 节</div>
+  <h2>图解与互动演示</h2>
+<div class="card">
+  <h3>图示：自定义子代理配置文件核心要素</h3>
+  <div class="scroll-x">
+    <svg class="diagram" viewBox="0 0 640 120" role="img" aria-label="子代理配置要素">
+      <rect x="16" y="18" width="144" height="84" rx="10" class="s-acc"/><text x="88" y="46" class="t-mono mid t-acc">description</text><text x="88" y="70" class="t-sub mid">告诉主代理何时派活</text><text x="88" y="88" class="t-sub mid">决定是否自动触发</text>
+      <rect x="172" y="18" width="144" height="84" rx="10" class="s-soft"/><text x="244" y="46" class="t-mono mid t-on">tools</text><text x="244" y="70" class="t-sub mid">限制只读或特定工具</text><text x="244" y="88" class="t-sub mid">审查代理禁改代码</text>
+      <rect x="328" y="18" width="144" height="84" rx="10" class="s-soft"/><text x="400" y="46" class="t-mono mid t-on">model / color</text><text x="400" y="70" class="t-sub mid">快查选轻量模型</text><text x="400" y="88" class="t-sub mid">终端颜色一眼区分</text>
+      <rect x="484" y="18" width="140" height="84" rx="10" class="s-panel"/><text x="554" y="46" class="t-mono mid t-on">正文系统提示</text><text x="554" y="70" class="t-sub mid">角色 + 流程 + 格式</text><text x="554" y="88" class="t-sub mid">要求上报障碍</text>
+    </svg>
+  </div>
+</div>
+</section>
+
+<!-- ============ ch10 ============ -->
+<section class="ch" id="ch10">
+  <div class="ch-num">第 10 节</div>
+  <h2>课末自测与打卡</h2>
+  <h3 style="margin-top:8px">合上页面，试着回答</h3>
+  <div class="card">
+    <div class="q">
+      <div class="qt">1. 创建只负责代码审查的子代理时，为什么要显式收窄它的 `tools` 权限？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans">只给读取、搜索等只读工具，可以确保审查代理专注于客观发现问题，不会顺手改动源码或执行有副作用的命令。</div>
+    </div>
+  </div>
+  <div class="btns" style="margin-top:24px"><button class="btn primary" id="mark-read">读完了，打个卡</button></div>
+  <div class="pager">
+    <a href="11.html"><small>← 上一课</small>11 什么是子代理？</a>
+    <a class="next" href="13.html"><small>下一课 →</small>13 设计有效的子代理</a>
+  </div>
+  <div class="credit">
+    课程原作：子代理简介 · Creating a Subagent（© 2026 Anthropic PBC，<a href="https://academy.claude.com/zh-CN/courses/introduction-to-subagents/creating-a-subagent" target="_blank" rel="noopener">官方原课页面 ↗</a>）。<br>
+    正文保留官方公开中文文字记录、讲义与配置示例，示意图、互动演示与自测为辅助学习内容，仅供个人学习交流。
+  </div>
+</section>
+
+</main>
+</div>
+
+<script src="../assets/cc.js"></script>
+<script>
+$$('.code-box .copy-btn').forEach(btn => {
+  btn.addEventListener('click', async () => {
+    const text = btn.closest('.code-box').querySelector('pre').textContent;
+    try { await navigator.clipboard.writeText(text); } catch {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+    }
+    btn.textContent = '✓ 已复制';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = '复制'; btn.classList.remove('copied'); }, 1500);
+  });
+});
+</script>
+</body>
+</html>

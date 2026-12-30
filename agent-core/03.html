@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>03 在升级模型之前先迭代提示 · Agent 工程核心三件套</title>
+<link rel="stylesheet" href="../assets/cc.css">
+<style>
+
+.video-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;padding:10px 14px;margin:0 0 18px;border-radius:10px;background:var(--panel);border:1px solid var(--line);font-size:14px;color:var(--muted)}
+.video-bar b{color:var(--ink)}
+.video-bar a{text-decoration:none;font-weight:600}
+.verbatim p{margin:14px 0;text-align:justify}
+.table-wrap{overflow-x:auto;margin:16px 0;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+table.doc-table{width:100%;border-collapse:collapse;font-size:14px;line-height:1.65}
+table.doc-table th,table.doc-table td{border-bottom:1px solid var(--line);padding:9px 13px;text-align:left;vertical-align:top}
+table.doc-table tr:last-child td{border-bottom:none}
+table.doc-table th{background:var(--bg);font-weight:650;white-space:nowrap}
+.code-box{margin:14px 0 18px;border:1px solid var(--line);border-radius:12px;background:var(--panel);overflow:hidden}
+.code-head{display:flex;align-items:center;justify-content:space-between;padding:6px 14px;background:var(--bg);border-bottom:1px solid var(--line);font-size:12.5px;color:var(--muted)}
+.copy-btn{font:inherit;font-size:12px;padding:2px 10px;border-radius:7px;border:1px solid var(--line);background:var(--panel);color:var(--muted);cursor:pointer}
+.copy-btn:hover{border-color:var(--accent);color:var(--accent)}
+.copy-btn.copied{border-color:var(--ok);color:var(--ok);background:var(--ok-soft)}
+.code-box pre{margin:0;padding:13px 16px;font-family:var(--mono);font-size:13.5px;line-height:1.65;overflow-x:auto;white-space:pre;color:var(--ink)}
+section.ch ul{padding-left:22px;margin:10px 0}
+section.ch li{margin:6px 0}
+section.ch h3{margin-top:22px}
+section.ch h4{font-size:16px;margin:16px 0 6px}
+</style>
+</head>
+<body data-ep="3" data-store="agent-core-read" data-unit="课">
+
+<div class="topbar">
+  <a href="index.html">← 课程目录</a>
+  <a href="https://academy.claude.com/zh-CN/courses/introduction-to-evals/iterate-the-prompt-before-you-upgrade-the-model" target="_blank" rel="noopener">查看官方原课 ↗</a>
+</div>
+
+<header class="hero">
+  <div class="eyebrow">AGENT 工程核心三件套 · 模块 1 · Evals 入门 · 第 3 课</div>
+  <h1>在升级模型之前先迭代提示</h1>
+  <p class="en">Iterate the Prompt Before You Upgrade</p>
+  <p class="lead">看到分数不够高，别第一时间换更贵的模型。先读失败案例找共同错因，针对性改写提示词后重跑全部 50 个案例，看清每一列指标的变化再决定要不要升级。</p>
+  <div class="road"><span>通读失败案例找共性</span><i>→</i><span>对症修订提示词</span><i>→</i><span>全量重跑避免顾此失彼</span><i>→</i><span>核对全部列再定升降级</span></div>
+  <div class="legend">
+    <span class="l-src">正文：官方原版中文台词与讲义</span>
+    <span class="l-add">图解、互动演示与自测：辅助理解的补充内容</span>
+  </div>
+</header>
+
+<div class="layout">
+<nav class="toc" aria-label="目录">
+  <ol>
+    <li><a href="#ch1">1 · 概述</a></li>
+    <li><a href="#ch2">2 · 阅读失败的用例，找出它们的共同点</a></li>
+    <li><a href="#ch3">3 · 为不受支持的答案选择修正方法</a></li>
+    <li><a href="#ch4">4 · 将改动写入提示</a></li>
+    <li><a href="#ch5">5 · 在三个模型上重新运行全部50个用例</a></li>
+    <li><a href="#ch6">6 · 检查每一列，然后再决定是否升级</a></li>
+    <li><a href="#ch7">7 · 图解与互动演示</a></li>
+    <li><a href="#ch8">8 · 要点总结</a></li>
+    <li><a href="#ch9">9 · 课末自测与打卡</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<!-- ============ ch1 ============ -->
+<section class="ch" id="ch1">
+  <div class="ch-num">第 1 节</div>
+  <h2>概述</h2>
+  <div class="video-bar"><span>🎬 <b>原版视频：</b>在升级模型之前先迭代提示</span><a href="https://www.youtube.com/watch?v=4czF_ac02ic" target="_blank" rel="noopener">观看原视频（YouTube） ↗</a></div>
+  <p><em>本视频中的演示录制于2026年8月。它在Claude Haiku 4.5、Claude Sonnet 5和Claude Opus 5上运行，本页面的分数和成本均来自该演示。在更新的模型上，结果会有所不同。<a href="https://platform.claude.com/docs/en/models/overview" target="_blank" rel="noopener">模型概览</a>对比了当前的产品系列。每节课的演示都是一次独立的评估运行，因此其分数和成本不会与其他各节课中的数据相符。</em></p>
+  <p><strong>一个较低的评估分数说明某个模型错了太多用例，但无法说明应归咎于模型还是您的提示。</strong></p>
+  <p>请先检查提示，因为切换后更大的模型会提高您发送的每一个请求的价格。修改提示只需几分钟，而且您可以立即测试这个改动。</p>
+  <p>Meridian是一家虚构的工程咨询公司，它有一个提示，用于从每份月度项目报告中提取三个字段：项目ID、进度状态和最大风险。它的评估是一个包含50个用例的测试，每个用例都是一份报告及其预期答案的配对。</p>
+  <p>Claude Sonnet 5和Claude Opus 5全部50个都答对了。Claude Haiku 4.5是三者中成本最低的，但它只答对了84%,未达到准确率底线——Meridian要求模型使用前必须达到90%。</p>
+  <p>在Meridian为更大的模型花更多钱之前，它会经历五个步骤：</p>
+  <ul>
+    <li>阅读失败的用例，找出它们的共同点。</li>
+    <li>为不受支持的答案选择修正方法。</li>
+    <li>将改动写入提示。</li>
+    <li>在三个模型上重新运行全部50个用例。</li>
+    <li>检查每一列，然后再决定是否升级。</li>
+  </ul>
+</section>
+
+<!-- ============ ch2 ============ -->
+<section class="ch" id="ch2">
+  <div class="ch-num">第 2 节</div>
+  <h2>阅读失败的用例，找出它们的共同点</h2>
+  <p><strong>按报告的种类以及出错的字段对失败的用例进行分类。</strong> 一个分数只计算失败数，却无法解释原因。<a href="https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents" target="_blank" rel="noopener">阅读失败内容能让您看到哪里出了问题以及为什么出问题</a>，这正是判断该归咎于模型还是提示的方法。 Meridian的50个用例中，30个是典型报告，10个涵盖多个项目，还有10个是缺失风险的用例，即报告中没有风险部分。下表展示了Haiku 4.5在使用旧提示时的表现——这是Meridian最初使用的提示。</p>
+  <div class="table-wrap"><table class="doc-table"><thead><tr><th>报告种类</th><th>用例数</th><th>失败数</th><th>出错的字段</th></tr></thead><tbody><tr><td>典型</td><td>30</td><td>3</td><td><code>schedule_status</code></td></tr><tr><td>多项目</td><td>10</td><td>0</td><td></td></tr><tr><td>缺失风险</td><td>10</td><td>5</td><td><code>top_risk</code></td></tr></tbody></table></div>
+  <p><em>使用旧提示的Haiku 4.5在50个用例中失败了8个。</em> 八个失败案例中有五个是缺失风险用例，全部出在<code>top_risk</code>字段上。每个案例本应返回<code>null</code>，但模型每次都写出一句话来指出某个风险。案例r045就是其中之一。</p>
+  <div class="table-wrap"><table class="doc-table"><thead><tr><th></th><th>案例r045</th></tr></thead><tbody><tr><td>报告中关于许可证的说法</td><td>"团队预计续期不会有任何问题。"</td></tr><tr><td>预期答案</td><td><code>null</code></td></tr><tr><td>实际返回的答案</td><td>"县许可证续期窗口将在下季度打开，如不及时完成可能影响项目连续性。"</td></tr></tbody></table></div>
+  <p>该许可证只得到了一条例行备注，而报告本身表明预计不会有麻烦，但模型仍将其选为最大风险。 旧提示的<code>top_risk</code>这一行以"or null"结尾，这允许返回<code>null</code>，但从未说明何时适用。当失败集中在某一种报告和某一个字段上时，它们通常共享一个成因，而这里提示恰恰遗漏了这一点。</p>
+</section>
+
+<!-- ============ ch3 ============ -->
+<section class="ch" id="ch3">
+  <div class="ch-num">第 3 节</div>
+  <h2>为不受支持的答案选择修正方法</h2>
+  <p><strong>从五种能让不受支持的答案变少的标准方法中挑选您的修正方案。</strong> 一个不受支持的答案——即文档没有依据支撑的答案——也被称为幻觉。下面的前三种方法是<a href="https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations#basic-hallucination-minimization-strategies" target="_blank" rel="noopener">能让幻觉变少的基本步骤</a>。</p>
+  <ul>
+    <li><strong>允许模型说"我不知道"。</strong> 告诉模型当文档中没有答案时应返回什么——对Meridian而言就是<code>null</code>。</li>
+    <li><strong>先引用再作答。</strong> 让模型先提取出支持其答案的那句话，然后再根据那句话作答。</li>
+    <li><strong>反向引用文档。</strong> 在模型作答后，让它为每一项主张找到支持它的引文，并收回任何找不到支撑的主张。之后人工可以检查所有剩下的主张。</li>
+    <li><strong>增加一次验证环节。</strong> 发送第二个请求，其任务是<a href="https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations#advanced-techniques" target="_blank" rel="noopener">检查第一个请求给出的答案</a>。</li>
+    <li><strong>限制外部知识。</strong> 告诉模型仅根据文档作答，省去它在训练中学到的内容。</li>
+  </ul>
+  <p>Meridian使用了前两种方法，因为第一种恰好填补了步骤1中发现的缺口。第二种让每个答案都对应报告中的一句话。这两者都只需在Meridian已有的提示中添加一两行就能实现。</p>
+</section>
+
+<!-- ============ ch4 ============ -->
+<section class="ch" id="ch4">
+  <div class="ch-num">第 4 节</div>
+  <h2>将改动写入提示</h2>
+  <p><strong>在提示中说明何时<code>null</code>才是正确答案，并要求在作答前先给出引文。</strong> 下方框中是新提示，它是在Meridian原有提示基础上做了两处改动后的版本。找到完成每项任务的那一行，并有一条注释说明改动内容。 再看案例r045。现在模型必须指出显示风险的那句话，而报告自己的原话并没有这样的句子:"团队预计续期不会有任何问题。"当报告中没有这样的句子时，新提示说明了应返回的内容：<code>&lt;source&gt;none&lt;/source&gt;</code>，然后是<code>top_risk</code>为<code>null</code>的JSON对象。 您的代码也多了一项新任务。由于引文现在排在响应的最前面，整段文本不再是合法的JSON，直接对其调用<code>json.loads</code>会失败。只解析紧跟在结束标签<code>&lt;/source&gt;</code>之后的内容。模型有时会把JSON包在代码块里，因此只保留从第一个<code>{</code>到最后一个<code>}</code>之间的文本。</p>
+  <div class="code-box"><div class="code-head"><span>PYTHON</span><button class="copy-btn" type="button">复制</button></div><pre>tail = text.split("&lt;/source&gt;")[-1]
+answer = json.loads(tail[tail.index("{"):tail.rindex("}") + 1])</pre></div>
+</section>
+
+<!-- ============ ch5 ============ -->
+<section class="ch" id="ch5">
+  <div class="ch-num">第 5 节</div>
+  <h2>在三个模型上重新运行全部50个用例</h2>
+  <p><strong>用新提示重新运行评估，保持相同的50个用例和相同的三个模型。</strong></p>
+  <div class="table-wrap"><table class="doc-table"><thead><tr><th></th><th>典型</th><th>多项目</th><th>缺失风险</th><th>总体</th></tr></thead><tbody><tr><td>旧提示</td><td>90%</td><td>100%</td><td>50%</td><td>84%</td></tr><tr><td>新提示</td><td>100%</td><td>100%</td><td>100%</td><td>100%</td></tr></tbody></table></div>
+  <p><em>Haiku 4.5在使用旧提示和新提示时答对的用例比例。</em> 五个不受支持的答案一个都没有再出现，Haiku 4.5现在的得分已超过准确率底线。 在下表中，运行成本是某个模型跑完全部50个用例一遍的价格，而每完成一个任务的成本则是用运行成本除以正确答案的数量得到的。</p>
+  <div class="table-wrap"><table class="doc-table"><thead><tr><th>模型</th><th>典型</th><th>多项目</th><th>缺失风险</th><th>总体</th><th>运行成本</th><th>每完成一个任务的成本</th></tr></thead><tbody><tr><td>Haiku 4.5</td><td>100%</td><td>100%</td><td>100%</td><td>100%</td><td>$0.0468</td><td><strong>$0.0009</strong></td></tr><tr><td>Sonnet 5</td><td>100%</td><td>100%</td><td>100%</td><td>100%</td><td>$0.1250</td><td>$0.0025</td></tr><tr><td>Opus 5</td><td>100%</td><td>100%</td><td>100%</td><td>100%</td><td>$0.3040</td><td>$0.0061</td></tr></tbody></table></div>
+  <p><em>在2026年8月标准定价下，三个模型使用新提示在50个用例上的表现，均以90%的准确率底线为基准。参见<a href="https://claude.com/pricing" target="_blank" rel="noopener">当前价格</a>。</em> 现在每个模型都达到了底线，因此Meridian根据每完成一个任务的成本来做选择，而Haiku 4.5的成本最低。</p>
+</section>
+
+<!-- ============ ch6 ============ -->
+<section class="ch" id="ch6">
+  <div class="ch-num">第 6 节</div>
+  <h2>检查每一列，然后再决定是否升级</h2>
+  <p><strong>查看两次运行中的每一列，而不仅仅是您原本要修复的那一列。</strong> 一个帮助了某种用例的改动可能会破坏另一种用例，因此<a href="https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents" target="_blank" rel="noopener">在每次改动之后都要检查这一点</a>。 统计不受支持的答案数量，以及任何由正确变为错误的答案。Meridian没有损失任何一个正确答案。 之前在<code>schedule_status</code>上失败的三个典型用例这次都通过了，尽管没有任何改动涉及该字段所在的那一行。同一个用例在不同运行之间，模型给出的答案可能不同，因此<a href="https://github.com/anthropics/claude-cookbooks/blob/main/cost_optimization/cost_optimization.ipynb" target="_blank" rel="noopener">在信任某个分数之前，应将同一套设置运行两次或以上</a>。 只要分数还在变化，就继续修改提示并重新运行。当分数停止变化，但仍未达到您的准确率底线时，就在更高的<a href="https://platform.claude.com/docs/en/about-claude/models/optimizing-for-cost-and-intelligence#tune-effort" target="_blank" rel="noopener">努力程度</a>下重新运行相同的用例，这能让模型思考得更多。更高的努力程度会消耗更多令牌，因此要将其成本与更高一级的模型进行比较。 如果分数仍未达标，<a href="https://platform.claude.com/docs/en/about-claude/models/choosing-a-model#option-1-start-efficiency-first" target="_blank" rel="noopener">那就说明模型缺乏某种能力，这时才是该升级的时候</a>。如果您今天要开始自己的评估，请从当前的Haiku模型Claude Haiku 5.5开始。它的努力程度默认为<code>medium</code>，因此您还有更高的级别可以尝试。</p>
+</section>
+
+<!-- ============ ch7 ============ -->
+<section class="ch" id="ch7">
+  <div class="ch-num">第 7 节</div>
+  <h2>图解与互动演示</h2>
+<div class="card">
+  <h3>图示：用数据驱动的提示词迭代闭环（而非盲目换贵模型）</h3>
+  <div class="scroll-x">
+    <svg class="diagram" viewBox="0 0 640 120" role="img" aria-label="先迭代提示再决定是否升级模型流程">
+      <defs><marker id="arrE3" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--muted)"/></marker></defs>
+      <rect x="14" y="24" width="136" height="70" rx="10" class="s-soft"/><text x="82" y="53" class="t-main mid">1 · 读失败用例</text><text x="82" y="73" class="t-sub mid">归类共同错因</text>
+      <path d="M154,59 H180" class="s-thin" marker-end="url(#arrE3)"/>
+      <rect x="184" y="24" width="136" height="70" rx="10" class="s-acc"/><text x="252" y="53" class="t-acc mid">2 · 改提示词</text><text x="252" y="73" class="t-sub mid">补规则/约束/示例</text>
+      <path d="M324,59 H350" class="s-thin" marker-end="url(#arrE3)"/>
+      <rect x="354" y="24" width="132" height="70" rx="10" class="s-panel"/><text x="420" y="53" class="t-main mid">3 · 全量重跑</text><text x="420" y="73" class="t-sub mid">跑全 50 例防退化</text>
+      <path d="M490,59 H516" class="s-thin" marker-end="url(#arrE3)"/>
+      <rect x="520" y="24" width="106" height="70" rx="10" class="s-soft"/><text x="573" y="53" class="t-main mid" style="fill:var(--ok)">4 · 看所有列</text><text x="573" y="73" class="t-sub mid">达标就不必升级</text>
+    </svg>
+  </div>
+</div>
+</section>
+
+<!-- ============ ch8 ============ -->
+<section class="ch" id="ch8">
+  <div class="ch-num">第 8 节</div>
+  <h2>要点总结</h2>
+  <ul>
+    <li>先阅读失败的用例，按报告的种类和出错的字段进行分组。</li>
+    <li>通过说明文档没有答案时应返回什么、以及要求先给出引文，来修正提示中遗漏的内容。</li>
+    <li>将相同的用例重新运行两次或以上，并检查不受支持的答案是否减少，同时没有任何正确答案变为错误。</li>
+    <li>只有当提示改动和更高的努力程度都无法再提升分数时，才升级到更大的模型。</li>
+  </ul>
+</section>
+
+<!-- ============ ch9 ============ -->
+<section class="ch" id="ch9">
+  <div class="ch-num">第 9 节</div>
+  <h2>课末自测与打卡</h2>
+  <h3 style="margin-top:8px">合上页面，试着回答</h3>
+  <div class="card">
+    <div class="q">
+      <div class="qt">1. 改完提示词后，为什么不能只复测刚才失败的那几条，而要重跑全部 50 个用例并检查每一列指标？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans">因为修复某一类错误时，新加的提示约束常常会意外拉低另一项指标（例如更保守了导致召回率下降）。全量重跑+检查所有列才能确保没有按下葫芦浮起瓢。</div>
+    </div>
+    <div class="q">
+      <div class="qt">2. 什么时候才真正应该升级到更贵的模型？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans">当你已经读过失败用例、针对性优化提示词后，当前模型在关键维度上仍然跨不过业务准确率门槛，升级模型才有充分数据依据。</div>
+    </div>
+  </div>
+  <div class="btns" style="margin-top:24px"><button class="btn primary" id="mark-read">读完了，打个卡</button></div>
+  <div class="pager">
+    <a href="02.html"><small>← 上一课</small>02 构建最小可行评估</a>
+    <a class="next" href="04.html"><small>下一课 →</small>04 生产环境中的评估：CI、批处理和漂移</a>
+  </div>
+  <div class="credit">
+    课程原作：Evals 入门 · Iterate the Prompt Before You Upgrade（© 2026 Anthropic PBC，<a href="https://academy.claude.com/zh-CN/courses/introduction-to-evals/iterate-the-prompt-before-you-upgrade-the-model" target="_blank" rel="noopener">官方原课页面 ↗</a>）。<br>
+    正文保留官方公开中文文字记录、讲义与配置示例，示意图、互动演示与自测为辅助学习内容，仅供个人学习交流。
+  </div>
+</section>
+
+</main>
+</div>
+
+<script src="../assets/cc.js"></script>
+<script>
+$$('.code-box .copy-btn').forEach(btn => {
+  btn.addEventListener('click', async () => {
+    const text = btn.closest('.code-box').querySelector('pre').textContent;
+    try { await navigator.clipboard.writeText(text); } catch {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+    }
+    btn.textContent = '✓ 已复制';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = '复制'; btn.classList.remove('copied'); }, 1500);
+  });
+});
+</script>
+</body>
+</html>
