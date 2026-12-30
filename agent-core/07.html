@@ -39,7 +39,7 @@ section.ch h4{font-size:16px;margin:16px 0 6px}
   <div class="eyebrow">AGENT 工程核心三件套 · 模块 2 · 智能体技能入门 · 第 7 课</div>
   <h1>配置与多文件技能</h1>
   <p class="en">Configuration &amp; Multi-File Skills</p>
-  <p class="lead">用 `allowed-tools` 收紧工具权限，用“渐进式披露”把厚重参考拆到旁支文件，再把确定性步骤交给随附脚本直接执行——让主 `SKILL.md` 永远精简高效。</p>
+  <p class="lead">用 <code>allowed-tools</code> 收紧工具权限，用“渐进式披露”把厚重参考拆到旁支文件，再把确定性步骤交给随附脚本直接执行——让主 <code>SKILL.md</code> 永远精简高效。</p>
   <div class="road"><span>元数据与描述写法</span><i>→</i><span>allowed-tools 预批准</span><i>→</i><span>渐进式披露分层</span><i>→</i><span>附带脚本直接执行</span></div>
   <div class="legend">
     <span class="l-src">正文：官方原版中文台词与讲义</span>
@@ -180,10 +180,10 @@ model: sonnet
     <div class="q">
       <div class="qt">1. 什么是多文件技能里的“渐进式披露（Progressive Disclosure）”？</div>
       <button class="btn">看参考答案</button>
-      <div class="ans">把内容按需分层：启动只加载几十字的元数据，触发时读精简的 `SKILL.md`，只有碰到深层细节才读旁支 `reference.md`；而附带脚本只执行、不把代码塞进上下文。</div>
+      <div class="ans">把内容按需分层：启动只加载几十字的元数据，触发时读精简的 <code>SKILL.md</code>，只有碰到深层细节才读旁支 <code>reference.md</code>；而附带脚本只执行、不把代码塞进上下文。</div>
     </div>
     <div class="q">
-      <div class="qt">2. 在技能元数据里配置 `allowed-tools` 有什么作用？</div>
+      <div class="qt">2. 在技能元数据里配置 <code>allowed-tools</code> 有什么作用？</div>
       <button class="btn">看参考答案</button>
       <div class="ans">预先批准该技能执行期间所需的特定工具（例如只读工具或特定校验命令），既减少频繁弹窗打断，又能把技能权限限制在最小安全范围内。</div>
     </div>

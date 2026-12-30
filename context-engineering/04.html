@@ -35,7 +35,7 @@ section.ch h4{font-size:16px;margin:16px 0 6px}
   <div class="eyebrow">给 CLAUDE 正确的上下文 · 模块 1 · 文档输入与溯源 · 第 4 课</div>
   <h1>以搜索结果块传入检索文档（RAG）</h1>
   <p class="en">Send Claude only matching search results</p>
-  <p class="lead">别把 100 篇文档硬塞进窗口。先检索出最相关的片段，用原生 `search_result` 内容块附上标题和来源传给 Claude，既省 Token 又自动自带精准引用溯源。</p>
+  <p class="lead">别把 100 篇文档硬塞进窗口。先检索出最相关的片段，用原生 <code>search_result</code> 内容块附上标题和来源传给 Claude，既省 Token 又自动自带精准引用溯源。</p>
   <div class="road"><span>search_result 块结构</span><i>→</i><span>携带 title 与 source</span><i>→</i><span>前置检索 vs 工具按需检索</span></div>
   <div class="legend">
     <span class="l-src">正文：官方英文原课完整忠实汉化（含可运行代码）</span>
@@ -162,9 +162,9 @@ section.ch h4{font-size:16px;margin:16px 0 6px}
   <h3 style="margin-top:8px">合上页面，试着回答</h3>
   <div class="card">
     <div class="q">
-      <div class="qt">1. 把 RAG 检索片段包装成原生 `search_result` 块（带 `title` 与 `source`），相比直接拼成普通文本有什么好处？</div>
+      <div class="qt">1. 把 RAG 检索片段包装成原生 <code>search_result</code> 块（带 <code>title</code> 与 <code>source</code>），相比直接拼成普通文本有什么好处？</div>
       <button class="btn">看参考答案</button>
-      <div class="ans">Claude 能清晰区分每条检索来源并原生输出带 `source` URL/标识的结构化引用，大幅降低跨文档张冠李戴和幻觉。</div>
+      <div class="ans">Claude 能清晰区分每条检索来源并原生输出带 <code>source</code> URL/标识的结构化引用，大幅降低跨文档张冠李戴和幻觉。</div>
     </div>
   </div>
   <div class="btns" style="margin-top:24px"><button class="btn primary" id="mark-read">读完了，打个卡</button></div>

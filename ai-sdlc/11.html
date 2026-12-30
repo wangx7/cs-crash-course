@@ -348,9 +348,9 @@ esac</pre></div>
   <h3 style="margin-top:8px">合上页面，试着回答</h3>
   <div class="card">
     <div class="q">
-      <div class="qt">1. 在受监管企业中，为什么审批关卡脚本不能放在 `${CLAUDE_PROJECT_DIR}` 仓库里，而要放进管理员只读目录？</div>
+      <div class="qt">1. 在受监管企业中，为什么审批关卡脚本不能放在 <code>${CLAUDE_PROJECT_DIR}</code> 仓库里，而要放进管理员只读目录？</div>
       <button class="btn">看参考答案</button>
-      <div class="ans">因为 `${CLAUDE_PROJECT_DIR}` 指向工程师本地检出副本，任何人都可以直接改掉脚本放行所有调用；高合规场景必须通过 MDM 将脚本分发到仅管理员可写的绝对路径，并开启 `allowManagedHooksOnly` 与 `onFailure: "block"`。</div>
+      <div class="ans">因为 <code>${CLAUDE_PROJECT_DIR}</code> 指向工程师本地检出副本，任何人都可以直接改掉脚本放行所有调用；高合规场景必须通过 MDM 将脚本分发到仅管理员可写的绝对路径，并开启 <code>allowManagedHooksOnly</code> 与 <code>onFailure: "block"</code>。</div>
     </div>
     <div class="q">
       <div class="qt">2. 管理员控制台下发的托管设置和 MDM 下发的本机文件同时存在时，优先级规则有什么坑要注意？</div>

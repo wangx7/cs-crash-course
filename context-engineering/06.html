@@ -35,7 +35,7 @@ section.ch h4{font-size:16px;margin:16px 0 6px}
   <div class="eyebrow">给 CLAUDE 正确的上下文 · 模块 2 · Token 计费、缓存与批处理 · 第 6 课</div>
   <h1>用 Prompt Caching 缓存共享前缀与文档</h1>
   <p class="en">Use prompt caching for shared prompts &amp; docs</p>
-  <p class="lead">每次请求都在重发同一份长系统提示或大文档？在稳定前缀末尾打上 `cache_control: {"type": "ephemeral"}`，把会变的内容挪到缓存点之后，读缓存成本直降约 90%。</p>
+  <p class="lead">每次请求都在重发同一份长系统提示或大文档？在稳定前缀末尾打上 <code>cache_control: {"type": "ephemeral"}</code>，把会变的内容挪到缓存点之后，读缓存成本直降约 90%。</p>
   <div class="road"><span>识别共享不变前缀</span><i>→</i><span>打上 cache_control 断点</span><i>→</i><span>动态变量绝不放前面</span><i>→</i><span>算清盈亏平衡点</span></div>
   <div class="legend">
     <span class="l-src">正文：官方英文原课完整忠实汉化（含可运行代码）</span>

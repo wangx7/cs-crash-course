@@ -6,138 +6,265 @@
 <title>图文版课程</title>
 <link rel="stylesheet" href="assets/cc.css">
 <style>
-.wrap{max-width:900px;margin:0 auto;padding:0 24px 80px}
+.wrap{max-width:920px;margin:0 auto;padding:0 24px 80px}
+.hero{max-width:920px;padding-bottom:22px}
+
+/* 顶部总览与分组筛选条 */
+.toolbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 16px;margin-bottom:26px;padding:12px 16px;background:var(--panel);border:1px solid var(--line);border-radius:14px}
+.filters{display:flex;flex-wrap:wrap;gap:6px}
+.filter-btn{font:inherit;font-size:13px;border:1px solid var(--line);background:var(--bg);color:var(--muted);padding:5px 12px;border-radius:999px;cursor:pointer;transition:all .15s}
+.filter-btn:hover{border-color:var(--accent);color:var(--ink)}
+.filter-btn.active{background:var(--ink);border-color:var(--ink);color:var(--bg);font-weight:600}
+.filter-btn .cnt{opacity:.72;margin-left:3px;font-family:var(--mono);font-size:12px}
+.total-stat{font-size:13px;color:var(--muted);display:flex;align-items:center;gap:10px;white-space:nowrap}
+
+/* 分组区块 */
+.track{margin-bottom:34px}
+.track:last-of-type{margin-bottom:16px}
+.track-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 16px;margin:0 0 12px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.track-title{display:flex;align-items:baseline;gap:10px;margin:0}
+.track-num{font-family:var(--mono);font-size:12px;font-weight:700;color:var(--on);letter-spacing:.06em}
+.track-title h2{font-size:20px;margin:0;line-height:1.35}
+.track-desc{font-size:13px;color:var(--muted);margin:3px 0 0;width:100%}
+.track-stat{font-size:12px;color:var(--muted);font-family:var(--mono);white-space:nowrap}
+
+/* 课程卡片 */
 .courses{list-style:none;margin:0;padding:0;display:grid;gap:12px}
-.course{display:grid;grid-template-columns:52px minmax(0,1fr);gap:14px;padding:16px 18px;background:var(--panel);border:1px solid var(--line);border-radius:14px}
-.course .ic{font-size:30px;line-height:52px;text-align:center;background:var(--bg);border-radius:12px;height:52px}
-.course a.title{color:var(--ink);text-decoration:none}
+.course{display:grid;grid-template-columns:52px minmax(0,1fr);gap:14px;padding:16px 18px;background:var(--panel);border:1px solid var(--line);border-radius:14px;transition:border-color .15s}
+.course:hover{border-color:var(--wire)}
+.course .ic{font-size:28px;line-height:52px;text-align:center;background:var(--bg);border-radius:12px;height:52px}
+.course a.title{color:var(--ink);text-decoration:none;display:block}
 .course a.title:hover .zh{color:var(--accent)}
-.course .zh{font-size:18px;font-weight:700}
-.course .sub{font-size:14px;color:var(--muted);margin-top:2px}
+.course .title-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+.course .zh{font-size:17px;font-weight:700;line-height:1.4}
+.course .tag{font-size:12px;color:var(--muted);background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:1px 8px;line-height:1.6}
+.course .sub{font-size:14px;color:var(--muted);margin-top:4px;line-height:1.65}
 .course .meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin-top:10px;font-size:13px;color:var(--muted)}
-.course .meta a{color:var(--muted)}
-.prog{display:inline-block;width:120px;height:6px;background:var(--line);border-radius:3px;overflow:hidden;vertical-align:middle}
-.prog i{display:block;height:100%;width:0;background:var(--ok)}
+.course .meta a{color:var(--muted);text-decoration:none}
+.course .meta a:hover{color:var(--accent);text-decoration:underline}
+.prog{display:inline-block;width:108px;height:6px;background:var(--line);border-radius:3px;overflow:hidden;vertical-align:middle}
+.prog i{display:block;height:100%;width:0;background:var(--ok);transition:width .25s}
+.done-badge{color:var(--ok);font-weight:600}
 .extra-links{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .extra-links a{font-size:13px;border:1px solid var(--line);border-radius:999px;padding:2px 10px;color:var(--ink);text-decoration:none;background:var(--bg)}
 .extra-links a:hover{border-color:var(--accent);color:var(--accent)}
-@media (max-width:600px){.wrap{padding:0 16px 60px}.course{grid-template-columns:40px minmax(0,1fr);padding:12px 14px}.course .ic{font-size:22px;line-height:40px;height:40px}}
+
+@media (max-width:640px){
+  .wrap{padding:0 16px 60px}
+  .toolbar{padding:10px 12px}
+  .total-stat{width:100%;justify-content:space-between;padding-top:6px;border-top:1px solid var(--line)}
+  .course{grid-template-columns:42px minmax(0,1fr);gap:12px;padding:13px 14px}
+  .course .ic{font-size:22px;line-height:42px;height:42px}
+  .course .zh{font-size:16px}
+}
 </style>
 </head>
 <body>
-<header class="hero" style="max-width:900px">
+<header class="hero">
   <div class="eyebrow">ILLUSTRATED COURSES · 图文版课程</div>
   <h1>图文版课程</h1>
-  <p class="lead">把视频课程整理成可以"读"的网页：正文据原课字幕整理，讲解顺序和例子来自原课；视频里不好讲清楚的地方，配上手绘示意图和可以动手点的演示。不方便看视频的时候，读这个。</p>
+  <p class="lead">把优质视频与官方课程整理成可以“读”的一课一页网页：正文保留原课脉络与台词，关键处配手绘示意图、可交互演示与课末自测。不方便看视频的时候，读这个。</p>
 </header>
+
 <div class="wrap">
-  <ol class="courses" id="courses"></ol>
+  <div class="toolbar">
+    <div class="filters" id="filters" role="tablist" aria-label="课程分组筛选"></div>
+    <div class="total-stat" id="total-stat"></div>
+  </div>
+
+  <div id="tracks"></div>
+
   <div class="credit">
-    各门课的原作、字幕来源和授权协议，写在各自的目录页和每篇文章末尾。图文版的示意图、交互演示与补充内容由 Claude Opus 5.5（Anthropic）制作，仅供个人学习。
+    各门课的原作、字幕来源和授权协议，写在各自的目录页和每篇文章末尾。配套示意图、交互演示与自测仅用于个人学习交流。
   </div>
 </div>
+
 <script src="assets/cc.js"></script>
 <script>
-// 新增一门课：在这里加一项（href 指向课程目录页，key 是它的打卡 localStorage 键，total 是篇数）
-const COURSES = [
+// 新增一门课：放到对应分组的 courses 里（href 指向目录页，key 是打卡 localStorage 键，total 是篇数）
+const TRACKS = [
   {
-    href: 'cs/index.html', icon: '💻', key: 'cc-read', total: 47,
-    title: '计算机科学速成课 · 图文版',
-    sub: 'Crash Course Computer Science：40 集原课逐集整理，外加 7 集原创续集讲 2017 年之后的新变化。',
-    video: 'https://www.bilibili.com/video/BV1ZQ4y1W7rF',
-    extras: [],
+    id: 'cs',
+    num: '01',
+    name: '计算机基础与后端开发',
+    desc: '从计算机底层硬件、操作系统到 Java 后端架构的主线课。',
+    courses: [
+      {
+        href: 'cs/index.html', icon: '💻', key: 'cc-read', total: 47, tag: '47 集',
+        title: '计算机科学速成课 · 图文版',
+        sub: 'Crash Course Computer Science：40 集原课逐集整理，外加 7 集原创续集讲 2017 年之后的新变化。',
+        video: 'https://www.bilibili.com/video/BV1ZQ4y1W7rF',
+        extras: [],
+      },
+      {
+        href: 'java/index.html', icon: '☕', key: 'java-be-read', total: 86, tag: '原创连载',
+        title: 'Java 后端 · 图文课',
+        sub: '原创课，没有对应视频。写给已经会编程的人：从一个请求讲起，走到语言、并发、数据库的底层，再搭回 Spring 和微服务。陆续更新中。',
+        video: '',
+        extras: [],
+      },
+    ],
   },
   {
-    href: 'java/index.html', icon: '☕', key: 'java-be-read', total: 86,
-    title: 'Java 后端 · 图文课',
-    sub: '原创课，没有对应视频。写给已经会编程的人：从一个请求讲起，走到语言、并发、数据库的底层，再搭回 Spring 和微服务。陆续更新中。',
-    video: '',
-    extras: [],
+    id: 'ai-foundations',
+    num: '02',
+    name: 'Claude AI 思维框架与提示工程',
+    desc: '建立人机协作心智模型，理解大语言模型的能力边界，并掌握可直接复用的中文提示工程范式。',
+    courses: [
+      {
+        href: 'ai-fluency/index.html', icon: '🤖', key: 'ai-fluency-read', total: 14, tag: '14 课',
+        title: 'AI Fluency：框架与基础 · 图文版',
+        sub: 'Anthropic 官方 AI 流畅度课程：围绕 4D 框架（委派、描述、甄别、尽责），建立有效、高效、安全的人机协作能力。',
+        video: 'https://academy.claude.com/zh-CN/courses/ai-fluency-framework-foundations',
+        videoLabel: '官方原课 ↗',
+        extras: [],
+      },
+      {
+        href: 'ai-capabilities/index.html', icon: '🧠', key: 'ai-cap-read', total: 10, tag: '10 课',
+        title: 'AI 能力与局限 · 图文版',
+        sub: '《AI Fluency》官方姊妹篇：拆解两阶段训练与四大核心属性（下一令牌预测、知识、工作记忆、可操控性），附互动实验与故障诊断器。',
+        video: 'https://academy.claude.com/zh-CN/courses/ai-capabilities-and-limitations',
+        videoLabel: '官方原课 ↗',
+        extras: [],
+      },
+      {
+        href: 'prompting/index.html', icon: '✨', key: 'prompting-bp-read', total: 1, tag: '单页速查',
+        title: 'Claude 提示最佳实践 · 纯中文提示词版',
+        sub: 'Anthropic 官方提示工程综合指南：保留完整结构与技术要点，将全部英文示例提示词与安全指令块改写为可直接复制的纯中文版。',
+        video: 'https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/claude-prompting-best-practices',
+        videoLabel: '官方原文 ↗',
+        extras: [],
+      },
+    ],
   },
   {
-    href: 'ai-fluency/index.html', icon: '🤖', key: 'ai-fluency-read', total: 14,
-    title: 'AI Fluency：框架与基础 · 图文版',
-    sub: 'Anthropic 官方 AI 流畅度课程（14 课）：围绕 4D 框架（委派、描述、甄别、尽责），建立有效、高效、安全的人机协作能力。',
-    video: 'https://academy.claude.com/zh-CN/courses/ai-fluency-framework-foundations',
-    extras: [],
+    id: 'ai-engineering',
+    num: '03',
+    name: 'AI 编程与 Agent 研发工程',
+    desc: '从个人终端编程、团队级 AI 原生研发流，到 Evals、Skills 与 Subagents 三大工程基石。',
+    courses: [
+      {
+        href: 'claude-code/index.html', icon: '⌨️', key: 'claude-code-action-read', total: 9, tag: '9 课',
+        title: 'Claude Code 实战 · 图文版',
+        sub: 'Anthropic 官方高阶 AI 编程课：长会话引导、高遵循 CLAUDE.md、验证技能、权限模式、Hooks、定时任务与 Headless、GitHub Actions、无人值守验证与插件打包。',
+        video: 'https://academy.claude.com/zh-CN/courses/claude-code-in-action',
+        videoLabel: '官方原课 ↗',
+        extras: [],
+      },
+      {
+        href: 'ai-sdlc/index.html', icon: '🔄', key: 'ai-sdlc-read', total: 14, tag: '14 课',
+        title: 'AI 原生 SDLC 实践手册 · 图文版',
+        sub: 'Anthropic 官方团队级研发转型手册：贯穿规划、设计、构建、测试、部署与维护六阶段，含完整 intent.md、CI 评估、托管 Hooks 与隔离部署 MCP 模板。',
+        video: 'https://academy.claude.com/zh-CN/courses/ai-native-sdlc-playbook',
+        videoLabel: '官方原课 ↗',
+        extras: [],
+      },
+      {
+        href: 'agent-core/index.html', icon: '🧩', key: 'agent-core-read', total: 14, tag: '三课合集 · 14 课',
+        title: 'Agent 工程核心三件套（Evals × Skills × Subagents）',
+        sub: 'Claude Academy 三门原子级工程课合集：用 Evals 科学选型防漂移、用多文件 Skills 沉淀可复用流程、用 Subagents 隔离上下文并行攻坚。',
+        video: 'https://academy.claude.com/zh-CN/courses',
+        videoLabel: '官方课程库 ↗',
+        extras: [],
+      },
+    ],
   },
   {
-    href: 'ai-capabilities/index.html', icon: '🧠', key: 'ai-cap-read', total: 10,
-    title: 'AI 能力与局限 · 图文版',
-    sub: '《AI Fluency》官方姊妹篇（10 课）：拆解两阶段训练与四大核心属性（下一令牌预测、知识、工作记忆、可操控性），附互动实验与故障诊断器。',
-    video: 'https://academy.claude.com/zh-CN/courses/ai-capabilities-and-limitations',
-    videoLabel: '官方原课 ↗',
-    extras: [],
-  },
-  {
-    href: 'claude-code/index.html', icon: '⌨️', key: 'claude-code-action-read', total: 9,
-    title: 'Claude Code 实战 · 图文版',
-    sub: 'Anthropic 官方高阶 AI 编程课（9 课）：长会话引导、高遵循 CLAUDE.md、验证技能、权限模式、Hooks、定时任务与 Headless、GitHub Actions、无人值守验证与插件打包。',
-    video: 'https://academy.claude.com/zh-CN/courses/claude-code-in-action',
-    videoLabel: '官方原课 ↗',
-    extras: [],
-  },
-  {
-    href: 'ai-sdlc/index.html', icon: '🔄', key: 'ai-sdlc-read', total: 14,
-    title: 'AI 原生 SDLC 实践手册 · 图文版',
-    sub: 'Anthropic 官方团队级研发转型手册（14 课）：贯穿规划、设计、构建、测试、部署与维护六阶段，含完整 intent.md、CI 评估、托管 Hooks 与隔离部署 MCP 模板。',
-    video: 'https://academy.claude.com/zh-CN/courses/ai-native-sdlc-playbook',
-    videoLabel: '官方原课 ↗',
-    extras: [],
-  },
-  {
-    href: 'agent-core/index.html', icon: '🧩', key: 'agent-core-read', total: 14,
-    title: 'Agent 工程核心三件套（Evals × Skills × Subagents）',
-    sub: 'Claude Academy 三门原子级工程课合集（14 课）：用 Evals 科学选型防漂移、用多文件 Skills 沉淀可复用流程、用 Subagents 隔离上下文并行攻坚。',
-    video: 'https://academy.claude.com/zh-CN/courses',
-    videoLabel: '官方课程库 ↗',
-    extras: [],
-  },
-  {
-    href: 'mcp/index.html', icon: '🔌', key: 'mcp-course-read', total: 18,
-    title: 'MCP 协议从入门到进阶 · 图文版',
-    sub: '合并官方 MCP 入门与高级主题（18 课）：Python SDK 手写 Tools/Resources/Prompts 与客户端，深入 Sampling、Roots、STDIO 与 StreamableHTTP 双 SSE 及无状态部署。',
-    video: 'https://academy.claude.com/zh-CN/courses/introduction-to-model-context-protocol',
-    videoLabel: '官方原课 ↗',
-    extras: [],
-  },
-  {
-    href: 'tool-use/index.html', icon: '🛠️', key: 'tool-use-api-read', total: 9,
-    title: '使用 Messages API 进行工具使用 · 图文版',
-    sub: 'Anthropic 官方 API 工具调用生产实战课（9 课）：工具描述与评测、Strict Tool Use、并行与流式调用、代码执行/搜索/Computer Use 与降本策略。',
-    video: 'https://academy.claude.com/zh-CN/courses/tool-use-with-the-messages-api',
-    videoLabel: '官方原课 ↗',
-    extras: [],
-  },
-  {
-    href: 'context-engineering/index.html', icon: '📐', key: 'ctx-eng-read', total: 11,
-    title: '给 Claude 正确的上下文：上下文工程实战 · 中文汉化版',
-    sub: '官方纯英文神课完整汉化（11 课）：图片/PDF 与 Files API、Citations、RAG 搜索结果块、Prompt Caching、Batch API，以及 Agent Token 排查、Compaction 与 Memory Tool。',
-    video: 'https://academy.claude.com/courses/give-claude-the-right-context',
-    videoLabel: '英文原课 ↗',
-    extras: [],
-  },
-  {
-    href: 'prompting/index.html', icon: '✨', key: 'prompting-bp-read', total: 1,
-    title: 'Claude 提示最佳实践 · 纯中文提示词版',
-    sub: 'Anthropic 官方提示工程综合指南：保留完整结构与技术要点，将全部英文示例提示词与安全指令块改写为可直接复制的纯中文版。',
-    video: 'https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/claude-prompting-best-practices',
-    videoLabel: '官方原文 ↗',
-    extras: [],
+    id: 'ai-api-mcp',
+    num: '04',
+    name: 'MCP 协议、工具调用与上下文工程',
+    desc: '深入生产级 Agent 后端开发：用 MCP 连接外部生态、用 Messages API 打造高可靠工具链、用上下文工程压榨精度与成本。',
+    courses: [
+      {
+        href: 'mcp/index.html', icon: '🔌', key: 'mcp-course-read', total: 18, tag: '双部曲 · 18 课',
+        title: 'MCP 协议从入门到进阶 · 图文版',
+        sub: '合并官方 MCP 入门与高级主题：Python SDK 手写 Tools/Resources/Prompts 与客户端，深入 Sampling、Roots、STDIO 与 StreamableHTTP 双 SSE 及无状态部署。',
+        video: 'https://academy.claude.com/zh-CN/courses/introduction-to-model-context-protocol',
+        videoLabel: '官方原课 ↗',
+        extras: [],
+      },
+      {
+        href: 'tool-use/index.html', icon: '🛠️', key: 'tool-use-api-read', total: 9, tag: '9 课',
+        title: '使用 Messages API 进行工具使用 · 图文版',
+        sub: 'Anthropic 官方 API 工具调用生产实战课：工具描述与评测、Strict Tool Use、并行与流式调用、代码执行/搜索/Computer Use 与降本策略。',
+        video: 'https://academy.claude.com/zh-CN/courses/tool-use-with-the-messages-api',
+        videoLabel: '官方原课 ↗',
+        extras: [],
+      },
+      {
+        href: 'context-engineering/index.html', icon: '📐', key: 'ctx-eng-read', total: 11, tag: '官方英文课汉化 · 11 课',
+        title: '给 Claude 正确的上下文：上下文工程实战 · 中文汉化版',
+        sub: '官方纯英文神课完整汉化：图片/PDF 与 Files API、Citations、RAG 搜索结果块、Prompt Caching、Batch API，以及 Agent Token 排查、Compaction 与 Memory Tool。',
+        video: 'https://academy.claude.com/courses/give-claude-the-right-context',
+        videoLabel: '英文原课 ↗',
+        extras: [],
+      },
+    ],
   },
 ];
-$('#courses').innerHTML = COURSES.map(c => {
-  const read = new Set(ccStore.get(c.key, [])).size;
+
+let activeTrack = 'all';
+
+function getReadCount(key) {
+  return new Set(ccStore.get(key, [])).size;
+}
+
+function renderCard(c) {
+  const read = getReadCount(c.key);
   const pct = Math.min(100, Math.round(read / c.total * 100));
+  const doneHtml = read >= c.total ? ' <span class="done-badge">✓ 已完结</span>' : '';
   return `<li class="course">
     <div class="ic">${c.icon}</div>
     <div>
-      <a class="title" href="${c.href}"><div class="zh">${c.title}</div><div class="sub">${c.sub}</div></a>
-      <div class="meta"><span><span class="prog"><i style="width:${pct}%"></i></span>　已读 ${read} / ${c.total} 篇</span>${c.video ? `<a href="${c.video}" target="_blank" rel="noopener">${c.videoLabel || '原视频 ↗'}</a>` : ''}</div>
+      <a class="title" href="${c.href}">
+        <div class="title-row"><span class="zh">${c.title}</span>${c.tag ? `<span class="tag">${c.tag}</span>` : ''}</div>
+        <div class="sub">${c.sub}</div>
+      </a>
+      <div class="meta">
+        <span><span class="prog"><i style="width:${pct}%"></i></span>　已读 ${read} / ${c.total} 篇${doneHtml}</span>
+        ${c.video ? `<a href="${c.video}" target="_blank" rel="noopener">${c.videoLabel || '原视频 ↗'}</a>` : ''}
+      </div>
       ${c.extras.length ? `<div class="extra-links">${c.extras.map(([h, t]) => `<a href="${h}">${t}</a>`).join('')}</div>` : ''}
     </div>
   </li>`;
-}).join('');
+}
+
+function render() {
+  const allCourses = TRACKS.flatMap(t => t.courses);
+  const totalRead = allCourses.reduce((s, c) => s + Math.min(getReadCount(c.key), c.total), 0);
+  const totalAll = allCourses.reduce((s, c) => s + c.total, 0);
+  const totalPct = Math.min(100, Math.round(totalRead / totalAll * 100));
+
+  $('#filters').innerHTML = [
+    `<button class="filter-btn${activeTrack === 'all' ? ' active' : ''}" data-track="all" role="tab" aria-selected="${activeTrack === 'all'}">全部<span class="cnt">${allCourses.length}</span></button>`,
+    ...TRACKS.map(t => `<button class="filter-btn${activeTrack === t.id ? ' active' : ''}" data-track="${t.id}" role="tab" aria-selected="${activeTrack === t.id}">${t.name}<span class="cnt">${t.courses.length}</span></button>`)
+  ].join('');
+
+  $('#total-stat').innerHTML = `<span>总进度 ${totalRead} / ${totalAll} 篇</span><span class="prog"><i style="width:${totalPct}%"></i></span>`;
+
+  const visibleTracks = activeTrack === 'all' ? TRACKS : TRACKS.filter(t => t.id === activeTrack);
+  $('#tracks').innerHTML = visibleTracks.map(t => {
+    const tRead = t.courses.reduce((s, c) => s + Math.min(getReadCount(c.key), c.total), 0);
+    const tAll = t.courses.reduce((s, c) => s + c.total, 0);
+    return `<section class="track" id="track-${t.id}">
+      <div class="track-head">
+        <div class="track-title"><span class="track-num">${t.num}</span><h2>${t.name}</h2></div>
+        <div class="track-stat">${t.courses.length} 门 · 已读 ${tRead} / ${tAll} 篇</div>
+        <p class="track-desc">${t.desc}</p>
+      </div>
+      <ol class="courses">${t.courses.map(renderCard).join('')}</ol>
+    </section>`;
+  }).join('');
+}
+
+$('#filters').addEventListener('click', e => {
+  const btn = e.target.closest('button[data-track]');
+  if (!btn) return;
+  activeTrack = btn.dataset.track;
+  render();
+});
+
+render();
 </script>
 </body>
 </html>

@@ -206,12 +206,12 @@ section.ch h3{margin-top:22px}
     <div class="q">
       <div class="qt">1. 为什么安装任何社区或第三方插件之前都必须先读源码？重点先看哪几个文件？</div>
       <button class="btn">看参考答案</button>
-      <div class="ans">因为插件会以你的本机权限运行代码，它的 `PreToolUse` / `Stop` 钩子会在每次匹配时悄悄触发（即使你只是为了它的某个技能而装）。重点先看 `hooks/hooks.json`、`.mcp.json`、`bin/` 以及 `plugin.json`。</div>
+      <div class="ans">因为插件会以你的本机权限运行代码，它的 <code>PreToolUse</code> / <code>Stop</code> 钩子会在每次匹配时悄悄触发（即使你只是为了它的某个技能而装）。重点先看 <code>hooks/hooks.json</code>、<code>.mcp.json</code>、<code>bin/</code> 以及 <code>plugin.json</code>。</div>
     </div>
     <div class="q">
-      <div class="qt">2. 把 `.claude/` 迁移成插件时，钩子脚本路径要怎么改？为什么团队用了云端会话还要留意？</div>
+      <div class="qt">2. 把 <code>.claude/</code> 迁移成插件时，钩子脚本路径要怎么改？为什么团队用了云端会话还要留意？</div>
       <button class="btn">看参考答案</button>
-      <div class="ans">脚本路径前缀要从 `${CLAUDE_PROJECT_DIR}/.claude/hooks/` 改为 `${CLAUDE_PLUGIN_ROOT}/hooks/`；另外云端会话不会加载你自行安装的插件，因此安全钩子及其脚本仍需保留在仓库里。</div>
+      <div class="ans">脚本路径前缀要从 <code>${CLAUDE_PROJECT_DIR}/.claude/hooks/</code> 改为 <code>${CLAUDE_PLUGIN_ROOT}/hooks/</code>；另外云端会话不会加载你自行安装的插件，因此安全钩子及其脚本仍需保留在仓库里。</div>
     </div>
   </div>
   <div class="btns" style="margin-top:24px"><button class="btn primary" id="mark-read">读完了，打个卡</button></div>

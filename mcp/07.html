@@ -35,7 +35,7 @@ section.ch h3{margin-top:22px}
   <div class="eyebrow">MCP 协议从入门到进阶 · 模块 1 · MCP 核心原语 · 第 7 课</div>
   <h1>访问资源</h1>
   <p class="en">Accessing Resources</p>
-  <p class="lead">在客户端实现 `read_resource(uri)`，按返回的 `mimeType`（如 `application/json` vs 纯文本）正确解析响应结构，把上下文数据干净地喂给前端或提示词。</p>
+  <p class="lead">在客户端实现 <code>read_resource(uri)</code>，按返回的 <code>mimeType</code>（如 <code>application/json</code> vs 纯文本）正确解析响应结构，把上下文数据干净地喂给前端或提示词。</p>
   <div class="road"><span>read_resource 调用</span><i>→</i><span>解析 contents 结构</span><i>→</i><span>按 mimeType 分流处理</span></div>
   <div class="legend">
     <span class="l-src">正文：官方原版中文讲义与 Python SDK 代码</span>
@@ -142,9 +142,9 @@ from pydantic import AnyUrl</pre></div>
   <h3 style="margin-top:8px">合上页面，试着回答</h3>
   <div class="card">
     <div class="q">
-      <div class="qt">1. 客户端读取 MCP 资源后，为什么要检查返回对象的 `mimeType`？</div>
+      <div class="qt">1. 客户端读取 MCP 资源后，为什么要检查返回对象的 <code>mimeType</code>？</div>
       <button class="btn">看参考答案</button>
-      <div class="ans">因为同一个服务器可能返回 JSON 结构数据、纯文本或二进制内容；按 `mimeType` 分流解析（例如对 `application/json` 做反序列化）才能让上层应用安全消费数据。</div>
+      <div class="ans">因为同一个服务器可能返回 JSON 结构数据、纯文本或二进制内容；按 <code>mimeType</code> 分流解析（例如对 <code>application/json</code> 做反序列化）才能让上层应用安全消费数据。</div>
     </div>
   </div>
   <div class="btns" style="margin-top:24px"><button class="btn primary" id="mark-read">读完了，打个卡</button></div>

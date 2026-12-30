@@ -37,7 +37,7 @@ section.ch h3{margin-top:22px}
   <div class="eyebrow">CLAUDE CODE 实战 · 第 6 课</div>
   <h1>定时任务与 headless 模式</h1>
   <p class="en">Routines &amp; Headless Mode</p>
-  <p class="lead">沿着自动化控制权谱系由轻到重选工具：从零运维的云端定时任务（/schedule），到可管道传输、结构化输出、断点续跑的 `claude -p`，再到 `--bare` 与 Agent SDK。</p>
+  <p class="lead">沿着自动化控制权谱系由轻到重选工具：从零运维的云端定时任务（/schedule），到可管道传输、结构化输出、断点续跑的 <code>claude -p</code>，再到 <code>--bare</code> 与 Agent SDK。</p>
   <div class="road"><span>云端定时任务 /schedule</span><i>→</i><span>headless (-p) 管道与 JSON</span><i>→</i><span>--resume 多步续跑</span><i>→</i><span>--bare 干净 CI</span><i>→</i><span>Agent SDK 嵌入产品</span></div>
   <div class="legend">
     <span class="l-src">正文：官方原版中文讲义与配置示例</span>
@@ -199,14 +199,14 @@ claude -p "Carry out the plan" \
   <h3 style="margin-top:8px">合上页面，试着回答</h3>
   <div class="card">
     <div class="q">
-      <div class="qt">1. 用 `claude -p` 分两步做“先规划、再执行”的脚本自动化，怎么把上下文接上？</div>
+      <div class="qt">1. 用 <code>claude -p</code> 分两步做“先规划、再执行”的脚本自动化，怎么把上下文接上？</div>
       <button class="btn">看参考答案</button>
-      <div class="ans">第一步加上 `--output-format json` 保存输出 JSON，第二步提取里面的 `.session_id` 并通过 `--resume <session_id>` 带着完整上下文继续执行。</div>
+      <div class="ans">第一步加上 <code>--output-format json</code> 保存输出 JSON，第二步提取里面的 <code>.session_id</code> 并通过 <code>--resume &lt;session_id&gt;</code> 带着完整上下文继续执行。</div>
     </div>
     <div class="q">
-      <div class="qt">2. `--bare` 标志会跳过哪些自动发现？认证方式有什么变化？</div>
+      <div class="qt">2. <code>--bare</code> 标志会跳过哪些自动发现？认证方式有什么变化？</div>
       <button class="btn">看参考答案</button>
-      <div class="ans">会跳过 hooks、技能、插件、MCP 服务器和 `CLAUDE.md` 的自动发现（连 `--settings` 传入的 hooks 也不会跑）；且 `--bare` 不使用订阅登录，必须设置 `ANTHROPIC_API_KEY`。</div>
+      <div class="ans">会跳过 hooks、技能、插件、MCP 服务器和 <code>CLAUDE.md</code> 的自动发现（连 <code>--settings</code> 传入的 hooks 也不会跑）；且 <code>--bare</code> 不使用订阅登录，必须设置 <code>ANTHROPIC_API_KEY</code>。</div>
     </div>
   </div>
   <div class="btns" style="margin-top:24px"><button class="btn primary" id="mark-read">读完了，打个卡</button></div>

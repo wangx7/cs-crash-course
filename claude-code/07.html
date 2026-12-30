@@ -37,7 +37,7 @@ section.ch h3{margin-top:22px}
   <div class="eyebrow">CLAUDE CODE 实战 · 第 7 课</div>
   <h1>GitHub Actions 与代码审查</h1>
   <p class="en">GitHub Actions &amp; Code Review</p>
-  <p class="lead">PR 上只要高质量审查评论就开零维护的托管 Code Review；需要 Claude 动手改代码、修 Issue 或按计划跑任务，就配 `claude-code-action@v1` 并加齐三道权限护栏。</p>
+  <p class="lead">PR 上只要高质量审查评论就开零维护的托管 Code Review；需要 Claude 动手改代码、修 Issue 或按计划跑任务，就配 <code>claude-code-action@v1</code> 并加齐三道权限护栏。</p>
   <div class="road"><span>Code Review vs Action</span><i>→</i><span>启用与触发时机</span><i>→</i><span>@claude 工作流配置</span><i>→</i><span>三道 claude_args 护栏</span></div>
   <div class="legend">
     <span class="l-src">正文：官方原版中文讲义与配置示例</span>
@@ -204,14 +204,14 @@ jobs:
   <h3 style="margin-top:8px">合上页面，试着回答</h3>
   <div class="card">
     <div class="q">
-      <div class="qt">1. 托管代码审查（Code Review）和 `claude-code-action@v1` 各自适合什么场景？</div>
+      <div class="qt">1. 托管代码审查（Code Review）和 <code>claude-code-action@v1</code> 各自适合什么场景？</div>
       <button class="btn">看参考答案</button>
-      <div class="ans">只需要在 PR 上发表去重排序后的审查评论、不想维护工作流文件 → 用<b>代码审查</b>（Team/Enterprise 套餐）；需要 Claude 动手改代码、推送提交、回复 `@claude` 或跑定时 CI 任务 → 用 <b>GitHub Action</b>。</div>
+      <div class="ans">只需要在 PR 上发表去重排序后的审查评论、不想维护工作流文件 → 用<b>代码审查</b>（Team/Enterprise 套餐）；需要 Claude 动手改代码、推送提交、回复 <code>@claude</code> 或跑定时 CI 任务 → 用 <b>GitHub Action</b>。</div>
     </div>
     <div class="q">
-      <div class="qt">2. 在 `claude-code-action@v1` 里，`prompt` 输入有无填写会造成什么行为差异？</div>
+      <div class="qt">2. 在 <code>claude-code-action@v1</code> 里，<code>prompt</code> 输入有无填写会造成什么行为差异？</div>
       <button class="btn">看参考答案</button>
-      <div class="ans">不填 `prompt` 时，Action 会等待 PR/Issue 评论里提到 `@claude` 才触发；填了 `prompt` 后，只要工作流 `on:` 定义的事件一触发，Claude 就会立即运行。</div>
+      <div class="ans">不填 <code>prompt</code> 时，Action 会等待 PR/Issue 评论里提到 <code>@claude</code> 才触发；填了 <code>prompt</code> 后，只要工作流 <code>on:</code> 定义的事件一触发，Claude 就会立即运行。</div>
     </div>
   </div>
   <div class="btns" style="margin-top:24px"><button class="btn primary" id="mark-read">读完了，打个卡</button></div>

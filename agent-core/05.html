@@ -185,14 +185,14 @@ description: Reviews pull requests for code quality. Use when reviewing PRs or c
   <h3 style="margin-top:8px">合上页面，试着回答</h3>
   <div class="card">
     <div class="q">
-      <div class="qt">1. 技能（Skill）和 `CLAUDE.md` 最核心的加载机制区别是什么？</div>
+      <div class="qt">1. 技能（Skill）和 <code>CLAUDE.md</code> 最核心的加载机制区别是什么？</div>
       <button class="btn">看参考答案</button>
-      <div class="ans">`CLAUDE.md` 会在每次会话启动时<b>全部加载</b>；技能在启动时只加载极短的名称和描述，只有当任务与描述匹配时才<b>按需加载</b>完整指令，大幅节省上下文窗口。</div>
+      <div class="ans"><code>CLAUDE.md</code> 会在每次会话启动时<b>全部加载</b>；技能在启动时只加载极短的名称和描述，只有当任务与描述匹配时才<b>按需加载</b>完整指令，大幅节省上下文窗口。</div>
     </div>
     <div class="q">
       <div class="qt">2. 技能和手动触发的斜杠命令有什么不同？</div>
       <button class="btn">看参考答案</button>
-      <div class="ans">斜杠命令通常需要你显式输入命令名触发；技能靠清晰的 `description` 让 Claude 根据当前任务语义<b>自动识别并调用</b>（也可手动调用）。</div>
+      <div class="ans">斜杠命令通常需要你显式输入命令名触发；技能靠清晰的 <code>description</code> 让 Claude 根据当前任务语义<b>自动识别并调用</b>（也可手动调用）。</div>
     </div>
   </div>
   <div class="callout" style="margin-top:24px"><span class="t">接下来</span>  <p>在下一课中，您将从零开始创建您的第一个技能，并了解 Claude Code 在幕后如何发现、匹配和加载技能。</p></div>

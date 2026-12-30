@@ -51,8 +51,8 @@ section.ch h3{margin-top:22px}
     <li><a href="#ch1">1 · 概述</a></li>
     <li><a href="#ch2">2 · 您现在可以做什么</a></li>
     <li><a href="#ch3">3 · 回到您自己的代码</a></li>
-    <li><a href="#ch4">4 · 接下来该去哪里看</a></li>
-    <li><a href="#ch5">5 · 图解与互动演示</a></li>
+    <li><a href="#ch4">4 · 图解与互动演示</a></li>
+    <li><a href="#ch5">5 · 接下来该去哪里看</a></li>
     <li><a href="#ch6">6 · 课末自测与打卡</a></li>
   </ol>
 </nav>
@@ -88,13 +88,6 @@ section.ch h3{margin-top:22px}
 <!-- ============ ch4 ============ -->
 <section class="ch" id="ch4">
   <div class="ch-num">第 4 节</div>
-  <h2>接下来该去哪里看</h2>
-  <div class="table-wrap"><table class="doc-table"><thead><tr><th>您需要什么</th><th>去哪里找</th></tr></thead><tbody><tr><td>课程中没有涉及的工具问题帮助</td><td><a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/troubleshooting-tool-use" target="_blank" rel="noopener">工具使用问题排查</a>列出了每种症状及其可能原因和修复方法。</td></tr><tr><td>除本课程涉及的三种工具之外 Anthropic 提供的其他工具</td><td><a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-reference" target="_blank" rel="noopener">工具参考</a>列出了所有工具。</td></tr><tr><td>使用工具进行构建的指南和代码示例</td><td><a href="https://platform.claude.com/cookbook/?category=Tools" target="_blank" rel="noopener">Claude Cookbook</a>会打开其 Tools 分类页面。</td></tr><tr><td>无需自行定义和运行每个工具即可将 Claude 连接到外部服务和数据</td><td>[Model Context Protocol 简介](/courses/introduction-to-model-context-protocol)是一门 Academy 课程，您将在其中使用 Python SDK 构建 MCP 服务器和客户端。</td></tr></tbody></table></div>
-</section>
-
-<!-- ============ ch5 ============ -->
-<section class="ch" id="ch5">
-  <div class="ch-num">第 5 节</div>
   <h2>图解与互动演示</h2>
 <div class="card">
   <h3>回到自家代码的 4 步落地优先级</h3>
@@ -102,6 +95,13 @@ section.ch h3{margin-top:22px}
     <b>① 选得准：</b>先合并重叠工具、补齐清晰描述并跑小评测 → <b>② 零报错：</b>关键工具开 <code>strict: true</code> → <b>③ 响应快：</b>接入并行工具执行 + 流式 <code>content_block_start</code> 状态反馈 → <b>④ 省大钱：</b>给稳定工具前缀加 Prompt Caching 并精简工具大返回。
   </div>
 </div>
+</section>
+
+<!-- ============ ch5 ============ -->
+<section class="ch" id="ch5">
+  <div class="ch-num">第 5 节</div>
+  <h2>接下来该去哪里看</h2>
+  <div class="table-wrap"><table class="doc-table"><thead><tr><th>您需要什么</th><th>去哪里找</th></tr></thead><tbody><tr><td>课程中没有涉及的工具问题帮助</td><td><a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/troubleshooting-tool-use" target="_blank" rel="noopener">工具使用问题排查</a>列出了每种症状及其可能原因和修复方法。</td></tr><tr><td>除本课程涉及的三种工具之外 Anthropic 提供的其他工具</td><td><a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-reference" target="_blank" rel="noopener">工具参考</a>列出了所有工具。</td></tr><tr><td>使用工具进行构建的指南和代码示例</td><td><a href="https://platform.claude.com/cookbook/?category=Tools" target="_blank" rel="noopener">Claude Cookbook</a>会打开其 Tools 分类页面。</td></tr><tr><td>无需自行定义和运行每个工具即可将 Claude 连接到外部服务和数据</td><td><a href="https://academy.claude.com/zh-CN/courses/introduction-to-model-context-protocol" target="_blank" rel="noopener">Model Context Protocol 简介</a>是一门 Academy 课程，您将在其中使用 Python SDK 构建 MCP 服务器和客户端（<a href="../mcp/index.html">本站图文版 →</a>）。</td></tr></tbody></table></div>
 </section>
 
 <!-- ============ ch6 ============ -->

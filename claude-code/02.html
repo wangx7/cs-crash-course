@@ -202,19 +202,19 @@ section.ch h3{margin-top:22px}
   <h3 style="margin-top:8px">合上页面，试着回答</h3>
   <div class="card">
     <div class="q">
-      <div class="qt">1. 用 `@.claude/conventions/testing.md` 这种导入语法拆分 CLAUDE.md，能减少启动时的上下文占用吗？</div>
+      <div class="qt">1. 用 <code>@.claude/conventions/testing.md</code> 这种导入语法拆分 CLAUDE.md，能减少启动时的上下文占用吗？</div>
       <button class="btn">看参考答案</button>
-      <div class="ans"><b>不能。</b>Claude 启动时会把所有导入的文件一并加载进来。`@` 导入的价值在于让文件结构更整洁、便于团队维护，而不是缩减上下文加载量。</div>
+      <div class="ans"><b>不能。</b>Claude 启动时会把所有导入的文件一并加载进来。<code>@</code> 导入的价值在于让文件结构更整洁、便于团队维护，而不是缩减上下文加载量。</div>
     </div>
     <div class="q">
-      <div class="qt">2. 什么时候应该用 `CLAUDE.local.md`？</div>
+      <div class="qt">2. 什么时候应该用 <code>CLAUDE.local.md</code>？</div>
       <button class="btn">看参考答案</button>
-      <div class="ans">当你只针对当前这一个仓库有一些个人笔记或分支级重构决策，不想提交进仓库影响全团队时，放进 `CLAUDE.local.md` 并加入 `.gitignore`。</div>
+      <div class="ans">当你只针对当前这一个仓库有一些个人笔记或分支级重构决策，不想提交进仓库影响全团队时，放进 <code>CLAUDE.local.md</code> 并加入 <code>.gitignore</code>。</div>
     </div>
     <div class="q">
       <div class="qt">3. 如果 Claude 在你项目里犯了一个规范错误，课程推荐怎样处理？</div>
       <button class="btn">看参考答案</button>
-      <div class="ans">把这次出错当作针对 `CLAUDE.md` 的一个 Bug 报告，直接让 Claude 把对应规则补充或修订进 `CLAUDE.md`，把文档当生产代码持续迭代。</div>
+      <div class="ans">把这次出错当作针对 <code>CLAUDE.md</code> 的一个 Bug 报告，直接让 Claude 把对应规则补充或修订进 <code>CLAUDE.md</code>，把文档当生产代码持续迭代。</div>
     </div>
   </div>
   <div class="btns" style="margin-top:24px"><button class="btn primary" id="mark-read">读完了，打个卡</button></div>

@@ -35,7 +35,7 @@ section.ch h4{font-size:16px;margin:16px 0 6px}
   <div class="eyebrow">给 CLAUDE 正确的上下文 · 模块 1 · 文档输入与溯源 · 第 2 课</div>
   <h1>使用 Files API 按 ID 复用文件</h1>
   <p class="en">Reuse a file with the Files API</p>
-  <p class="lead">别在 100 次请求里重复上传同一份 20MB 员工手册。先用 Files API 上传一次换取 `file_id`，后续直接按 ID 引用，并在文档更新时安全切换到新 ID。</p>
+  <p class="lead">别在 100 次请求里重复上传同一份 20MB 员工手册。先用 Files API 上传一次换取 <code>file_id</code>，后续直接按 ID 引用，并在文档更新时安全切换到新 ID。</p>
   <div class="road"><span>一次上传换 file_id</span><i>→</i><span>请求中直接引用 ID</span><i>→</i><span>文档更新时无缝切换</span></div>
   <div class="legend">
     <span class="l-src">正文：官方英文原课完整忠实汉化（含可运行代码）</span>
@@ -160,7 +160,7 @@ vacation = ask("未使用的年假可以结转到下一年吗？")</pre></div>
     <div class="q">
       <div class="qt">1. 当你的员工手册 PDF 更新了，使用 Files API 的正确更新流程是什么？</div>
       <button class="btn">看参考答案</button>
-      <div class="ans">先上传新版 PDF 获取新的 `file_id`，把业务引用切换到新 ID 并确认正常，再删除旧的 `file_id`——不要覆盖，避免线上请求短暂断档。</div>
+      <div class="ans">先上传新版 PDF 获取新的 <code>file_id</code>，把业务引用切换到新 ID 并确认正常，再删除旧的 <code>file_id</code>——不要覆盖，避免线上请求短暂断档。</div>
     </div>
   </div>
   <div class="btns" style="margin-top:24px"><button class="btn primary" id="mark-read">读完了，打个卡</button></div>

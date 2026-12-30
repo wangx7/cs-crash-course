@@ -261,14 +261,14 @@ jq 'if (.tool_input.command // "" | test("sk_live_\\w+")) then {
       <div class="ans"><b>只有退出码 2 会阻止动作</b>（并把 stderr 原因反馈给 Claude）；退出码 1 虽然看起来像错误，但默认情况下不会拦截，动作仍会照常执行！</div>
     </div>
     <div class="q">
-      <div class="qt">2. 为什么给测试用的 Stop Hook 推荐用 JSON `{"decision": "block", ...}` + `exit 0`，而不是 `exit 2`？</div>
+      <div class="qt">2. 为什么给测试用的 Stop Hook 推荐用 JSON <code>{"decision": "block", ...}</code> + <code>exit 0</code>，而不是 <code>exit 2</code>？</div>
       <button class="btn">看参考答案</button>
-      <div class="ans">因为如果失败测试的 stderr 里恰好出现 `No such file` 或 `can't open` 且 stdout 为空，Claude Code 会误以为 Hook 脚本本身不存在，从而放行停止；改用 JSON 阻止可彻底规避这个坑。</div>
+      <div class="ans">因为如果失败测试的 stderr 里恰好出现 <code>No such file</code> 或 <code>can't open</code> 且 stdout 为空，Claude Code 会误以为 Hook 脚本本身不存在，从而放行停止；改用 JSON 阻止可彻底规避这个坑。</div>
     </div>
     <div class="q">
-      <div class="qt">3. 对话压缩后想让 Claude 重新看到 `git status --short`，应该挂在哪个事件上？</div>
+      <div class="qt">3. 对话压缩后想让 Claude 重新看到 <code>git status --short</code>，应该挂在哪个事件上？</div>
       <button class="btn">看参考答案</button>
-      <div class="ans">挂在带有 `"matcher": "compact"` 的 <b>`SessionStart`</b> 事件上——它打印的纯文本会直接注入 Claude 上下文，而 `PostCompact` 的输出不会进入上下文。</div>
+      <div class="ans">挂在带有 <code>"matcher": "compact"</code> 的 <b><code>SessionStart</code></b> 事件上——它打印的纯文本会直接注入 Claude 上下文，而 <code>PostCompact</code> 的输出不会进入上下文。</div>
     </div>
   </div>
   <div class="btns" style="margin-top:24px"><button class="btn primary" id="mark-read">读完了，打个卡</button></div>

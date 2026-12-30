@@ -37,7 +37,7 @@ section.ch h3{margin-top:22px}
   <div class="eyebrow">CLAUDE CODE 实战 · 第 3 课</div>
   <h1>验证技能</h1>
   <p class="en">Verification Skills</p>
-  <p class="lead">不要靠“自己记得提醒它跑测试”来把关质量。把验证打包成技能放进 `.claude/skills`，同时彻底理清 CLAUDE.md、技能与钩子三者的分工边界。</p>
+  <p class="lead">不要靠“自己记得提醒它跑测试”来把关质量。把验证打包成技能放进 <code>.claude/skills</code>，同时彻底理清 CLAUDE.md、技能与钩子三者的分工边界。</p>
   <div class="road"><span>自动触发的验证流程</span><i>→</i><span>SKILL.md + 旁支文件</span><i>→</i><span>三载体分工边界</span></div>
   <div class="legend">
     <span class="l-src">正文：官方原版中文讲义与配置示例</span>
@@ -135,9 +135,9 @@ section.ch h3{margin-top:22px}
       <div class="ans">因为测试可能被悄悄改弱、删除断言或写死输入来骗过绿灯。真正的“完成”是指关卡实际运行并被观察到，且确认测试本身没有被削弱。</div>
     </div>
     <div class="q">
-      <div class="qt">2. 把脚本（如 `check.sh`）和长参考文档（`reference.md`）放进技能文件夹有什么好处？</div>
+      <div class="qt">2. 把脚本（如 <code>check.sh</code>）和长参考文档（<code>reference.md</code>）放进技能文件夹有什么好处？</div>
       <button class="btn">看参考答案</button>
-      <div class="ans">主文件 `SKILL.md` 保持短小精悍；Claude 只有在需要时才读 `reference.md`，而且会直接**执行**脚本而不把脚本源码塞进上下文窗口。</div>
+      <div class="ans">主文件 <code>SKILL.md</code> 保持短小精悍；Claude 只有在需要时才读 <code>reference.md</code>，而且会直接<b>执行</b>脚本而不把脚本源码塞进上下文窗口。</div>
     </div>
   </div>
   <div class="btns" style="margin-top:24px"><button class="btn primary" id="mark-read">读完了，打个卡</button></div>

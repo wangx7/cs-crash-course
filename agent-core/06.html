@@ -39,7 +39,7 @@ section.ch h4{font-size:16px;margin:16px 0 6px}
   <div class="eyebrow">AGENT 工程核心三件套 · 模块 2 · 智能体技能入门 · 第 6 课</div>
   <h1>创建您的第一个技能</h1>
   <p class="en">Creating Your First Skill</p>
-  <p class="lead">动手写一个带 YAML frontmatter 的 `SKILL.md`：看清 Claude 是如何根据描述做语义匹配的、同名技能在不同位置的优先级规则，以及怎么测试它是否真的被触发。</p>
+  <p class="lead">动手写一个带 YAML frontmatter 的 <code>SKILL.md</code>：看清 Claude 是如何根据描述做语义匹配的、同名技能在不同位置的优先级规则，以及怎么测试它是否真的被触发。</p>
   <div class="road"><span>SKILL.md 最小结构</span><i>→</i><span>语义匹配原理</span><i>→</i><span>同名优先级顺序</span><i>→</i><span>触发测试与迭代</span></div>
   <div class="legend">
     <span class="l-src">正文：官方原版中文台词与讲义</span>
@@ -191,14 +191,14 @@ Brief context on why this change is needed
   <h3 style="margin-top:8px">合上页面，试着回答</h3>
   <div class="card">
     <div class="q">
-      <div class="qt">1. 一个 `SKILL.md` 文件顶部的 YAML frontmatter 里，决定 Claude 何时自动调用它的核心字段是哪一个？</div>
+      <div class="qt">1. 一个 <code>SKILL.md</code> 文件顶部的 YAML frontmatter 里，决定 Claude 何时自动调用它的核心字段是哪一个？</div>
       <button class="btn">看参考答案</button>
-      <div class="ans"><b>`description`</b> 字段。Claude 依据这段描述来判断当前用户请求是否匹配该技能，所以描述必须写明“做什么”和“什么时候触发”。</div>
+      <div class="ans"><b><code>description</code></b> 字段。Claude 依据这段描述来判断当前用户请求是否匹配该技能，所以描述必须写明“做什么”和“什么时候触发”。</div>
     </div>
     <div class="q">
       <div class="qt">2. 写好第一个技能后，最直接的测试方法是什么？</div>
       <button class="btn">看参考答案</button>
-      <div class="ans">发一条符合技能描述触发词的自然语言请求（不要点名技能），观察 Claude 是否主动加载并严格按照 `SKILL.md` 的步骤执行。</div>
+      <div class="ans">发一条符合技能描述触发词的自然语言请求（不要点名技能），观察 Claude 是否主动加载并严格按照 <code>SKILL.md</code> 的步骤执行。</div>
     </div>
   </div>
   <div class="callout" style="margin-top:24px"><span class="t">下一步</span>  <p>在下一课中，您将学习高级配置选项，包括元数据字段、使用 <code>allowed-tools</code> 预先批准工具，以及如何利用渐进式披露和多文件组织来构建更大型的技能。</p></div>

@@ -35,7 +35,7 @@ section.ch h4{font-size:16px;margin:16px 0 6px}
   <div class="eyebrow">给 CLAUDE 正确的上下文 · 模块 2 · Token 计费、缓存与批处理 · 第 5 课</div>
   <h1>发送前先精确计算 Token 与成本</h1>
   <p class="en">Check a request’s size and cost before sending</p>
-  <p class="lead">发请求前先调免费的 `messages.count_tokens` 端点，把系统提示、工具定义、图片 PDF 和历史消息一起算准——超限前提前拦截，换模型时记得重新计数。</p>
+  <p class="lead">发请求前先调免费的 <code>messages.count_tokens</code> 端点，把系统提示、工具定义、图片 PDF 和历史消息一起算准——超限前提前拦截，换模型时记得重新计数。</p>
   <div class="road"><span>count_tokens 免费预估</span><i>→</i><span>设上限防超窗报错</span><i>→</i><span>不同模型需重新计数</span></div>
   <div class="legend">
     <span class="l-src">正文：官方英文原课完整忠实汉化（含可运行代码）</span>
@@ -150,9 +150,9 @@ else:
   <h3 style="margin-top:8px">合上页面，试着回答</h3>
   <div class="card">
     <div class="q">
-      <div class="qt">1. 为什么切换了不同版本的 Claude 模型后，应该重新调用 `count_tokens` 而不是沿用旧数字？</div>
+      <div class="qt">1. 为什么切换了不同版本的 Claude 模型后，应该重新调用 <code>count_tokens</code> 而不是沿用旧数字？</div>
       <button class="btn">看参考答案</button>
-      <div class="ans">不同模型家族或版本可能存在分词器或特殊块（如工具/文档）计费细节差异，传目标 `model` 重新计数才能保证精确。</div>
+      <div class="ans">不同模型家族或版本可能存在分词器或特殊块（如工具/文档）计费细节差异，传目标 <code>model</code> 重新计数才能保证精确。</div>
     </div>
   </div>
   <div class="btns" style="margin-top:24px"><button class="btn primary" id="mark-read">读完了，打个卡</button></div>

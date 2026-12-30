@@ -35,7 +35,7 @@ section.ch h3{margin-top:22px}
   <div class="eyebrow">MCP 协议从入门到进阶 · 模块 1 · MCP 核心原语 · 第 9 课</div>
   <h1>客户端中的提示</h1>
   <p class="en">Prompts in the Client</p>
-  <p class="lead">在客户端实现 `list_prompts()` 与 `get_prompt(name, args)`，把服务器返回的提示消息原样注入对话历史，驱动 Claude 自动串联工具完成任务。</p>
+  <p class="lead">在客户端实现 <code>list_prompts()</code> 与 <code>get_prompt(name, args)</code>，把服务器返回的提示消息原样注入对话历史，驱动 Claude 自动串联工具完成任务。</p>
   <div class="road"><span>list_prompts 发现命令</span><i>→</i><span>get_prompt 渲染消息</span><i>→</i><span>注入对话驱动执行</span></div>
   <div class="legend">
     <span class="l-src">正文：官方原版中文讲义与 Python SDK 代码</span>
@@ -128,9 +128,9 @@ section.ch h3{margin-top:22px}
   <h3 style="margin-top:8px">合上页面，试着回答</h3>
   <div class="card">
     <div class="q">
-      <div class="qt">1. 客户端调用 `get_prompt()` 拿回来的内容是什么？后续怎么用？</div>
+      <div class="qt">1. 客户端调用 <code>get_prompt()</code> 拿回来的内容是什么？后续怎么用？</div>
       <button class="btn">看参考答案</button>
-      <div class="ans">拿回来的是服务器按参数填充好的标准化消息列表（如 `UserMessage`），客户端直接将其转换为模型消息格式送入对话即可触发执行。</div>
+      <div class="ans">拿回来的是服务器按参数填充好的标准化消息列表（如 <code>UserMessage</code>），客户端直接将其转换为模型消息格式送入对话即可触发执行。</div>
     </div>
   </div>
   <div class="btns" style="margin-top:24px"><button class="btn primary" id="mark-read">读完了，打个卡</button></div>

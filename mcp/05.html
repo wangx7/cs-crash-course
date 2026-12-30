@@ -35,7 +35,7 @@ section.ch h3{margin-top:22px}
   <div class="eyebrow">MCP 协议从入门到进阶 · 模块 1 · MCP 核心原语 · 第 5 课</div>
   <h1>实现客户端</h1>
   <p class="en">Implementing a Client</p>
-  <p class="lead">从零实现一个 `MCPClient`：把客户端封装进自己的应用层，实现 `list_tools()` 和 `call_tool()` 两个核心方法，并把 MCP 格式无缝转换成 Claude API 需要的工具格式。</p>
+  <p class="lead">从零实现一个 <code>MCPClient</code>：把客户端封装进自己的应用层，实现 <code>list_tools()</code> 和 <code>call_tool()</code> 两个核心方法，并把 MCP 格式无缝转换成 Claude API 需要的工具格式。</p>
   <div class="road"><span>Client 融入应用架构</span><i>→</i><span>list_tools 与 call_tool</span><i>→</i><span>Schema 格式转换</span><i>→</i><span>联调闭环</span></div>
   <div class="legend">
     <span class="l-src">正文：官方原版中文讲义与 Python SDK 代码</span>
@@ -166,7 +166,7 @@ section.ch h3{margin-top:22px}
     <div class="q">
       <div class="qt">1. 在自建应用里实现 MCP 客户端时，最核心的两个方法是什么？</div>
       <button class="btn">看参考答案</button>
-      <div class="ans">① <b>`list_tools()`</b>（向服务器拉取可用工具列表并转给 Claude）；② <b>`call_tool(tool_name, tool_input)`</b>（按 Claude 的决策向服务器发起真实调用并返回结果）。</div>
+      <div class="ans">① <b><code>list_tools()</code></b>（向服务器拉取可用工具列表并转给 Claude）；② <b><code>call_tool(tool_name, tool_input)</code></b>（按 Claude 的决策向服务器发起真实调用并返回结果）。</div>
     </div>
   </div>
   <div class="btns" style="margin-top:24px"><button class="btn primary" id="mark-read">读完了，打个卡</button></div>

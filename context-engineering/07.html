@@ -35,7 +35,7 @@ section.ch h4{font-size:16px;margin:16px 0 6px}
   <div class="eyebrow">给 CLAUDE 正确的上下文 · 模块 2 · Token 计费、缓存与批处理 · 第 7 课</div>
   <h1>缓存多轮长对话（自动缓存与排错）</h1>
   <p class="en">Cache a conversation that has many turns</p>
-  <p class="lead">多轮聊天每一轮都在重发完整历史。开启自动缓存（顶层 `cache_control`）让断点自动随对话推进，并学会盯紧 `cache_read_input_tokens` 排查缓存失效原因。</p>
+  <p class="lead">多轮聊天每一轮都在重发完整历史。开启自动缓存（顶层 <code>cache_control</code>）让断点自动随对话推进，并学会盯紧 <code>cache_read_input_tokens</code> 排查缓存失效原因。</p>
   <div class="road"><span>多轮重发成本真相</span><i>→</i><span>开启顶层自动缓存</span><i>→</i><span>看 usage 验命中率</span><i>→</i><span>排查缓存突然失效</span></div>
   <div class="legend">
     <span class="l-src">正文：官方英文原课完整忠实汉化（含可运行代码）</span>
@@ -177,7 +177,7 @@ print(response.usage)</pre></div>
     <div class="q">
       <div class="qt">1. 怎么通过 API 响应判断多轮对话的 Prompt Caching 是不是真的生效了？</div>
       <button class="btn">看参考答案</button>
-      <div class="ans">看第 2 轮及之后响应里的 `usage.cache_read_input_tokens` 是否显著大于 0；如果一直为 0，常见原因包括：前缀未达最小缓存令牌门槛、超过 TTL 过期、或中途修改了早期历史/系统提示/工具列表。</div>
+      <div class="ans">看第 2 轮及之后响应里的 <code>usage.cache_read_input_tokens</code> 是否显著大于 0；如果一直为 0，常见原因包括：前缀未达最小缓存令牌门槛、超过 TTL 过期、或中途修改了早期历史/系统提示/工具列表。</div>
     </div>
   </div>
   <div class="btns" style="margin-top:24px"><button class="btn primary" id="mark-read">读完了，打个卡</button></div>

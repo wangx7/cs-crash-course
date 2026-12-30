@@ -35,7 +35,7 @@ section.ch h4{font-size:16px;margin:16px 0 6px}
   <div class="eyebrow">给 CLAUDE 正确的上下文 · 模块 3 · 长周期 Agent 上下文工程（王炸） · 第 10 课</div>
   <h1>为长周期 Agent 加入服务器端压缩（Compaction）</h1>
   <p class="en">Use server-side compaction for long tasks</p>
-  <p class="lead">不必自己手写脆弱的截断和摘要脚本。通过 `context_management` 开启服务器端 Compaction，设好触发阈值与自定义摘要指令，让超长任务平滑跨过窗口上限继续推进。</p>
+  <p class="lead">不必自己手写脆弱的截断和摘要脚本。通过 <code>context_management</code> 开启服务器端 Compaction，设好触发阈值与自定义摘要指令，让超长任务平滑跨过窗口上限继续推进。</p>
   <div class="road"><span>监测窗口膨胀阈值</span><i>→</i><span>开启服务器端 Compaction</span><i>→</i><span>原样回传 compaction 块续跑</span></div>
   <div class="legend">
     <span class="l-src">正文：官方英文原课完整忠实汉化（含可运行代码）</span>
@@ -150,9 +150,9 @@ section.ch h4{font-size:16px;margin:16px 0 6px}
   <h3 style="margin-top:8px">合上页面，试着回答</h3>
   <div class="card">
     <div class="q">
-      <div class="qt">1. 启用服务器端 Compaction 后，客户端在后续轮次中应该怎么处理响应里返回的 `compaction` 内容块？</div>
+      <div class="qt">1. 启用服务器端 Compaction 后，客户端在后续轮次中应该怎么处理响应里返回的 <code>compaction</code> 内容块？</div>
       <button class="btn">看参考答案</button>
-      <div class="ans">只需像常规消息一样把包含 `compaction` 块的助手响应<b>原样追加回对话历史</b>即可；后续请求发送时 API 会自动从该压缩摘要块处起算，忽略它之前的旧消息。</div>
+      <div class="ans">只需像常规消息一样把包含 <code>compaction</code> 块的助手响应<b>原样追加回对话历史</b>即可；后续请求发送时 API 会自动从该压缩摘要块处起算，忽略它之前的旧消息。</div>
     </div>
   </div>
   <div class="btns" style="margin-top:24px"><button class="btn primary" id="mark-read">读完了，打个卡</button></div>

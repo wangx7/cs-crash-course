@@ -157,19 +157,19 @@ section.ch h3{margin-top:22px}
   <h3 style="margin-top:8px">合上页面，试着回答</h3>
   <div class="card">
     <div class="q">
-      <div class="qt">1. 为什么不要单独运行 `/compact`，而要在后面加上一句话说明？</div>
+      <div class="qt">1. 为什么不要单独运行 <code>/compact</code>，而要在后面加上一句话说明？</div>
       <button class="btn">看参考答案</button>
-      <div class="ans">裸压缩有遗漏关键细节的风险；在 `/compact` 后附带聚焦说明（如“专注于某模块的实现”），能直接决定摘要保留哪些上下文，相当于压缩时的方向盘。</div>
+      <div class="ans">裸压缩有遗漏关键细节的风险；在 <code>/compact</code> 后附带聚焦说明（如“专注于某模块的实现”），能直接决定摘要保留哪些上下文，相当于压缩时的方向盘。</div>
     </div>
     <div class="q">
-      <div class="qt">2. 设置 `/goal` 完成条件时，有一个什么关键限制必须满足？</div>
+      <div class="qt">2. 设置 <code>/goal</code> 完成条件时，有一个什么关键限制必须满足？</div>
       <button class="btn">看参考答案</button>
       <div class="ans">快速评估器<b>只读取对话记录（transcript）</b>，因此完成条件必须能从 Claude 实际产生的输出中直接验证（例如运行测试命令打印出的通过结果）。</div>
     </div>
     <div class="q">
-      <div class="qt">3. 仓库根目录的 `.worktreeinclude` 文件是干什么用的？</div>
+      <div class="qt">3. 仓库根目录的 <code>.worktreeinclude</code> 文件是干什么用的？</div>
       <button class="btn">看参考答案</button>
-      <div class="ans">用来列出那些被 `.gitignore` 忽略、但每个 worktree 运行时又都需要的本地文件（如 `.env`、本地配置），启动新 worktree 时会自动复制过去。</div>
+      <div class="ans">用来列出那些被 <code>.gitignore</code> 忽略、但每个 worktree 运行时又都需要的本地文件（如 <code>.env</code>、本地配置），启动新 worktree 时会自动复制过去。</div>
     </div>
   </div>
   <div class="btns" style="margin-top:24px"><button class="btn primary" id="mark-read">读完了，打个卡</button></div>

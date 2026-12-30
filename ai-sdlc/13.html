@@ -35,7 +35,7 @@ section.ch h4{font-size:16px;margin:18px 0 8px}
   <div class="eyebrow">AI 原生 SDLC 实践手册 · 阶段 6 · 维护 · 第 13 课</div>
   <h1>为指标闭环</h1>
   <p class="en">Closing the Loop on Metrics</p>
-  <p class="lead">SDLC 不是终点到部署就结束的直线，而是一个闭合的圆。用控制带（Control Band）盯住生产指标，一旦越界就由智能体诊断/回滚，并把根因写回新的 `intent.md` 启动下一轮进化。</p>
+  <p class="lead">SDLC 不是终点到部署就结束的直线，而是一个闭合的圆。用控制带（Control Band）盯住生产指标，一旦越界就由智能体诊断/回滚，并把根因写回新的 <code>intent.md</code> 启动下一轮进化。</p>
   <div class="road"><span>控制带（Control Band）</span><i>→</i><span>异常诊断与自动回滚</span><i>→</i><span>写回新 intent.md 闭环</span><i>→</i><span>Claude Tag 随时待命</span></div>
   <div class="legend">
     <span class="l-src">正文：官方原版中文实践手册与模板代码</span>
@@ -270,14 +270,14 @@ Who asked for live status, and is 60 seconds too slow for them?</pre></div>
   <h3 style="margin-top:8px">合上页面，试着回答</h3>
   <div class="card">
     <div class="q">
-      <div class="qt">1. 运维阶段由告警生成的 `intent.md`，比普通需求多了一个什么关键章节？</div>
+      <div class="qt">1. 运维阶段由告警生成的 <code>intent.md</code>，比普通需求多了一个什么关键章节？</div>
       <button class="btn">看参考答案</button>
-      <div class="ans">多了 <b>`Action already taken`（已采取的行动）</b>，清晰记录值班智能体已经做了哪些止血操作（如是否已回滚、当前线上版本是什么），避免后续接手的人重复操作或误判。</div>
+      <div class="ans">多了 <b><code>Action already taken</code>（已采取的行动）</b>，清晰记录值班智能体已经做了哪些止血操作（如是否已回滚、当前线上版本是什么），避免后续接手的人重复操作或误判。</div>
     </div>
     <div class="q">
       <div class="qt">2. 为什么说“控制带 + 新 intent.md”把整个 SDLC 从直线变成了闭环？</div>
       <button class="btn">看参考答案</button>
-      <div class="ans">生产指标一旦越出控制带，诊断结论不会只停留在临时救火工单里，而是自动沉淀为一份受版本控制的新 `intent.md` 送回阶段 1（并沉淀进阶段 4 的 CI 回归评估），驱动系统持续自愈与加固。</div>
+      <div class="ans">生产指标一旦越出控制带，诊断结论不会只停留在临时救火工单里，而是自动沉淀为一份受版本控制的新 <code>intent.md</code> 送回阶段 1（并沉淀进阶段 4 的 CI 回归评估），驱动系统持续自愈与加固。</div>
     </div>
   </div>
   <div class="btns" style="margin-top:24px"><button class="btn primary" id="mark-read">读完了，打个卡</button></div>

@@ -35,7 +35,7 @@ section.ch h4{font-size:16px;margin:18px 0 8px}
   <div class="eyebrow">AI 原生 SDLC 实践手册 · 阶段 4 · 测试 · 第 9 课</div>
   <h1>CI 中的持续评估</h1>
   <p class="en">Continuous Evals in CI</p>
-  <p class="lead">`CLAUDE.md`、技能和钩子就是控制智能体行为的生产代码，理应享有同样的回归测试。从真实任务和生产事故里沉淀 20–50 个评估用例，挂进 CI 持续守护通过率。</p>
+  <p class="lead"><code>CLAUDE.md</code>、技能和钩子就是控制智能体行为的生产代码，理应享有同样的回归测试。从真实任务和生产事故里沉淀 20–50 个评估用例，挂进 CI 持续守护通过率。</p>
   <div class="road"><span>收集 20–50 真实任务</span><i>→</i><span>eval JSON + 校验脚本</span><i>→</i><span>无 paths 过滤防 PR 卡死</span><i>→</i><span>事故沉淀为回归用例</span></div>
   <div class="legend">
     <span class="l-src">正文：官方原版中文实践手册与模板代码</span>
@@ -288,14 +288,14 @@ FAIL status-no-pii-in-logs (5/6 checks)
   <h3 style="margin-top:8px">合上页面，试着回答</h3>
   <div class="card">
     <div class="q">
-      <div class="qt">1. 为什么评估用例里第一条检查往往是 `! git diff --quiet HEAD -- &lt;目标文件&gt;`（确认文件真的被改过）？</div>
+      <div class="qt">1. 为什么评估用例里第一条检查往往是 <code>! git diff --quiet HEAD -- &lt;目标文件&gt;</code>（确认文件真的被改过）？</div>
       <button class="btn">看参考答案</button>
       <div class="ans">如果没有这条检查，一个“什么代码都没改、直接敷衍交差”的空跑也能通过其余的 lint、单测和合规检查，导致假通过。</div>
     </div>
     <div class="q">
-      <div class="qt">2. 在必选 PR 检查的 GitHub Actions 工作流里，为什么不要用 `on.pull_request.paths` 过滤器来跳过评估？</div>
+      <div class="qt">2. 在必选 PR 检查的 GitHub Actions 工作流里，为什么不要用 <code>on.pull_request.paths</code> 过滤器来跳过评估？</div>
       <button class="btn">看参考答案</button>
-      <div class="ans">如果一个必选检查被 `paths` 过滤器跳过了，GitHub 会让该检查永远停在“待定（pending）”状态，卡死 PR 合并；正确做法是工作流照常启动，在脚本内检查无配置变更后直接 `exit 0`。</div>
+      <div class="ans">如果一个必选检查被 <code>paths</code> 过滤器跳过了，GitHub 会让该检查永远停在“待定（pending）”状态，卡死 PR 合并；正确做法是工作流照常启动，在脚本内检查无配置变更后直接 <code>exit 0</code>。</div>
     </div>
   </div>
   <div class="btns" style="margin-top:24px"><button class="btn primary" id="mark-read">读完了，打个卡</button></div>

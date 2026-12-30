@@ -144,9 +144,9 @@ section.ch h3{margin-top:22px}
   <h3 style="margin-top:8px">合上页面，试着回答</h3>
   <div class="card">
     <div class="q">
-      <div class="qt">1. 为什么检查无人值守运行的结果时，普通 `git diff` 还不够？</div>
+      <div class="qt">1. 为什么检查无人值守运行的结果时，普通 <code>git diff</code> 还不够？</div>
       <button class="btn">看参考答案</button>
-      <div class="ans">因为普通 `git diff` 会跳过未追踪的新文件，以及已经 `git add` 暂存或已经提交的改动。正确做法是用 Claude 开工前的 commit 跑 `git diff <commit>`，再配合 `git status` 打开所有新文件。</div>
+      <div class="ans">因为普通 <code>git diff</code> 会跳过未追踪的新文件，以及已经 <code>git add</code> 暂存或已经提交的改动。正确做法是用 Claude 开工前的 commit 跑 <code>git diff &lt;commit&gt;</code>，再配合 <code>git status</code> 打开所有新文件。</div>
     </div>
     <div class="q">
       <div class="qt">2. 为什么要开一个“不知道实现过程”的全新会话/子代理来复审代码？</div>

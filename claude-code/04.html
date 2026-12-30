@@ -165,9 +165,9 @@ section.ch h3{margin-top:22px}
       <div class="ans">因为分类器只审查<b>意图是否危险</b>（比如防删库、防强推），从不判断代码写得对不对；而 Stop Hook 在回合结束时跑测试守护<b>代码正确性</b>。两者一前一后形成闭环。</div>
     </div>
     <div class="q">
-      <div class="qt">2. CI 流水线或夜间无人值守任务，为什么应该用 `--permission-mode dontAsk`？</div>
+      <div class="qt">2. CI 流水线或夜间无人值守任务，为什么应该用 <code>--permission-mode dontAsk</code>？</div>
       <button class="btn">看参考答案</button>
-      <div class="ans">在无人审批时，`dontAsk` 会放行预批准工具并直接自动拒绝任何未授权操作，避免流水线无限卡死在等待人工确认的提示上。</div>
+      <div class="ans">在无人审批时，<code>dontAsk</code> 会放行预批准工具并直接自动拒绝任何未授权操作，避免流水线无限卡死在等待人工确认的提示上。</div>
     </div>
   </div>
   <div class="btns" style="margin-top:24px"><button class="btn primary" id="mark-read">读完了，打个卡</button></div>

@@ -37,7 +37,7 @@ section.ch h3{margin-top:22px}
   <div class="eyebrow">MESSAGES API 工具使用 · 第 3 课</div>
   <h1>并行工具调用：降低延迟</h1>
   <p class="en">Parallel Tool Calling</p>
-  <p class="lead">当 Claude 在单次响应里同时发出多个 `tool_use` 块时，用 `asyncio.gather` / `Promise.all` 并发跑完所有工具，把全部 `tool_result` 打包进同一条 user 消息发回，单次出错用 `is_error: true` 优雅上报。</p>
+  <p class="lead">当 Claude 在单次响应里同时发出多个 <code>tool_use</code> 块时，用 <code>asyncio.gather</code> / <code>Promise.all</code> 并发跑完所有工具，把全部 <code>tool_result</code> 打包进同一条 user 消息发回，单次出错用 <code>is_error: true</code> 优雅上报。</p>
   <div class="road"><span>单响应多 tool_use</span><i>→</i><span>并发执行所有调用</span><i>→</i><span>同条消息打包回传</span><i>→</i><span>is_error 优雅容错</span></div>
   <div class="legend">
     <span class="l-src">正文：官方原版中文讲义与代码示例</span>
@@ -189,14 +189,14 @@ except Exception as exc:
   <h3 style="margin-top:8px">合上页面，试着回答</h3>
   <div class="card">
     <div class="q">
-      <div class="qt">1. 当 Claude 一次返回 3 个 `tool_use` 块时，回传结果有什么硬性消息格式要求？</div>
+      <div class="qt">1. 当 Claude 一次返回 3 个 <code>tool_use</code> 块时，回传结果有什么硬性消息格式要求？</div>
       <button class="btn">看参考答案</button>
-      <div class="ans">必须把对应的全部 3 个 `tool_result` 块（带各自匹配的 `tool_use_id`）放进<b>同一条 `role: "user"` 消息</b>中一起发回，不能分三条消息发送，也不能漏掉任何一个 ID。</div>
+      <div class="ans">必须把对应的全部 3 个 <code>tool_result</code> 块（带各自匹配的 <code>tool_use_id</code>）放进<b>同一条 <code>role: "user"</code> 消息</b>中一起发回，不能分三条消息发送，也不能漏掉任何一个 ID。</div>
     </div>
     <div class="q">
       <div class="qt">2. 3 个并行工具里有一个执行报错了，应该直接抛异常中断循环吗？</div>
       <button class="btn">看参考答案</button>
-      <div class="ans">不应该。为出错的那一条返回带 `is_error: true` 和清晰错误原因的 `tool_result`，连同另外两条成功结果一起发回，让 Claude 自行决定重试、换参数或如实告知用户。</div>
+      <div class="ans">不应该。为出错的那一条返回带 <code>is_error: true</code> 和清晰错误原因的 <code>tool_result</code>，连同另外两条成功结果一起发回，让 Claude 自行决定重试、换参数或如实告知用户。</div>
     </div>
   </div>
   <div class="btns" style="margin-top:24px"><button class="btn primary" id="mark-read">读完了，打个卡</button></div>

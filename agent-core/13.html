@@ -39,7 +39,7 @@ section.ch h4{font-size:16px;margin:16px 0 6px}
   <div class="eyebrow">AGENT 工程核心三件套 · 模块 3 · 子代理简介 · 第 13 课</div>
   <h1>设计有效的子代理</h1>
   <p class="en">Designing Effective Subagents</p>
-  <p class="lead">好不好用全看四个设计细节：写好能引导父代理传参的 `description`、锁死返回给主线程的输出格式、明确要求上报障碍、并把工具权限收到最小。</p>
+  <p class="lead">好不好用全看四个设计细节：写好能引导父代理传参的 <code>description</code>、锁死返回给主线程的输出格式、明确要求上报障碍、并把工具权限收到最小。</p>
   <div class="road"><span>配置如何驱动调用</span><i>→</i><span>用描述塑造父代理输入</span><i>→</i><span>定义紧凑输出格式</span><i>→</i><span>强制报告障碍与限权</span></div>
   <div class="legend">
     <span class="l-src">正文：官方原版中文台词与讲义</span>
@@ -183,9 +183,9 @@ section.ch h4{font-size:16px;margin:16px 0 6px}
   <h3 style="margin-top:8px">合上页面，试着回答</h3>
   <div class="card">
     <div class="q">
-      <div class="qt">1. 为什么说子代理的 `description` 不仅决定“什么时候调用它”，还能塑造“父代理传给它的输入质量”？</div>
+      <div class="qt">1. 为什么说子代理的 <code>description</code> 不仅决定“什么时候调用它”，还能塑造“父代理传给它的输入质量”？</div>
       <button class="btn">看参考答案</button>
-      <div class="ans">因为子代理看不到主对话历史，只能拿到父代理现写的任务提示；如果你在 `description` 里写明调用时需要提供哪些上下文（如文件路径、目标范围），父代理在派活时就会主动把这些信息补全传过去。</div>
+      <div class="ans">因为子代理看不到主对话历史，只能拿到父代理现写的任务提示；如果你在 <code>description</code> 里写明调用时需要提供哪些上下文（如文件路径、目标范围），父代理在派活时就会主动把这些信息补全传过去。</div>
     </div>
     <div class="q">
       <div class="qt">2. 为什么要明确指示子代理“定义输出格式”和“报告遇到的障碍”？</div>

@@ -170,7 +170,7 @@ section.ch h4{font-size:16px;margin:16px 0 6px}
     <div class="q">
       <div class="qt">1. 在后端实现 Memory Tool 的文件读写命令时，最关键的安全防护是什么？</div>
       <button class="btn">看参考答案</button>
-      <div class="ans">严格的<b>路径规范化与根目录边界校验</b>（如检查 `resolved_path.is_relative_to(MEMORY_DIR)` 并防符号链接逃逸），确保 Claude 的记忆读写命令绝对无法触碰到 `/memories` 之外的宿主文件。</div>
+      <div class="ans">严格的<b>路径规范化与根目录边界校验</b>（如检查 <code>resolved_path.is_relative_to(MEMORY_DIR)</code> 并防符号链接逃逸），确保 Claude 的记忆读写命令绝对无法触碰到 <code>/memories</code> 之外的宿主文件。</div>
     </div>
     <div class="q">
       <div class="qt">2. Compaction（第 10 课）和 Memory Tool（第 11 课）在长周期 Agent 中各自扮演什么角色？</div>

@@ -35,7 +35,7 @@ section.ch h3{margin-top:22px}
   <div class="eyebrow">MCP 协议从入门到进阶 · 模块 1 · MCP 核心原语 · 第 3 课</div>
   <h1>使用 MCP 定义工具</h1>
   <p class="en">Defining Tools with MCP</p>
-  <p class="lead">用官方 Python `FastMCP` SDK 和 `@mcp.tool()` 装饰器，结合 Pydantic `Field` 类型注解，几行代码自动生成工具 JSON Schema 并实现文档读写工具。</p>
+  <p class="lead">用官方 Python <code>FastMCP</code> SDK 和 <code>@mcp.tool()</code> 装饰器，结合 Pydantic <code>Field</code> 类型注解，几行代码自动生成工具 JSON Schema 并实现文档读写工具。</p>
   <div class="road"><span>FastMCP 初始化</span><i>→</i><span>@mcp.tool 装饰器</span><i>→</i><span>Pydantic 自动生成 Schema</span><i>→</i><span>实现读写文档工具</span></div>
   <div class="legend">
     <span class="l-src">正文：官方原版中文讲义与 Python SDK 代码</span>
@@ -177,9 +177,9 @@ def edit_document(
   <h3 style="margin-top:8px">合上页面，试着回答</h3>
   <div class="card">
     <div class="q">
-      <div class="qt">1. 使用 `FastMCP` 的 `@mcp.tool()` 装饰器定义工具时，参数类型注解和 `Field(description=...)` 起什么作用？</div>
+      <div class="qt">1. 使用 <code>FastMCP</code> 的 <code>@mcp.tool()</code> 装饰器定义工具时，参数类型注解和 <code>Field(description=...)</code> 起什么作用？</div>
       <button class="btn">看参考答案</button>
-      <div class="ans">SDK 会直接读取函数签名、类型注解和 `Field` 描述，自动生成发给 Claude 的工具 JSON Schema 并在运行时完成参数校验。</div>
+      <div class="ans">SDK 会直接读取函数签名、类型注解和 <code>Field</code> 描述，自动生成发给 Claude 的工具 JSON Schema 并在运行时完成参数校验。</div>
     </div>
   </div>
   <div class="btns" style="margin-top:24px"><button class="btn primary" id="mark-read">读完了，打个卡</button></div>

@@ -35,7 +35,7 @@ section.ch h3{margin-top:22px}
   <div class="eyebrow">MCP 协议从入门到进阶 · 模块 2 · MCP 传输层剖析 · 第 18 课</div>
   <h1>状态与 StreamableHTTP 传输</h1>
   <p class="en">State &amp; the StreamableHTTP Transport</p>
-  <p class="lead">生产环境上多实例负载均衡、Serverless 或水平扩容时，有状态会话会变成噩梦。彻底掌握 `stateless_http=True` 与 `json_response=True` 的适用场景与功能取舍。</p>
+  <p class="lead">生产环境上多实例负载均衡、Serverless 或水平扩容时，有状态会话会变成噩梦。彻底掌握 <code>stateless_http=True</code> 与 <code>json_response=True</code> 的适用场景与功能取舍。</p>
   <div class="road"><span>水平扩容与状态痛点</span><i>→</i><span>stateless_http=True</span><i>→</i><span>json_response=True</span><i>→</i><span>开发 vs 生产选型</span></div>
   <div class="legend">
     <span class="l-src">正文：官方原版中文讲义与 Python SDK 代码</span>
@@ -162,12 +162,12 @@ section.ch h3{margin-top:22px}
   <h3 style="margin-top:8px">合上页面，试着回答</h3>
   <div class="card">
     <div class="q">
-      <div class="qt">1. 在生产环境多实例负载均衡后面部署 MCP 服务器时，为什么要考虑开启 `stateless_http=True`？需要接受什么取舍？</div>
+      <div class="qt">1. 在生产环境多实例负载均衡后面部署 MCP 服务器时，为什么要考虑开启 <code>stateless_http=True</code>？需要接受什么取舍？</div>
       <button class="btn">看参考答案</button>
       <div class="ans">开启后服务器不再要求维持跨请求的会话状态，任意副本都能处理请求，轻松水平扩容；取舍是会禁用依赖持久会话与双向 SSE 通道的高级特性（如 Sampling、进度通知等）。</div>
     </div>
     <div class="q">
-      <div class="qt">2. 把 `json_response=True` 也一并开启后，响应行为会发生什么变化？</div>
+      <div class="qt">2. 把 <code>json_response=True</code> 也一并开启后，响应行为会发生什么变化？</div>
       <button class="btn">看参考答案</button>
       <div class="ans">服务器不再为工具调用建立 SSE 流，而是像传统 REST API 一样直接返回普通 JSON HTTP 响应，简化网关/代理兼容与运维复杂度。</div>
     </div>

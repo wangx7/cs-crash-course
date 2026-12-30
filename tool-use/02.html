@@ -37,7 +37,7 @@ section.ch h3{margin-top:22px}
   <div class="eyebrow">MESSAGES API 工具使用 · 第 2 课</div>
   <h1>严格工具使用：停止拒绝自己的调用</h1>
   <p class="en">Strict Tool Use</p>
-  <p class="lead">别再在后端反复写重试循环去兜底漏字段或类型错误。开启 `strict: true`（受约束解码），从 Pydantic/Zod 验证器自动推导 schema，保证模型生成的工具参数 100% 合法。</p>
+  <p class="lead">别再在后端反复写重试循环去兜底漏字段或类型错误。开启 <code>strict: true</code>（受约束解码），从 Pydantic/Zod 验证器自动推导 schema，保证模型生成的工具参数 100% 合法。</p>
   <div class="road"><span>受约束解码原理</span><i>→</i><span>从验证器生成 Schema</span><i>→</i><span>开启 vs 关闭对比</span><i>→</i><span>严格模式的限制</span></div>
   <div class="legend">
     <span class="l-src">正文：官方原版中文讲义与代码示例</span>
@@ -204,7 +204,7 @@ stamp_request = StampRequest.model_validate(call.input)</pre></div>
   <h3 style="margin-top:8px">合上页面，试着回答</h3>
   <div class="card">
     <div class="q">
-      <div class="qt">1. 开启 `strict: true` 为什么能彻底消除工具参数解析和类型校验失败？</div>
+      <div class="qt">1. 开启 <code>strict: true</code> 为什么能彻底消除工具参数解析和类型校验失败？</div>
       <button class="btn">看参考答案</button>
       <div class="ans">因为底层使用了<b>受约束解码（constrained decoding）</b>，在每个词元采样时直接屏蔽不符合 JSON Schema 结构的候选词元，从源头保证输出合法。</div>
     </div>

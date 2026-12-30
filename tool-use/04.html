@@ -37,7 +37,7 @@ section.ch h3{margin-top:22px}
   <div class="eyebrow">MESSAGES API 工具使用 · 第 4 课</div>
   <h1>流式传输工具调用：不再有冻结的加载动画</h1>
   <p class="en">Streaming Tool Calls</p>
-  <p class="lead">别让用户对着静止转圈的加载图标干等十秒。监听流式 `content_block_start` 事件，块一打开就立刻在 UI 展示“Claude 正在调用某工具”，边流式收 `input_json_delta` 边刷新状态。</p>
+  <p class="lead">别让用户对着静止转圈的加载图标干等十秒。监听流式 <code>content_block_start</code> 事件，块一打开就立刻在 UI 展示“Claude 正在调用某工具”，边流式收 <code>input_json_delta</code> 边刷新状态。</p>
   <div class="road"><span>告别冻结加载态</span><i>→</i><span>content_block_start 秒级反馈</span><i>→</i><span>input_json_delta 增量拼接</span></div>
   <div class="legend">
     <span class="l-src">正文：官方原版中文讲义与代码示例</span>
@@ -147,7 +147,7 @@ section.ch h3{margin-top:22px}
     <div class="q">
       <div class="qt">1. 在流式传输工具调用时，哪个事件一到达就可以立刻向用户展示“正在调用 XX 工具”？</div>
       <button class="btn">看参考答案</button>
-      <div class="ans"><b>`content_block_start`</b> 事件——它在工具参数还没生成完之前就已经携带了 `type: "tool_use"` 和工具名称 `name`，能让界面瞬间给用户反馈。</div>
+      <div class="ans"><b><code>content_block_start</code></b> 事件——它在工具参数还没生成完之前就已经携带了 <code>type: "tool_use"</code> 和工具名称 <code>name</code>，能让界面瞬间给用户反馈。</div>
     </div>
   </div>
   <div class="btns" style="margin-top:24px"><button class="btn primary" id="mark-read">读完了，打个卡</button></div>

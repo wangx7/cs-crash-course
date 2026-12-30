@@ -37,7 +37,7 @@ section.ch h3{margin-top:22px}
   <div class="eyebrow">MESSAGES API 工具使用 · 第 6 课</div>
   <h1>网络搜索：来自您信任网站的答案</h1>
   <p class="en">Web Search Tool</p>
-  <p class="lead">给 Claude 加上官方服务器端网络搜索工具，并用 `allowed_domains` / `blocked_domains` 框定可信来源白名单，同时把返回里的引用链接原样展示在每个论点后面。</p>
+  <p class="lead">给 Claude 加上官方服务器端网络搜索工具，并用 <code>allowed_domains</code> / <code>blocked_domains</code> 框定可信来源白名单，同时把返回里的引用链接原样展示在每个论点后面。</p>
   <div class="road"><span>服务器端 Web Search</span><i>→</i><span>allowed_domains 白名单</span><i>→</i><span>提取引用来源展示</span></div>
   <div class="legend">
     <span class="l-src">正文：官方原版中文讲义与代码示例</span>
@@ -165,7 +165,7 @@ print()</pre></div>
     <div class="q">
       <div class="qt">1. 如果只希望 Claude 从自家官方文档或少数权威网站找答案，该配什么参数？</div>
       <button class="btn">看参考答案</button>
-      <div class="ans">在 `web_search` 工具定义中配置 <b>`allowed_domains`</b> 白名单（或用 `blocked_domains` 排除不可信域名），限制服务器端搜索的域名范围。</div>
+      <div class="ans">在 <code>web_search</code> 工具定义中配置 <b><code>allowed_domains</code></b> 白名单（或用 <code>blocked_domains</code> 排除不可信域名），限制服务器端搜索的域名范围。</div>
     </div>
   </div>
   <div class="btns" style="margin-top:24px"><button class="btn primary" id="mark-read">读完了，打个卡</button></div>

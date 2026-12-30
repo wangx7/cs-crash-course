@@ -35,7 +35,7 @@ section.ch h4{font-size:16px;margin:18px 0 8px}
   <div class="eyebrow">AI 原生 SDLC 实践手册 · 阶段 1 · 规划 · 第 2 课</div>
   <h1>将意图捕获为 intent.md</h1>
   <p class="en">Capture Intent as intent.md</p>
-  <p class="lead">别让原始想法在会议、工单和层层转述中面目全非。让发起人直接用自己的话与 Claude 头脑风暴出版本化的 `intent.md`，再交由产品负责人审阅合并。</p>
+  <p class="lead">别让原始想法在会议、工单和层层转述中面目全非。让发起人直接用自己的话与 Claude 头脑风暴出版本化的 <code>intent.md</code>，再交由产品负责人审阅合并。</p>
   <div class="road"><span>发起人直出原型规格</span><i>→</i><span>Git 版本化存放</span><i>→</i><span>GitHub MCP 连接器</span><i>→</i><span>领先/滞后指标</span></div>
   <div class="legend">
     <span class="l-src">正文：官方原版中文实践手册与模板代码</span>
@@ -168,14 +168,14 @@ Do third-party loss adjusters need access too?</pre></div>
   <h3 style="margin-top:8px">合上页面，试着回答</h3>
   <div class="card">
     <div class="q">
-      <div class="qt">1. 非工程师贡献者没有 Git 经验，如何把 Claude 生成的 `intent.md` 提交进仓库？</div>
+      <div class="qt">1. 非工程师贡献者没有 Git 经验，如何把 Claude 生成的 <code>intent.md</code> 提交进仓库？</div>
       <button class="btn">看参考答案</button>
       <div class="ans">内置聊天 GitHub 集成只能读不能写，需要管理员添加 GitHub 的自定义 MCP 服务器连接器，让贡献者登录后由 Claude 代为提交 Markdown 文件。</div>
     </div>
     <div class="q">
-      <div class="qt">2. 用什么指标衡量 `intent.md` 玩法是否真的有效？</div>
+      <div class="qt">2. 用什么指标衡量 <code>intent.md</code> 玩法是否真的有效？</div>
       <button class="btn">看参考答案</button>
-      <div class="ans">领先指标：从首次对话到提交 `intent.md` 的耗时（从数周缩至几小时）；滞后指标：`intent.md` 被接受进入设计阶段的存活率，以及 `spec.md` 提交后反过来修改 `intent.md` 的次数。</div>
+      <div class="ans">领先指标：从首次对话到提交 <code>intent.md</code> 的耗时（从数周缩至几小时）；滞后指标：<code>intent.md</code> 被接受进入设计阶段的存活率，以及 <code>spec.md</code> 提交后反过来修改 <code>intent.md</code> 的次数。</div>
     </div>
   </div>
   <div class="btns" style="margin-top:24px"><button class="btn primary" id="mark-read">读完了，打个卡</button></div>

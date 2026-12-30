@@ -35,7 +35,7 @@ section.ch h4{font-size:16px;margin:18px 0 8px}
   <div class="eyebrow">AI 原生 SDLC 实践手册 · 阶段 5 · 部署 · 第 12 课</div>
   <h1>CI/CD 集成与部署</h1>
   <p class="en">CI/CD Integration &amp; Deployment</p>
-  <p class="lead">在沙箱 CI 中让 `claude -p` 接管需要判断力的步骤，把部署与回滚封装为按环境隔离的 MCP 服务器，并把单命令回滚演练成全流水线最熟练的路径。</p>
+  <p class="lead">在沙箱 CI 中让 <code>claude -p</code> 接管需要判断力的步骤，把部署与回滚封装为按环境隔离的 MCP 服务器，并把单命令回滚演练成全流水线最熟练的路径。</p>
   <div class="road"><span>先只读判断后写入</span><i>→</i><span>按环境拆独立 MCP 服务器</span><i>→</i><span>分级自主权（dev/staging/prod）</span><i>→</i><span>高频演练一键回滚</span></div>
   <div class="legend">
     <span class="l-src">正文：官方原版中文实践手册与模板代码</span>
@@ -217,14 +217,14 @@ section.ch h4{font-size:16px;margin:18px 0 8px}
   <h3 style="margin-top:8px">合上页面，试着回答</h3>
   <div class="card">
     <div class="q">
-      <div class="qt">1. 为什么不能只建一台 `deploy` MCP 服务器并用 `env="staging"` 参数区分环境，而要拆成 `deploy-dev`、`deploy-staging`、`deploy-prod` 三台？</div>
+      <div class="qt">1. 为什么不能只建一台 <code>deploy</code> MCP 服务器并用 <code>env="staging"</code> 参数区分环境，而要拆成 <code>deploy-dev</code>、<code>deploy-staging</code>、<code>deploy-prod</code> 三台？</div>
       <button class="btn">看参考答案</button>
-      <div class="ans">因为 `--allowedTools` 规则只能指定到「服务器名 + 工具名」，无法约束工具参数。拆成三台独立服务器后，配合只注入对应环境的短期令牌，预发布任务即使想越权调用生产也完全不可能。</div>
+      <div class="ans">因为 <code>--allowedTools</code> 规则只能指定到「服务器名 + 工具名」，无法约束工具参数。拆成三台独立服务器后，配合只注入对应环境的短期令牌，预发布任务即使想越权调用生产也完全不可能。</div>
     </div>
     <div class="q">
-      <div class="qt">2. 本课示例中，为什么给每台部署 MCP 服务器设置了 `timeout: 600000`（10 分钟）？</div>
+      <div class="qt">2. 本课示例中，为什么给每台部署 MCP 服务器设置了 <code>timeout: 600000</code>（10 分钟）？</div>
       <button class="btn">看参考答案</button>
-      <div class="ans">Claude Code 默认给 HTTP MCP 服务器 60 秒首响超时，而示例中的 `status` 工具要等待发布后 5 分钟统计 5xx 比率，不调高 `timeout` 会提前超时失败。</div>
+      <div class="ans">Claude Code 默认给 HTTP MCP 服务器 60 秒首响超时，而示例中的 <code>status</code> 工具要等待发布后 5 分钟统计 5xx 比率，不调高 <code>timeout</code> 会提前超时失败。</div>
     </div>
   </div>
   <div class="btns" style="margin-top:24px"><button class="btn primary" id="mark-read">读完了，打个卡</button></div>

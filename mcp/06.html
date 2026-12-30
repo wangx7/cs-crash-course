@@ -35,7 +35,7 @@ section.ch h3{margin-top:22px}
   <div class="eyebrow">MCP 协议从入门到进阶 · 模块 1 · MCP 核心原语 · 第 6 课</div>
   <h1>定义资源</h1>
   <p class="en">Defining Resources</p>
-  <p class="lead">资源（Resources）用来向客户端暴露只读数据（就像 REST API 里的 GET 请求）。区分静态 URI 资源与带占位符的模板资源，用 `@mcp.resource()` 轻松暴露。</p>
+  <p class="lead">资源（Resources）用来向客户端暴露只读数据（就像 REST API 里的 GET 请求）。区分静态 URI 资源与带占位符的模板资源，用 <code>@mcp.resource()</code> 轻松暴露。</p>
   <div class="road"><span>只读数据暴露</span><i>→</i><span>静态资源 vs 模板资源</span><i>→</i><span>MIME 类型声明</span></div>
   <div class="legend">
     <span class="l-src">正文：官方原版中文讲义与 Python SDK 代码</span>
@@ -163,7 +163,7 @@ def fetch_doc(doc_id: str) -&gt; str:
     <div class="q">
       <div class="qt">1. MCP 里的静态资源和模板资源有什么区别？</div>
       <button class="btn">看参考答案</button>
-      <div class="ans">静态资源对应固定 URI（如 `docs://documents`），直接返回固定集合；模板资源在 URI 中带参数占位符（如 `docs://documents/{doc_id}`），允许客户端按需读取特定条目。</div>
+      <div class="ans">静态资源对应固定 URI（如 <code>docs://documents</code>），直接返回固定集合；模板资源在 URI 中带参数占位符（如 <code>docs://documents/{doc_id}</code>），允许客户端按需读取特定条目。</div>
     </div>
   </div>
   <div class="btns" style="margin-top:24px"><button class="btn primary" id="mark-read">读完了，打个卡</button></div>

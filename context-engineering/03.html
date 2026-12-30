@@ -35,7 +35,7 @@ section.ch h4{font-size:16px;margin:16px 0 6px}
   <div class="eyebrow">给 CLAUDE 正确的上下文 · 模块 1 · 文档输入与溯源 · 第 3 课</div>
   <h1>开启引用溯源：展示回答的文档依据</h1>
   <p class="en">Show where Claude’s answers come from</p>
-  <p class="lead">在文档块里加上 `citations: {"enabled": true}`，让 Claude 的每句关键回答都附带精确到页码或字符偏移的原文引文——用户一眼就能验真，不再盲信。</p>
+  <p class="lead">在文档块里加上 <code>citations: {"enabled": true}</code>，让 Claude 的每句关键回答都附带精确到页码或字符偏移的原文引文——用户一眼就能验真，不再盲信。</p>
   <div class="road"><span>启用 citations: enabled</span><i>→</i><span>解析页码/位置引文</span><i>→</i><span>核验回答真实性</span><i>→</i><span>可引用与不可引用边界</span></div>
   <div class="legend">
     <span class="l-src">正文：官方英文原课完整忠实汉化（含可运行代码）</span>
@@ -181,9 +181,9 @@ section.ch h4{font-size:16px;margin:16px 0 6px}
   <h3 style="margin-top:8px">合上页面，试着回答</h3>
   <div class="card">
     <div class="q">
-      <div class="qt">1. 开启原生 `citations` 比自己写 Prompt 让 Claude“请附上引用”强在哪？</div>
+      <div class="qt">1. 开启原生 <code>citations</code> 比自己写 Prompt 让 Claude“请附上引用”强在哪？</div>
       <button class="btn">看参考答案</button>
-      <div class="ans">原生 Citations 由 API 结构化返回精确的 `cited_text` 与页码/字符位置，不会像自由文本那样编造假页码或改动原句，前端能直接做原文高亮和点击溯源。</div>
+      <div class="ans">原生 Citations 由 API 结构化返回精确的 <code>cited_text</code> 与页码/字符位置，不会像自由文本那样编造假页码或改动原句，前端能直接做原文高亮和点击溯源。</div>
     </div>
   </div>
   <div class="btns" style="margin-top:24px"><button class="btn primary" id="mark-read">读完了，打个卡</button></div>
