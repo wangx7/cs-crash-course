@@ -17,6 +17,7 @@
 .video-bar b{color:var(--ink)}
 .video-bar a{text-decoration:none;font-weight:600}
 .verbatim p{margin:14px 0;text-align:justify}
+.ex-note{margin:6px 0 14px;padding:9px 14px;border-left:3px solid var(--accent);background:var(--accent-soft);border-radius:0 8px 8px 0;font-size:14.5px;color:var(--ink)}
 section.ch ul{padding-left:22px;margin:10px 0}
 section.ch li{margin:6px 0}
 section.ch h3{margin-top:22px}
@@ -48,11 +49,10 @@ section.ch h4{font-size:16px;margin:16px 0 6px}
 <nav class="toc" aria-label="目录">
   <ol>
     <li><a href="#ch1">1 · 官方原版台词全文</a></li>
-    <li><a href="#ch2">2 · 关键要点</a></li>
-    <li><a href="#ch3">3 · 练习</a></li>
-    <li><a href="#ch4">4 · 接下来是什么</a></li>
-    <li><a href="#ch5">5 · 图解与互动演示</a></li>
-    <li><a href="#ch6">6 · 课末自测与打卡</a></li>
+    <li><a href="#ch2">2 · 图解与互动演示</a></li>
+    <li><a href="#ch3">3 · 关键要点</a></li>
+    <li><a href="#ch4">4 · 练习</a></li>
+    <li><a href="#ch5">5 · 课末自测与打卡</a></li>
   </ol>
 </nav>
 
@@ -82,54 +82,7 @@ section.ch h4{font-size:16px;margin:16px 0 6px}
 <!-- ============ ch2 ============ -->
 <section class="ch" id="ch2">
   <div class="ch-num">第 2 节</div>
-  <h2>关键要点</h2>
-  <ul>
-    <li>Description是指以能够创造高效协作环境的方式与AI沟通</li>
-    <li>Product Description涉及清晰地定义您在输出、格式、受众和风格方面想要的内容</li>
-    <li>Process Description指导AI如何处理您的请求，这可能与指定最终目标同样重要</li>
-    <li>Performance Description定义行为方面的内容，例如AI应该简洁还是详细、具有挑战性还是支持性</li>
-    <li>AI系统是互动的合作伙伴，而不是数据库或自动售货机</li>
-    <li>事先清晰的沟通可以节省时间并带来更好的结果</li>
-  </ul>
-</section>
-
-<!-- ============ ch3 ============ -->
-<section class="ch" id="ch3">
-  <div class="ch-num">第 3 节</div>
-  <h2>练习</h2>
-  <h3>练习：糟糕提示改造</h3>
-  <p><strong>说明：</strong></p>
-  <ul>
-    <li>请Claude向您提出一些写得不好的提示，供您改进。</li>
-    <li>运用您的Description思维来改进每一个，考虑：
-<ul>
-    <li>清晰的产品描述（您究竟想要什么）</li>
-    <li>过程指导（您希望Claude如何处理它）</li>
-    <li>表现规范（您希望Claude在协作过程中如何表现）</li>
-  </ul></li>
-    <li>与Claude聊聊改进前后的版本，并询问您改进后的描述将如何帮助它提供更好的回应的反馈。</li>
-    <li>大约5分钟后，互换角色，由您提供糟糕的提示让Claude修复。注意Claude倾向于添加哪些信息以及它如何组织这些信息。</li>
-  </ul>
-  <h3>反思</h3>
-  <p>在继续之前，请花一点时间思考：</p>
-  <ul>
-    <li>您认为在当前的AI互动中，您可能忽略了Description的哪个组成部分（产品、过程或表现）？</li>
-    <li>回想一次未能完全达到您预期的AI互动。更好的描述技巧可能如何改善结果？</li>
-  </ul>
-</section>
-
-<!-- ============ ch4 ============ -->
-<section class="ch" id="ch4">
-  <div class="ch-num">第 4 节</div>
-  <h2>接下来是什么</h2>
-  <p>在下一课中，我们将更深入地探讨有效的提示技巧。您将学习什么是提示工程以及它为何重要，应用六种基础技巧以从AI获得更好的结果，并在回应不符合您需求时练习排查和完善提示。</p>
-</section>
-
-<!-- ============ ch5 ============ -->
-<section class="ch" id="ch5">
-  <div class="ch-num">第 5 节</div>
   <h2>图解与互动演示</h2>
-  <p class="muted" style="margin-top:0">以下示意图与互动小演示为补充辅助内容，帮助你把上面的原版台词可视化、动手练一遍：</p>
   <div class="card">
     <figure>
       <svg class="diagram" viewBox="0 0 640 220" role="img" aria-label="描述的三要素：成果、过程、表现">
@@ -179,9 +132,48 @@ section.ch h4{font-size:16px;margin:16px 0 6px}
   </div>
 </section>
 
-<!-- ============ ch6 ============ -->
-<section class="ch" id="ch6">
-  <div class="ch-num">第 6 节</div>
+<!-- ============ ch3 ============ -->
+<section class="ch" id="ch3">
+  <div class="ch-num">第 3 节</div>
+  <h2>关键要点</h2>
+  <ul>
+    <li>Description是指以能够创造高效协作环境的方式与AI沟通</li>
+    <li>Product Description涉及清晰地定义您在输出、格式、受众和风格方面想要的内容</li>
+    <li>Process Description指导AI如何处理您的请求，这可能与指定最终目标同样重要</li>
+    <li>Performance Description定义行为方面的内容，例如AI应该简洁还是详细、具有挑战性还是支持性</li>
+    <li>AI系统是互动的合作伙伴，而不是数据库或自动售货机</li>
+    <li>事先清晰的沟通可以节省时间并带来更好的结果</li>
+  </ul>
+</section>
+
+<!-- ============ ch4 ============ -->
+<section class="ch" id="ch4">
+  <div class="ch-num">第 4 节</div>
+  <h2>练习</h2>
+  <h3>练习：糟糕提示改造</h3>
+  <p><strong>说明：</strong></p>
+  <ul>
+    <li>请Claude向您提出一些写得不好的提示，供您改进。</li>
+    <li>运用您的Description思维来改进每一个，考虑：
+<ul>
+    <li>清晰的产品描述（您究竟想要什么）</li>
+    <li>过程指导（您希望Claude如何处理它）</li>
+    <li>表现规范（您希望Claude在协作过程中如何表现）</li>
+  </ul></li>
+    <li>与Claude聊聊改进前后的版本，并询问您改进后的描述将如何帮助它提供更好的回应的反馈。</li>
+    <li>大约5分钟后，互换角色，由您提供糟糕的提示让Claude修复。注意Claude倾向于添加哪些信息以及它如何组织这些信息。</li>
+  </ul>
+  <h3>反思</h3>
+  <p>在继续之前，请花一点时间思考：</p>
+  <ul>
+    <li>您认为在当前的AI互动中，您可能忽略了Description的哪个组成部分（产品、过程或表现）？</li>
+    <li>回想一次未能完全达到您预期的AI互动。更好的描述技巧可能如何改善结果？</li>
+  </ul>
+</section>
+
+<!-- ============ ch5 ============ -->
+<section class="ch" id="ch5">
+  <div class="ch-num">第 5 节</div>
   <h2>课末自测与打卡</h2>
   <h3 style="margin-top:8px">合上页面，试着回答</h3>
 
@@ -197,6 +189,8 @@ section.ch h4{font-size:16px;margin:16px 0 6px}
       <div class="ans">自动售货机按一个键就掉固定商品；但 AI 是高度依赖上下文和交互方式的对话系统。如果只扔几个词就等它吐完美成品，它只能靠猜去填补你没说的受众、格式和方法，结果往往泛泛而谈、不贴合你的真实场景。</div>
     </div>
   </div>
+
+  <div class="callout" style="margin-top:24px"><span class="t">接下来是什么</span>  <p>在下一课中，我们将更深入地探讨有效的提示技巧。您将学习什么是提示工程以及它为何重要，应用六种基础技巧以从AI获得更好的结果，并在回应不符合您需求时练习排查和完善提示。</p></div>
 
   <div class="btns" style="margin-top:24px"><button class="btn primary" id="mark-read">读完了，打个卡</button></div>
 

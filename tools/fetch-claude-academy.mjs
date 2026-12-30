@@ -145,8 +145,9 @@ const mdxComponents = {
   },
   ExerciseDeck(p) { return `\n${renderChildren(p.children)}\n`; },
   Exercise(p) {
-    const head = [p.title, p.note].filter(Boolean).join(' — ');
-    return `\n### 练习：${head}\n${renderChildren(p.children).trim()}\n`;
+    const title = p.title ? `\n### 练习：${p.title}\n` : '\n### 练习\n';
+    const note = p.note ? `\n> ${String(p.note).trim()}\n` : '';
+    return `${title}${note}\n${renderChildren(p.children).trim()}\n`;
   },
   Tabs(p) { return `\n${renderChildren(p.children)}\n`; },
   Tab(p) { return `\n#### ${p.title || p.label || '标签'}\n${renderChildren(p.children).trim()}\n`; },

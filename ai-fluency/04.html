@@ -16,6 +16,7 @@
 .video-bar b{color:var(--ink)}
 .video-bar a{text-decoration:none;font-weight:600}
 .verbatim p{margin:14px 0;text-align:justify}
+.ex-note{margin:6px 0 14px;padding:9px 14px;border-left:3px solid var(--accent);background:var(--accent-soft);border-radius:0 8px 8px 0;font-size:14.5px;color:var(--ink)}
 section.ch ul{padding-left:22px;margin:10px 0}
 section.ch li{margin:6px 0}
 section.ch h3{margin-top:22px}
@@ -47,10 +48,9 @@ section.ch h4{font-size:16px;margin:16px 0 6px}
 <nav class="toc" aria-label="目录">
   <ol>
     <li><a href="#ch1">1 · 官方原版台词全文</a></li>
-    <li><a href="#ch2">2 · 关键要点</a></li>
-    <li><a href="#ch3">3 · 接下来是什么</a></li>
-    <li><a href="#ch4">4 · 图解与互动演示</a></li>
-    <li><a href="#ch5">5 · 课末自测与打卡</a></li>
+    <li><a href="#ch2">2 · 图解与互动演示</a></li>
+    <li><a href="#ch3">3 · 关键要点</a></li>
+    <li><a href="#ch4">4 · 课末自测与打卡</a></li>
   </ol>
 </nav>
 
@@ -75,28 +75,7 @@ section.ch h4{font-size:16px;margin:16px 0 6px}
 <!-- ============ ch2 ============ -->
 <section class="ch" id="ch2">
   <div class="ch-num">第 2 节</div>
-  <h2>关键要点</h2>
-  <ul>
-    <li><strong>生成式AI创造新内容。</strong> 传统AI可能会将一封邮件归类为垃圾邮件；生成式AI则可以写出一封新邮件。</li>
-    <li><strong>三项发展使其成为可能：</strong> transformer架构、海量的数字文本，以及足以对其进行训练的计算能力。</li>
-    <li><strong>训练分两个阶段进行。</strong> 在预训练阶段，模型通过预测接下来会出现什么内容来学习模式。在微调阶段，它学习遵循指令并提供帮助。</li>
-    <li><strong>模型是边写边生成答案的。</strong> 它不会去查找别人之前写好的答案，而是生成顺着您的提示展开的文本。</li>
-    <li><strong>上下文窗口是它的工作记忆。</strong> 它只能使用能放入其中的内容，除非它拥有网络搜索等工具。</li>
-  </ul>
-</section>
-
-<!-- ============ ch3 ============ -->
-<section class="ch" id="ch3">
-  <div class="ch-num">第 3 节</div>
-  <h2>接下来是什么</h2>
-  <p>下一课将介绍这些系统擅长做什么，以及它们在哪些方面存在不足。</p>
-</section>
-
-<!-- ============ ch4 ============ -->
-<section class="ch" id="ch4">
-  <div class="ch-num">第 4 节</div>
   <h2>图解与互动演示</h2>
-  <p class="muted" style="margin-top:0">以下示意图与互动小演示为补充辅助内容，帮助你把上面的原版台词可视化、动手练一遍：</p>
   <div class="card">
     <figure>
       <svg class="diagram" viewBox="0 0 640 230" role="img" aria-label="三大技术突破汇合带来缩放定律与涌现能力">
@@ -174,9 +153,22 @@ section.ch h4{font-size:16px;margin:16px 0 6px}
   </div>
 </section>
 
-<!-- ============ ch5 ============ -->
-<section class="ch" id="ch5">
-  <div class="ch-num">第 5 节</div>
+<!-- ============ ch3 ============ -->
+<section class="ch" id="ch3">
+  <div class="ch-num">第 3 节</div>
+  <h2>关键要点</h2>
+  <ul>
+    <li><strong>生成式AI创造新内容。</strong> 传统AI可能会将一封邮件归类为垃圾邮件；生成式AI则可以写出一封新邮件。</li>
+    <li><strong>三项发展使其成为可能：</strong> transformer架构、海量的数字文本，以及足以对其进行训练的计算能力。</li>
+    <li><strong>训练分两个阶段进行。</strong> 在预训练阶段，模型通过预测接下来会出现什么内容来学习模式。在微调阶段，它学习遵循指令并提供帮助。</li>
+    <li><strong>模型是边写边生成答案的。</strong> 它不会去查找别人之前写好的答案，而是生成顺着您的提示展开的文本。</li>
+    <li><strong>上下文窗口是它的工作记忆。</strong> 它只能使用能放入其中的内容，除非它拥有网络搜索等工具。</li>
+  </ul>
+</section>
+
+<!-- ============ ch4 ============ -->
+<section class="ch" id="ch4">
+  <div class="ch-num">第 4 节</div>
   <h2>课末自测与打卡</h2>
   <h3 style="margin-top:8px">合上页面，试着回答</h3>
 
@@ -197,6 +189,8 @@ section.ch h4{font-size:16px;margin:16px 0 6px}
       <div class="ans">指模型<b>无需重新训练</b>，只需根据你在当前提示中给出的说明或几个示例，就能立刻学会按你的要求完成新任务。这意味着普通人不需要懂算法训练，光靠把提示写清楚就能定制输出。</div>
     </div>
   </div>
+
+  <div class="callout" style="margin-top:24px"><span class="t">接下来是什么</span>  <p>下一课将介绍这些系统擅长做什么，以及它们在哪些方面存在不足。</p></div>
 
   <div class="btns" style="margin-top:24px"><button class="btn primary" id="mark-read">读完了，打个卡</button></div>
 

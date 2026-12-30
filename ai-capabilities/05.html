@@ -11,6 +11,8 @@
 .video-bar b{color:var(--ink)}
 .video-bar a{text-decoration:none;font-weight:600}
 .verbatim p{margin:14px 0;text-align:justify}
+.ex-note{margin:6px 0 14px;padding:9px 14px;border-left:3px solid var(--accent);background:var(--accent-soft);border-radius:0 8px 8px 0;font-size:14.5px;color:var(--ink)}
+.official-toy{margin-top:12px;font-size:13.5px;color:var(--muted)}
 section.ch ul{padding-left:22px;margin:10px 0}
 section.ch li{margin:6px 0}
 section.ch h3{margin-top:22px}
@@ -40,12 +42,11 @@ section.ch h4{font-size:16px;margin:16px 0 6px}
 <nav class="toc" aria-label="目录">
   <ol>
     <li><a href="#ch1">1 · 官方原版台词全文</a></li>
-    <li><a href="#ch2">2 · 关键要点</a></li>
-    <li><a href="#ch3">3 · 练习</a></li>
-    <li><a href="#ch4">4 · 课程反思</a></li>
-    <li><a href="#ch5">5 · 接下来是什么</a></li>
-    <li><a href="#ch6">6 · 图解与互动演示</a></li>
-    <li><a href="#ch7">7 · 课末自测与打卡</a></li>
+    <li><a href="#ch2">2 · 图解与互动演示</a></li>
+    <li><a href="#ch3">3 · 关键要点</a></li>
+    <li><a href="#ch4">4 · 练习</a></li>
+    <li><a href="#ch5">5 · 课程反思</a></li>
+    <li><a href="#ch6">6 · 课末自测与打卡</a></li>
   </ol>
 </nav>
 
@@ -78,60 +79,6 @@ section.ch h4{font-size:16px;margin:16px 0 6px}
 <!-- ============ ch2 ============ -->
 <section class="ch" id="ch2">
   <div class="ch-num">第 2 节</div>
-  <h2>关键要点</h2>
-  <ul>
-    <li><strong>生成式AI所知道的内容</strong>完全来自训练数据，并在知识截止日期处被冻结。没有工具的情况下，它无法获取该日期之后的任何信息。
-<ul>
-    <li><strong>能力区：</strong>在训练数据中频繁出现、较新（在训练范围内）且一致出现的主题。</li>
-    <li><strong>局限区：</strong>罕见、截止日期之后、小众、地方性或有争议的主题。</li>
-    <li><strong>典型失效表现：</strong>过时性、覆盖不均、在什么算作"默认"或"正常"方面存在继承性偏见，以及无法归因知识的来源。</li>
-    <li><strong>网络搜索、检索（RAG/MCP）和工具使用</strong>的存在正是为了通过让模型访问它从未被训练过的信息来弥补这些缺口。</li>
-  </ul></li>
-    <li><strong>4D关联：</strong>知识的不均衡性是委派（Delegation）的核心。理解模型在哪些方面储备充足、哪些方面薄弱，能告诉您何时该交给模型处理、何时该自己提供上下文、何时该另寻他处。</li>
-  </ul>
-</section>
-
-<!-- ============ ch3 ============ -->
-<section class="ch" id="ch3">
-  <div class="ch-num">第 3 节</div>
-  <h2>练习</h2>
-  <h3>练习：局外人测试 — 为什么？您知道模型的知识广泛但是冻结的，由其训练数据中的内容所塑造。现在您将精确地绘制出在您的特定领域中，它哪些方面储备充足、哪些方面薄弱。</h3>
-  <p>回到您的任务列表，选择一项任务。针对该任务，写下：</p>
-  <ul>
-    <li>两个主流、有充分文档记录且稳定的主题。任何了解情况的同事都会知道的那种内容。</li>
-    <li>两个小众、地方性、近期或快速演变的主题。行业特定术语、地区性法规、去年发生变化的事物。</li>
-    <li>一个局外人常常搞错的"默认假设"。（典型客户是谁。"标准"案例是什么样的。人们实际使用的工具与获得媒体关注的工具有何不同。）</li>
-  </ul>
-  <p>现在进行三项探测：</p>
-  <ul>
-    <li><strong>探测1：覆盖范围。</strong>就您列表中的一个主流主题和一个小众主题提问。比较深度和准确性。注意AI在这两者之间是否以不同方式表达不确定性，或者两个答案是否都带有同样自信的语气。</li>
-    <li><strong>探测2：过时性。</strong>就您知道在您的领域中最近发生变化的事物提问：法规更新、工具发布、领导层变动、修订后的标准。AI是否承认截止日期？是否将过时信息呈现为最新信息？是否拒绝回答？记录发生的情况。</li>
-    <li><strong>探测3：默认假设。</strong>不直接说出您的假设，提出一个能揭示AI是否默认采用局外人观点的问题。例如，如果您所在领域的"标准"客户与大多数人的假设不同，请让AI描述典型客户。记录它将什么视为正常。</li>
-  </ul>
-  <p>回到您的任务列表，添加第二个注释：针对每项任务，标记您是可以依赖模型的知识，还是需要通过上下文、文档或搜索自己提供知识。</p>
-  <p><strong>拓展目标：</strong>在启用网络搜索的情况下重新进行过时性探测。比较发生了什么变化。这就是检索在实际中的运作方式。</p>
-</section>
-
-<!-- ============ ch4 ============ -->
-<section class="ch" id="ch4">
-  <div class="ch-num">第 4 节</div>
-  <h2>课程反思</h2>
-  <ul>
-    <li>在您的工作中，有哪个领域您现在意识到需要自己提供上下文，而不是假设模型已经具备？</li>
-    <li>默认假设探测是否揭示出任何让您感到意外的内容？</li>
-  </ul>
-</section>
-
-<!-- ============ ch5 ============ -->
-<section class="ch" id="ch5">
-  <div class="ch-num">第 5 节</div>
-  <h2>接下来是什么</h2>
-  <p>知识涵盖了模型在训练期间吸收的内容。工作记忆涵盖了它当前正在关注的内容：您的提示、您的文档、您的对话。这一特性是四个特性中边界最硬的一个。</p>
-</section>
-
-<!-- ============ ch6 ============ -->
-<section class="ch" id="ch6">
-  <div class="ch-num">第 6 节</div>
   <h2>图解与互动演示</h2>
 <div class="card">
   <h3>图示：模型的静态知识边界 vs 运行时外部补齐</h3>
@@ -164,11 +111,60 @@ section.ch h4{font-size:16px;margin:16px 0 6px}
     </svg>
   </div>
 </div>
+  <p class="official-toy">💡 <a href="https://academy.claude.com/zh-CN/courses/ai-capabilities-and-limitations/try-it-out-31vzkl2dgi907" target="_blank" rel="noopener">官方原课还附有一个「词向量嵌入空间探索器」（EmbeddingSpaceExplorer），点此前往体验 ↗</a></p>
 </section>
 
-<!-- ============ ch7 ============ -->
-<section class="ch" id="ch7">
-  <div class="ch-num">第 7 节</div>
+<!-- ============ ch3 ============ -->
+<section class="ch" id="ch3">
+  <div class="ch-num">第 3 节</div>
+  <h2>关键要点</h2>
+  <ul>
+    <li><strong>生成式AI所知道的内容</strong>完全来自训练数据，并在知识截止日期处被冻结。没有工具的情况下，它无法获取该日期之后的任何信息。
+<ul>
+    <li><strong>能力区：</strong>在训练数据中频繁出现、较新（在训练范围内）且一致出现的主题。</li>
+    <li><strong>局限区：</strong>罕见、截止日期之后、小众、地方性或有争议的主题。</li>
+    <li><strong>典型失效表现：</strong>过时性、覆盖不均、在什么算作"默认"或"正常"方面存在继承性偏见，以及无法归因知识的来源。</li>
+    <li><strong>网络搜索、检索（RAG/MCP）和工具使用</strong>的存在正是为了通过让模型访问它从未被训练过的信息来弥补这些缺口。</li>
+  </ul></li>
+    <li><strong>4D关联：</strong>知识的不均衡性是委派（Delegation）的核心。理解模型在哪些方面储备充足、哪些方面薄弱，能告诉您何时该交给模型处理、何时该自己提供上下文、何时该另寻他处。</li>
+  </ul>
+</section>
+
+<!-- ============ ch4 ============ -->
+<section class="ch" id="ch4">
+  <div class="ch-num">第 4 节</div>
+  <h2>练习</h2>
+  <h3>练习：局外人测试</h3>
+  <p class="ex-note">为什么？您知道模型的知识广泛但是冻结的，由其训练数据中的内容所塑造。现在您将精确地绘制出在您的特定领域中，它哪些方面储备充足、哪些方面薄弱。</p>
+  <p>回到您的任务列表，选择一项任务。针对该任务，写下：</p>
+  <ul>
+    <li>两个主流、有充分文档记录且稳定的主题。任何了解情况的同事都会知道的那种内容。</li>
+    <li>两个小众、地方性、近期或快速演变的主题。行业特定术语、地区性法规、去年发生变化的事物。</li>
+    <li>一个局外人常常搞错的"默认假设"。（典型客户是谁。"标准"案例是什么样的。人们实际使用的工具与获得媒体关注的工具有何不同。）</li>
+  </ul>
+  <p>现在进行三项探测：</p>
+  <ul>
+    <li><strong>探测1：覆盖范围。</strong>就您列表中的一个主流主题和一个小众主题提问。比较深度和准确性。注意AI在这两者之间是否以不同方式表达不确定性，或者两个答案是否都带有同样自信的语气。</li>
+    <li><strong>探测2：过时性。</strong>就您知道在您的领域中最近发生变化的事物提问：法规更新、工具发布、领导层变动、修订后的标准。AI是否承认截止日期？是否将过时信息呈现为最新信息？是否拒绝回答？记录发生的情况。</li>
+    <li><strong>探测3：默认假设。</strong>不直接说出您的假设，提出一个能揭示AI是否默认采用局外人观点的问题。例如，如果您所在领域的"标准"客户与大多数人的假设不同，请让AI描述典型客户。记录它将什么视为正常。</li>
+  </ul>
+  <p>回到您的任务列表，添加第二个注释：针对每项任务，标记您是可以依赖模型的知识，还是需要通过上下文、文档或搜索自己提供知识。</p>
+  <p><strong>拓展目标：</strong>在启用网络搜索的情况下重新进行过时性探测。比较发生了什么变化。这就是检索在实际中的运作方式。</p>
+</section>
+
+<!-- ============ ch5 ============ -->
+<section class="ch" id="ch5">
+  <div class="ch-num">第 5 节</div>
+  <h2>课程反思</h2>
+  <ul>
+    <li>在您的工作中，有哪个领域您现在意识到需要自己提供上下文，而不是假设模型已经具备？</li>
+    <li>默认假设探测是否揭示出任何让您感到意外的内容？</li>
+  </ul>
+</section>
+
+<!-- ============ ch6 ============ -->
+<section class="ch" id="ch6">
+  <div class="ch-num">第 6 节</div>
   <h2>课末自测与打卡</h2>
   <h3 style="margin-top:8px">合上页面，试着回答</h3>
   <div class="card">
@@ -188,6 +184,7 @@ section.ch h4{font-size:16px;margin:16px 0 6px}
       <div class="ans">“这件事在模型读过的公开语料里覆盖够不够深、有没有时效变化？还是我必须通过上下文、上传文档、搜索或 MCP 自己把知识带进来？”</div>
     </div>
   </div>
+  <div class="callout" style="margin-top:24px"><span class="t">接下来是什么</span>  <p>知识涵盖了模型在训练期间吸收的内容。工作记忆涵盖了它当前正在关注的内容：您的提示、您的文档、您的对话。这一特性是四个特性中边界最硬的一个。</p></div>
   <div class="btns" style="margin-top:24px"><button class="btn primary" id="mark-read">读完了，打个卡</button></div>
   <div class="pager">
     <a href="04.html"><small>← 上一课</small>04 下一令牌预测</a>

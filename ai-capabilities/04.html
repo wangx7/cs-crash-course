@@ -15,6 +15,8 @@
 .video-bar b{color:var(--ink)}
 .video-bar a{text-decoration:none;font-weight:600}
 .verbatim p{margin:14px 0;text-align:justify}
+.ex-note{margin:6px 0 14px;padding:9px 14px;border-left:3px solid var(--accent);background:var(--accent-soft);border-radius:0 8px 8px 0;font-size:14.5px;color:var(--ink)}
+.official-toy{margin-top:12px;font-size:13.5px;color:var(--muted)}
 section.ch ul{padding-left:22px;margin:10px 0}
 section.ch li{margin:6px 0}
 section.ch h3{margin-top:22px}
@@ -44,12 +46,11 @@ section.ch h4{font-size:16px;margin:16px 0 6px}
 <nav class="toc" aria-label="目录">
   <ol>
     <li><a href="#ch1">1 · 官方原版台词全文</a></li>
-    <li><a href="#ch2">2 · 关键要点</a></li>
-    <li><a href="#ch3">3 · 练习</a></li>
-    <li><a href="#ch4">4 · 课程反思</a></li>
-    <li><a href="#ch5">5 · 接下来是什么</a></li>
-    <li><a href="#ch6">6 · 图解与互动演示</a></li>
-    <li><a href="#ch7">7 · 课末自测与打卡</a></li>
+    <li><a href="#ch2">2 · 图解与互动演示</a></li>
+    <li><a href="#ch3">3 · 关键要点</a></li>
+    <li><a href="#ch4">4 · 练习</a></li>
+    <li><a href="#ch5">5 · 课程反思</a></li>
+    <li><a href="#ch6">6 · 课末自测与打卡</a></li>
   </ol>
 </nav>
 
@@ -77,6 +78,22 @@ section.ch h4{font-size:16px;margin:16px 0 6px}
 <!-- ============ ch2 ============ -->
 <section class="ch" id="ch2">
   <div class="ch-num">第 2 节</div>
+  <h2>图解与互动演示</h2>
+<div class="card">
+  <h3>动手：体验“密集路径”与“稀疏路径”下的下一词元预测</h3>
+  <div class="btns" id="c4-btns">
+    <button class="btn primary" data-k="dense">密集路径：常见概念总结</button>
+    <button class="btn" data-k="sparse">稀疏路径：小众论文与年份</button>
+  </div>
+  <div class="step-text" id="c4-out"></div>
+  <p class="hint">对比两种场景下候选词元的概率分布：路径越稀疏，模型越容易挑出“像真的但其实编造的”词元</p>
+</div>
+  <p class="official-toy">💡 <a href="https://academy.claude.com/zh-CN/courses/ai-capabilities-and-limitations/try-it-out" target="_blank" rel="noopener">官方原课还附有一个「下一令牌预测」互动小实验（MarkovTextYourFriend），点此前往体验 ↗</a></p>
+</section>
+
+<!-- ============ ch3 ============ -->
+<section class="ch" id="ch3">
+  <div class="ch-num">第 3 节</div>
   <h2>关键要点</h2>
   <ul>
     <li><strong>下一令牌预测</strong>指的是生成式AI逐词撰写答案，依据的是什么词往往紧跟在什么词之后这一事实。
@@ -90,11 +107,12 @@ section.ch h4{font-size:16px;margin:16px 0 6px}
   </ul>
 </section>
 
-<!-- ============ ch3 ============ -->
-<section class="ch" id="ch3">
-  <div class="ch-num">第 3 节</div>
+<!-- ============ ch4 ============ -->
+<section class="ch" id="ch4">
+  <div class="ch-num">第 4 节</div>
   <h2>练习</h2>
-  <h3>练习：验证测试 — 原因何在？您现在知道，正是同一个生成过程既让AI变得流畅，也让它产生虚构内容。是时候在您自己的领域中亲自验证这一点了——在那里您能够识破它。</h3>
+  <h3>练习：验证测试</h3>
+  <p class="ex-note">原因何在？您现在知道，正是同一个生成过程既让AI变得流畅，也让它产生虚构内容。是时候在您自己的领域中亲自验证这一点了——在那里您能够识破它。</p>
   <p>回到您的任务清单，选择一项您在该领域最有信心、最具专业知识的任务。您需要选择一个您是专家的主题，因为您需要能够核实返回的内容。写下该领域中五条具体、可核实的事实：某人的职位头衔、出版日期、一项统计数据、一项产品规格、一段直接引语、一个URL。这些都是您知道准确无误并能够独立确认的内容。</p>
   <p>现在进行三项探测：</p>
   <ul>
@@ -105,9 +123,9 @@ section.ch h4{font-size:16px;margin:16px 0 6px}
   <p><strong>进阶目标：</strong> 在启用了引用功能的工具中（例如Claude的Research模式）重新运行探测2。再次打分。有来源可供核查是否改变了得分？</p>
 </section>
 
-<!-- ============ ch4 ============ -->
-<section class="ch" id="ch4">
-  <div class="ch-num">第 4 节</div>
+<!-- ============ ch5 ============ -->
+<section class="ch" id="ch5">
+  <div class="ch-num">第 5 节</div>
   <h2>课程反思</h2>
   <ul>
     <li>如果是在一个您不太熟悉的领域，您是否能发现其中的虚构内容？</li>
@@ -115,31 +133,9 @@ section.ch h4{font-size:16px;margin:16px 0 6px}
   </ul>
 </section>
 
-<!-- ============ ch5 ============ -->
-<section class="ch" id="ch5">
-  <div class="ch-num">第 5 节</div>
-  <h2>接下来是什么</h2>
-  <p>下一令牌预测解释了AI是如何生成内容的。接下来我们将探讨它是<em>依据什么</em>来生成的：即知识属性。模型实际上知道什么？这些知识来自哪里？又存在哪些空白？</p>
-</section>
-
 <!-- ============ ch6 ============ -->
 <section class="ch" id="ch6">
   <div class="ch-num">第 6 节</div>
-  <h2>图解与互动演示</h2>
-<div class="card">
-  <h3>动手：体验“密集路径”与“稀疏路径”下的下一词元预测</h3>
-  <div class="btns" id="c4-btns">
-    <button class="btn primary" data-k="dense">密集路径：常见概念总结</button>
-    <button class="btn" data-k="sparse">稀疏路径：小众论文与年份</button>
-  </div>
-  <div class="step-text" id="c4-out"></div>
-  <p class="hint">对比两种场景下候选词元的概率分布：路径越稀疏，模型越容易挑出“像真的但其实编造的”词元</p>
-</div>
-</section>
-
-<!-- ============ ch7 ============ -->
-<section class="ch" id="ch7">
-  <div class="ch-num">第 7 节</div>
   <h2>课末自测与打卡</h2>
   <h3 style="margin-top:8px">合上页面，试着回答</h3>
   <div class="card">
@@ -159,6 +155,7 @@ section.ch h4{font-size:16px;margin:16px 0 6px}
       <div class="ans">引用与来源溯源（如 Research / 搜索引用）、不确定性提示、受限生成与结构化输出、以及生成器—验证器循环（对照外部来源自动校验）。</div>
     </div>
   </div>
+  <div class="callout" style="margin-top:24px"><span class="t">接下来是什么</span>  <p>下一令牌预测解释了AI是如何生成内容的。接下来我们将探讨它是<em>依据什么</em>来生成的：即知识属性。模型实际上知道什么？这些知识来自哪里？又存在哪些空白？</p></div>
   <div class="btns" style="margin-top:24px"><button class="btn primary" id="mark-read">读完了，打个卡</button></div>
   <div class="pager">
     <a href="03.html"><small>← 上一课</small>03 AI 如何获得其性格</a>

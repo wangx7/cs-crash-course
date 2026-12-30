@@ -11,6 +11,8 @@
 .video-bar b{color:var(--ink)}
 .video-bar a{text-decoration:none;font-weight:600}
 .verbatim p{margin:14px 0;text-align:justify}
+.ex-note{margin:6px 0 14px;padding:9px 14px;border-left:3px solid var(--accent);background:var(--accent-soft);border-radius:0 8px 8px 0;font-size:14.5px;color:var(--ink)}
+.official-toy{margin-top:12px;font-size:13.5px;color:var(--muted)}
 section.ch ul{padding-left:22px;margin:10px 0}
 section.ch li{margin:6px 0}
 section.ch h3{margin-top:22px}
@@ -40,12 +42,11 @@ section.ch h4{font-size:16px;margin:16px 0 6px}
 <nav class="toc" aria-label="目录">
   <ol>
     <li><a href="#ch1">1 · 官方原版台词全文</a></li>
-    <li><a href="#ch2">2 · 关键要点</a></li>
-    <li><a href="#ch3">3 · 练习</a></li>
-    <li><a href="#ch4">4 · 课程反思</a></li>
-    <li><a href="#ch5">5 · 接下来是什么</a></li>
-    <li><a href="#ch6">6 · 图解与互动演示</a></li>
-    <li><a href="#ch7">7 · 课末自测与打卡</a></li>
+    <li><a href="#ch2">2 · 图解与互动演示</a></li>
+    <li><a href="#ch3">3 · 关键要点</a></li>
+    <li><a href="#ch4">4 · 练习</a></li>
+    <li><a href="#ch5">5 · 课程反思</a></li>
+    <li><a href="#ch6">6 · 课末自测与打卡</a></li>
   </ol>
 </nav>
 
@@ -75,6 +76,23 @@ section.ch h4{font-size:16px;margin:16px 0 6px}
 <!-- ============ ch2 ============ -->
 <section class="ch" id="ch2">
   <div class="ch-num">第 2 节</div>
+  <h2>图解与互动演示</h2>
+<div class="card">
+  <h3>动手：对比“只给格式指令”与“同时陈述目标”的差别</h3>
+  <div class="btns" id="c8-btns">
+    <button class="btn primary" data-k="lit">只给字面指令（容易跑偏）</button>
+    <button class="btn" data-k="goal">指令 + 明确目标（精准命中）</button>
+    <button class="btn" data-k="chk">长链条 + 中间检查点（防漂移）</button>
+  </div>
+  <div class="step-text" id="c8-out"></div>
+  <p class="hint">当模型字面照做却没帮上忙时，改写“目标”比反复强调“简洁一点”有效十倍</p>
+</div>
+  <p class="official-toy">💡 <a href="https://academy.claude.com/zh-CN/courses/ai-capabilities-and-limitations/try-it-out-y02xgkpa6wa7" target="_blank" rel="noopener">官方原课还附有一个「字面 vs 本意」互动场景练习（LetterVsSpiritScenarios），点此前往体验 ↗</a></p>
+</section>
+
+<!-- ============ ch3 ============ -->
+<section class="ch" id="ch3">
+  <div class="ch-num">第 3 节</div>
   <h2>关键要点</h2>
   <ul>
     <li><strong>可操控性</strong>指的是模型通过下一个词元预测（Next Token Prediction）来遵循指令。
@@ -89,11 +107,12 @@ section.ch h4{font-size:16px;margin:16px 0 6px}
   </ul>
 </section>
 
-<!-- ============ ch3 ============ -->
-<section class="ch" id="ch3">
-  <div class="ch-num">第 3 节</div>
+<!-- ============ ch4 ============ -->
+<section class="ch" id="ch4">
+  <div class="ch-num">第 4 节</div>
   <h2>练习</h2>
-  <h3>练习：目标重写 — 为什么？您所说的与您所想的之间的差距，正是大多数可操控性失败所在之处。本练习教您从意图出发进行提示，而不仅仅是从指令出发。</h3>
+  <h3>练习：目标重写</h3>
+  <p class="ex-note">为什么？您所说的与您所想的之间的差距，正是大多数可操控性失败所在之处。本练习教您从意图出发进行提示，而不仅仅是从指令出发。</p>
   <p>从您第1课的清单中选择一个涉及多个步骤或特定输出格式的任务。用一句话写下目标：您实际想要达成的是什么，而不仅仅是输出应该是什么样子。（"说服我的团队这个时间表是现实的"是一个目标。"三个要点"是一种格式。）</p>
   <p>现在运行三项探测：</p>
   <ul>
@@ -104,9 +123,9 @@ section.ch h4{font-size:16px;margin:16px 0 6px}
   <p>回到您的任务清单。对于任何多步骤任务，标注您会在哪里插入检查点。对于任何您一直只用格式来提示的任务，草拟一份您下次会添加的目标陈述。</p>
 </section>
 
-<!-- ============ ch4 ============ -->
-<section class="ch" id="ch4">
-  <div class="ch-num">第 4 节</div>
+<!-- ============ ch5 ============ -->
+<section class="ch" id="ch5">
+  <div class="ch-num">第 5 节</div>
   <h2>课程反思</h2>
   <ul>
     <li>您有多频繁地只陈述格式而不陈述目标？当您同时包含两者时，会有什么变化？</li>
@@ -114,32 +133,9 @@ section.ch h4{font-size:16px;margin:16px 0 6px}
   </ul>
 </section>
 
-<!-- ============ ch5 ============ -->
-<section class="ch" id="ch5">
-  <div class="ch-num">第 5 节</div>
-  <h2>接下来是什么</h2>
-  <p>您现在已经分别了解了全部四个属性。在下一课中，我们将探讨它们如何相互作用，因为大多数现实世界中的失败都是两个属性相遇的结果。</p>
-</section>
-
 <!-- ============ ch6 ============ -->
 <section class="ch" id="ch6">
   <div class="ch-num">第 6 节</div>
-  <h2>图解与互动演示</h2>
-<div class="card">
-  <h3>动手：对比“只给格式指令”与“同时陈述目标”的差别</h3>
-  <div class="btns" id="c8-btns">
-    <button class="btn primary" data-k="lit">只给字面指令（容易跑偏）</button>
-    <button class="btn" data-k="goal">指令 + 明确目标（精准命中）</button>
-    <button class="btn" data-k="chk">长链条 + 中间检查点（防漂移）</button>
-  </div>
-  <div class="step-text" id="c8-out"></div>
-  <p class="hint">当模型字面照做却没帮上忙时，改写“目标”比反复强调“简洁一点”有效十倍</p>
-</div>
-</section>
-
-<!-- ============ ch7 ============ -->
-<section class="ch" id="ch7">
-  <div class="ch-num">第 7 节</div>
   <h2>课末自测与打卡</h2>
   <h3 style="margin-top:8px">合上页面，试着回答</h3>
   <div class="card">
@@ -159,6 +155,7 @@ section.ch h4{font-size:16px;margin:16px 0 6px}
       <div class="ans">不要把原指令重复得更凶，而是<b>重新陈述你背后的真实目标</b>，让模型知道取舍的依据是什么。</div>
     </div>
   </div>
+  <div class="callout" style="margin-top:24px"><span class="t">接下来是什么</span>  <p>您现在已经分别了解了全部四个属性。在下一课中，我们将探讨它们如何相互作用，因为大多数现实世界中的失败都是两个属性相遇的结果。</p></div>
   <div class="btns" style="margin-top:24px"><button class="btn primary" id="mark-read">读完了，打个卡</button></div>
   <div class="pager">
     <a href="07.html"><small>← 上一课</small>07 试一试：上下文退化与 U 形曲线</a>

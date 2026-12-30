@@ -19,6 +19,7 @@
 .video-bar b{color:var(--ink)}
 .video-bar a{text-decoration:none;font-weight:600}
 .verbatim p{margin:14px 0;text-align:justify}
+.ex-note{margin:6px 0 14px;padding:9px 14px;border-left:3px solid var(--accent);background:var(--accent-soft);border-radius:0 8px 8px 0;font-size:14.5px;color:var(--ink)}
 section.ch ul{padding-left:22px;margin:10px 0}
 section.ch li{margin:6px 0}
 section.ch h3{margin-top:22px}
@@ -50,11 +51,10 @@ section.ch h4{font-size:16px;margin:16px 0 6px}
 <nav class="toc" aria-label="目录">
   <ol>
     <li><a href="#ch1">1 · 官方原版台词全文</a></li>
-    <li><a href="#ch2">2 · 关键要点</a></li>
-    <li><a href="#ch3">3 · 练习</a></li>
-    <li><a href="#ch4">4 · 接下来是什么</a></li>
-    <li><a href="#ch5">5 · 图解与互动演示</a></li>
-    <li><a href="#ch6">6 · 课末自测与打卡</a></li>
+    <li><a href="#ch2">2 · 图解与互动演示</a></li>
+    <li><a href="#ch3">3 · 关键要点</a></li>
+    <li><a href="#ch4">4 · 练习</a></li>
+    <li><a href="#ch5">5 · 课末自测与打卡</a></li>
   </ol>
 </nav>
 
@@ -80,50 +80,7 @@ section.ch h4{font-size:16px;margin:16px 0 6px}
 <!-- ============ ch2 ============ -->
 <section class="ch" id="ch2">
   <div class="ch-num">第 2 节</div>
-  <h2>关键要点</h2>
-  <ul>
-    <li>本课程侧重于人机协作，而不仅仅是将AI理解为一种技术</li>
-    <li>AI流畅度意味着以有效、高效、符合伦理且安全的方式与AI系统互动</li>
-    <li>AI流畅度框架以"4D"能力为核心：委派（Delegation）、描述（Description）、辨别（Discernment）和审慎（Diligence）</li>
-    <li>目标是培养持久的技能，使其在AI技术不断发展的过程中始终保持相关性</li>
-    <li>有效的AI协作既需要实践技能，也需要我们在思考如何与AI协作方面的根本转变</li>
-  </ul>
-</section>
-
-<!-- ============ ch3 ============ -->
-<section class="ch" id="ch3">
-  <div class="ch-num">第 3 节</div>
-  <h2>练习</h2>
-  <h3>练习：将所学付诸实践 — 您需要访问一个语言模型（5-10分钟）</h3>
-  <p>在本课程中，您将通过直接使用语言模型来练习所学内容。虽然我们的示例以Claude（Anthropic的AI助手）为特色，但您也可以使用您喜欢的任何语言模型。我们将探讨的原则和技能适用于不同的AI系统。</p>
-  <p>开始使用既简单又免费：</p>
-  <ul>
-    <li>Claude：访问<a href="https://claude.ai" target="_blank" rel="noopener">claude.ai</a>创建免费账户</li>
-    <li>完成课程活动无需付费订阅</li>
-    <li>您也可以根据自己的喜好使用其他AI聊天机器人</li>
-  </ul>
-  <p>对Claude不熟悉？不用担心！我们将在每个练习中提供清晰的指导，帮助您入门。</p>
-  <h3>反思</h3>
-  <p>在继续之前，请花点时间思考一下您自己与AI打交道的经历：</p>
-  <ul>
-    <li>在与AI合作以实现特定成果时，您遇到过哪些挑战？</li>
-    <li>AI协作的哪些可能性最让您感到兴奋？</li>
-    <li>您希望从本课程中获得什么？</li>
-  </ul>
-</section>
-
-<!-- ============ ch4 ============ -->
-<section class="ch" id="ch4">
-  <div class="ch-num">第 4 节</div>
-  <h2>接下来是什么</h2>
-  <p>在下一课中，我们将探讨为什么AI流畅度在当今快速发展的技术环境中如此重要。我们将介绍人们与AI协作的三种关键方式（自动化、增强和自主），以及AI流畅度框架的核心能力："4D"：委派（Delegation）、描述（Description）、辨别（Discernment）和审慎（Diligence）。</p>
-</section>
-
-<!-- ============ ch5 ============ -->
-<section class="ch" id="ch5">
-  <div class="ch-num">第 5 节</div>
   <h2>图解与互动演示</h2>
-  <p class="muted" style="margin-top:0">以下示意图与互动小演示为补充辅助内容，帮助你把上面的原版台词可视化、动手练一遍：</p>
   <div class="card">
     <figure>
       <svg class="diagram" viewBox="0 0 640 240" role="img" aria-label="战术技巧与底层框架的对比">
@@ -198,9 +155,45 @@ section.ch h4{font-size:16px;margin:16px 0 6px}
   </div>
 </section>
 
-<!-- ============ ch6 ============ -->
-<section class="ch" id="ch6">
-  <div class="ch-num">第 6 节</div>
+<!-- ============ ch3 ============ -->
+<section class="ch" id="ch3">
+  <div class="ch-num">第 3 节</div>
+  <h2>关键要点</h2>
+  <ul>
+    <li>本课程侧重于人机协作，而不仅仅是将AI理解为一种技术</li>
+    <li>AI流畅度意味着以有效、高效、符合伦理且安全的方式与AI系统互动</li>
+    <li>AI流畅度框架以"4D"能力为核心：委派（Delegation）、描述（Description）、辨别（Discernment）和审慎（Diligence）</li>
+    <li>目标是培养持久的技能，使其在AI技术不断发展的过程中始终保持相关性</li>
+    <li>有效的AI协作既需要实践技能，也需要我们在思考如何与AI协作方面的根本转变</li>
+  </ul>
+</section>
+
+<!-- ============ ch4 ============ -->
+<section class="ch" id="ch4">
+  <div class="ch-num">第 4 节</div>
+  <h2>练习</h2>
+  <h3>练习：将所学付诸实践</h3>
+  <p class="ex-note">您需要访问一个语言模型（5-10分钟）</p>
+  <p>在本课程中，您将通过直接使用语言模型来练习所学内容。虽然我们的示例以Claude（Anthropic的AI助手）为特色，但您也可以使用您喜欢的任何语言模型。我们将探讨的原则和技能适用于不同的AI系统。</p>
+  <p>开始使用既简单又免费：</p>
+  <ul>
+    <li>Claude：访问<a href="https://claude.ai" target="_blank" rel="noopener">claude.ai</a>创建免费账户</li>
+    <li>完成课程活动无需付费订阅</li>
+    <li>您也可以根据自己的喜好使用其他AI聊天机器人</li>
+  </ul>
+  <p>对Claude不熟悉？不用担心！我们将在每个练习中提供清晰的指导，帮助您入门。</p>
+  <h3>反思</h3>
+  <p>在继续之前，请花点时间思考一下您自己与AI打交道的经历：</p>
+  <ul>
+    <li>在与AI合作以实现特定成果时，您遇到过哪些挑战？</li>
+    <li>AI协作的哪些可能性最让您感到兴奋？</li>
+    <li>您希望从本课程中获得什么？</li>
+  </ul>
+</section>
+
+<!-- ============ ch5 ============ -->
+<section class="ch" id="ch5">
+  <div class="ch-num">第 5 节</div>
   <h2>课末自测与打卡</h2>
   <h3 style="margin-top:8px">合上页面，试着回答</h3>
 
@@ -221,6 +214,8 @@ section.ch h4{font-size:16px;margin:16px 0 6px}
       <div class="ans"><b>委派</b>（谁来做什么）、<b>描述</b>（把需求说清楚）、<b>甄别</b>（判断结果行不行）、<b>尽责</b>（对最终结果和透明度负责）。</div>
     </div>
   </div>
+
+  <div class="callout" style="margin-top:24px"><span class="t">接下来是什么</span>  <p>在下一课中，我们将探讨为什么AI流畅度在当今快速发展的技术环境中如此重要。我们将介绍人们与AI协作的三种关键方式（自动化、增强和自主），以及AI流畅度框架的核心能力："4D"：委派（Delegation）、描述（Description）、辨别（Discernment）和审慎（Diligence）。</p></div>
 
   <div class="btns" style="margin-top:24px"><button class="btn primary" id="mark-read">读完了，打个卡</button></div>
 

@@ -15,6 +15,8 @@
 .video-bar b{color:var(--ink)}
 .video-bar a{text-decoration:none;font-weight:600}
 .verbatim p{margin:14px 0;text-align:justify}
+.ex-note{margin:6px 0 14px;padding:9px 14px;border-left:3px solid var(--accent);background:var(--accent-soft);border-radius:0 8px 8px 0;font-size:14.5px;color:var(--ink)}
+.official-toy{margin-top:12px;font-size:13.5px;color:var(--muted)}
 section.ch ul{padding-left:22px;margin:10px 0}
 section.ch li{margin:6px 0}
 section.ch h3{margin-top:22px}
@@ -44,12 +46,11 @@ section.ch h4{font-size:16px;margin:16px 0 6px}
 <nav class="toc" aria-label="目录">
   <ol>
     <li><a href="#ch1">1 · 官方原版台词全文</a></li>
-    <li><a href="#ch2">2 · 关键要点</a></li>
-    <li><a href="#ch3">3 · 练习</a></li>
-    <li><a href="#ch4">4 · 课程反思</a></li>
-    <li><a href="#ch5">5 · 接下来</a></li>
-    <li><a href="#ch6">6 · 图解与互动演示</a></li>
-    <li><a href="#ch7">7 · 课末自测与打卡</a></li>
+    <li><a href="#ch2">2 · 图解与互动演示</a></li>
+    <li><a href="#ch3">3 · 关键要点</a></li>
+    <li><a href="#ch4">4 · 练习</a></li>
+    <li><a href="#ch5">5 · 课程反思</a></li>
+    <li><a href="#ch6">6 · 课末自测与打卡</a></li>
   </ol>
 </nav>
 
@@ -77,47 +78,6 @@ section.ch h4{font-size:16px;margin:16px 0 6px}
 <!-- ============ ch2 ============ -->
 <section class="ch" id="ch2">
   <div class="ch-num">第 2 节</div>
-  <h2>关键要点</h2>
-  <ul>
-    <li><strong>AI流畅度框架（4D）</strong>描述了人类能力。本课程描述了这些能力所对应的机器属性。</li>
-    <li><strong>生成式AI具有四个核心属性：</strong>下一个令牌预测、知识、工作记忆和可操控性。</li>
-    <li><strong>这些材料具有持久性</strong>，因为即使模型不断改进，这些属性也保持稳定。边界会发生变化，但属性保持不变。</li>
-  </ul>
-</section>
-
-<!-- ============ ch3 ============ -->
-<section class="ch" id="ch3">
-  <div class="ch-num">第 3 节</div>
-  <h2>练习</h2>
-  <h3>练习：梳理您当前的AI使用情况 — 为什么？这是本课程后续所有练习的基础。</h3>
-  <ul>
-    <li><strong>列出过去两周内您实际使用AI完成的4-6项任务。</strong> 如果您还没有太多使用AI的经验，请列出您希望用AI完成的任务。要具体："起草了一封向客户解释项目延误的邮件"能告诉您一些信息，而"写作"则不能。</li>
-    <li><strong>针对每项任务，记录一行说明：</strong>输出结果是一次成功，还是需要重新调整才能使用？不要过度思考，快速凭直觉判断即可。</li>
-    <li><strong>现在将您的列表分享给Claude（或任何AI助手），并提问：</strong>"对于这些任务中的每一项，如果我不留意，可能会出什么问题？"看看它所列出的失败模式是否与您的经历相符。如果不符，请反驳："这与我的经历不符。实际发生的情况是……"</li>
-  </ul>
-  <p>保留这份列表。您将在每一课中回顾它，每次回顾时它都会有所不同。</p>
-</section>
-
-<!-- ============ ch4 ============ -->
-<section class="ch" id="ch4">
-  <div class="ch-num">第 4 节</div>
-  <h2>课程反思</h2>
-  <ul>
-    <li>您列出的任务中，哪些交给AI处理感觉"安全"，哪些感觉有风险？您现在能说清楚原因吗？</li>
-    <li>您注意到的哪一种AI行为（无论好坏）是您当时无法解释的？</li>
-  </ul>
-</section>
-
-<!-- ============ ch5 ============ -->
-<section class="ch" id="ch5">
-  <div class="ch-num">第 5 节</div>
-  <h2>接下来</h2>
-  <p>在介绍这四个属性之前，我们需要先界定本课程中"AI"的含义。我们具体讨论的是生成式AI，以及它与其他形式AI的区别。</p>
-</section>
-
-<!-- ============ ch6 ============ -->
-<section class="ch" id="ch6">
-  <div class="ch-num">第 6 节</div>
   <h2>图解与互动演示</h2>
 <div class="card">
   <h3>全课全景：两阶段训练 + 四大核心属性</h3>
@@ -165,9 +125,44 @@ section.ch h4{font-size:16px;margin:16px 0 6px}
 </div>
 </section>
 
-<!-- ============ ch7 ============ -->
-<section class="ch" id="ch7">
-  <div class="ch-num">第 7 节</div>
+<!-- ============ ch3 ============ -->
+<section class="ch" id="ch3">
+  <div class="ch-num">第 3 节</div>
+  <h2>关键要点</h2>
+  <ul>
+    <li><strong>AI流畅度框架（4D）</strong>描述了人类能力。本课程描述了这些能力所对应的机器属性。</li>
+    <li><strong>生成式AI具有四个核心属性：</strong>下一个令牌预测、知识、工作记忆和可操控性。</li>
+    <li><strong>这些材料具有持久性</strong>，因为即使模型不断改进，这些属性也保持稳定。边界会发生变化，但属性保持不变。</li>
+  </ul>
+</section>
+
+<!-- ============ ch4 ============ -->
+<section class="ch" id="ch4">
+  <div class="ch-num">第 4 节</div>
+  <h2>练习</h2>
+  <h3>练习：梳理您当前的AI使用情况</h3>
+  <p class="ex-note">为什么？这是本课程后续所有练习的基础。</p>
+  <ul>
+    <li><strong>列出过去两周内您实际使用AI完成的4-6项任务。</strong> 如果您还没有太多使用AI的经验，请列出您希望用AI完成的任务。要具体："起草了一封向客户解释项目延误的邮件"能告诉您一些信息，而"写作"则不能。</li>
+    <li><strong>针对每项任务，记录一行说明：</strong>输出结果是一次成功，还是需要重新调整才能使用？不要过度思考，快速凭直觉判断即可。</li>
+    <li><strong>现在将您的列表分享给Claude（或任何AI助手），并提问：</strong>"对于这些任务中的每一项，如果我不留意，可能会出什么问题？"看看它所列出的失败模式是否与您的经历相符。如果不符，请反驳："这与我的经历不符。实际发生的情况是……"</li>
+  </ul>
+  <p>保留这份列表。您将在每一课中回顾它，每次回顾时它都会有所不同。</p>
+</section>
+
+<!-- ============ ch5 ============ -->
+<section class="ch" id="ch5">
+  <div class="ch-num">第 5 节</div>
+  <h2>课程反思</h2>
+  <ul>
+    <li>您列出的任务中，哪些交给AI处理感觉"安全"，哪些感觉有风险？您现在能说清楚原因吗？</li>
+    <li>您注意到的哪一种AI行为（无论好坏）是您当时无法解释的？</li>
+  </ul>
+</section>
+
+<!-- ============ ch6 ============ -->
+<section class="ch" id="ch6">
+  <div class="ch-num">第 6 节</div>
   <h2>课末自测与打卡</h2>
   <h3 style="margin-top:8px">合上页面，试着回答</h3>
   <div class="card">
@@ -187,6 +182,7 @@ section.ch h4{font-size:16px;margin:16px 0 6px}
       <div class="ans">① <b>虚构引用</b> = 下一词元预测 × 知识空白；② <b>长对话漂移</b> = 工作记忆 × 可引导性。</div>
     </div>
   </div>
+  <div class="callout" style="margin-top:24px"><span class="t">接下来</span>  <p>在介绍这四个属性之前，我们需要先界定本课程中"AI"的含义。我们具体讨论的是生成式AI，以及它与其他形式AI的区别。</p></div>
   <div class="btns" style="margin-top:24px"><button class="btn primary" id="mark-read">读完了，打个卡</button></div>
   <div class="pager">
     <a class="off" href="#"><small>← 上一课</small>已是第 1 课</a>

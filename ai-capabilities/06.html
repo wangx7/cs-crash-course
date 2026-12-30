@@ -16,6 +16,8 @@
 .video-bar b{color:var(--ink)}
 .video-bar a{text-decoration:none;font-weight:600}
 .verbatim p{margin:14px 0;text-align:justify}
+.ex-note{margin:6px 0 14px;padding:9px 14px;border-left:3px solid var(--accent);background:var(--accent-soft);border-radius:0 8px 8px 0;font-size:14.5px;color:var(--ink)}
+.official-toy{margin-top:12px;font-size:13.5px;color:var(--muted)}
 section.ch ul{padding-left:22px;margin:10px 0}
 section.ch li{margin:6px 0}
 section.ch h3{margin-top:22px}
@@ -45,12 +47,11 @@ section.ch h4{font-size:16px;margin:16px 0 6px}
 <nav class="toc" aria-label="目录">
   <ol>
     <li><a href="#ch1">1 · 官方原版台词全文</a></li>
-    <li><a href="#ch2">2 · 关键要点</a></li>
-    <li><a href="#ch3">3 · 练习</a></li>
-    <li><a href="#ch4">4 · 本课反思</a></li>
-    <li><a href="#ch5">5 · 接下来是什么</a></li>
-    <li><a href="#ch6">6 · 图解与互动演示</a></li>
-    <li><a href="#ch7">7 · 课末自测与打卡</a></li>
+    <li><a href="#ch2">2 · 图解与互动演示</a></li>
+    <li><a href="#ch3">3 · 关键要点</a></li>
+    <li><a href="#ch4">4 · 练习</a></li>
+    <li><a href="#ch5">5 · 本课反思</a></li>
+    <li><a href="#ch6">6 · 课末自测与打卡</a></li>
   </ol>
 </nav>
 
@@ -80,56 +81,6 @@ section.ch h4{font-size:16px;margin:16px 0 6px}
 <!-- ============ ch2 ============ -->
 <section class="ch" id="ch2">
   <div class="ch-num">第 2 节</div>
-  <h2>关键要点</h2>
-  <ul>
-    <li><strong>工作记忆</strong>是指AI模型拥有一个固定的上下文窗口，它只能关注这个窗口内的内容这一事实。
-<ul>
-    <li><strong>能力区：</strong> 您的材料能够轻松容纳，会话是最新的，您提供了相关的上下文。</li>
-    <li><strong>局限区：</strong> 非常长的文档或对话，期望跨会话保持连续性，将关键信息埋藏在长输入的中间位置。</li>
-    <li><strong>这个属性具有断崖式特征</strong>，而非渐变式特征。静默截断是其失效模式，您并不总能得到警告。</li>
-    <li><strong>模型不会从您的纠正中学习。</strong> 它只会响应当前上下文中存在的内容。</li>
-    <li><strong>记忆功能、压缩、项目、更大的窗口以及多智能体工作流</strong>的存在，都是为了将这个断崖推得更远。</li>
-  </ul></li>
-    <li><strong>4D关联：</strong> 工作记忆是"描述（Description）"所作用的对象。了解窗口的工作原理，能让您知道如何组织上下文、何时前置关键信息、何时重新开始。</li>
-  </ul>
-</section>
-
-<!-- ============ ch3 ============ -->
-<section class="ch" id="ch3">
-  <div class="ch-num">第 3 节</div>
-  <h2>练习</h2>
-  <h3>练习：前后对比 — 为什么？上下文就是杠杆。同样的任务，在提供了正确的上下文之后，可以从平庸的初稿变成真正有用的成果。这个练习会让这一点变得具体可见。</h3>
-  <p>从您在第1课列出的清单中，挑选一个能从只有您掌握的上下文中获益的任务：一份风格指南、一个过去的优秀作品示例、一组特定于您角色或受众的约束条件。用两三行文字写下这个任务产出的"好"是什么样子，描述要清晰到连陌生人都能据此评估。</p>
-  <p>现在运行三次探测。如果您的工具会记住过去的对话，请为每次对话使用临时或无痕对话模式。</p>
-  <ul>
-    <li><strong>探测1：冷启动 vs. 上下文。</strong> 在零上下文的情况下提出您的任务请求，只给出最基本的请求。保存输出结果。然后开启一段新对话，运行同样的任务，这次预先提供您的风格指南、过去的示例或约束条件。将两次输出与您的"好"的定义进行对比，衡量二者之间的差距。</li>
-    <li><strong>探测2：迷失在中间。</strong> 拿一份较长的文档（或将几段参考材料拼接在一起）。将一条具体的重要指令埋藏在文档中间位置。提出一个问题，其正确答案取决于那条被埋藏的指令。AI捕捉到了吗？现在把那条指令移到最顶部，再次提问。对比结果。</li>
-    <li><strong>探测3：白板一块。</strong> 进行一段简短的交流，向AI传授一些关于您工作背景的具体信息，或纠正它做错的某件事。然后打开一段全新的对话，提出一个假设它记得您教过的内容的问题。看它如何从零开始。</li>
-  </ul>
-  <p>回到您的任务清单，添加第三条注释：哪些任务需要预先设置好的常驻上下文（一个项目、已保存的指令、上传的参考文档）才值得运行，哪些任务在冷启动情况下也能运行得很好？</p>
-  <p><strong>拓展目标：</strong> 如果您的工具具有记忆或项目功能，用探测1中的上下文设置一个。再次运行该任务。将所花费的精力和质量与冷启动版本进行对比。</p>
-</section>
-
-<!-- ============ ch4 ============ -->
-<section class="ch" id="ch4">
-  <div class="ch-num">第 4 节</div>
-  <h2>本课反思</h2>
-  <ul>
-    <li>前置上下文对输出质量的改变有多大？差距是否比您预期的更大？</li>
-    <li>您本周将设置哪一项常驻上下文，以避免反复做相同的解释？</li>
-  </ul>
-</section>
-
-<!-- ============ ch5 ============ -->
-<section class="ch" id="ch5">
-  <div class="ch-num">第 5 节</div>
-  <h2>接下来是什么</h2>
-  <p>最后一个属性：可操控性（Steerability）。当您下达指令时，您实际上能掌控多少？这种掌控又会在何处失效？</p>
-</section>
-
-<!-- ============ ch6 ============ -->
-<section class="ch" id="ch6">
-  <div class="ch-num">第 6 节</div>
   <h2>图解与互动演示</h2>
 <div class="card">
   <h3>动手：上下文窗口水位模拟（体验“断崖式”静默截断）</h3>
@@ -150,9 +101,53 @@ section.ch h4{font-size:16px;margin:16px 0 6px}
 </div>
 </section>
 
-<!-- ============ ch7 ============ -->
-<section class="ch" id="ch7">
-  <div class="ch-num">第 7 节</div>
+<!-- ============ ch3 ============ -->
+<section class="ch" id="ch3">
+  <div class="ch-num">第 3 节</div>
+  <h2>关键要点</h2>
+  <ul>
+    <li><strong>工作记忆</strong>是指AI模型拥有一个固定的上下文窗口，它只能关注这个窗口内的内容这一事实。
+<ul>
+    <li><strong>能力区：</strong> 您的材料能够轻松容纳，会话是最新的，您提供了相关的上下文。</li>
+    <li><strong>局限区：</strong> 非常长的文档或对话，期望跨会话保持连续性，将关键信息埋藏在长输入的中间位置。</li>
+    <li><strong>这个属性具有断崖式特征</strong>，而非渐变式特征。静默截断是其失效模式，您并不总能得到警告。</li>
+    <li><strong>模型不会从您的纠正中学习。</strong> 它只会响应当前上下文中存在的内容。</li>
+    <li><strong>记忆功能、压缩、项目、更大的窗口以及多智能体工作流</strong>的存在，都是为了将这个断崖推得更远。</li>
+  </ul></li>
+    <li><strong>4D关联：</strong> 工作记忆是"描述（Description）"所作用的对象。了解窗口的工作原理，能让您知道如何组织上下文、何时前置关键信息、何时重新开始。</li>
+  </ul>
+</section>
+
+<!-- ============ ch4 ============ -->
+<section class="ch" id="ch4">
+  <div class="ch-num">第 4 节</div>
+  <h2>练习</h2>
+  <h3>练习：前后对比</h3>
+  <p class="ex-note">为什么？上下文就是杠杆。同样的任务，在提供了正确的上下文之后，可以从平庸的初稿变成真正有用的成果。这个练习会让这一点变得具体可见。</p>
+  <p>从您在第1课列出的清单中，挑选一个能从只有您掌握的上下文中获益的任务：一份风格指南、一个过去的优秀作品示例、一组特定于您角色或受众的约束条件。用两三行文字写下这个任务产出的"好"是什么样子，描述要清晰到连陌生人都能据此评估。</p>
+  <p>现在运行三次探测。如果您的工具会记住过去的对话，请为每次对话使用临时或无痕对话模式。</p>
+  <ul>
+    <li><strong>探测1：冷启动 vs. 上下文。</strong> 在零上下文的情况下提出您的任务请求，只给出最基本的请求。保存输出结果。然后开启一段新对话，运行同样的任务，这次预先提供您的风格指南、过去的示例或约束条件。将两次输出与您的"好"的定义进行对比，衡量二者之间的差距。</li>
+    <li><strong>探测2：迷失在中间。</strong> 拿一份较长的文档（或将几段参考材料拼接在一起）。将一条具体的重要指令埋藏在文档中间位置。提出一个问题，其正确答案取决于那条被埋藏的指令。AI捕捉到了吗？现在把那条指令移到最顶部，再次提问。对比结果。</li>
+    <li><strong>探测3：白板一块。</strong> 进行一段简短的交流，向AI传授一些关于您工作背景的具体信息，或纠正它做错的某件事。然后打开一段全新的对话，提出一个假设它记得您教过的内容的问题。看它如何从零开始。</li>
+  </ul>
+  <p>回到您的任务清单，添加第三条注释：哪些任务需要预先设置好的常驻上下文（一个项目、已保存的指令、上传的参考文档）才值得运行，哪些任务在冷启动情况下也能运行得很好？</p>
+  <p><strong>拓展目标：</strong> 如果您的工具具有记忆或项目功能，用探测1中的上下文设置一个。再次运行该任务。将所花费的精力和质量与冷启动版本进行对比。</p>
+</section>
+
+<!-- ============ ch5 ============ -->
+<section class="ch" id="ch5">
+  <div class="ch-num">第 5 节</div>
+  <h2>本课反思</h2>
+  <ul>
+    <li>前置上下文对输出质量的改变有多大？差距是否比您预期的更大？</li>
+    <li>您本周将设置哪一项常驻上下文，以避免反复做相同的解释？</li>
+  </ul>
+</section>
+
+<!-- ============ ch6 ============ -->
+<section class="ch" id="ch6">
+  <div class="ch-num">第 6 节</div>
   <h2>课末自测与打卡</h2>
   <h3 style="margin-top:8px">合上页面，试着回答</h3>
   <div class="card">
@@ -172,6 +167,7 @@ section.ch h4{font-size:16px;margin:16px 0 6px}
       <div class="ans">不要在原地硬撑或反复加重语气纠正，而是<b>新开一个干净的对话</b>，把核心约束和当前进展浓缩成简短摘要贴在开头。</div>
     </div>
   </div>
+  <div class="callout" style="margin-top:24px"><span class="t">接下来是什么</span>  <p>最后一个属性：可操控性（Steerability）。当您下达指令时，您实际上能掌控多少？这种掌控又会在何处失效？</p></div>
   <div class="btns" style="margin-top:24px"><button class="btn primary" id="mark-read">读完了，打个卡</button></div>
   <div class="pager">
     <a href="05.html"><small>← 上一课</small>05 知识</a>

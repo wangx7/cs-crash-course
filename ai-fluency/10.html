@@ -19,6 +19,7 @@
 .video-bar b{color:var(--ink)}
 .video-bar a{text-decoration:none;font-weight:600}
 .verbatim p{margin:14px 0;text-align:justify}
+.ex-note{margin:6px 0 14px;padding:9px 14px;border-left:3px solid var(--accent);background:var(--accent-soft);border-radius:0 8px 8px 0;font-size:14.5px;color:var(--ink)}
 section.ch ul{padding-left:22px;margin:10px 0}
 section.ch li{margin:6px 0}
 section.ch h3{margin-top:22px}
@@ -50,11 +51,10 @@ section.ch h4{font-size:16px;margin:16px 0 6px}
 <nav class="toc" aria-label="目录">
   <ol>
     <li><a href="#ch1">1 · 官方原版台词全文</a></li>
-    <li><a href="#ch2">2 · 关键要点</a></li>
-    <li><a href="#ch3">3 · 练习</a></li>
-    <li><a href="#ch4">4 · 接下来是什么</a></li>
-    <li><a href="#ch5">5 · 图解与互动演示</a></li>
-    <li><a href="#ch6">6 · 课末自测与打卡</a></li>
+    <li><a href="#ch2">2 · 图解与互动演示</a></li>
+    <li><a href="#ch3">3 · 关键要点</a></li>
+    <li><a href="#ch4">4 · 练习</a></li>
+    <li><a href="#ch5">5 · 课末自测与打卡</a></li>
   </ol>
 </nav>
 
@@ -80,6 +80,56 @@ section.ch h4{font-size:16px;margin:16px 0 6px}
 <!-- ============ ch2 ============ -->
 <section class="ch" id="ch2">
   <div class="ch-num">第 2 节</div>
+  <h2>图解与互动演示</h2>
+  <div class="card">
+    <figure>
+      <svg class="diagram" viewBox="0 0 640 240" role="img" aria-label="描述与甄别的 3P 镜像对照">
+        <defs>
+          <marker id="arr10" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" style="fill:var(--on)"/>
+          </marker>
+        </defs>
+        <text x="155" y="24" class="t-main mid">D2 · 描述（发出指令）</text>
+        <text x="485" y="24" class="t-main mid">D3 · 甄别（审查把关）</text>
+
+        <!-- 行 1 -->
+        <rect x="30" y="40" width="250" height="50" rx="10" class="s-soft"/>
+        <text x="155" y="62" class="t-main mid">成果描述（Product）</text>
+        <text x="155" y="80" class="t-sub mid">交代目标、受众、格式与风格</text>
+        <path d="M286,60 H354" class="s-line" style="stroke:var(--on)" marker-end="url(#arr10)"/>
+        <path d="M354,70 H286" class="s-dash" marker-end="url(#arr10)"/>
+        <rect x="360" y="40" width="250" height="50" rx="10" class="s-on"/>
+        <text x="485" y="62" class="t-main mid">成果甄别</text>
+        <text x="485" y="80" class="t-sub mid">准不准？合不合用？真解决问题了吗？</text>
+
+        <!-- 行 2 -->
+        <rect x="30" y="106" width="250" height="50" rx="10" class="s-soft"/>
+        <text x="155" y="128" class="t-main mid">过程描述（Process）</text>
+        <text x="155" y="146" class="t-sub mid">交代步骤、数据、方法与示例</text>
+        <path d="M286,126 H354" class="s-line" style="stroke:var(--on)" marker-end="url(#arr10)"/>
+        <path d="M354,136 H286" class="s-dash" marker-end="url(#arr10)"/>
+        <rect x="360" y="106" width="250" height="50" rx="10" class="s-acc"/>
+        <text x="485" y="128" class="t-main mid">过程甄别</text>
+        <text x="485" y="146" class="t-sub mid">推理有没有漏洞？有没有绕回否决过的点？</text>
+
+        <!-- 行 3 -->
+        <rect x="30" y="172" width="250" height="50" rx="10" class="s-soft"/>
+        <text x="155" y="194" class="t-main mid">表现描述（Performance）</text>
+        <text x="155" y="212" class="t-sub mid">交代语气、详略与协作角色</text>
+        <path d="M286,192 H354" class="s-line" style="stroke:var(--on)" marker-end="url(#arr10)"/>
+        <path d="M354,202 H286" class="s-dash" marker-end="url(#arr10)"/>
+        <rect x="360" y="172" width="250" height="50" rx="10" class="s-panel"/>
+        <text x="485" y="194" class="t-main mid">表现甄别</text>
+        <text x="485" y="212" class="t-sub mid">沟通顺畅吗？听懂反馈了吗？太啰嗦还是太简略？</text>
+      </svg>
+      <figcaption>图 1　描述与甄别在三个维度上一一对应，共同组成持续打磨质量的反馈闭环。</figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- ============ ch3 ============ -->
+<section class="ch" id="ch3">
+  <div class="ch-num">第 3 节</div>
   <h2>关键要点</h2>
   <ul>
     <li>辨别力是您深思熟虑地评估AI产出什么、如何产出以及如何表现的能力</li>
@@ -91,9 +141,9 @@ section.ch h4{font-size:16px;margin:16px 0 6px}
   </ul>
 </section>
 
-<!-- ============ ch3 ============ -->
-<section class="ch" id="ch3">
-  <div class="ch-num">第 3 节</div>
+<!-- ============ ch4 ============ -->
+<section class="ch" id="ch4">
+  <div class="ch-num">第 4 节</div>
   <h2>练习</h2>
   <h3>练习：专家辨别力：评估您所在领域的AI回答</h3>
   <h4>活动目标</h4>
@@ -152,67 +202,9 @@ section.ch h4{font-size:16px;margin:16px 0 6px}
   </ul>
 </section>
 
-<!-- ============ ch4 ============ -->
-<section class="ch" id="ch4">
-  <div class="ch-num">第 4 节</div>
-  <h2>接下来是什么</h2>
-  <p>在下一课中，您将有机会将描述力和辨别力技能应用于您的整体课程项目。您将把所学到的关于有效与AI沟通以及批判性评估其输出的知识付诸实践，从而产出充分利用人类和AI双方优势的成果。</p>
-</section>
-
 <!-- ============ ch5 ============ -->
 <section class="ch" id="ch5">
   <div class="ch-num">第 5 节</div>
-  <h2>图解与互动演示</h2>
-  <p class="muted" style="margin-top:0">以下示意图与互动小演示为补充辅助内容，帮助你把上面的原版台词可视化、动手练一遍：</p>
-  <div class="card">
-    <figure>
-      <svg class="diagram" viewBox="0 0 640 240" role="img" aria-label="描述与甄别的 3P 镜像对照">
-        <defs>
-          <marker id="arr10" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-            <path d="M0,0 L10,5 L0,10 z" style="fill:var(--on)"/>
-          </marker>
-        </defs>
-        <text x="155" y="24" class="t-main mid">D2 · 描述（发出指令）</text>
-        <text x="485" y="24" class="t-main mid">D3 · 甄别（审查把关）</text>
-
-        <!-- 行 1 -->
-        <rect x="30" y="40" width="250" height="50" rx="10" class="s-soft"/>
-        <text x="155" y="62" class="t-main mid">成果描述（Product）</text>
-        <text x="155" y="80" class="t-sub mid">交代目标、受众、格式与风格</text>
-        <path d="M286,60 H354" class="s-line" style="stroke:var(--on)" marker-end="url(#arr10)"/>
-        <path d="M354,70 H286" class="s-dash" marker-end="url(#arr10)"/>
-        <rect x="360" y="40" width="250" height="50" rx="10" class="s-on"/>
-        <text x="485" y="62" class="t-main mid">成果甄别</text>
-        <text x="485" y="80" class="t-sub mid">准不准？合不合用？真解决问题了吗？</text>
-
-        <!-- 行 2 -->
-        <rect x="30" y="106" width="250" height="50" rx="10" class="s-soft"/>
-        <text x="155" y="128" class="t-main mid">过程描述（Process）</text>
-        <text x="155" y="146" class="t-sub mid">交代步骤、数据、方法与示例</text>
-        <path d="M286,126 H354" class="s-line" style="stroke:var(--on)" marker-end="url(#arr10)"/>
-        <path d="M354,136 H286" class="s-dash" marker-end="url(#arr10)"/>
-        <rect x="360" y="106" width="250" height="50" rx="10" class="s-acc"/>
-        <text x="485" y="128" class="t-main mid">过程甄别</text>
-        <text x="485" y="146" class="t-sub mid">推理有没有漏洞？有没有绕回否决过的点？</text>
-
-        <!-- 行 3 -->
-        <rect x="30" y="172" width="250" height="50" rx="10" class="s-soft"/>
-        <text x="155" y="194" class="t-main mid">表现描述（Performance）</text>
-        <text x="155" y="212" class="t-sub mid">交代语气、详略与协作角色</text>
-        <path d="M286,192 H354" class="s-line" style="stroke:var(--on)" marker-end="url(#arr10)"/>
-        <path d="M354,202 H286" class="s-dash" marker-end="url(#arr10)"/>
-        <rect x="360" y="172" width="250" height="50" rx="10" class="s-panel"/>
-        <text x="485" y="194" class="t-main mid">表现甄别</text>
-        <text x="485" y="212" class="t-sub mid">沟通顺畅吗？听懂反馈了吗？太啰嗦还是太简略？</text>
-      </svg>
-      <figcaption>图 1　描述与甄别在三个维度上一一对应，共同组成持续打磨质量的反馈闭环。</figcaption>
-    </figure>
-  </div>
-</section>
-
-<!-- ============ ch6 ============ -->
-<section class="ch" id="ch6">
-  <div class="ch-num">第 6 节</div>
   <h2>课末自测与打卡</h2>
   <h3 style="margin-top:8px">合上页面，试着回答</h3>
 
@@ -233,6 +225,8 @@ section.ch h4{font-size:16px;margin:16px 0 6px}
       <div class="ans">当你发现即便描述清晰、多次反馈，当前模型依然受限于知识边界、推理能力或缺少工具权限而无法胜任时，说明一开始选错了工具或把本该由人独立完成的工作委派给了 AI。</div>
     </div>
   </div>
+
+  <div class="callout" style="margin-top:24px"><span class="t">接下来是什么</span>  <p>在下一课中，您将有机会将描述力和辨别力技能应用于您的整体课程项目。您将把所学到的关于有效与AI沟通以及批判性评估其输出的知识付诸实践，从而产出充分利用人类和AI双方优势的成果。</p></div>
 
   <div class="btns" style="margin-top:24px"><button class="btn primary" id="mark-read">读完了，打个卡</button></div>
 

@@ -23,6 +23,7 @@
 .video-bar b{color:var(--ink)}
 .video-bar a{text-decoration:none;font-weight:600}
 .verbatim p{margin:14px 0;text-align:justify}
+.ex-note{margin:6px 0 14px;padding:9px 14px;border-left:3px solid var(--accent);background:var(--accent-soft);border-radius:0 8px 8px 0;font-size:14.5px;color:var(--ink)}
 section.ch ul{padding-left:22px;margin:10px 0}
 section.ch li{margin:6px 0}
 section.ch h3{margin-top:22px}
@@ -54,10 +55,9 @@ section.ch h4{font-size:16px;margin:16px 0 6px}
 <nav class="toc" aria-label="目录">
   <ol>
     <li><a href="#ch1">1 · 项目规划与委派</a></li>
-    <li><a href="#ch2">2 · 反思</a></li>
-    <li><a href="#ch3">3 · 接下来</a></li>
-    <li><a href="#ch4">4 · 图解与互动演示</a></li>
-    <li><a href="#ch5">5 · 课末自测与打卡</a></li>
+    <li><a href="#ch2">2 · 图解与互动演示</a></li>
+    <li><a href="#ch3">3 · 反思</a></li>
+    <li><a href="#ch4">4 · 课末自测与打卡</a></li>
   </ol>
 </nav>
 
@@ -128,27 +128,7 @@ section.ch h4{font-size:16px;margin:16px 0 6px}
 <!-- ============ ch2 ============ -->
 <section class="ch" id="ch2">
   <div class="ch-num">第 2 节</div>
-  <h2>反思</h2>
-  <p>在继续之前，请花点时间思考：</p>
-  <ul>
-    <li>您与Claude的规划对话中出现了哪些见解？</li>
-    <li>您预计委派计划中最具挑战性的方面会是什么？</li>
-    <li>哪些额外的信息或技能可能有助于您更有效地向AI委派任务？</li>
-  </ul>
-</section>
-
-<!-- ============ ch3 ============ -->
-<section class="ch" id="ch3">
-  <div class="ch-num">第 3 节</div>
-  <h2>接下来</h2>
-  <p>在下一课中，我们将探讨第二项核心能力：描述。您将学习与AI系统有效沟通的方法，这将帮助您实施刚刚制定的计划。这包括定义您想要什么、引导AI如何处理任务，以及明确您希望AI在整个过程中如何与您互动的技巧。</p>
-</section>
-
-<!-- ============ ch4 ============ -->
-<section class="ch" id="ch4">
-  <div class="ch-num">第 4 节</div>
   <h2>图解与互动演示</h2>
-  <p class="muted" style="margin-top:0">以下示意图与互动小演示为补充辅助内容，帮助你把上面的原版台词可视化、动手练一遍：</p>
   <div class="card">
     <h3>动手：切换项目方向，查看官方选题与委派示范</h3>
     <div class="tabs" id="proj-tabs">
@@ -162,9 +142,21 @@ section.ch h4{font-size:16px;margin:16px 0 6px}
   </div>
 </section>
 
-<!-- ============ ch5 ============ -->
-<section class="ch" id="ch5">
-  <div class="ch-num">第 5 节</div>
+<!-- ============ ch3 ============ -->
+<section class="ch" id="ch3">
+  <div class="ch-num">第 3 节</div>
+  <h2>反思</h2>
+  <p>在继续之前，请花点时间思考：</p>
+  <ul>
+    <li>您与Claude的规划对话中出现了哪些见解？</li>
+    <li>您预计委派计划中最具挑战性的方面会是什么？</li>
+    <li>哪些额外的信息或技能可能有助于您更有效地向AI委派任务？</li>
+  </ul>
+</section>
+
+<!-- ============ ch4 ============ -->
+<section class="ch" id="ch4">
+  <div class="ch-num">第 4 节</div>
   <h2>课末自测与打卡</h2>
   <h3 style="margin-top:8px">合上页面，试着回答</h3>
 
@@ -180,6 +172,8 @@ section.ch h4{font-size:16px;margin:16px 0 6px}
       <div class="ans">体量太大容易烂尾，体量太小（如单句问答）练不到多步骤拆解；而选自己真正关心的话题，你在后续评估结果时才有真实的判断标准和投入感，能把 4D 全部跑通一遍。</div>
     </div>
   </div>
+
+  <div class="callout" style="margin-top:24px"><span class="t">接下来</span>  <p>在下一课中，我们将探讨第二项核心能力：描述。您将学习与AI系统有效沟通的方法，这将帮助您实施刚刚制定的计划。这包括定义您想要什么、引导AI如何处理任务，以及明确您希望AI在整个过程中如何与您互动的技巧。</p></div>
 
   <div class="btns" style="margin-top:24px"><button class="btn primary" id="mark-read">读完了，打个卡</button></div>
 

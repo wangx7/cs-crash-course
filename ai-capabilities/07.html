@@ -15,6 +15,8 @@
 .video-bar b{color:var(--ink)}
 .video-bar a{text-decoration:none;font-weight:600}
 .verbatim p{margin:14px 0;text-align:justify}
+.ex-note{margin:6px 0 14px;padding:9px 14px;border-left:3px solid var(--accent);background:var(--accent-soft);border-radius:0 8px 8px 0;font-size:14.5px;color:var(--ink)}
+.official-toy{margin-top:12px;font-size:13.5px;color:var(--muted)}
 section.ch ul{padding-left:22px;margin:10px 0}
 section.ch li{margin:6px 0}
 section.ch h3{margin-top:22px}
@@ -47,8 +49,7 @@ section.ch h4{font-size:16px;margin:16px 0 6px}
     <li><a href="#ch2">2 · U形曲线</a></li>
     <li><a href="#ch3">3 · 这对提示意味着什么</a></li>
     <li><a href="#ch4">4 · 更大的图景</a></li>
-    <li><a href="#ch5">5 · 图解与互动演示</a></li>
-    <li><a href="#ch6">6 · 课末自测与打卡</a></li>
+    <li><a href="#ch5">5 · 课末自测与打卡</a></li>
   </ol>
 </nav>
 
@@ -62,39 +63,7 @@ section.ch h4{font-size:16px;margin:16px 0 6px}
   <p>使用AI时的一种自然本能是给它<strong>一切</strong>。粘贴整个文档。包含每一条消息。添加你能找到的所有上下文。信息越多意味着答案越好，对吗？</p>
   <p>并非总是如此。有一种现象，任何临时抱佛脚准备考试的人都能凭直觉感知到：<strong>你一次能记住的内容是有限的</strong>。而处于中间位置的内容往往最先消失。</p>
   <p>在我们讨论这如何影响AI模型之前，让我们先看看它如何影响<strong>您</strong>。</p>
-</section>
 
-<!-- ============ ch2 ============ -->
-<section class="ch" id="ch2">
-  <div class="ch-num">第 2 节</div>
-  <h2>U形曲线</h2>
-  <p>您刚刚经历的现象有一个名字：<strong>序列位置效应</strong>。心理学家已经研究了一个多世纪。列表开头的项目受益于<strong>首位效应</strong>（它们被复述得更多），而列表末尾的项目受益于<strong>近因效应</strong>（它们仍然新鲜）。中间的内容则两者都没有。</p>
-  <p>令人着迷的部分是：<strong>大型语言模型表现出相同的模式</strong>。2023年，斯坦福大学的研究人员测试了当你把一个关键事实放在长上下文窗口的不同位置时会发生什么。当事实出现在最开头或最末尾时，准确率最高——而当它被埋在中间时，准确率下降了超过30%。</p>
-  <p>这不是一个怪癖。它是结构性的。Transformer的注意力模式天然会更重地加权上下文窗口的边缘部分。</p>
-</section>
-
-<!-- ============ ch3 ============ -->
-<section class="ch" id="ch3">
-  <div class="ch-num">第 3 节</div>
-  <h2>这对提示意味着什么</h2>
-  <p>如果您将一份20页的文档粘贴到提示中，并询问第11页上某个内容的问题，模型更有可能错过它，而不是第1页或第20页上的内容。这对您如何构建上下文有实际的影响。</p>
-  <p>实用的建议很直接：<strong>将最重要的指令放在上下文的开头和结尾</strong>。如果某个约束条件必须被绝对遵守，请在系统提示的早期陈述它，并在接近末尾时再次陈述。不要依赖模型对中间的所有内容给予同等的重视。</p>
-  <p>这只是起点，而非上限。随着您越来越熟练，您会发现越来越精妙的方法来构建上下文，使模型能够可靠地理解什么才是重要的——利用信息在窗口中的位置、决定包含什么与删减什么，以及如何防止关键指令滑入死区。目标始终是一样的：让Claude清楚地知道您真正需要什么。</p>
-</section>
-
-<!-- ============ ch4 ============ -->
-<section class="ch" id="ch4">
-  <div class="ch-num">第 4 节</div>
-  <h2>更大的图景</h2>
-  <p>上下文退化正是"只要给它更多上下文"并非总是答案的原因。您添加的每一段上下文都会把其他内容进一步推向中间——也就是注意力死区。这正是<strong>上下文工程</strong>的核心张力：不仅要考虑包含什么，还要考虑放在哪里以及省略什么。</p>
-  <blockquote class="quote"><strong>关键要点</strong><br>更多上下文 ≠ 更好的结果。模型的注意力是有限的。请无情地筛选，<br>有策略地放置，并重复重要的内容。</blockquote>
-  <p>您自己的记忆测试已经告诉过您这一点。中间的词消失了。同样的事情也发生在每一次长对话、每一份粘贴的文档、每一个被填满到极限的上下文窗口中。解决方法不是更多——而是更聪明。</p>
-</section>
-
-<!-- ============ ch5 ============ -->
-<section class="ch" id="ch5">
-  <div class="ch-num">第 5 节</div>
-  <h2>图解与互动演示</h2>
 <div class="card">
   <h3>动手实验：12 词记忆测试（亲自验证 U 形曲线）</h3>
   <p class="muted" style="margin-top:0">按顺序浏览下面 12 个词（默记约 10 秒），然后点击「隐藏词语开始回忆」，勾选你记住的词，看看哪一段最容易忘：</p>
@@ -106,6 +75,15 @@ section.ch h4{font-size:16px;margin:16px 0 6px}
   </div>
   <div class="step-text" id="mem-res" style="display:none"></div>
 </div>
+</section>
+
+<!-- ============ ch2 ============ -->
+<section class="ch" id="ch2">
+  <div class="ch-num">第 2 节</div>
+  <h2>U形曲线</h2>
+  <p>您刚刚经历的现象有一个名字：<strong>序列位置效应</strong>。心理学家已经研究了一个多世纪。列表开头的项目受益于<strong>首位效应</strong>（它们被复述得更多），而列表末尾的项目受益于<strong>近因效应</strong>（它们仍然新鲜）。中间的内容则两者都没有。</p>
+  <p>令人着迷的部分是：<strong>大型语言模型表现出相同的模式</strong>。2023年，斯坦福大学的研究人员测试了当你把一个关键事实放在长上下文窗口的不同位置时会发生什么。当事实出现在最开头或最末尾时，准确率最高——而当它被埋在中间时，准确率下降了超过30%。</p>
+  <p>这不是一个怪癖。它是结构性的。Transformer的注意力模式天然会更重地加权上下文窗口的边缘部分。</p>
 
 <div class="card">
   <h3>图示：序列位置效应（首位效应 + 中间迷失 + 近因效应）</h3>
@@ -132,9 +110,27 @@ section.ch h4{font-size:16px;margin:16px 0 6px}
 </div>
 </section>
 
-<!-- ============ ch6 ============ -->
-<section class="ch" id="ch6">
-  <div class="ch-num">第 6 节</div>
+<!-- ============ ch3 ============ -->
+<section class="ch" id="ch3">
+  <div class="ch-num">第 3 节</div>
+  <h2>这对提示意味着什么</h2>
+  <p>如果您将一份20页的文档粘贴到提示中，并询问第11页上某个内容的问题，模型更有可能错过它，而不是第1页或第20页上的内容。这对您如何构建上下文有实际的影响。</p>
+  <p>实用的建议很直接：<strong>将最重要的指令放在上下文的开头和结尾</strong>。如果某个约束条件必须被绝对遵守，请在系统提示的早期陈述它，并在接近末尾时再次陈述。不要依赖模型对中间的所有内容给予同等的重视。</p>
+  <p>这只是起点，而非上限。随着您越来越熟练，您会发现越来越精妙的方法来构建上下文，使模型能够可靠地理解什么才是重要的——利用信息在窗口中的位置、决定包含什么与删减什么，以及如何防止关键指令滑入死区。目标始终是一样的：让Claude清楚地知道您真正需要什么。</p>
+</section>
+
+<!-- ============ ch4 ============ -->
+<section class="ch" id="ch4">
+  <div class="ch-num">第 4 节</div>
+  <h2>更大的图景</h2>
+  <p>上下文退化正是"只要给它更多上下文"并非总是答案的原因。您添加的每一段上下文都会把其他内容进一步推向中间——也就是注意力死区。这正是<strong>上下文工程</strong>的核心张力：不仅要考虑包含什么，还要考虑放在哪里以及省略什么。</p>
+  <blockquote class="quote"><strong>关键要点</strong><br>更多上下文 ≠ 更好的结果。模型的注意力是有限的。请无情地筛选，<br>有策略地放置，并重复重要的内容。</blockquote>
+  <p>您自己的记忆测试已经告诉过您这一点。中间的词消失了。同样的事情也发生在每一次长对话、每一份粘贴的文档、每一个被填满到极限的上下文窗口中。解决方法不是更多——而是更聪明。</p>
+</section>
+
+<!-- ============ ch5 ============ -->
+<section class="ch" id="ch5">
+  <div class="ch-num">第 5 节</div>
   <h2>课末自测与打卡</h2>
   <h3 style="margin-top:8px">合上页面，试着回答</h3>
   <div class="card">

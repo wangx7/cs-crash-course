@@ -23,6 +23,7 @@
 .video-bar b{color:var(--ink)}
 .video-bar a{text-decoration:none;font-weight:600}
 .verbatim p{margin:14px 0;text-align:justify}
+.ex-note{margin:6px 0 14px;padding:9px 14px;border-left:3px solid var(--accent);background:var(--accent-soft);border-radius:0 8px 8px 0;font-size:14.5px;color:var(--ink)}
 section.ch ul{padding-left:22px;margin:10px 0}
 section.ch li{margin:6px 0}
 section.ch h3{margin-top:22px}
@@ -54,11 +55,10 @@ section.ch h4{font-size:16px;margin:16px 0 6px}
 <nav class="toc" aria-label="目录">
   <ol>
     <li><a href="#ch1">1 · 官方原版台词全文</a></li>
-    <li><a href="#ch2">2 · 关键要点</a></li>
-    <li><a href="#ch3">3 · 练习</a></li>
-    <li><a href="#ch4">4 · 接下来是什么</a></li>
-    <li><a href="#ch5">5 · 图解与互动演示</a></li>
-    <li><a href="#ch6">6 · 课末自测与打卡</a></li>
+    <li><a href="#ch2">2 · 图解与互动演示</a></li>
+    <li><a href="#ch3">3 · 关键要点</a></li>
+    <li><a href="#ch4">4 · 练习</a></li>
+    <li><a href="#ch5">5 · 课末自测与打卡</a></li>
   </ol>
 </nav>
 
@@ -89,6 +89,26 @@ section.ch h4{font-size:16px;margin:16px 0 6px}
 <!-- ============ ch2 ============ -->
 <section class="ch" id="ch2">
   <div class="ch-num">第 2 节</div>
+  <h2>图解与互动演示</h2>
+  <div class="card">
+    <h3>动手：逐项查看 6 大技巧与原课真实例子</h3>
+    <div class="tk-tabs" id="tk-tabs">
+      <button class="tk-btn active" data-k="t1">1 · 给足上下文</button>
+      <button class="tk-btn" data-k="t2">2 · 展示示例</button>
+      <button class="tk-btn" data-k="t3">3 · 明确约束</button>
+      <button class="tk-btn" data-k="t4">4 · 拆解步骤</button>
+      <button class="tk-btn" data-k="t5">5 · 先思考再答</button>
+      <button class="tk-btn" data-k="t6">6 · 定义角色语气</button>
+      <button class="tk-btn" data-k="t7">★ 秘密武器</button>
+    </div>
+    <div id="tk-body"></div>
+    <p class="hint">全部示例均来自本课官方视频案例，方便直接对比改动点</p>
+  </div>
+</section>
+
+<!-- ============ ch3 ============ -->
+<section class="ch" id="ch3">
+  <div class="ch-num">第 3 节</div>
   <h2>关键要点</h2>
   <ul>
     <li>有效的提示结合了清晰的沟通原则与AI特有的技巧</li>
@@ -107,9 +127,9 @@ section.ch h4{font-size:16px;margin:16px 0 6px}
   </ul>
 </section>
 
-<!-- ============ ch3 ============ -->
-<section class="ch" id="ch3">
-  <div class="ch-num">第 3 节</div>
+<!-- ============ ch4 ============ -->
+<section class="ch" id="ch4">
+  <div class="ch-num">第 4 节</div>
   <h2>练习</h2>
   <ul>
     <li><span class="muted">官方原课互动卡片：检验您的理解（可在官方原课页面体验，或做下方课末自测）</span></li>
@@ -124,37 +144,9 @@ section.ch h4{font-size:16px;margin:16px 0 6px}
   <p>如果您愿意，可以回顾上一课中的"糟糕提示改造"练习，来实践这些提示原则。</p>
 </section>
 
-<!-- ============ ch4 ============ -->
-<section class="ch" id="ch4">
-  <div class="ch-num">第 4 节</div>
-  <h2>接下来是什么</h2>
-  <p>在下一课中，我们将探讨"辨别力"，这是第三项核心AI流畅度能力。本深度解析课程及其前一课都聚焦于如何与AI进行有效沟通，以及如何践行良好的"描述"。而"辨别力"则解决了同样重要的挑战：深思熟虑地评估AI所产生的回应——这是对话的另一半！</p>
-</section>
-
 <!-- ============ ch5 ============ -->
 <section class="ch" id="ch5">
   <div class="ch-num">第 5 节</div>
-  <h2>图解与互动演示</h2>
-  <p class="muted" style="margin-top:0">以下示意图与互动小演示为补充辅助内容，帮助你把上面的原版台词可视化、动手练一遍：</p>
-  <div class="card">
-    <h3>动手：逐项查看 6 大技巧与原课真实例子</h3>
-    <div class="tk-tabs" id="tk-tabs">
-      <button class="tk-btn active" data-k="t1">1 · 给足上下文</button>
-      <button class="tk-btn" data-k="t2">2 · 展示示例</button>
-      <button class="tk-btn" data-k="t3">3 · 明确约束</button>
-      <button class="tk-btn" data-k="t4">4 · 拆解步骤</button>
-      <button class="tk-btn" data-k="t5">5 · 先思考再答</button>
-      <button class="tk-btn" data-k="t6">6 · 定义角色语气</button>
-      <button class="tk-btn" data-k="t7">★ 秘密武器</button>
-    </div>
-    <div id="tk-body"></div>
-    <p class="hint">全部示例均来自本课官方视频案例，方便直接对比改动点</p>
-  </div>
-</section>
-
-<!-- ============ ch6 ============ -->
-<section class="ch" id="ch6">
-  <div class="ch-num">第 6 节</div>
   <h2>课末自测与打卡</h2>
   <h3 style="margin-top:8px">合上页面，试着回答</h3>
 
@@ -175,6 +167,8 @@ section.ch h4{font-size:16px;margin:16px 0 6px}
       <div class="ans"><b>重置对话</b>：把前面跑偏的上下文扔掉，总结出你真正明确下来的要求，新开一段干净的对话重新提问。</div>
     </div>
   </div>
+
+  <div class="callout" style="margin-top:24px"><span class="t">接下来是什么</span>  <p>在下一课中，我们将探讨"辨别力"，这是第三项核心AI流畅度能力。本深度解析课程及其前一课都聚焦于如何与AI进行有效沟通，以及如何践行良好的"描述"。而"辨别力"则解决了同样重要的挑战：深思熟虑地评估AI所产生的回应——这是对话的另一半！</p></div>
 
   <div class="btns" style="margin-top:24px"><button class="btn primary" id="mark-read">读完了，打个卡</button></div>
 
