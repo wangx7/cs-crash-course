@@ -7,29 +7,25 @@
 <link rel="stylesheet" href="../assets/cc.css">
 <style>
 .wrap{max-width:900px;margin:0 auto;padding:0 24px 80px}
-.bar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:0 0 8px;font-size:14px;color:var(--muted)}
+.bar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:0 0 18px;font-size:14px;color:var(--muted)}
 .prog{flex:1;min-width:140px;height:6px;background:var(--line);border-radius:3px;overflow:hidden}
 .prog i{display:block;height:100%;width:0;background:var(--ok);transition:width .3s}
-.part{margin:34px 0 0;scroll-margin-top:20px}
-.part h2{font-size:20px;margin:0}
-.part h2 small{font-family:var(--mono);font-size:12px;color:var(--on);font-weight:700;letter-spacing:.06em;display:block;margin-bottom:2px}
-.part .ask{color:var(--muted);font-size:14px;margin:4px 0 12px}
 .eps{list-style:none;margin:0;padding:0;display:grid;gap:8px}
-.ep{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:12px;padding:11px 16px;background:var(--panel);border:1px solid var(--line);border-radius:12px}
-.ep .n{font-family:var(--mono);font-size:16px;font-weight:700;color:var(--muted);text-align:center}
+.ep{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:12px;padding:12px 16px;background:var(--panel);border:1px solid var(--line);border-radius:12px}
+.ep .n{font-family:var(--mono);font-size:18px;font-weight:700;color:var(--muted);text-align:center}
 .ep.read .n{color:var(--ok)}
 .ep .zh{font-weight:600}
 .ep .en{font-size:13px;color:var(--muted)}
 .ep a.title{color:var(--ink);text-decoration:none}
 .ep a.title:hover .zh{color:var(--accent)}
 .ep .side{display:flex;align-items:center;gap:8px;font-size:12px;white-space:nowrap}
-.ep .side a{color:var(--muted);text-decoration:none}
+.ep .side a{color:var(--muted)}
 .ep .side a:hover{color:var(--accent)}
 .tag{padding:2px 8px;border-radius:999px;font-weight:600}
 .tag.done{background:var(--ok-soft);color:var(--ok)}
 @media (max-width:600px){
   .wrap{padding:0 16px 60px}
-  .ep{grid-template-columns:34px minmax(0,1fr);padding:10px 12px}
+  .ep{grid-template-columns:32px minmax(0,1fr);padding:10px 12px}
   .ep .side{grid-column:2;flex-wrap:wrap}
 }
 </style>
@@ -37,20 +33,19 @@
 <body>
 <div class="topbar" style="max-width:900px">
   <a href="../claude-academy/index.html">← Claude 学院</a>
-  <a href="https://academy.claude.com/zh-CN/courses/claude-code-in-action" target="_blank" rel="noopener">官方原课页面 ↗</a>
+  <a href="https://academy.claude.com/zh-CN/courses/claude-code-in-action" target="_blank" rel="noopener">官方原课 ↗</a>
 </div>
 <header class="hero" style="max-width:900px">
   <div class="eyebrow">CLAUDE CODE IN ACTION · 图文版</div>
   <h1>Claude Code 实战</h1>
-  <p class="lead">Anthropic 官方高阶 AI 编程实战课（9 课，原课约 1 小时）：跳过入门安装，直奔<b>长会话引导、高遵循 CLAUDE.md、验证技能、权限模式、Hooks 防护、定时任务与 Headless、GitHub Actions 审查、无人值守可信验证</b>以及<b>团队插件打包</b>。</p>
-  <p class="lead" style="font-size:15px;margin-top:10px">全 9 课保留官方中文讲义、完整命令与配置（全部支持一键复制），并附示意图、互动选型器与课末自测。</p>
+  <p class="lead">9 课，每课一篇：跳过入门安装，直接讲长会话引导、CLAUDE.md、验证技能、权限模式、Hooks、无头自动化、GitHub Actions 审查与团队插件。正文保留官方中文讲义与可复制配置。</p>
 </header>
 <div class="wrap">
   <div class="bar">
     <div class="prog"><i id="prog"></i></div>
     <span id="count"></span>
   </div>
-  <div id="list"></div>
+  <ol class="eps" id="eps"></ol>
   <div class="credit">
     课程原作：<a href="https://academy.claude.com/zh-CN/courses/claude-code-in-action" target="_blank" rel="noopener">Claude Code in Action</a>（© 2026 Anthropic PBC）。<br>
     正文保留官方公开中文讲义与代码示例，示意图、互动演示与自测为辅助学习内容，仅供个人学习交流。
@@ -59,47 +54,37 @@
 <script src="../assets/cc.js"></script>
 <script>
 const BASE = 'https://academy.claude.com/zh-CN/courses/claude-code-in-action/';
-const MODULES = [
-  [1, '驾驭会话与立好规矩', '让长会话不跑偏，让 CLAUDE.md、技能与钩子各司其职。', [
-    [1, '引导长时间会话', 'Steering Long Sessions', 'steering-long-sessions', '10 分钟'],
-    [2, '编写一份 Claude 真正会遵循的 CLAUDE.md', 'A CLAUDE.md That Follows', 'a-claude-md-that-follows', '10 分钟'],
-    [3, '验证技能', 'Verification Skills', 'verification-skills', '8 分钟'],
-  ]],
-  [2, '安全边界与确定性护栏', '靠权限模式与代码级 Hook，把“口头提醒”升级为真正拦得住的安全网。', [
-    [4, '权限模式', 'Permission Modes', 'permission-modes', '10 分钟'],
-    [5, '钩子（Hooks）', 'Hooks', 'hooks', '15 分钟'],
-  ]],
-  [3, '无人值守自动化与团队分发', '从云端定时任务、Headless 管道、GitHub Actions 审查，到四关验收与团队插件打包。', [
-    [6, '定时任务与 headless 模式', 'Routines & Headless Mode', 'routines-and-headless', '12 分钟'],
-    [7, 'GitHub Actions 与代码审查', 'GitHub Actions & Code Review', 'github-actions-and-code-review', '12 分钟'],
-    [8, '信任它：验证无人监督的运行', 'Trust It: Verifying Unsupervised Runs', 'trust-it-verifying-unsupervised-runs', '8 分钟'],
-    [9, '插件（Plugins）', 'Plugins', 'plugins', '12 分钟'],
-  ]],
+const EPS = [
+  ['引导长时间会话', 'Steering Long Sessions', 'steering-long-sessions'],
+  ['编写一份 Claude 真正会遵循的 CLAUDE.md', 'A CLAUDE.md That Follows', 'a-claude-md-that-follows'],
+  ['验证技能', 'Verification Skills', 'verification-skills'],
+  ['权限模式', 'Permission Modes', 'permission-modes'],
+  ['钩子（Hooks）', 'Hooks', 'hooks'],
+  ['定时任务与 headless 模式', 'Routines & Headless Mode', 'routines-and-headless'],
+  ['GitHub Actions 与代码审查', 'GitHub Actions & Code Review', 'github-actions-and-code-review'],
+  ['信任它：验证无人监督的运行', 'Trust It: Verifying Unsupervised Runs', 'trust-it-verifying-unsupervised-runs'],
+  ['插件（Plugins）', 'Plugins', 'plugins'],
 ];
 
 const pad = n => String(n).padStart(2, '0');
 const read = new Set(ccStore.get('claude-code-action-read', []));
-let total = 0, done = 0;
+let done = 0;
 
-$('#list').innerHTML = MODULES.map(([m, name, ask, eps]) => {
-  const rows = eps.map(([n, zh, en, slug, dur]) => {
-    const isRead = read.has(n);
-    total++; if (isRead) done++;
-    const title = `<div class="zh">${zh}</div><div class="en">${en} · 原课约 ${dur}</div>`;
-    return `<li class="ep${isRead ? ' read' : ''}">
-      <span class="n">${isRead ? '✓' : pad(n)}</span>
-      <a class="title" href="${pad(n)}.html">${title}</a>
-      <span class="side">
-        ${isRead ? '<span class="tag done">已读</span>' : ''}
-        <a href="${BASE}${slug}" target="_blank" rel="noopener">原课↗</a>
-      </span>
-    </li>`;
-  }).join('');
-  return `<section class="part" id="m${m}"><h2><small>模块 ${m}</small>${name}</h2><p class="ask">${ask}</p><ol class="eps">${rows}</ol></section>`;
+$('#eps').innerHTML = EPS.map(([zh, en, slug], i) => {
+  const n = i + 1, isRead = read.has(n);
+  if (isRead) done++;
+  return `<li class="ep${isRead ? ' read' : ''}">
+    <span class="n">${isRead ? '✓' : pad(n)}</span>
+    <a class="title" href="${pad(n)}.html"><div class="zh">${zh}</div><div class="en">${en}</div></a>
+    <span class="side">
+      ${isRead ? '<span class="tag done">已读</span>' : ''}
+      <a href="${BASE}${slug}" target="_blank" rel="noopener">原课↗</a>
+    </span>
+  </li>`;
 }).join('');
 
-$('#prog').style.width = (done / total * 100) + '%';
-$('#count').textContent = `已读 ${done} / ${total} 课`;
+$('#prog').style.width = `${done / EPS.length * 100}%`;
+$('#count').textContent = `已读 ${done} / ${EPS.length}`;
 </script>
 </body>
 </html>

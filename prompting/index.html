@@ -74,10 +74,6 @@ details.acc .acc-body > :last-child{margin-bottom:0}
 .link-card:hover .lc-title{color:var(--accent)}
 .link-card p{margin:0;font-size:13.5px;line-height:1.6;color:var(--muted)}
 
-/* 顶部快捷操作条 */
-.quick-note{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:16px;font-size:13px;color:var(--muted)}
-.badge{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:999px;background:var(--ok-soft);color:var(--ok);font-weight:650;font-size:12.5px}
-
 @media (max-width:860px){
   .layout{grid-template-columns:1fr;gap:0}
   nav.toc ol ul{display:none}
@@ -88,21 +84,17 @@ details.acc .acc-body > :last-child{margin-bottom:0}
 <body data-ep="1" data-store="prompting-bp-read" data-unit="篇">
 
 <div class="topbar">
-  <a href="../claude-academy/index.html">← 返回 Claude 学院</a>
-  <a href="https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/claude-prompting-best-practices" target="_blank" rel="noopener">查看官方原文 ↗</a>
+  <a href="../claude-academy/index.html">← Claude 学院</a>
+  <a href="https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/claude-prompting-best-practices" target="_blank" rel="noopener">官方原文 ↗</a>
 </div>
 
 <header class="hero">
-  <div class="eyebrow">CLAUDE PLATFORM DOCS · 纯中文提示词版</div>
+  <div class="eyebrow">CLAUDE PLATFORM DOCS · 图文版</div>
   <h1>Claude 提示最佳实践</h1>
-  <p class="en">Prompting Best Practices（全文示例提示词均已改写为可直接复制的纯中文版）</p>
-  <p class="lead">面向 Claude 最新模型的提示工程技术综合指南，涵盖清晰直接、少样本示例、XML 结构化、输出格式、工具使用、自适应思考、智能体系统以及特定能力技巧。</p>
+  <p class="en">Prompting Best Practices</p>
+  <p class="lead">面向 Claude 最新模型的提示工程指南，涵盖清晰表达、少样本示例、XML 结构化、输出格式、工具使用、推理与智能体系统。文中示例提示词均已改写为可直接复制的中文版。</p>
   <div class="road">
     <span>特定模型指南</span><i>→</i><span>通用原则</span><i>→</i><span>输出与格式</span><i>→</i><span>工具使用</span><i>→</i><span>思考与推理</span><i>→</i><span>智能体系统</span><i>→</i><span>特定能力技巧</span><i>→</i><span>迁移注意事项</span>
-  </div>
-  <div class="quick-note">
-    <span class="badge">✓ 全部示例提示词已汉化</span>
-    <span>每个提示词卡片右上角均可一键复制，直接粘贴到系统提示词或对话中使用</span>
   </div>
 </header>
 

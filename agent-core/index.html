@@ -3,33 +3,31 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Agent 工程核心三件套（Evals × Skills × Subagents）· 图文版</title>
+<title>Agent 工程核心三件套 · 图文版</title>
 <link rel="stylesheet" href="../assets/cc.css">
 <style>
 .wrap{max-width:900px;margin:0 auto;padding:0 24px 80px}
-.bar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:0 0 8px;font-size:14px;color:var(--muted)}
+.bar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:0 0 18px;font-size:14px;color:var(--muted)}
 .prog{flex:1;min-width:140px;height:6px;background:var(--line);border-radius:3px;overflow:hidden}
 .prog i{display:block;height:100%;width:0;background:var(--ok);transition:width .3s}
-.part{margin:34px 0 0;scroll-margin-top:20px}
-.part h2{font-size:20px;margin:0}
-.part h2 small{font-family:var(--mono);font-size:12px;color:var(--on);font-weight:700;letter-spacing:.06em;display:block;margin-bottom:2px}
-.part .ask{color:var(--muted);font-size:14px;margin:4px 0 12px}
 .eps{list-style:none;margin:0;padding:0;display:grid;gap:8px}
-.ep{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:12px;padding:11px 16px;background:var(--panel);border:1px solid var(--line);border-radius:12px}
-.ep .n{font-family:var(--mono);font-size:16px;font-weight:700;color:var(--muted);text-align:center}
+.ep{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:12px;padding:12px 16px;background:var(--panel);border:1px solid var(--line);border-radius:12px}
+.ep .n{font-family:var(--mono);font-size:18px;font-weight:700;color:var(--muted);text-align:center}
 .ep.read .n{color:var(--ok)}
 .ep .zh{font-weight:600}
 .ep .en{font-size:13px;color:var(--muted)}
 .ep a.title{color:var(--ink);text-decoration:none}
 .ep a.title:hover .zh{color:var(--accent)}
 .ep .side{display:flex;align-items:center;gap:8px;font-size:12px;white-space:nowrap}
-.ep .side a{color:var(--muted);text-decoration:none}
+.ep .side a{color:var(--muted)}
 .ep .side a:hover{color:var(--accent)}
 .tag{padding:2px 8px;border-radius:999px;font-weight:600}
 .tag.done{background:var(--ok-soft);color:var(--ok)}
+.grp-h{font-size:18px;margin:32px 0 10px;scroll-margin-top:20px}
+.grp-h:first-child{margin-top:0}
 @media (max-width:600px){
   .wrap{padding:0 16px 60px}
-  .ep{grid-template-columns:34px minmax(0,1fr);padding:10px 12px}
+  .ep{grid-template-columns:32px minmax(0,1fr);padding:10px 12px}
   .ep .side{grid-column:2;flex-wrap:wrap}
 }
 </style>
@@ -37,13 +35,12 @@
 <body>
 <div class="topbar" style="max-width:900px">
   <a href="../claude-academy/index.html">← Claude 学院</a>
-  <a href="https://academy.claude.com/zh-CN/courses" target="_blank" rel="noopener">Claude Academy 官网 ↗</a>
+  <a href="https://academy.claude.com/zh-CN/courses" target="_blank" rel="noopener">官方课程库 ↗</a>
 </div>
 <header class="hero" style="max-width:900px">
-  <div class="eyebrow">AGENT ENGINEERING CORE · 三门专题合集（14 课）</div>
+  <div class="eyebrow">AGENT ENGINEERING CORE · 图文版</div>
   <h1>Agent 工程核心三件套</h1>
-  <p class="lead">将 Claude Academy 三门最精炼、最实用的原子级工程课合为一卷：<b>Evals 入门</b>（用数据选模型与防线上漂移）、<b>智能体技能入门</b>（渐进式披露、团队共享与故障排查）、<b>子代理简介</b>（上下文隔离、工具裁剪与派活决策）。</p>
-  <p class="lead" style="font-size:15px;margin-top:10px">全 14 课保留官方原版第一人称中文台词、讲义、对照表与可复制配置，并附架构图解、互动速查与课末自测。</p>
+  <p class="lead">14 课，合编 Anthropic 三门专题课：Evals 评估、智能体技能与子代理。正文保留官方中文台词与讲义，配架构图和可复制配置。</p>
 </header>
 <div class="wrap">
   <div class="bar">
@@ -59,26 +56,26 @@
 <script src="../assets/cc.js"></script>
 <script>
 const BASE = 'https://academy.claude.com/zh-CN/courses/';
-const MODULES = [
-  [1, 'Evals 入门（4 课）', '告别凭感觉调 Prompt 和盲目选贵模型：从最小评测集走到 CI 与生产流量抽样。', [
-    [1, '何时使用哪种模型', 'When to Use What Model', 'introduction-to-evals/when-to-use-what-model', '15 分钟'],
-    [2, '构建最小可行评估', 'Build a Minimum Viable Eval', 'introduction-to-evals/build-a-minimum-viable-eval', '15 分钟'],
-    [3, '在升级模型之前先迭代提示', 'Iterate the Prompt Before You Upgrade', 'introduction-to-evals/iterate-the-prompt-before-you-upgrade-the-model', '15 分钟'],
-    [4, '生产环境中的评估：CI、批处理和漂移', 'Evals in Production: CI, Batch & Drift', 'introduction-to-evals/evals-in-production', '15 分钟'],
+const GROUPS = [
+  ['Evals 入门', [
+    [1, '何时使用哪种模型', 'When to Use What Model', 'introduction-to-evals/when-to-use-what-model'],
+    [2, '构建最小可行评估', 'Build a Minimum Viable Eval', 'introduction-to-evals/build-a-minimum-viable-eval'],
+    [3, '在升级模型之前先迭代提示', 'Iterate the Prompt Before You Upgrade', 'introduction-to-evals/iterate-the-prompt-before-you-upgrade-the-model'],
+    [4, '生产环境中的评估：CI、批处理和漂移', 'Evals in Production: CI, Batch & Drift', 'introduction-to-evals/evals-in-production'],
   ]],
-  [2, '智能体技能入门（6 课）', '把团队规范与 SOP 封装成按需触发的多文件技能包，分发全团队并快速排错。', [
-    [5, '什么是技能？', 'What Are Skills?', 'introduction-to-agent-skills/what-are-skills', '10 分钟'],
-    [6, '创建您的第一个技能', 'Creating Your First Skill', 'introduction-to-agent-skills/creating-your-first-skill', '10 分钟'],
-    [7, '配置与多文件技能', 'Configuration & Multi-File Skills', 'introduction-to-agent-skills/configuration-and-multi-file-skills', '10 分钟'],
-    [8, 'Skills 与其他 Claude Code 功能的比较', 'Skills vs Other Claude Code Features', 'introduction-to-agent-skills/skills-vs-other-claude-code-features', '10 分钟'],
-    [9, '共享技能', 'Sharing Skills', 'introduction-to-agent-skills/sharing-skills', '10 分钟'],
-    [10, '排查技能问题', 'Troubleshooting Skills', 'introduction-to-agent-skills/troubleshooting-skills', '10 分钟'],
+  ['智能体技能入门', [
+    [5, '什么是技能？', 'What Are Skills?', 'introduction-to-agent-skills/what-are-skills'],
+    [6, '创建您的第一个技能', 'Creating Your First Skill', 'introduction-to-agent-skills/creating-your-first-skill'],
+    [7, '配置与多文件技能', 'Configuration & Multi-File Skills', 'introduction-to-agent-skills/configuration-and-multi-file-skills'],
+    [8, 'Skills 与其他 Claude Code 功能的比较', 'Skills vs Other Claude Code Features', 'introduction-to-agent-skills/skills-vs-other-claude-code-features'],
+    [9, '共享技能', 'Sharing Skills', 'introduction-to-agent-skills/sharing-skills'],
+    [10, '排查技能问题', 'Troubleshooting Skills', 'introduction-to-agent-skills/troubleshooting-skills'],
   ]],
-  [3, '子代理简介（4 课）', '用独立上下文隔离探索噪音，学会设计、限权并判断何时该派子代理。', [
-    [11, '什么是子代理？', 'What Are Subagents?', 'introduction-to-subagents/what-are-subagents', '8 分钟'],
-    [12, '创建子智能体', 'Creating a Subagent', 'introduction-to-subagents/creating-a-subagent', '8 分钟'],
-    [13, '设计有效的子代理', 'Designing Effective Subagents', 'introduction-to-subagents/designing-effective-subagents', '8 分钟'],
-    [14, '有效使用子代理', 'Using Subagents Effectively', 'introduction-to-subagents/using-subagents-effectively', '8 分钟'],
+  ['子代理简介', [
+    [11, '什么是子代理？', 'What Are Subagents?', 'introduction-to-subagents/what-are-subagents'],
+    [12, '创建子智能体', 'Creating a Subagent', 'introduction-to-subagents/creating-a-subagent'],
+    [13, '设计有效的子代理', 'Designing Effective Subagents', 'introduction-to-subagents/designing-effective-subagents'],
+    [14, '有效使用子代理', 'Using Subagents Effectively', 'introduction-to-subagents/using-subagents-effectively'],
   ]],
 ];
 
@@ -86,25 +83,24 @@ const pad = n => String(n).padStart(2, '0');
 const read = new Set(ccStore.get('agent-core-read', []));
 let total = 0, done = 0;
 
-$('#list').innerHTML = MODULES.map(([m, name, ask, eps]) => {
-  const rows = eps.map(([n, zh, en, path, dur]) => {
+$('#list').innerHTML = GROUPS.map(([name, eps]) => {
+  const rows = eps.map(([n, zh, en, path]) => {
     const isRead = read.has(n);
     total++; if (isRead) done++;
-    const title = `<div class="zh">${zh}</div><div class="en">${en} · 原课约 ${dur}</div>`;
     return `<li class="ep${isRead ? ' read' : ''}">
       <span class="n">${isRead ? '✓' : pad(n)}</span>
-      <a class="title" href="${pad(n)}.html">${title}</a>
+      <a class="title" href="${pad(n)}.html"><div class="zh">${zh}</div><div class="en">${en}</div></a>
       <span class="side">
         ${isRead ? '<span class="tag done">已读</span>' : ''}
         <a href="${BASE}${path}" target="_blank" rel="noopener">原课↗</a>
       </span>
     </li>`;
   }).join('');
-  return `<section class="part" id="m${m}"><h2><small>模块 ${m}</small>${name}</h2><p class="ask">${ask}</p><ol class="eps">${rows}</ol></section>`;
+  return `<h2 class="grp-h">${name}</h2><ol class="eps">${rows}</ol>`;
 }).join('');
 
-$('#prog').style.width = (done / total * 100) + '%';
-$('#count').textContent = `已读 ${done} / ${total} 课`;
+$('#prog').style.width = `${done / total * 100}%`;
+$('#count').textContent = `已读 ${done} / ${total}`;
 </script>
 </body>
 </html>

@@ -7,29 +7,26 @@
 <link rel="stylesheet" href="../assets/cc.css">
 <style>
 .wrap{max-width:900px;margin:0 auto;padding:0 24px 80px}
-.bar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:0 0 8px;font-size:14px;color:var(--muted)}
+.bar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:0 0 18px;font-size:14px;color:var(--muted)}
 .prog{flex:1;min-width:140px;height:6px;background:var(--line);border-radius:3px;overflow:hidden}
 .prog i{display:block;height:100%;width:0;background:var(--ok);transition:width .3s}
-.part{margin:34px 0 0;scroll-margin-top:20px}
-.part h2{font-size:20px;margin:0}
-.part h2 small{font-family:var(--mono);font-size:12px;color:var(--on);font-weight:700;letter-spacing:.06em;display:block;margin-bottom:2px}
-.part .ask{color:var(--muted);font-size:14px;margin:4px 0 12px}
 .eps{list-style:none;margin:0;padding:0;display:grid;gap:8px}
-.ep{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:12px;padding:11px 16px;background:var(--panel);border:1px solid var(--line);border-radius:12px}
-.ep .n{font-family:var(--mono);font-size:16px;font-weight:700;color:var(--muted);text-align:center}
+.ep{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:12px;padding:12px 16px;background:var(--panel);border:1px solid var(--line);border-radius:12px}
+.ep .n{font-family:var(--mono);font-size:18px;font-weight:700;color:var(--muted);text-align:center}
 .ep.read .n{color:var(--ok)}
 .ep .zh{font-weight:600}
 .ep .en{font-size:13px;color:var(--muted)}
 .ep a.title{color:var(--ink);text-decoration:none}
 .ep a.title:hover .zh{color:var(--accent)}
 .ep .side{display:flex;align-items:center;gap:8px;font-size:12px;white-space:nowrap}
-.ep .side a{color:var(--muted);text-decoration:none}
+.ep .side a{color:var(--muted)}
 .ep .side a:hover{color:var(--accent)}
 .tag{padding:2px 8px;border-radius:999px;font-weight:600}
 .tag.done{background:var(--ok-soft);color:var(--ok)}
+.grp-h{font-size:18px;margin:36px 0 12px;scroll-margin-top:20px}
 @media (max-width:600px){
   .wrap{padding:0 16px 60px}
-  .ep{grid-template-columns:34px minmax(0,1fr);padding:10px 12px}
+  .ep{grid-template-columns:32px minmax(0,1fr);padding:10px 12px}
   .ep .side{grid-column:2;flex-wrap:wrap}
 }
 </style>
@@ -37,20 +34,21 @@
 <body>
 <div class="topbar" style="max-width:900px">
   <a href="../claude-academy/index.html">← Claude 学院</a>
-  <a href="https://academy.claude.com/zh-CN/courses/introduction-to-model-context-protocol" target="_blank" rel="noopener">官方原课页面 ↗</a>
+  <a href="https://academy.claude.com/zh-CN/courses/introduction-to-model-context-protocol" target="_blank" rel="noopener">官方原课 ↗</a>
 </div>
 <header class="hero" style="max-width:900px">
-  <div class="eyebrow">MODEL CONTEXT PROTOCOL · 入门到进阶合集（18 课）</div>
+  <div class="eyebrow">MODEL CONTEXT PROTOCOL · 图文版</div>
   <h1>MCP 协议从入门到进阶</h1>
-  <p class="lead">合并 Anthropic 官方《模型上下文协议简介》与《MCP 高级主题》两门课：上半场用 Python SDK 吃透 <b>Tools / Resources / Prompts</b> 三大原语与客户端实现；下半场深入 <b>Sampling、日志与进度通知、Roots、JSON-RPC、STDIO 与 StreamableHTTP 双 SSE 传输层及无状态生产部署</b>。</p>
-  <p class="lead" style="font-size:15px;margin-top:10px">全 18 课保留官方原版中文讲义与可一键复制代码，并附协议时序图、原语/部署选型器与课末自测。</p>
+  <p class="lead">18 课，合编 Anthropic 的 MCP 入门与进阶两门课：前 10 课用 Python SDK 实现 Tools、Resources、Prompts 与客户端；后 8 课讲 Sampling、进度通知、Roots 与传输层部署。正文保留官方中文讲义与代码。</p>
 </header>
 <div class="wrap">
   <div class="bar">
     <div class="prog"><i id="prog"></i></div>
     <span id="count"></span>
   </div>
-  <div id="list"></div>
+  <ol class="eps" id="eps-intro"></ol>
+  <h2 class="grp-h" id="adv">进阶 · 高级主题与传输层</h2>
+  <ol class="eps" id="eps-adv"></ol>
   <div class="credit">
     课程原作：Anthropic Claude Academy <a href="https://academy.claude.com/zh-CN/courses/introduction-to-model-context-protocol" target="_blank" rel="noopener">Introduction to Model Context Protocol</a> 与 <a href="https://academy.claude.com/zh-CN/courses/model-context-protocol-advanced-topics" target="_blank" rel="noopener">Model Context Protocol: Advanced Topics</a>（© 2026 Anthropic PBC）。<br>
     正文保留官方公开中文讲义与示例代码，示意图、互动演示与自测为辅助学习内容，仅供个人学习交流。
@@ -59,54 +57,51 @@
 <script src="../assets/cc.js"></script>
 <script>
 const BASE = 'https://academy.claude.com/zh-CN/courses/';
-const MODULES = [
-  [1, 'MCP 核心原语与 Python SDK 实战（10 课）', '从架构到代码，亲手实现 Tools、Resources、Prompts 三大原语与自定义客户端。', [
-    [1, '介绍 MCP', 'Introducing MCP', 'introduction-to-model-context-protocol/introducing-mcp', '6 分钟'],
-    [2, 'MCP 客户端', 'MCP Clients', 'introduction-to-model-context-protocol/mcp-clients', '6 分钟'],
-    [3, '使用 MCP 定义工具', 'Defining Tools with MCP', 'introduction-to-model-context-protocol/defining-tools-with-mcp', '10 分钟'],
-    [4, '服务器检查器', 'The Server Inspector', 'introduction-to-model-context-protocol/the-server-inspector', '6 分钟'],
-    [5, '实现客户端', 'Implementing a Client', 'introduction-to-model-context-protocol/implementing-a-client', '8 分钟'],
-    [6, '定义资源', 'Defining Resources', 'introduction-to-model-context-protocol/defining-resources', '8 分钟'],
-    [7, '访问资源', 'Accessing Resources', 'introduction-to-model-context-protocol/accessing-resources', '6 分钟'],
-    [8, '定义提示', 'Defining Prompts', 'introduction-to-model-context-protocol/defining-prompts', '8 分钟'],
-    [9, '客户端中的提示', 'Prompts in the Client', 'introduction-to-model-context-protocol/prompts-in-the-client', '6 分钟'],
-    [10, 'MCP 回顾：三大原语控制权全景', 'MCP Review', 'introduction-to-model-context-protocol/mcp-review', '6 分钟'],
-  ]],
-  [2, 'MCP 高级特性与传输层深度剖析（8 课）', '吃透双向采样、进度通知、Roots 安全边界，以及 STDIO 与 StreamableHTTP 生产级传输机制。', [
-    [11, '采样（Sampling）', 'Sampling', 'model-context-protocol-advanced-topics/sampling', '10 分钟'],
-    [12, '日志与进度通知', 'Log & Progress Notifications', 'model-context-protocol-advanced-topics/log-and-progress-notifications', '10 分钟'],
-    [13, 'Roots（文件系统访问边界）', 'Roots', 'model-context-protocol-advanced-topics/roots', '8 分钟'],
-    [14, 'JSON 消息类型', 'JSON Message Types', 'model-context-protocol-advanced-topics/json-message-types', '8 分钟'],
-    [15, 'STDIO 传输', 'The STDIO Transport', 'model-context-protocol-advanced-topics/the-stdio-transport', '8 分钟'],
-    [16, 'StreamableHTTP 传输', 'The StreamableHTTP Transport', 'model-context-protocol-advanced-topics/the-streamablehttp-transport', '8 分钟'],
-    [17, '深入理解 StreamableHTTP', 'StreamableHTTP in Depth', 'model-context-protocol-advanced-topics/streamablehttp-in-depth', '10 分钟'],
-    [18, '状态与 StreamableHTTP 传输', 'State & the StreamableHTTP Transport', 'model-context-protocol-advanced-topics/state-and-the-streamablehttp-transport', '10 分钟'],
-  ]],
+const INTRO = [
+  [1, '介绍 MCP', 'Introducing MCP', 'introduction-to-model-context-protocol/introducing-mcp'],
+  [2, 'MCP 客户端', 'MCP Clients', 'introduction-to-model-context-protocol/mcp-clients'],
+  [3, '使用 MCP 定义工具', 'Defining Tools with MCP', 'introduction-to-model-context-protocol/defining-tools-with-mcp'],
+  [4, '服务器检查器', 'The Server Inspector', 'introduction-to-model-context-protocol/the-server-inspector'],
+  [5, '实现客户端', 'Implementing a Client', 'introduction-to-model-context-protocol/implementing-a-client'],
+  [6, '定义资源', 'Defining Resources', 'introduction-to-model-context-protocol/defining-resources'],
+  [7, '访问资源', 'Accessing Resources', 'introduction-to-model-context-protocol/accessing-resources'],
+  [8, '定义提示', 'Defining Prompts', 'introduction-to-model-context-protocol/defining-prompts'],
+  [9, '客户端中的提示', 'Prompts in the Client', 'introduction-to-model-context-protocol/prompts-in-the-client'],
+  [10, 'MCP 回顾：三大原语控制权全景', 'MCP Review', 'introduction-to-model-context-protocol/mcp-review'],
+];
+const ADV = [
+  [11, '采样（Sampling）', 'Sampling', 'model-context-protocol-advanced-topics/sampling'],
+  [12, '日志与进度通知', 'Log & Progress Notifications', 'model-context-protocol-advanced-topics/log-and-progress-notifications'],
+  [13, 'Roots（文件系统访问边界）', 'Roots', 'model-context-protocol-advanced-topics/roots'],
+  [14, 'JSON 消息类型', 'JSON Message Types', 'model-context-protocol-advanced-topics/json-message-types'],
+  [15, 'STDIO 传输', 'The STDIO Transport', 'model-context-protocol-advanced-topics/the-stdio-transport'],
+  [16, 'StreamableHTTP 传输', 'The StreamableHTTP Transport', 'model-context-protocol-advanced-topics/the-streamablehttp-transport'],
+  [17, '深入理解 StreamableHTTP', 'StreamableHTTP in Depth', 'model-context-protocol-advanced-topics/streamablehttp-in-depth'],
+  [18, '状态与 StreamableHTTP 传输', 'State & the StreamableHTTP Transport', 'model-context-protocol-advanced-topics/state-and-the-streamablehttp-transport'],
 ];
 
 const pad = n => String(n).padStart(2, '0');
 const read = new Set(ccStore.get('mcp-course-read', []));
-let total = 0, done = 0;
+const TOTAL = INTRO.length + ADV.length;
+let done = 0;
 
-$('#list').innerHTML = MODULES.map(([m, name, ask, eps]) => {
-  const rows = eps.map(([n, zh, en, path, dur]) => {
-    const isRead = read.has(n);
-    total++; if (isRead) done++;
-    const title = `<div class="zh">${zh}</div><div class="en">${en} · 原课约 ${dur}</div>`;
-    return `<li class="ep${isRead ? ' read' : ''}">
-      <span class="n">${isRead ? '✓' : pad(n)}</span>
-      <a class="title" href="${pad(n)}.html">${title}</a>
-      <span class="side">
-        ${isRead ? '<span class="tag done">已读</span>' : ''}
-        <a href="${BASE}${path}" target="_blank" rel="noopener">原课↗</a>
-      </span>
-    </li>`;
-  }).join('');
-  return `<section class="part" id="m${m}"><h2><small>模块 ${m}</small>${name}</h2><p class="ask">${ask}</p><ol class="eps">${rows}</ol></section>`;
-}).join('');
+function renderRow([n, zh, en, path]) {
+  const isRead = read.has(n);
+  if (isRead) done++;
+  return `<li class="ep${isRead ? ' read' : ''}">
+    <span class="n">${isRead ? '✓' : pad(n)}</span>
+    <a class="title" href="${pad(n)}.html"><div class="zh">${zh}</div><div class="en">${en}</div></a>
+    <span class="side">
+      ${isRead ? '<span class="tag done">已读</span>' : ''}
+      <a href="${BASE}${path}" target="_blank" rel="noopener">原课↗</a>
+    </span>
+  </li>`;
+}
 
-$('#prog').style.width = (done / total * 100) + '%';
-$('#count').textContent = `已读 ${done} / ${total} 课`;
+$('#eps-intro').innerHTML = INTRO.map(renderRow).join('');
+$('#eps-adv').innerHTML = ADV.map(renderRow).join('');
+$('#prog').style.width = `${done / TOTAL * 100}%`;
+$('#count').textContent = `已读 ${done} / ${TOTAL}`;
 </script>
 </body>
 </html>
