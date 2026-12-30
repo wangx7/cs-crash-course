@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI 原生 SDLC 实践手册 · 图文版</title>
+<link rel="stylesheet" href="../assets/cc.css">
+<style>
+.wrap{max-width:900px;margin:0 auto;padding:0 24px 80px}
+.bar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:0 0 8px;font-size:14px;color:var(--muted)}
+.prog{flex:1;min-width:140px;height:6px;background:var(--line);border-radius:3px;overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--ok);transition:width .3s}
+.part{margin:34px 0 0;scroll-margin-top:20px}
+.part h2{font-size:20px;margin:0}
+.part h2 small{font-family:var(--mono);font-size:12px;color:var(--on);font-weight:700;letter-spacing:.06em;display:block;margin-bottom:2px}
+.part .ask{color:var(--muted);font-size:14px;margin:4px 0 12px}
+.eps{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.ep{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:12px;padding:11px 16px;background:var(--panel);border:1px solid var(--line);border-radius:12px}
+.ep .n{font-family:var(--mono);font-size:16px;font-weight:700;color:var(--muted);text-align:center}
+.ep.read .n{color:var(--ok)}
+.ep .zh{font-weight:600}
+.ep .en{font-size:13px;color:var(--muted)}
+.ep a.title{color:var(--ink);text-decoration:none}
+.ep a.title:hover .zh{color:var(--accent)}
+.ep .side{display:flex;align-items:center;gap:8px;font-size:12px;white-space:nowrap}
+.ep .side a{color:var(--muted);text-decoration:none}
+.ep .side a:hover{color:var(--accent)}
+.tag{padding:2px 8px;border-radius:999px;font-weight:600}
+.tag.done{background:var(--ok-soft);color:var(--ok)}
+@media (max-width:600px){
+  .wrap{padding:0 16px 60px}
+  .ep{grid-template-columns:34px minmax(0,1fr);padding:10px 12px}
+  .ep .side{grid-column:2;flex-wrap:wrap}
+}
+</style>
+</head>
+<body>
+<div class="topbar" style="max-width:900px">
+  <a href="../index.html">← 全部课程</a>
+  <a href="https://academy.claude.com/zh-CN/courses/ai-native-sdlc-playbook" target="_blank" rel="noopener">官方原课页面 ↗</a>
+</div>
+<header class="hero" style="max-width:900px">
+  <div class="eyebrow">THE AI-NATIVE SDLC PLAYBOOK · 图文版</div>
+  <h1>AI 原生 SDLC 实践手册</h1>
+  <p class="lead">Anthropic 官方团队级软件工程转型手册（14 课，原课约 1.5 小时）：覆盖<b>规划 → 设计 → 构建 → 测试 → 部署 → 维护</b>全 6 个阶段，以真实理赔门户项目串联 <code>intent.md</code>、<code>spec.md</code>、计划模式、<code>CLAUDE.md</code>、机构技能、CI 持续评估、托管 Hooks 审批、按环境隔离部署 MCP 与生产控制带闭环。</p>
+  <p class="lead" style="font-size:15px;margin-top:10px">全 14 课保留官方中文原文、全部对照表与可一键复制的配置模板（JSON / YAML / Markdown / Shell），并附架构图解、互动速查与课末自测。</p>
+</header>
+<div class="wrap">
+  <div class="bar">
+    <div class="prog"><i id="prog"></i></div>
+    <span id="count"></span>
+  </div>
+  <div id="list"></div>
+  <div class="credit">
+    课程原作：<a href="https://academy.claude.com/zh-CN/courses/ai-native-sdlc-playbook" target="_blank" rel="noopener">The AI-Native SDLC Playbook</a>（© 2026 Anthropic PBC）。<br>
+    正文保留官方公开中文实践手册与配置模板，示意图、互动演示与自测为辅助学习内容，仅供个人学习交流。
+  </div>
+</div>
+<script src="../assets/cc.js"></script>
+<script>
+const BASE = 'https://academy.claude.com/zh-CN/courses/ai-native-sdlc-playbook/';
+const MODULES = [
+  [0, '导言与路线图', '看清传统 SDLC 到 AI 原生 SDLC 的全貌转变，选好团队的第一个切入玩法。', [
+    [1, '哪些在变化，从何处开始', 'What Changes, and Where to Start', 'introduction', '6 分钟'],
+  ]],
+  [1, '阶段 1–2：规划与设计', '告别层层转述失真，把想法压缩为版本化的 intent.md 与 spec.md。', [
+    [2, '将意图捕获为 intent.md', 'Capture Intent as intent.md', 'capture-intent', '8 分钟'],
+    [3, '需求与设计', 'Requirements and Design', 'requirements-and-design', '8 分钟'],
+  ]],
+  [2, '阶段 3：构建', '用计划模式立规矩，把团队经验沉淀进 CLAUDE.md、Skills 与并行工作流。', [
+    [4, '将 Claude Code 的计划模式作为默认起点', 'Plan Mode as Default Starting Point', 'plan-mode', '10 分钟'],
+    [5, 'CLAUDE.md 文件', 'The CLAUDE.md File', 'claude-md', '8 分钟'],
+    [6, '技能作为机构知识', 'Skills as Institutional Knowledge', 'skills-as-institutional-knowledge', '12 分钟'],
+    [7, '并行会话与子代理', 'Parallel Sessions & Subagents', 'parallel-sessions-and-subagents', '8 分钟'],
+  ]],
+  [3, '阶段 4：测试', '先给智能体本地验货闭环，再把配置变更纳入 CI 持续回归评估。', [
+    [8, '为 Claude 提供反馈循环', 'Give Claude a Feedback Loop', 'give-claude-a-feedback-loop', '10 分钟'],
+    [9, 'CI 中的持续评估', 'Continuous Evals in CI', 'continuous-evals-in-ci', '14 分钟'],
+  ]],
+  [4, '阶段 5：部署与治理', '分层 AI PR 审查 + 托管 Hooks 审批关卡 + 按环境隔离的 CI/CD 部署 MCP。', [
+    [10, 'PR 审查循环中的 AI', 'AI in the PR Review Loop', 'ai-in-the-pr-review-loop', '10 分钟'],
+    [11, '将 Hooks 用作审批关卡', 'Hooks as Approval Gates', 'hooks-as-approval-gates', '16 分钟'],
+    [12, 'CI/CD 集成与部署', 'CI/CD Integration & Deployment', 'ci-cd-integration-and-deployment', '12 分钟'],
+  ]],
+  [5, '阶段 6：维护闭环与结语', '生产控制带越界自动止血并写回新 intent.md，闭合完整研发循环。', [
+    [13, '为指标闭环', 'Closing the Loop on Metrics', 'closing-the-loop-on-metrics', '12 分钟'],
+    [14, '结束语与资源', 'Closing Thoughts & Resources', 'closing-thoughts-and-resources', '4 分钟'],
+  ]],
+];
+
+const pad = n => String(n).padStart(2, '0');
+const read = new Set(ccStore.get('ai-sdlc-read', []));
+let total = 0, done = 0;
+
+$('#list').innerHTML = MODULES.map(([m, name, ask, eps]) => {
+  const rows = eps.map(([n, zh, en, slug, dur]) => {
+    const isRead = read.has(n);
+    total++; if (isRead) done++;
+    const title = `<div class="zh">${zh}</div><div class="en">${en} · 原课约 ${dur}</div>`;
+    return `<li class="ep${isRead ? ' read' : ''}">
+      <span class="n">${isRead ? '✓' : pad(n)}</span>
+      <a class="title" href="${pad(n)}.html">${title}</a>
+      <span class="side">
+        ${isRead ? '<span class="tag done">已读</span>' : ''}
+        <a href="${BASE}${slug}" target="_blank" rel="noopener">原课↗</a>
+      </span>
+    </li>`;
+  }).join('');
+  return `<section class="part" id="m${m}"><h2><small>${m === 0 ? '导言' : '部分 ' + m}</small>${name}</h2><p class="ask">${ask}</p><ol class="eps">${rows}</ol></section>`;
+}).join('');
+
+$('#prog').style.width = (done / total * 100) + '%';
+$('#count').textContent = `已读 ${done} / ${total} 课`;
+</script>
+</body>
+</html>

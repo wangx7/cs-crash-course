@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>06 技能作为机构知识 · AI 原生 SDLC 实践手册</title>
+<link rel="stylesheet" href="../assets/cc.css">
+<style>
+
+.table-wrap{overflow-x:auto;margin:16px 0;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+table.doc-table{width:100%;border-collapse:collapse;font-size:14px;line-height:1.65}
+table.doc-table th,table.doc-table td{border-bottom:1px solid var(--line);padding:9px 13px;text-align:left;vertical-align:top}
+table.doc-table tr:last-child td{border-bottom:none}
+table.doc-table th{background:var(--bg);font-weight:650;white-space:nowrap}
+.code-box{margin:14px 0 18px;border:1px solid var(--line);border-radius:12px;background:var(--panel);overflow:hidden}
+.code-head{display:flex;align-items:center;justify-content:space-between;padding:6px 14px;background:var(--bg);border-bottom:1px solid var(--line);font-size:12.5px;color:var(--muted)}
+.copy-btn{font:inherit;font-size:12px;padding:2px 10px;border-radius:7px;border:1px solid var(--line);background:var(--panel);color:var(--muted);cursor:pointer}
+.copy-btn:hover{border-color:var(--accent);color:var(--accent)}
+.copy-btn.copied{border-color:var(--ok);color:var(--ok);background:var(--ok-soft)}
+.code-box pre{margin:0;padding:13px 16px;font-family:var(--mono);font-size:13.5px;line-height:1.65;overflow-x:auto;white-space:pre;color:var(--ink)}
+section.ch ul{padding-left:22px;margin:10px 0}
+section.ch li{margin:6px 0}
+section.ch h3{margin-top:22px}
+section.ch h4{font-size:16px;margin:18px 0 8px}
+</style>
+</head>
+<body data-ep="6" data-store="ai-sdlc-read" data-unit="课">
+
+<div class="topbar">
+  <a href="index.html">← 课程目录</a>
+  <a href="https://academy.claude.com/zh-CN/courses/ai-native-sdlc-playbook/skills-as-institutional-knowledge" target="_blank" rel="noopener">查看官方原课 ↗</a>
+</div>
+
+<header class="hero">
+  <div class="eyebrow">AI 原生 SDLC 实践手册 · 阶段 3 · 构建 · 第 6 课</div>
+  <h1>技能作为机构知识</h1>
+  <p class="en">Skills as Institutional Knowledge</p>
+  <p class="lead">别让团队的核心经验只存在于老员工脑子里或落灰的 Wiki 里。把重复工程流程打包成按需加载的 Skills，再配合构建期 Hook 护栏，让机构知识自动在每次编码时生效。</p>
+  <div class="road"><span>Wiki 落灰 vs 技能触发</span><i>→</i><span>按需加载不撑爆窗口</span><i>→</i><span>构建期 Hook 护栏</span><i>→</i><span>随代码库版本演进</span></div>
+  <div class="legend">
+    <span class="l-src">正文：官方原版中文实践手册与模板代码</span>
+    <span class="l-add">图解、互动演示与自测：辅助理解的补充内容</span>
+  </div>
+</header>
+
+<div class="layout">
+<nav class="toc" aria-label="目录">
+  <ol>
+    <li><a href="#ch1">1 · 概述</a></li>
+    <li><a href="#ch2">2 · 入门</a></li>
+    <li><a href="#ch3">3 · 如何执行</a></li>
+    <li><a href="#ch4">4 · 它是什么样子的</a></li>
+    <li><a href="#ch5">5 · 图解与互动演示</a></li>
+    <li><a href="#ch6">6 · 治理考量</a></li>
+    <li><a href="#ch7">7 · 如何衡量</a></li>
+    <li><a href="#ch8">8 · 作为构建期护栏的钩子</a></li>
+    <li><a href="#ch9">9 · 课末自测与打卡</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<!-- ============ ch1 ============ -->
+<section class="ch" id="ch1">
+  <div class="ch-num">第 1 节</div>
+  <h2>概述</h2>
+  <p>技能是组织将其机构知识付诸实践的方式。这些指令是明确的、受版本控制的、被广泛应用的，并在策略变更时集中更新。经验法则是：为必须被一致应用的机构知识编写技能；不要为<a href="https://claude.com/blog/steering-claude-code-skills-hooks-rules-subagents-and-more" target="_blank" rel="noopener">那些本应属于</a> <code>CLAUDE.md</code> 或提示的组件编写技能。</p>
+</section>
+
+<!-- ============ ch2 ============ -->
+<section class="ch" id="ch2">
+  <div class="ch-num">第 2 节</div>
+  <h2>入门</h2>
+  <ul>
+    <li><strong>前提条件</strong>：无需任何前提条件。拥有一个 <code>CLAUDE.md</code> 会有所帮助，因为它能将智能体的工作知识保存在代码仓库中，但技能并不依赖于它。</li>
+    <li><strong>基础设施</strong>：一项有指定负责人且有书面权威来源的策略。</li>
+  </ul>
+</section>
+
+<!-- ============ ch3 ============ -->
+<section class="ch" id="ch3">
+  <div class="ch-num">第 3 节</div>
+  <h2>如何执行</h2>
+  <ul>
+    <li>选择一项当前执行不一致的知识。这可以是一项安全标准、一个 API 设计约定，或一条品牌规则。</li>
+    <li>将其编写为一个技能，即一个包含 <code>SKILL.md</code> 的文件夹，其 frontmatter 说明该技能何时触发，其正文说明要做什么。工程师根据策略负责人提供的权威来源编写它，并借助 Claude 提供帮助。</li>
+    <li>将该技能放置在代码仓库的 <code>.claude/skills/&lt;name&gt;/</code> 中，使其随代码一起发布，或通过插件在整个组织范围内分发。</li>
+    <li>测试该技能是否触发。让 Claude 用不同的方式执行相关任务，并确认该技能每次都会加载。</li>
+    <li>当策略发生变更时，修改该技能，并让策略负责人对变更进行签核。</li>
+    <li>工程师在拉取代码仓库时会获得新版本。对于插件，发布新版本，并让管理员开启<a href="https://code.claude.com/docs/en/plugins/host-marketplace#turn-on-auto-update" target="_blank" rel="noopener">自动更新</a>。对于您自行托管的市场，该功能默认是关闭的。</li>
+  </ul>
+</section>
+
+<!-- ============ ch4 ============ -->
+<section class="ch" id="ch4">
+  <div class="ch-num">第 4 节</div>
+  <h2>它是什么样子的</h2>
+  <p><code>.claude/skills/secure-api-review/SKILL.md</code>：</p>
+  <div class="code-box"><div class="code-head"><span>MARKDOWN</span><button class="copy-btn" type="button">复制</button></div><pre>---
+name: secure-api-review
+description: Apply the API security standard. Use whenever creating or
+  modifying an external-facing endpoint, reviewing API code, or
+  generating an OpenAPI spec.
+---
+# Secure API review
+When you create or change an API endpoint:
+1. Authentication: every endpoint requires the gateway JWT;
+   no anonymous routes outside /health.
+2. Input validation: validate request bodies against the OpenAPI
+   schema and reject unknown fields.
+3. Audit: every state-changing endpoint emits an audit event with
+   actor, action, entity and timestamp.
+4. Data classification: fields tagged pii in the schema must never
+   appear in logs or error messages.
+Run scripts/check-endpoints.sh and include its output in your summary.</pre></div>
+</section>
+
+<!-- ============ ch5 ============ -->
+<section class="ch" id="ch5">
+  <div class="ch-num">第 5 节</div>
+  <h2>图解与互动演示</h2>
+<div class="card">
+  <h3>图示：机构知识沉淀飞轮（从个人踩坑到全团队自动执行）</h3>
+  <div class="scroll-x">
+    <svg class="diagram" viewBox="0 0 640 124" role="img" aria-label="机构知识沉淀飞轮">
+      <defs><marker id="arrS6" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--muted)"/></marker></defs>
+      <rect x="16" y="26" width="136" height="68" rx="10" class="s-soft"/><text x="84" y="54" class="t-main mid">资深工程师标准</text><text x="84" y="74" class="t-sub mid">重复指导 2 次以上</text>
+      <path d="M156,60 H182" class="s-thin" marker-end="url(#arrS6)"/>
+      <rect x="186" y="26" width="138" height="68" rx="10" class="s-acc"/><text x="255" y="54" class="t-acc mid">打包为 Skill</text><text x="255" y="74" class="t-sub mid">SKILL.md + 脚本</text>
+      <path d="M328,60 H354" class="s-thin" marker-end="url(#arrS6)"/>
+      <rect x="358" y="26" width="128" height="68" rx="10" class="s-panel"/><text x="422" y="54" class="t-main mid">构建期 Hook</text><text x="422" y="74" class="t-sub mid">硬红线确定性把关</text>
+      <path d="M490,60 H516" class="s-thin" marker-end="url(#arrS6)"/>
+      <rect x="520" y="26" width="106" height="68" rx="10" class="s-soft"/><text x="573" y="54" class="t-main mid">全团队复用</text><text x="573" y="74" class="t-sub mid">随 CI 评估回归</text>
+    </svg>
+  </div>
+</div>
+</section>
+
+<!-- ============ ch6 ============ -->
+<section class="ch" id="ch6">
+  <div class="ch-num">第 6 节</div>
+  <h2>治理考量</h2>
+  <p>技能是一种控制手段，不过是一种建议性的控制手段。它会让 Claude 在编写代码时很可能应用该策略，但没有任何机制强制某个会话遵守它。对于必须始终成立的策略，需要在技能背后加上某种确定性的机制，例如阻止该操作的钩子（hook），或在 PR 阶段重新检查策略的评审环节。技能能让违规情况变得罕见，而钩子则能让违规情况几乎不可能发生。钩子在编辑时捕获违规行为，而拉取请求上的同一项检查则能捕获以其他方式进入该分支的任何违规内容。技能的调用会被记录在会话轨迹中，策略负责人会像审查代码一样审查技能的变更。</p>
+</section>
+
+<!-- ============ ch7 ============ -->
+<section class="ch" id="ch7">
+  <div class="ch-num">第 7 节</div>
+  <h2>如何衡量</h2>
+  <ul>
+    <li><strong>领先指标</strong>：从策略负责人批准策略变更到更新后的技能合并所经过的时间，取自该技能文件夹的 PR。</li>
+    <li><strong>滞后指标</strong>：在 PR 评审中引用该策略的发现数量，一旦该技能能够在编写代码的同时应用该策略，这一数量就应趋近于零。如果发现数量没有趋近于零，那么要么是该技能没有触发，要么是其文本已经偏离了官方策略。</li>
+  </ul>
+</section>
+
+<!-- ============ ch8 ============ -->
+<section class="ch" id="ch8">
+  <div class="ch-num">第 8 节</div>
+  <h2>作为构建期护栏的钩子</h2>
+  <p>技能是一种建议性的控制手段，而钩子则是其背后的确定性层。Claude 的大多数操作都是在实现阶段进行的文件编辑和 shell 命令，因此构建阶段往往是钩子触发最频繁的阶段。</p>
+  <p>构建阶段的钩子可以：</p>
+  <ul>
+    <li>阻止对受保护路径（例如生成的类或冻结的软件包）的编辑</li>
+    <li>在文件编辑后运行格式化工具和代码检查工具（linter），以避免偏差累积</li>
+    <li>将凭据排除在差异（diff）之外</li>
+    <li>为任何其策略必须无例外地成立的技能提供支撑</li>
+  </ul>
+  <p>钩子会在每个与之匹配的操作上运行，因此构建阶段的钩子应当运行迅速，并且作用范围应限定在发生变更的文件上。更繁重的检查（例如完整的测试套件）应放在提交（commit）或 PR 阶段进行。</p>
+  <p>这就是本页前面展示的 <code>secure-api-review</code> 技能中第 4 条规则背后的钩子。该代码仓库是一家保险公司的，其端点文件位于 <code>claims-api/routes/</code> 中。每次编辑其中一个文件后，该钩子都会运行 <code>scripts/check-endpoints.sh</code>——也就是该技能中已经指明的、位于代码仓库根目录下的脚本。当 OpenAPI 模式中被标记为 <code>pii</code> 的字段出现在日志调用或抛出的错误中时，该脚本就会失败。</p>
+  <p>该钩子在 <code>.claude/settings.json</code> 中注册。空的 <code>args</code> 列表使 Claude Code 直接运行该脚本，而不是通过 shell 运行：</p>
+  <div class="code-box"><div class="code-head"><span>JSON</span><button class="copy-btn" type="button">复制</button></div><pre>{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          { "type": "command",
+            "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/api-policy.sh",
+            "args": [] }
+        ]
+      }
+    ]
+  }
+}</pre></div>
+  <p>在 WSL 之外的 Windows 上，<code>api-policy.sh</code> 无法启动，因此该钩子不会检查任何编辑。</p>
+  <p>在终端中，于代码仓库根目录启动 Claude Code。如果某个会话<a href="https://code.claude.com/docs/en/permissions#where-output-styles-hooks-and-local-settings-load-from" target="_blank" rel="noopener">在子文件夹中启动</a>，或通过 <code>/cd</code> 切换到子文件夹，该会话可能会跳过这个钩子而不会出现任何警告。</p>
+  <p>该钩子需要 <code>jq</code>。如果缺少 <code>jq</code> 或其运行失败，它会告诉 Claude 该编辑未经检查。将该脚本保存为 <code>.claude/hooks/api-policy.sh</code>，并使用 <code>chmod +x</code> 使其可执行：</p>
+  <div class="code-box"><div class="code-head"><span>BASH</span><button class="copy-btn" type="button">复制</button></div><pre>#!/bin/bash
+# 为 secure-api-review 技能的规则 4 提供支撑，使用的是该技能运行的同一脚本。
+file=$(jq -er '.tool_input.file_path') || {
+  echo "API policy hook: jq is missing or failed, so this edit was not checked." &gt;&amp;2
+  exit 2
+}
+case "$file" in
+  */claims-api/routes/*.py) ;;                   # an endpoint, in the repo or a worktree
+  *) exit 0 ;;                                   # not an endpoint
+esac
+cd "${file%/claims-api/routes/*}" || exit 2      # the checkout that holds the file
+if ! found=$("$CLAUDE_PROJECT_DIR"/scripts/check-endpoints.sh "${file#"$PWD"/}"); then
+  echo "secure-api-review rule 4: a pii field reaches a log or an error message." &gt;&amp;2
+  echo "$found" &gt;&amp;2
+  exit 2
+fi</pre></div>
+  <p>在编辑之后运行的钩子无法撤销该编辑，因此退出代码 2 会将脚本的消息呈现在 Claude 面前，随后 Claude 就可以修复该行。在一次记录了客户姓名的编辑之后，这是 Claude 从该脚本看到的消息：</p>
+  <div class="code-box"><div class="code-head"><span>TEXT</span><button class="copy-btn" type="button">复制</button></div><pre>secure-api-review rule 4: a pii field reaches a log or an error message.
+claims-api/routes/status.py:10: policy_holder_name</pre></div>
+  <p>当某个 shell 命令重写该文件时，<code>Edit|Write</code> 钩子不会触发。因此，同一个脚本也会作为每个拉取请求上的必需检查来运行：</p>
+  <div class="code-box"><div class="code-head"><span>YAML</span><button class="copy-btn" type="button">复制</button></div><pre>name: API policy
+on: pull_request
+jobs:
+  check-endpoints:          # a required check in branch protection
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: scripts/check-endpoints.sh claims-api/routes/*.py</pre></div>
+  <p>需要人工批准的钩子应当归入<strong>第 5 阶段：部署</strong>中的关卡，因为在构建过程中出现的审批提示会让一个人重新回到所有并行运行会话的关键路径上。</p>
+</section>
+
+<!-- ============ ch9 ============ -->
+<section class="ch" id="ch9">
+  <div class="ch-num">第 9 节</div>
+  <h2>课末自测与打卡</h2>
+  <h3 style="margin-top:8px">合上页面，试着回答</h3>
+  <div class="card">
+    <div class="q">
+      <div class="qt">1. 相比传统的 Confluence/Wiki 文档，把团队规范写成 Skills 有什么本质优势？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans">Wiki 需要人主动去翻且很快与代码脱节；Skill 存放在代码库里随 Git 版本控制，在智能体执行匹配任务时**按需自动触发**，真正落在写代码的当下。</div>
+    </div>
+    <div class="q">
+      <div class="qt">2. 本课提到的“作为构建期护栏的钩子”如何与技能配合？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans">技能负责指导“按什么步骤把事做好”，而构建期 Hook（如 `api-policy.sh`）在代码编辑或提交前确定性扫描违规模式，防止关键合规规则被跳过。</div>
+    </div>
+  </div>
+  <div class="btns" style="margin-top:24px"><button class="btn primary" id="mark-read">读完了，打个卡</button></div>
+  <div class="pager">
+    <a href="05.html"><small>← 上一课</small>05 CLAUDE.md 文件</a>
+    <a class="next" href="07.html"><small>下一课 →</small>07 并行会话与子代理</a>
+  </div>
+  <div class="credit">
+    课程原作：The AI-Native SDLC Playbook 第 6 课 Skills as Institutional Knowledge（© 2026 Anthropic PBC，<a href="https://academy.claude.com/zh-CN/courses/ai-native-sdlc-playbook/skills-as-institutional-knowledge" target="_blank" rel="noopener">官方原课页面 ↗</a>）。<br>
+    正文保留官方公开中文实践手册与配置模板，示意图、互动演示与自测为辅助学习内容，仅供个人学习交流。
+  </div>
+</section>
+
+</main>
+</div>
+
+<script src="../assets/cc.js"></script>
+<script>
+$$('.code-box .copy-btn').forEach(btn => {
+  btn.addEventListener('click', async () => {
+    const text = btn.closest('.code-box').querySelector('pre').textContent;
+    try { await navigator.clipboard.writeText(text); } catch {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+    }
+    btn.textContent = '✓ 已复制';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = '复制'; btn.classList.remove('copied'); }, 1500);
+  });
+});
+</script>
+</body>
+</html>

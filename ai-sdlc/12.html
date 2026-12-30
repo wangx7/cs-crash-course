@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>12 CI/CD 集成与部署 · AI 原生 SDLC 实践手册</title>
+<link rel="stylesheet" href="../assets/cc.css">
+<style>
+
+.table-wrap{overflow-x:auto;margin:16px 0;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+table.doc-table{width:100%;border-collapse:collapse;font-size:14px;line-height:1.65}
+table.doc-table th,table.doc-table td{border-bottom:1px solid var(--line);padding:9px 13px;text-align:left;vertical-align:top}
+table.doc-table tr:last-child td{border-bottom:none}
+table.doc-table th{background:var(--bg);font-weight:650;white-space:nowrap}
+.code-box{margin:14px 0 18px;border:1px solid var(--line);border-radius:12px;background:var(--panel);overflow:hidden}
+.code-head{display:flex;align-items:center;justify-content:space-between;padding:6px 14px;background:var(--bg);border-bottom:1px solid var(--line);font-size:12.5px;color:var(--muted)}
+.copy-btn{font:inherit;font-size:12px;padding:2px 10px;border-radius:7px;border:1px solid var(--line);background:var(--panel);color:var(--muted);cursor:pointer}
+.copy-btn:hover{border-color:var(--accent);color:var(--accent)}
+.copy-btn.copied{border-color:var(--ok);color:var(--ok);background:var(--ok-soft)}
+.code-box pre{margin:0;padding:13px 16px;font-family:var(--mono);font-size:13.5px;line-height:1.65;overflow-x:auto;white-space:pre;color:var(--ink)}
+section.ch ul{padding-left:22px;margin:10px 0}
+section.ch li{margin:6px 0}
+section.ch h3{margin-top:22px}
+section.ch h4{font-size:16px;margin:18px 0 8px}
+</style>
+</head>
+<body data-ep="12" data-store="ai-sdlc-read" data-unit="课">
+
+<div class="topbar">
+  <a href="index.html">← 课程目录</a>
+  <a href="https://academy.claude.com/zh-CN/courses/ai-native-sdlc-playbook/ci-cd-integration-and-deployment" target="_blank" rel="noopener">查看官方原课 ↗</a>
+</div>
+
+<header class="hero">
+  <div class="eyebrow">AI 原生 SDLC 实践手册 · 阶段 5 · 部署 · 第 12 课</div>
+  <h1>CI/CD 集成与部署</h1>
+  <p class="en">CI/CD Integration &amp; Deployment</p>
+  <p class="lead">在沙箱 CI 中让 `claude -p` 接管需要判断力的步骤，把部署与回滚封装为按环境隔离的 MCP 服务器，并把单命令回滚演练成全流水线最熟练的路径。</p>
+  <div class="road"><span>先只读判断后写入</span><i>→</i><span>按环境拆独立 MCP 服务器</span><i>→</i><span>分级自主权（dev/staging/prod）</span><i>→</i><span>高频演练一键回滚</span></div>
+  <div class="legend">
+    <span class="l-src">正文：官方原版中文实践手册与模板代码</span>
+    <span class="l-add">图解、互动演示与自测：辅助理解的补充内容</span>
+  </div>
+</header>
+
+<div class="layout">
+<nav class="toc" aria-label="目录">
+  <ol>
+    <li><a href="#ch1">1 · 概述</a></li>
+    <li><a href="#ch2">2 · 发生了什么变化</a></li>
+    <li><a href="#ch3">3 · 入门指南</a></li>
+    <li><a href="#ch4">4 · 如何执行</a></li>
+    <li><a href="#ch5">5 · 实际效果</a></li>
+    <li><a href="#ch6">6 · 图解与互动演示</a></li>
+    <li><a href="#ch7">7 · 治理考量</a></li>
+    <li><a href="#ch8">8 · 如何衡量</a></li>
+    <li><a href="#ch9">9 · 课末自测与打卡</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<!-- ============ ch1 ============ -->
+<section class="ch" id="ch1">
+  <div class="ch-num">第 1 节</div>
+  <h2>概述</h2>
+  <p>在 CI/CD 流水线内以非交互方式运行 Claude Code，对执行进行沙箱化以确保长时间运行的代理能够安全运行，通过 MCP 集成暴露部署能力，并在代理真正需要之前就演练好回滚路径。</p>
+</section>
+
+<!-- ============ ch2 ============ -->
+<section class="ch" id="ch2">
+  <div class="ch-num">第 2 节</div>
+  <h2>发生了什么变化</h2>
+  <div class="table-wrap"><table class="doc-table"><thead><tr><th>传统方式</th><th>AI 原生方式</th></tr></thead><tbody><tr><td>流水线运行的是确定性脚本，任何需要判断力的事情都要等待人类：例如，排查不稳定的测试、撰写变更日志，或弄清楚构建为什么会中断。部署和回滚是人类在压力下遵循的操作手册。</td><td>Claude 在流水线中以非交互方式运行判断步骤，在具有受限凭据的沙箱中执行。部署工具通过 MCP 向代理暴露，因此编写并测试变更的这套工作流也可以发布并回滚它，并且全程处于组织按环境定义的把关（gate）之内。</td></tr></tbody></table></div>
+</section>
+
+<!-- ============ ch3 ============ -->
+<section class="ch" id="ch3">
+  <div class="ch-num">第 3 节</div>
+  <h2>入门指南</h2>
+  <ul>
+    <li><strong>前置条件</strong>：PR 审查循环中的 AI 以及作为审批关口的钩子，因为这些关口必须先存在，自动化才能加速通过它们。</li>
+    <li><strong>基础设施</strong>：安装了 claude-code-action 的 CI 平台，或任何可以调用 <code>claude -p</code> 的运行器；通过 API 获取模型访问权限，或在流量必须留在组织的云协议内时改用 Amazon Bedrock、Microsoft Foundry 或 Vertex AI；面向部署目标的 MCP 服务器；为代理任务准备的沙箱配置，其中不包含任何常驻的生产环境凭据。</li>
+  </ul>
+</section>
+
+<!-- ============ ch4 ============ -->
+<section class="ch" id="ch4">
+  <div class="ch-num">第 4 节</div>
+  <h2>如何执行</h2>
+  <ul>
+    <li>平台工程师从只读的判断步骤开始。在流水线任务中使用 <code>claude -p</code> 来排查失败的构建、总结不稳定的测试，或起草变更日志。</li>
+    <li>在现有关口之后加入写入步骤，用于诸如修复 lint、更新生成的文档，或通过 <code>@claude</code> 提及来处理审查意见等任务。代理写入的任何内容都会通过分支保护以 PR 的形式出现，代理没有直接推送到主分支的途径。</li>
+    <li>执行过程处于沙箱中。代理任务在容器中运行，受网络策略约束，使用短期的受限范围令牌，默认不持有生产环境凭据。</li>
+    <li>通过 MCP 暴露部署能力。部署、状态查询和回滚成为工具，按环境划定范围，因此代理的部署权限是一份允许列表，而不是带有凭据的 shell 脚本。</li>
+    <li>按环境分级自主程度。在开发环境中，代理可以自由部署。在生产环境中，代理准备发布，由发布经理授权，并由钩子强制执行生产关口。预发布环境则处于两者之间。</li>
+    <li>回滚应该是流水线中演练次数最多的路径：一条代理可以运行、并在预发布环境中经常演练的单一命令。闭环操作（<strong>第 6 阶段：维护</strong>）在控制带被突破时会调用此回滚，因此必须事先得到验证。</li>
+  </ul>
+</section>
+
+<!-- ============ ch5 ============ -->
+<section class="ch" id="ch5">
+  <div class="ch-num">第 5 节</div>
+  <h2>实际效果</h2>
+  <p>流水线步骤：</p>
+  <div class="code-box"><div class="code-head"><span>YAML</span><button class="copy-btn" type="button">复制</button></div><pre>- name: Triage failed build
+  if: failure()
+  run: &gt;
+    claude -p "Read the build log at out/build.log. Identify the most
+    likely cause, say whether the failure looks flaky or real, and write a
+    three-line summary for the PR thread." &gt;&gt; triage.md</pre></div>
+  <p>此示例的其余部分是一家保险公司的客户门户，部署以工具形式暴露，每个环境对应一个 MCP 服务器。一条允许某个 MCP 工具的规则，指定的是服务器名和工具名，而不是工具的参数。因此，每个环境单独设置一台服务器，才能让允许列表把预发布环境和生产环境区分开来。这些服务器在项目的 <code>.mcp.json</code> 中进行配置：</p>
+  <div class="code-box"><div class="code-head"><span>JSON</span><button class="copy-btn" type="button">复制</button></div><pre>{
+  "mcpServers": {
+    "deploy-dev": {
+      "type": "http",
+      "url": "https://deploy.example.com/mcp/dev",
+      "headers": { "Authorization": "Bearer ${DEPLOY_DEV_TOKEN}" },
+      "timeout": 600000
+    },
+    "deploy-staging": {
+      "type": "http",
+      "url": "https://deploy.example.com/mcp/staging",
+      "headers": { "Authorization": "Bearer ${DEPLOY_STAGING_TOKEN}" },
+      "timeout": 600000
+    },
+    "deploy-prod": {
+      "type": "http",
+      "url": "https://deploy.example.com/mcp/prod",
+      "headers": { "Authorization": "Bearer ${DEPLOY_PROD_TOKEN}" },
+      "timeout": 600000
+    }
+  }
+}</pre></div>
+  <p>每台服务器都提供相同的三个工具：</p>
+  <div class="table-wrap"><table class="doc-table"><thead><tr><th>工具</th><th>输入</th><th>返回值</th></tr></thead><tbody><tr><td><code>release</code></td><td><code>version</code>，在生产环境中还需要 <code>ticket</code></td><td>发布 ID，在发布完成后返回</td></tr><tr><td><code>status</code></td><td>无</td><td>等待至上次发布后五分钟，然后返回该时间段内每个端点的 5xx 比率</td></tr><tr><td><code>rollback</code></td><td>无</td><td>再次上线的版本</td></tr></tbody></table></div>
+  <p>默认情况下，Claude Code 会给 HTTP 服务器 60 秒的时间来开始响应。由于 <code>status</code> 会等待最长五分钟，因此每台服务器都设置了十分钟的 <code>timeout</code>（以毫秒为单位）。<code>timeout</code> 同样会限制 <code>release</code> 和 <code>rollback</code>，因此如果其中任何一个可能耗时更长，就应提高该值。</p>
+  <p>预发布任务在推送到 <code>main</code> 时运行，预先批准预发布服务器的三个工具，不批准其他任何工具。它只持有预发布令牌，因此另外两台服务器都拿不到有效令牌而拒绝该任务。以下是预发布任务的流水线步骤：</p>
+  <div class="code-box"><div class="code-head"><span>YAML</span><button class="copy-btn" type="button">复制</button></div><pre>- name: Release to staging and roll back if it is unhealthy
+  env:
+    ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+    DEPLOY_STAGING_TOKEN: ${{ secrets.DEPLOY_STAGING_TOKEN }}   # no other environment's token
+  run: &gt;
+    claude -p "Release version ${{ github.sha }} of the claims portal to staging,
+    then call status. If the 5xx rate on any endpoint is over 1%, roll back.
+    Finish with three lines for the release notes: what you released, what status
+    reported, and whether you rolled back."
+    --allowedTools "mcp__deploy-staging__release,mcp__deploy-staging__status,mcp__deploy-staging__rollback"
+    --permission-mode dontAsk &gt;&gt; release-notes.md</pre></div>
+  <p>在 <code>dontAsk</code> 模式下，Claude Code 会拒绝任何原本会发出提示的调用，因此不在列表上的部署工具会被拒绝，任务也永远不会等待回答。</p>
+  <p>作用于 <code>release</code> 工具的一个 <code>PreToolUse</code> 钩子按环境做出决定。它写在“钩子作为审批关口”这一操作手册中，划分为三个层级：</p>
+  <div class="table-wrap"><table class="doc-table"><thead><tr><th>环境</th><th>允许列表上的工具</th><th><code>release</code> 会发生什么</th><th>谁来审批</th></tr></thead><tbody><tr><td>开发环境</td><td><code>release</code>、<code>status</code>、<code>rollback</code></td><td>钩子直接允许</td><td>无人</td></tr><tr><td>预发布环境</td><td><code>release</code>、<code>status</code>、<code>rollback</code></td><td>钩子会询问，或在来自 <code>main</code> 的流水线中直接允许</td><td>工程师，或已批准的合并</td></tr><tr><td>生产环境</td><td><code>status</code>、<code>rollback</code></td><td>除非钩子允许，否则拒绝</td><td>发布经理，通过变更工单</td></tr></tbody></table></div>
+  <p>在生产环境中，<code>dontAsk</code> 模式仍会运行 <code>PreToolUse</code> 钩子批准的调用，因此在 <code>release</code> 不在允许列表上的情况下，钩子的 <code>allow</code> 是唯一的通行方式。因此生产环境在默认情况下是拒绝的：如果钩子未能运行，发布就会被拒绝。<code>rollback</code> 之所以保留在允许列表上，是因为它是一份事先批准的操作手册。</p>
+  <p>如果运行器携带了带有 <code>allowManagedHooksOnly</code> 的托管设置，则钩子必须在托管设置中定义；如果带有 <code>allowManagedMcpServersOnly</code>，则服务器必须位于托管允许列表上。有了 <code>allowManagedPermissionRulesOnly</code>，Claude Code 会忽略 <code>--allowedTools</code>，因此任务所需的工具必须在托管设置中得到允许。</p>
+</section>
+
+<!-- ============ ch6 ============ -->
+<section class="ch" id="ch6">
+  <div class="ch-num">第 6 节</div>
+  <h2>图解与互动演示</h2>
+<div class="card">
+  <h3>图示：为什么 dev / staging / prod 要拆成 3 台独立 MCP 服务器？</h3>
+  <div class="scroll-x">
+    <svg class="diagram" viewBox="0 0 640 160" role="img" aria-label="按环境隔离的三台部署 MCP 服务器">
+      <rect x="18" y="18" width="190" height="122" rx="10" class="s-soft"/>
+      <text x="113" y="42" class="t-mono mid" style="fill:var(--ok)">deploy-dev</text>
+      <text x="113" y="64" class="t-main mid">开发环境 · 自由部署</text>
+      <text x="113" y="88" class="t-sub mid">仅持 DEV 短期令牌</text>
+      <text x="113" y="108" class="t-sub mid">release / status / rollback</text>
+      <text x="113" y="126" class="t-sub mid">全自动迭代验证</text>
+
+      <rect x="225" y="18" width="190" height="122" rx="10" class="s-acc"/>
+      <text x="320" y="42" class="t-mono mid t-acc">deploy-staging</text>
+      <text x="320" y="64" class="t-acc mid">预发布 · 自动发 + 盯 5xx</text>
+      <text x="320" y="88" class="t-sub mid">仅持 STAGING 令牌</text>
+      <text x="320" y="108" class="t-sub mid">5xx &gt; 1% 自动回滚</text>
+      <text x="320" y="126" class="t-sub mid">timeout: 600000ms</text>
+
+      <rect x="432" y="18" width="190" height="122" rx="10" class="s-panel"/>
+      <text x="527" y="42" class="t-mono mid" style="fill:var(--bad)">deploy-prod</text>
+      <text x="527" y="64" class="t-main mid">生产环境 · 人工放行</text>
+      <text x="527" y="88" class="t-sub mid">需 ticket + 发布经理审批</text>
+      <text x="527" y="108" class="t-sub mid">Hook 强守生产关口</text>
+      <text x="527" y="126" class="t-sub mid">白名单彻底与预发布隔离</text>
+    </svg>
+  </div>
+  <figcaption>因为 <code>--allowedTools</code> 按「服务器名 + 工具名」而非参数授权，每个环境独立一台 MCP 服务器才能在工具白名单和令牌层面彻底隔离！</figcaption>
+</div>
+</section>
+
+<!-- ============ ch7 ============ -->
+<section class="ch" id="ch7">
+  <div class="ch-num">第 7 节</div>
+  <h2>治理考量</h2>
+  <p>治理原则是：代理可以一直行动到生产关口，但不能跨过它。以下控制措施正是用来落实这一原则。</p>
+  <ul>
+    <li><strong>分支保护</strong>会将代理写入的任何内容转化为 PR，没有直接通向主分支的路径。</li>
+    <li><strong>生产部署钩子</strong>会阻止发布，直到指定的发布经理对其授权。每次非交互式运行都以代理自身的身份执行，因此流水线日志能够区分代理所做的事和触发它的工程师所做的事。</li>
+    <li><strong>按环境划分的权限层级</strong>设定了代理在抵达关口之前可以执行多少操作。</li>
+  </ul>
+</section>
+
+<!-- ============ ch8 ============ -->
+<section class="ch" id="ch8">
+  <div class="ch-num">第 8 节</div>
+  <h2>如何衡量</h2>
+  <ul>
+    <li><strong>领先指标</strong>：从 CI/CD 流水线日志中获取的、在不升级给人类处理的情况下被分类处理的流水线失败比例。</li>
+    <li><strong>滞后指标</strong>：DevOps Research and Assessment（DORA）指标，CI 系统和部署工具已经会输出这些指标。</li>
+  </ul>
+</section>
+
+<!-- ============ ch9 ============ -->
+<section class="ch" id="ch9">
+  <div class="ch-num">第 9 节</div>
+  <h2>课末自测与打卡</h2>
+  <h3 style="margin-top:8px">合上页面，试着回答</h3>
+  <div class="card">
+    <div class="q">
+      <div class="qt">1. 为什么不能只建一台 `deploy` MCP 服务器并用 `env="staging"` 参数区分环境，而要拆成 `deploy-dev`、`deploy-staging`、`deploy-prod` 三台？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans">因为 `--allowedTools` 规则只能指定到「服务器名 + 工具名」，无法约束工具参数。拆成三台独立服务器后，配合只注入对应环境的短期令牌，预发布任务即使想越权调用生产也完全不可能。</div>
+    </div>
+    <div class="q">
+      <div class="qt">2. 本课示例中，为什么给每台部署 MCP 服务器设置了 `timeout: 600000`（10 分钟）？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans">Claude Code 默认给 HTTP MCP 服务器 60 秒首响超时，而示例中的 `status` 工具要等待发布后 5 分钟统计 5xx 比率，不调高 `timeout` 会提前超时失败。</div>
+    </div>
+  </div>
+  <div class="btns" style="margin-top:24px"><button class="btn primary" id="mark-read">读完了，打个卡</button></div>
+  <div class="pager">
+    <a href="11.html"><small>← 上一课</small>11 将 Hooks 用作审批关卡</a>
+    <a class="next" href="13.html"><small>下一课 →</small>13 为指标闭环</a>
+  </div>
+  <div class="credit">
+    课程原作：The AI-Native SDLC Playbook 第 12 课 CI/CD Integration &amp; Deployment（© 2026 Anthropic PBC，<a href="https://academy.claude.com/zh-CN/courses/ai-native-sdlc-playbook/ci-cd-integration-and-deployment" target="_blank" rel="noopener">官方原课页面 ↗</a>）。<br>
+    正文保留官方公开中文实践手册与配置模板，示意图、互动演示与自测为辅助学习内容，仅供个人学习交流。
+  </div>
+</section>
+
+</main>
+</div>
+
+<script src="../assets/cc.js"></script>
+<script>
+$$('.code-box .copy-btn').forEach(btn => {
+  btn.addEventListener('click', async () => {
+    const text = btn.closest('.code-box').querySelector('pre').textContent;
+    try { await navigator.clipboard.writeText(text); } catch {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+    }
+    btn.textContent = '✓ 已复制';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = '复制'; btn.classList.remove('copied'); }, 1500);
+  });
+});
+</script>
+</body>
+</html>

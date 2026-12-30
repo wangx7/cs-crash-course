@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>04 将 Claude Code 的计划模式作为默认起点 · AI 原生 SDLC 实践手册</title>
+<link rel="stylesheet" href="../assets/cc.css">
+<style>
+
+.table-wrap{overflow-x:auto;margin:16px 0;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+table.doc-table{width:100%;border-collapse:collapse;font-size:14px;line-height:1.65}
+table.doc-table th,table.doc-table td{border-bottom:1px solid var(--line);padding:9px 13px;text-align:left;vertical-align:top}
+table.doc-table tr:last-child td{border-bottom:none}
+table.doc-table th{background:var(--bg);font-weight:650;white-space:nowrap}
+.code-box{margin:14px 0 18px;border:1px solid var(--line);border-radius:12px;background:var(--panel);overflow:hidden}
+.code-head{display:flex;align-items:center;justify-content:space-between;padding:6px 14px;background:var(--bg);border-bottom:1px solid var(--line);font-size:12.5px;color:var(--muted)}
+.copy-btn{font:inherit;font-size:12px;padding:2px 10px;border-radius:7px;border:1px solid var(--line);background:var(--panel);color:var(--muted);cursor:pointer}
+.copy-btn:hover{border-color:var(--accent);color:var(--accent)}
+.copy-btn.copied{border-color:var(--ok);color:var(--ok);background:var(--ok-soft)}
+.code-box pre{margin:0;padding:13px 16px;font-family:var(--mono);font-size:13.5px;line-height:1.65;overflow-x:auto;white-space:pre;color:var(--ink)}
+section.ch ul{padding-left:22px;margin:10px 0}
+section.ch li{margin:6px 0}
+section.ch h3{margin-top:22px}
+section.ch h4{font-size:16px;margin:18px 0 8px}
+</style>
+</head>
+<body data-ep="4" data-store="ai-sdlc-read" data-unit="课">
+
+<div class="topbar">
+  <a href="index.html">← 课程目录</a>
+  <a href="https://academy.claude.com/zh-CN/courses/ai-native-sdlc-playbook/plan-mode" target="_blank" rel="noopener">查看官方原课 ↗</a>
+</div>
+
+<header class="hero">
+  <div class="eyebrow">AI 原生 SDLC 实践手册 · 阶段 3 · 构建 · 第 4 课</div>
+  <h1>将 Claude Code 的计划模式作为默认起点</h1>
+  <p class="en">Plan Mode as Default Starting Point</p>
+  <p class="lead">把“先出计划、后写代码”立成团队默认规矩：工程师在计划模式里审清改动文件、执行顺序、风险与验证证明，同时理清自动模式与 Jira 等遗留系统的关系。</p>
+  <div class="road"><span>计划四要素</span><i>→</i><span>10 分钟前置审阅</span><i>→</i><span>自动模式配合</span><i>→</i><span>与 Jira 等遗留系统衔接</span></div>
+  <div class="legend">
+    <span class="l-src">正文：官方原版中文实践手册与模板代码</span>
+    <span class="l-add">图解、互动演示与自测：辅助理解的补充内容</span>
+  </div>
+</header>
+
+<div class="layout">
+<nav class="toc" aria-label="目录">
+  <ol>
+    <li><a href="#ch1">1 · 概述</a></li>
+    <li><a href="#ch2">2 · 发生了什么变化</a></li>
+    <li><a href="#ch3">3 · 入门指南</a></li>
+    <li><a href="#ch4">4 · 如何执行</a></li>
+    <li><a href="#ch5">5 · 实际效果</a></li>
+    <li><a href="#ch6">6 · 图解与互动演示</a></li>
+    <li><a href="#ch7">7 · 治理考量</a></li>
+    <li><a href="#ch8">8 · 如何衡量</a></li>
+    <li><a href="#ch9">9 · 自动模式下的 Claude Code</a></li>
+    <li><a href="#ch10">10 · 遗留系统与真实来源</a></li>
+    <li><a href="#ch11">11 · 课末自测与打卡</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<!-- ============ ch1 ============ -->
+<section class="ch" id="ch1">
+  <div class="ch-num">第 1 节</div>
+  <h2>概述</h2>
+  <p>工程师以计划模式启动 Claude Code 会话，向 Claude 提供<strong>第 2 阶段：设计</strong>中已批准的 <code>spec.md</code>，并让它对他们进行"访谈"，在他们满意之前不断迭代计划。</p>
+</section>
+
+<!-- ============ ch2 ============ -->
+<section class="ch" id="ch2">
+  <div class="ch-num">第 2 节</div>
+  <h2>发生了什么变化</h2>
+  <div class="table-wrap"><table class="doc-table"><thead><tr><th>传统方式</th><th>AI 原生方式</th></tr></thead><tbody><tr><td>工程师阅读设计文档，然后开始编写代码。具体如何改动——细到涉及哪些文件、使用哪些测试——只停留在工程师脑海中，最多写在工单评论里。没有其他人能够对此进行审查。审查者首先看到的是完成后的差异（diff），而此时再返工就很耗时了。</td><td>工作始于 Claude 在计划模式下产出的书面计划，在此过程中它会阅读代码库，并被告知不要进行改动。工程师在编写代码之前先修正该计划，经批准的版本作为 <code>plan.md</code> 提交，供后续阶段核对。</td></tr></tbody></table></div>
+</section>
+
+<!-- ============ ch3 ============ -->
+<section class="ch" id="ch3">
+  <div class="ch-num">第 3 节</div>
+  <h2>入门指南</h2>
+  <ul>
+    <li><strong>前提条件</strong>：若已存在意图文档（<code>intent.md</code> 或 <code>spec.md</code>），以及 <code>CLAUDE.md</code> 文件会很有帮助。</li>
+    <li><strong>基础设施</strong>：具备仓库访问权限的 Claude Code。</li>
+  </ul>
+</section>
+
+<!-- ============ ch4 ============ -->
+<section class="ch" id="ch4">
+  <div class="ch-num">第 4 节</div>
+  <h2>如何执行</h2>
+  <ul>
+    <li>工程师以计划模式启动与 Claude 的会话。</li>
+    <li>工程师向 Claude 提供 <code>intent.md</code> 和 <code>spec.md</code>，并要求其给出一份实施计划，指明将要改动的文件、工作顺序以及能证明改动有效的测试。</li>
+    <li>通过提问来仔细审视该计划：这项改动可能破坏什么？哪一步风险最大？Claude 选择不采用的其他方案又有哪些？</li>
+    <li>不断迭代，直到一位从未参与过这次对话的工程师仅凭该计划就能实现这项改动为止。</li>
+    <li>将经批准的计划作为 <code>plan.md</code> 提交。该计划会加入审计记录，PR 审查环节（<strong>第 5 阶段：部署</strong>）会将最终的差异（diff）与之核对。</li>
+    <li>接受该计划并让 Claude 进行实施。有了扎实的计划，实施往往一次通过。</li>
+    <li>当实施与计划出现偏差时，在同一次提交中更新 <code>plan.md</code>。可以考虑使用钩子（hook）来强制保持两者同步。</li>
+  </ul>
+</section>
+
+<!-- ============ ch5 ============ -->
+<section class="ch" id="ch5">
+  <div class="ch-num">第 5 节</div>
+  <h2>实际效果</h2>
+  <p>下面的计划是某保险公司的一项改动：客户门户中的一个面板，用于显示理赔状态。该面板调用门户的后端 <code>claims-api</code>，后者从较老的内部系统 <code>claims-core</code> 读取数据。</p>
+  <p><code>plan.md</code>：</p>
+  <div class="code-box"><div class="code-head"><span>MARKDOWN</span><button class="copy-btn" type="button">复制</button></div><pre># Plan: claims status self-service (from intent.md and spec.md)
+
+## Files that change
+
+portal/src/claims/StatusPanel.tsx (new), claims-api/routes/status.py, claims-api/tests/test_status.py
+
+## Order of work
+
+1. Add the status endpoint behind existing auth (R1, R2, R3).
+2. Panel against the endpoint, with the 60-second cache (R1, R4).
+3. Wire into the portal nav.
+
+## Risks
+
+The claims-core API rate-limits at 50 rps; the panel must cache (spec concern 3).
+
+## Proof
+
+test_status.py covers the four claim states (R2) and fails on any extra field (R3); screenshot matches the approved mock.</pre></div>
+  <p>R1 到 R4 是 <code>spec.md</code> 中编号的需求，而 concern 3 是 <code>spec.md</code> 中标记出的一项风险。由于该计划引用了这些编号，审查者可以逐行将计划与规格说明进行核对。</p>
+</section>
+
+<!-- ============ ch6 ============ -->
+<section class="ch" id="ch6">
+  <div class="ch-num">第 6 节</div>
+  <h2>图解与互动演示</h2>
+<div class="card">
+  <h3>一份合格的实现计划必须答清 4 件事</h3>
+  <div class="btns" id="s4-btns">
+    <button class="btn primary" data-k="files">1 · 改动哪些文件</button>
+    <button class="btn" data-k="order">2 · 工作先后顺序</button>
+    <button class="btn" data-k="risks">3 · 潜在风险</button>
+    <button class="btn" data-k="proof">4 · 完成的证明（Proof）</button>
+  </div>
+  <div class="step-text" id="s4-out"></div>
+</div>
+</section>
+
+<!-- ============ ch7 ============ -->
+<section class="ch" id="ch7">
+  <div class="ch-num">第 7 节</div>
+  <h2>治理考量</h2>
+  <p>设计审查在生成任何代码之前进行，此时调整方向仍只是编辑文档那么简单。计划模式支持这一点：在工程师接受计划之前，Claude 通常需要获得许可才能编辑文件。在规划期间，<a href="https://code.claude.com/docs/en/permission-modes#analyze-before-you-edit-with-plan-mode" target="_blank" rel="noopener">Shell 命令仍可以更改文件</a>，若自动模式可用，默认会由分类器而非工程师来审查这些命令。在可使用<a href="https://code.claude.com/docs/en/permission-modes#skip-all-checks-with-bypasspermissions-mode" target="_blank" rel="noopener">绕过权限模式（bypass permissions mode）</a>的终端会话中，这两项检查均可被跳过。若您依赖此项控制，请关闭该模式，并在托管设置中将 <a href="https://code.claude.com/docs/en/settings-reference#useautomodeduringplan" target="_blank" rel="noopener"><code>useAutoModeDuringPlan</code></a> 设为 <code>false</code>。该计划及其修订会连同批准人一并被记录。常规改动由工程师批准，组织认定为较高风险的任何改动则交由技术负责人或架构师处理。</p>
+</section>
+
+<!-- ============ ch8 ============ -->
+<section class="ch" id="ch8">
+  <div class="ch-num">第 8 节</div>
+  <h2>如何衡量</h2>
+  <ul>
+    <li><strong>先行指标</strong>：从首次实施即合并的改动所占比例，以及从计划批准到 PR 合并所用的时间（该数据存于 PR 元数据中的所需字段）。</li>
+    <li><strong>滞后指标</strong>：每项改动的返工次数（同样来自 PR 元数据），以及已合并的差异（diff）与已提交的 <code>plan.md</code> 保持一致的频率。</li>
+  </ul>
+</section>
+
+<!-- ============ ch9 ============ -->
+<section class="ch" id="ch9">
+  <div class="ch-num">第 9 节</div>
+  <h2>自动模式下的 Claude Code</h2>
+  <p>Claude Code 也可以在<a href="https://www.anthropic.com/engineering/claude-code-auto-mode" target="_blank" rel="noopener">自动模式</a>下运行，即工程师对计划进行迭代并批准后，Claude 随即应用每一项改动，而无需逐次编辑都发出提示。随着后续环节中的护栏机制逐渐成熟——经过调优的 <code>CLAUDE.md</code>、编码了策略的技能（skills）、阻止不安全操作的钩子（hooks），以及 Claude 可以运行的测试套件——自动模式将成为处理常规工作的合适选择：紧凑的 <code>spec.md</code>、较小的影响范围，以及已被测试覆盖的代码。交互式终端会话和 VS Code 会话默认<a href="https://code.claude.com/docs/en/permission-modes#which-mode-a-session-starts-in" target="_blank" rel="noopener">以自动模式启动</a>，因此在这些护栏机制到位之前，请选择其他模式。</p>
+  <p>这一转变，正是从用户观察智能体进行编辑并审查其操作，转向对长时间自主会话后产出的工件进行审查。当与工作树（worktree）结合使用时，自动模式还能进一步实现跨个人和团队的并行化处理，这对于实现 SDLC 的自主运行以及按照<strong>第 6 阶段：维护</strong>中所述闭环至关重要。</p>
+</section>
+
+<!-- ============ ch10 ============ -->
+<section class="ch" id="ch10">
+  <div class="ch-num">第 10 节</div>
+  <h2>遗留系统与真实来源</h2>
+  <p>现有的 SDLC 流程很可能已经在追踪各类工件，只是没有使用 Markdown 文件。工作项可能在 Jira 中，需求可能在具备内置合规可追溯性的工具中，设计可能在 Figma 中，而变更审批则通过变更委员会进行。这些系统很难被替代，因为审计人员和监管机构已经认可它们，而且其他团队也依赖于它们，因此 AI 原生 SDLC 必须围绕现有系统进行适配。对于流程所产生的每一种工件，应指定一个系统作为真实来源，其余系统则保留一份副本或链接。</p>
+  <p>您可以按照以下配置方式设置，按工件区分选择不同的真实来源：</p>
+  <ul>
+    <li><strong>以代码仓库作为真实来源。</strong> Markdown 工件是权威记录，遗留系统通过提交（commit）引用文件。对于以工程为主导的组织而言，这可能是最简洁的配置之一，因为所有记录都存放在同一个工具中，拥有同一个时间戳权威。</li>
+    <li><strong>以遗留系统作为真实来源。</strong> Jira、ServiceNow 或需求工具持有权威记录，而 Markdown 工件则是工作副本。Claude 在会话开始时读取该记录，并在产出规格说明或计划的同一会话中，通过 Model Context Protocol（MCP）连接器将结果写回。</li>
+    <li><strong>以链接关联作为最低标准。</strong> 所有工件都标注记录 ID，所有遗留记录中都包含对应 Markdown 文件的提交 SHA 值。在向 AI 原生 SDLC 过渡时，链接关联是一个不错的起点，因为此时存在两个真实来源。</li>
+  </ul>
+  <p>只要两者之间存在链接，或者其中一方被明确指定为真实来源，遗留系统与 AI 原生的 Markdown 优先系统就可以并存。</p>
+</section>
+
+<!-- ============ ch11 ============ -->
+<section class="ch" id="ch11">
+  <div class="ch-num">第 11 节</div>
+  <h2>课末自测与打卡</h2>
+  <h3 style="margin-top:8px">合上页面，试着回答</h3>
+  <div class="card">
+    <div class="q">
+      <div class="qt">1. 为什么说把计划模式设为默认起点，能大幅降低后续 Code Review 的成本？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans">因为架构误解、改错文件和范围蔓延都在写第一行代码前就被拦截了，工程师不需要在几百行已写完的 diff 里返工推翻重来。</div>
+    </div>
+    <div class="q">
+      <div class="qt">2. 如果团队已经用 Jira 或旧需求系统作为官方记录库，该如何与仓库里的 `intent.md` / `spec.md` 共存？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans">把 Git 里的 `intent.md`/`spec.md` 当作智能体可读的工作工件，通过链接或自动化同步与 Jira 关联，而不必强行一夜废除旧系统。</div>
+    </div>
+  </div>
+  <div class="btns" style="margin-top:24px"><button class="btn primary" id="mark-read">读完了，打个卡</button></div>
+  <div class="pager">
+    <a href="03.html"><small>← 上一课</small>03 需求与设计</a>
+    <a class="next" href="05.html"><small>下一课 →</small>05 CLAUDE.md 文件</a>
+  </div>
+  <div class="credit">
+    课程原作：The AI-Native SDLC Playbook 第 4 课 Plan Mode as Default Starting Point（© 2026 Anthropic PBC，<a href="https://academy.claude.com/zh-CN/courses/ai-native-sdlc-playbook/plan-mode" target="_blank" rel="noopener">官方原课页面 ↗</a>）。<br>
+    正文保留官方公开中文实践手册与配置模板，示意图、互动演示与自测为辅助学习内容，仅供个人学习交流。
+  </div>
+</section>
+
+</main>
+</div>
+
+<script src="../assets/cc.js"></script>
+<script>
+$$('.code-box .copy-btn').forEach(btn => {
+  btn.addEventListener('click', async () => {
+    const text = btn.closest('.code-box').querySelector('pre').textContent;
+    try { await navigator.clipboard.writeText(text); } catch {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+    }
+    btn.textContent = '✓ 已复制';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = '复制'; btn.classList.remove('copied'); }, 1500);
+  });
+});
+
+(function(){
+  const D = {
+    files: '<b>Files that change：</b>精确列出将要新建或修改的文件清单，提前发现不该被触碰的敏感模块或过度扩散的改动范围。',
+    order: '<b>Order of work：</b>拆出清晰的实施次序（例如先加接口与单测，再接前端页面），方便按阶段校验而非一次性大乱炖。',
+    risks: '<b>Risks：</b>提前把兼容性、性能、鉴权或数据迁移等隐患摊在桌面上，在写第一行代码前先拍板。',
+    proof: '<b>Proof：</b>明确“跑通哪条测试 / 接口返回什么字段 / 截图呈现什么状态”才算真正完成，把验收标准前置到动手之前。'
+  };
+  const btns = $$('#s4-btns .btn');
+  function pick(k){ btns.forEach(b => b.classList.toggle('primary', b.dataset.k === k)); $('#s4-out').innerHTML = D[k]; }
+  btns.forEach(b => b.addEventListener('click', () => pick(b.dataset.k)));
+  pick('files');
+})();
+</script>
+</body>
+</html>

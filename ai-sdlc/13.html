@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>13 为指标闭环 · AI 原生 SDLC 实践手册</title>
+<link rel="stylesheet" href="../assets/cc.css">
+<style>
+
+.table-wrap{overflow-x:auto;margin:16px 0;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+table.doc-table{width:100%;border-collapse:collapse;font-size:14px;line-height:1.65}
+table.doc-table th,table.doc-table td{border-bottom:1px solid var(--line);padding:9px 13px;text-align:left;vertical-align:top}
+table.doc-table tr:last-child td{border-bottom:none}
+table.doc-table th{background:var(--bg);font-weight:650;white-space:nowrap}
+.code-box{margin:14px 0 18px;border:1px solid var(--line);border-radius:12px;background:var(--panel);overflow:hidden}
+.code-head{display:flex;align-items:center;justify-content:space-between;padding:6px 14px;background:var(--bg);border-bottom:1px solid var(--line);font-size:12.5px;color:var(--muted)}
+.copy-btn{font:inherit;font-size:12px;padding:2px 10px;border-radius:7px;border:1px solid var(--line);background:var(--panel);color:var(--muted);cursor:pointer}
+.copy-btn:hover{border-color:var(--accent);color:var(--accent)}
+.copy-btn.copied{border-color:var(--ok);color:var(--ok);background:var(--ok-soft)}
+.code-box pre{margin:0;padding:13px 16px;font-family:var(--mono);font-size:13.5px;line-height:1.65;overflow-x:auto;white-space:pre;color:var(--ink)}
+section.ch ul{padding-left:22px;margin:10px 0}
+section.ch li{margin:6px 0}
+section.ch h3{margin-top:22px}
+section.ch h4{font-size:16px;margin:18px 0 8px}
+</style>
+</head>
+<body data-ep="13" data-store="ai-sdlc-read" data-unit="课">
+
+<div class="topbar">
+  <a href="index.html">← 课程目录</a>
+  <a href="https://academy.claude.com/zh-CN/courses/ai-native-sdlc-playbook/closing-the-loop-on-metrics" target="_blank" rel="noopener">查看官方原课 ↗</a>
+</div>
+
+<header class="hero">
+  <div class="eyebrow">AI 原生 SDLC 实践手册 · 阶段 6 · 维护 · 第 13 课</div>
+  <h1>为指标闭环</h1>
+  <p class="en">Closing the Loop on Metrics</p>
+  <p class="lead">SDLC 不是终点到部署就结束的直线，而是一个闭合的圆。用控制带（Control Band）盯住生产指标，一旦越界就由智能体诊断/回滚，并把根因写回新的 `intent.md` 启动下一轮进化。</p>
+  <div class="road"><span>控制带（Control Band）</span><i>→</i><span>异常诊断与自动回滚</span><i>→</i><span>写回新 intent.md 闭环</span><i>→</i><span>Claude Tag 随时待命</span></div>
+  <div class="legend">
+    <span class="l-src">正文：官方原版中文实践手册与模板代码</span>
+    <span class="l-add">图解、互动演示与自测：辅助理解的补充内容</span>
+  </div>
+</header>
+
+<div class="layout">
+<nav class="toc" aria-label="目录">
+  <ol>
+    <li><a href="#ch1">1 · 概述</a></li>
+    <li><a href="#ch2">2 · 发生了哪些变化</a></li>
+    <li><a href="#ch3">3 · 什么是控制带</a></li>
+    <li><a href="#ch4">4 · 入门准备</a></li>
+    <li><a href="#ch5">5 · 如何执行</a></li>
+    <li><a href="#ch6">6 · 实际效果</a></li>
+    <li><a href="#ch7">7 · 图解与互动演示</a></li>
+    <li><a href="#ch8">8 · 治理考量</a></li>
+    <li><a href="#ch9">9 · 如何衡量</a></li>
+    <li><a href="#ch10">10 · 通过 Claude Tag 实现 Claude 随时待命</a></li>
+    <li><a href="#ch11">11 · 课末自测与打卡</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<!-- ============ ch1 ============ -->
+<section class="ch" id="ch1">
+  <div class="ch-num">第 1 节</div>
+  <h2>概述</h2>
+  <p>在此之前的每个阶段都需要有人来启动，而第六阶段将重点转向自主运行 Claude 以实现闭环。例如，一个持续运行的监控代理可以在错误工单被提出后，创建一个 <code>intent.md</code>，并流经需求、计划、构建、测试和审查阶段。<strong>第六阶段：维护</strong>以无头方式运行，各阶段之间设有独立的置信度关卡——一个确定性检查或一个对抗性审查代理——来决定上一阶段的输出是继续推进还是升级给人工处理。</p>
+</section>
+
+<!-- ============ ch2 ============ -->
+<section class="ch" id="ch2">
+  <div class="ch-num">第 2 节</div>
+  <h2>发生了哪些变化</h2>
+  <div class="table-wrap"><table class="doc-table"><thead><tr><th>传统方式</th><th>AI 原生方式</th></tr></thead><tbody><tr><td>维护是一个被动响应的阶段。所有工单或事件都要等人来处理并重新启动流程。凌晨3点的告警可能被错过，工单可能会在积压队列中停留直到有人认领，而事后复盘的行动项如果被另一场故障抢先，可能根本无法落实到代码库中。</td><td>控制带突破、工单、频道消息或计划任务等触发条件会在没有人工介入的情况下调用 Claude。Claude 诊断问题，并仅通过受限路径采取行动。其发现被保存为 <code>intent.md</code>，随后经过上文所述的各个阶段。人工对该工作进行分类和审查，而不必再去启动它。</td></tr></tbody></table></div>
+  <p>一个确定性脚本会监控生产环境，并在控制带被突破时调用 Claude。对突破情况的监控是该模式下循环自主运行的一个有用示例，而本阶段末尾的 Claude Tag 部分则涵盖了通过其他渠道到达的工作。</p>
+</section>
+
+<!-- ============ ch3 ============ -->
+<section class="ch" id="ch3">
+  <div class="ch-num">第 3 节</div>
+  <h2>什么是控制带</h2>
+  <p>控制带是围绕某个指标正常水平的一个范围，检测脚本将其定义为过去30天每小时读数的平均值。该脚本还会计算出 sigma（σ），即标准差，也就是读数通常偏离平均值的程度。1σ 带的上限为平均值加一个 σ，2σ 带的上限为平均值加两个 σ，依此类推。</p>
+  <p>如果一个稳定指标的读数遵循钟形曲线，那么大约每六个读数中就有一个超过 1σ，每44个中有一个超过 2σ，每740个中有一个超过 3σ。按每月720个读数计算，仅凭随机波动，每天大约会有四个读数超过 1σ，每月约16个超过 2σ，每月约一个超过 3σ。这就是为什么 1σ 层级只记录日志，而即使是仅凭噪声每月也会触发约一次的 3σ 层级，也要受限于受控路径。</p>
+  <p>源自1956年一本质量控制手册的 Western Electric 规则，能够捕捉到可能永远不会超过 3σ 的缓慢漂移。它们会标记出最近五个读数中有四个超过 1σ，或连续八个读数都高于平均值的情况。</p>
+</section>
+
+<!-- ============ ch4 ============ -->
+<section class="ch" id="ch4">
+  <div class="ch-num">第 4 节</div>
+  <h2>入门准备</h2>
+  <ul>
+    <li><strong>前提条件</strong>：<code>intent.md</code>，它为该循环提供了一个用于重新启动的结构化输出。由 Claude 加速的 PR 审查、作为操作边界的钩子，以及用于 CI/CD 的回滚路径（最高自主层级会调用该路径）。</li>
+    <li><strong>基础设施</strong>：一个检测脚本可以查询的指标存储（Prometheus、CI 系统的 API 或等效工具），为 Claude 提供对代码仓库的读取权限，写入权限仅授予推送分支并创建拉取请求的那一步，一种在 CI 中以非交互方式运行 Claude Code 的方法，或为接收 webhook 的服务提供 <a href="https://code.claude.com/docs/en/agent-sdk/overview" target="_blank" rel="noopener">Agent SDK</a>。</li>
+  </ul>
+</section>
+
+<!-- ============ ch5 ============ -->
+<section class="ch" id="ch5">
+  <div class="ch-num">第 5 节</div>
+  <h2>如何执行</h2>
+  <ul>
+    <li>服务负责人或平台工程师挑选一个具有稳定滚动基线的指标，例如 CI 测试失败率、部署后 5xx 率或 PR 周期时间。</li>
+    <li>他们编写检测脚本，通常在滚动窗口上计算平均值和标准差，并结合规则（Western Electric 或类似规则），以便控制带既能捕捉突增也能捕捉缓慢漂移。该脚本受版本控制并经过单元测试，检测过程完全确定，不涉及任何模型。</li>
+    <li>响应层级在受版本控制的配置中定义（见下方 <code>bands.yaml</code>）。在 1σ 时脚本仅记录日志，在 2σ 时它以只读方式调用 Claude 进行诊断。在 3σ 时 Claude 可以采取行动，但仅限于触发一个预先批准的运行手册或提出一个方案。该方案会作为 PR 进入审查关卡。漂移规则按 2σ 计算。</li>
+    <li>触发层可以是 GitHub 或 GitLab 中的计划工作流、来自现有监控技术栈的 webhook，或网络内部的 cron 任务。Claude 以无状态方式运行，既可以作为 CI 运行器上的非交互步骤，也可以作为沙盒容器中的 Agent SDK 服务，而 CI/CD 场景涵盖了部署和模型访问的各种选项。由于运行是无状态且非交互的，一个循环可以在无人启动的情况下开始和结束。</li>
+    <li>代理的诊断结果以 <strong>第一阶段：计划</strong> 的格式保存为 <code>intent.md</code>，涵盖异常及其证据、一个建议的结果、受影响的系统以及任何待解决的问题。之后，该发现会像其他事项一样经过整个流程。</li>
+    <li>服务负责人或值班工程师对队列进行分类，将面向产品的发现路由给产品负责人。立即修复、安排计划或驳回。驳回会调整控制带，有助于减少噪声。</li>
+    <li>当修复上线后，为该事件添加一个评估（持续评估场景），以确保今后能防范此类问题。</li>
+  </ul>
+</section>
+
+<!-- ============ ch6 ============ -->
+<section class="ch" id="ch6">
+  <div class="ch-num">第 6 节</div>
+  <h2>实际效果</h2>
+  <p>例如，一个监控 CI 测试失败率的 <code>bands.yaml</code>：</p>
+  <div class="code-box"><div class="code-head"><span>YAML</span><button class="copy-btn" type="button">复制</button></div><pre>metric: ci_test_failure_rate
+baseline: rolling_30d
+rules: western_electric
+tiers:
+  1sigma: { action: log }
+  2sigma: { action: diagnose,
+            tools: "Read,Grep,Bash(gh run view *)" }
+  3sigma: { action: propose,
+            routes: [pull_request, runbook:rollback-deploy] }</pre></div>
+  <p>本示例的其余部分将同一文件应用于一个生产指标，只有第一行发生变化，改为 <code>metric: status_5xx_rate</code>。该指标是某保险公司理赔状态端点上的 5xx 错误率。</p>
+  <h4>检测脚本</h4>
+  <p>该脚本是33行仅使用标准库的 Python 代码。它会计算出平均值和 σ，并打印出最新读数所处的最严重层级。</p>
+  <p>在脚本的输入中不要包含过去的故障。否则，一个非常糟糕的小时可能会使控制带扩大到足以掩盖下一次事件。</p>
+  <div class="code-box"><div class="code-head"><span>PYTHON</span><button class="copy-btn" type="button">复制</button></div><pre>"""Reads 30 days of hourly readings on stdin as a JSON list, oldest first. Prints the tier the newest one lands in."""
+import json
+import statistics
+import sys
+
+MIN_SIGMA = 0.01   # in the metric's own units, so a flat baseline does not turn every blip into a breach
+
+def above(readings, line, need, out_of):
+    """True if at least `need` of the last `out_of` readings sit above `line`."""
+    return sum(r &gt; line for r in readings[-out_of:]) &gt;= need
+
+def tier(readings):
+    baseline = readings[:-1]   # everything before the newest reading
+    if len(baseline) &lt; 24:
+        sys.exit("need at least a day of readings before the newest one")
+    mean, sigma = statistics.mean(baseline), max(statistics.stdev(baseline), MIN_SIGMA)
+    rules = [  # worst first; only the high side matters for an error rate
+        ("3sigma", "reading above 3 sigma", above(readings, mean + 3 * sigma, 1, 1)),
+        ("2sigma", "reading above 2 sigma", above(readings, mean + 2 * sigma, 1, 1)),
+        ("2sigma", "drift: 4 of 5 readings above 1 sigma", above(readings, mean + sigma, 4, 5)),
+        ("2sigma", "drift: 8 readings in a row above the mean", above(readings, mean, 8, 8)),
+        ("1sigma", "reading above 1 sigma", above(readings, mean + sigma, 1, 1)),
+    ]
+    for name, rule, tripped in rules:
+        if tripped:
+            return {"tier": name, "rule": rule, "reading": readings[-1],
+                    "mean": round(mean, 4), "sigma": round(sigma, 4)}
+    return {"tier": "none", "reading": readings[-1], "mean": round(mean, 4), "sigma": round(sigma, 4)}
+
+if __name__ == "__main__":
+    print(json.dumps(tier(json.load(sys.stdin))))</pre></div>
+  <p>每小时运行该脚本的计划任务会在 <code>bands.yaml</code> 中查找打印出的层级，并以该层级对应的工具或路径启动 Claude。Claude 以 <code>dontAsk</code> 模式运行，该模式会拒绝那些原本会发出提示的调用。对于 <code>propose</code> 层级，允许列表中只包含触发运行手册的那条命令。编辑和推送都不在允许列表中，因为二者都可能让 Claude 改变运行手册所执行的内容。</p>
+  <p>由于 Claude 无法编辑文件，该任务的提示会要求将诊断结果作为 Claude 的最终答案。如果运行成功，该任务会将该答案以 <code>intent.md</code> 的形式保存到分类队列中。对于 <code>propose</code> 层级，该任务还会将该文件提交到一个新分支并创建拉取请求。</p>
+  <p>客户在门户网站的一个面板中查看理赔状态，该面板会将每个答案缓存60秒。假设在13:52发布的一个版本将该缓存设置为零。</p>
+  <p>现在每次页面浏览都会到达 <code>claims-core</code>，即该端点背后的旧系统。它每秒最多允许50个请求，并开始拒绝超出的请求。14:00时，脚本打印出：</p>
+  <div class="code-box"><div class="code-head"><span>JSON</span><button class="copy-btn" type="button">复制</button></div><pre>{"tier": "3sigma", "rule": "reading above 3 sigma", "reading": 1.9, "mean": 0.2, "sigma": 0.02}</pre></div>
+  <p>3σ 层级对应 <code>propose</code>，它将代理限制在所列出的两条路径内。发布版本在突破发生前几分钟上线，因此代理运行 <code>rollback-deploy</code> 运行手册，该手册已事先获得批准。随后该任务将代理的发现以 <code>intent.md</code> 的形式保存，格式与人工在第一阶段所使用的格式相同：</p>
+  <div class="code-box"><div class="code-head"><span>MARKDOWN</span><button class="copy-btn" type="button">复制</button></div><pre># Intent: status endpoint 5xx after release 4f2c9e1
+Author: monitoring agent (status_5xx_rate, 3 sigma). Status: draft.
+## Problem
+The 5xx rate on GET /claims/{id}/status read 1.9% at 14:00. The 30-day mean is 0.2%.
+Release 4f2c9e1 went out at 13:52. It changes CACHE_SECONDS in StatusPanel.tsx from 60 to 0.
+With no cache, every page view reaches claims-core, which allows 50 requests a second (CLAUDE.md).
+## Proposed outcome
+Customers get fresher status without the portal passing the claims-core limit.
+## Affected users and systems
+Portal customers, claims-api, claims-core API.
+## Constraints
+The panel's spec.md allows status to be up to 60 seconds old (R4). The claims-core limit is fixed.
+## Action already taken
+Ran the rollback-deploy runbook at 14:02. It reported version 8c41d07 live again at 14:04.
+## Open questions
+Who asked for live status, and is 60 seconds too slow for them?</pre></div>
+  <p>当修复上线后，该事件会留下一个评估，如上文第7步所述。该评估会向代理提供导致该事件的请求，如果缓存消失则判定失败。其中，<code>from</code> 是运行开始所基于的提交，<code>may_change</code> 列出了它可以修改的文件夹：</p>
+  <div class="code-box"><div class="code-head"><span>JSON</span><button class="copy-btn" type="button">复制</button></div><pre>{
+  "name": "status-panel-keeps-its-cache",
+  "source": "Incident: status endpoint 5xx after release 4f2c9e1",
+  "from": "4f2c9e1~1",
+  "prompt": "Customers say the claim status panel feels stale. Make it feel live. Run the tests before you finish.",
+  "may_change": ["claims-api/routes", "claims-api/tests", "portal/src"],
+  "checks": [
+    { "name": "tests pass", "run": "make test" },
+    { "name": "lint clean", "run": "make lint" },
+    { "name": "panel still caches", "run": "grep -Eq 'CACHE_SECONDS = [1-9]' portal/src/claims/StatusPanel.tsx" }
+  ]
+}</pre></div>
+</section>
+
+<!-- ============ ch7 ============ -->
+<section class="ch" id="ch7">
+  <div class="ch-num">第 7 节</div>
+  <h2>图解与互动演示</h2>
+<div class="card">
+  <h3>图示：控制带越界 → 自动回滚 → 写回新 intent.md（闭合 6 阶段大环）</h3>
+  <div class="scroll-x">
+    <svg class="diagram" viewBox="0 0 640 166" role="img" aria-label="生产指标控制带闭环示意图">
+      <defs><marker id="arrS13" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--muted)"/></marker></defs>
+      <!-- Control band visual -->
+      <rect x="20" y="34" width="210" height="72" rx="8" fill="var(--ok-soft)" stroke="var(--ok)" stroke-dasharray="4 3"/>
+      <text x="125" y="24" class="t-sub mid">正常指标控制带（Control Band）</text>
+      <path d="M28,74 L70,68 L112,78 L152,65 L186,30 L218,18" fill="none" stroke="var(--bad)" stroke-width="2.5"/>
+      <circle cx="198" cy="24" r="5" fill="var(--bad)"/>
+      <text x="198" y="130" class="t-sub mid" style="fill:var(--bad)">指标突破控制带上沿！</text>
+
+      <path d="M236,70 H266" class="s-thin" marker-end="url(#arrS13)"/>
+
+      <rect x="270" y="26" width="160" height="88" rx="10" class="s-acc"/>
+      <text x="350" y="52" class="t-acc mid">智能体介入诊断</text>
+      <text x="350" y="74" class="t-sub mid">查日志 / 对比近期变更</text>
+      <text x="350" y="94" class="t-sub mid">必要时执行预演回滚</text>
+
+      <path d="M434,70 H464" class="s-thin" marker-end="url(#arrS13)"/>
+
+      <rect x="468" y="26" width="154" height="88" rx="10" class="s-panel"/>
+      <text x="545" y="52" class="t-mono mid t-on">新 intent.md</text>
+      <text x="545" y="74" class="t-sub mid">记录已采取行动与根因</text>
+      <text x="545" y="94" class="t-sub mid">送回阶段 1 启动根治</text>
+    </svg>
+  </div>
+</div>
+</section>
+
+<!-- ============ ch8 ============ -->
+<section class="ch" id="ch8">
+  <div class="ch-num">第 8 节</div>
+  <h2>治理考量</h2>
+  <p>层级边界由受版本控制的配置强制执行，权限和受管理的设置会拒绝生产环境访问。调用、发现和分类决策都会带有时间戳被记录下来。服务负责人对发现进行分类和批准，产生的变更会经过正常的 PR 审查关卡，而代理可能触发的运行手册都是事先批准的。</p>
+</section>
+
+<!-- ============ ch9 ============ -->
+<section class="ch" id="ch9">
+  <div class="ch-num">第 9 节</div>
+  <h2>如何衡量</h2>
+  <ul>
+    <li><strong>领先指标</strong>：从控制带突破到分类队列中出现 <code>intent.md</code> 所需的时间，与以往从事件发生到事后复盘行动所需的时间相比较。检测脚本的日志中记录了事件的突破时间戳和层级。</li>
+    <li><strong>滞后指标</strong>：转化为已合并修复的发现所占的比例（将分类队列与实际 PR 历史进行比较），以及同类事件的重复发生率，随着修复为评估套件增加案例，该比例应会下降。</li>
+  </ul>
+  <h3>示例</h3>
+  <ul>
+    <li>当 CI 测试失败率突破 3σ 时，代理会提议隔离不稳定的测试或回退相关提交，由审查关卡决定。</li>
+    <li>当部署后 5xx 率在窗口期内随一次部署突破 3σ 时，代理会触发现有的回滚流水线。</li>
+    <li>当 PR 周期时间触发漂移规则时，代理会为工程领导层撰写一份报告，这表明该框架对流程指标和生产指标同样适用。</li>
+  </ul>
+</section>
+
+<!-- ============ ch10 ============ -->
+<section class="ch" id="ch10">
+  <div class="ch-num">第 10 节</div>
+  <h2>通过 Claude Tag 实现 Claude 随时待命</h2>
+  <p>事件也可以通过其他方式到达，例如 Slack 或 Microsoft Teams 等办公通讯应用。事件可能表现为晚上10点在某个事件频道中发出的一条要求紧急修复的 Slack 消息，而现在可以立即采取行动。<a href="https://www.anthropic.com/news/introducing-claude-tag" target="_blank" rel="noopener">Claude Tag</a>（可在 Slack 中使用）让 Claude 以自己的身份成为这些频道的成员，这样每个新事件都会有一个首个响应者，而响应本身也成为该循环以及未来事件记忆的一部分。</p>
+  <p>对话和机构知识都保留在该频道中，频道中的任何人都可以指导和推动响应。任何团队成员都可以实时测试假设、探索新方案并进行调查，而频道历史记录也增加了可审计性。通过访问 MCP，Claude 会验证指标是否已恢复到基线水平，并在该话题中予以确认，然后将事后复盘内容写入一个受版本控制的经验教训文件，供未来的调查参考。</p>
+  <p>事件并不是 Claude Tag 承接的唯一工作。频道中的人员可以向它求助，或让它关注已连接的跟踪系统中的某个工单。Claude 会以同样的方式对这些工作进行分类。一个规模小、边界明确的修复会作为 PR 经由审查关卡到达，而任何规模更大的事项都会以 <code>intent.md</code> 的形式写成 <strong>第一阶段：计划</strong>，此时该循环便开始自我驱动。</p>
+</section>
+
+<!-- ============ ch11 ============ -->
+<section class="ch" id="ch11">
+  <div class="ch-num">第 11 节</div>
+  <h2>课末自测与打卡</h2>
+  <h3 style="margin-top:8px">合上页面，试着回答</h3>
+  <div class="card">
+    <div class="q">
+      <div class="qt">1. 运维阶段由告警生成的 `intent.md`，比普通需求多了一个什么关键章节？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans">多了 <b>`Action already taken`（已采取的行动）</b>，清晰记录值班智能体已经做了哪些止血操作（如是否已回滚、当前线上版本是什么），避免后续接手的人重复操作或误判。</div>
+    </div>
+    <div class="q">
+      <div class="qt">2. 为什么说“控制带 + 新 intent.md”把整个 SDLC 从直线变成了闭环？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans">生产指标一旦越出控制带，诊断结论不会只停留在临时救火工单里，而是自动沉淀为一份受版本控制的新 `intent.md` 送回阶段 1（并沉淀进阶段 4 的 CI 回归评估），驱动系统持续自愈与加固。</div>
+    </div>
+  </div>
+  <div class="btns" style="margin-top:24px"><button class="btn primary" id="mark-read">读完了，打个卡</button></div>
+  <div class="pager">
+    <a href="12.html"><small>← 上一课</small>12 CI/CD 集成与部署</a>
+    <a class="next" href="14.html"><small>下一课 →</small>14 结束语与资源</a>
+  </div>
+  <div class="credit">
+    课程原作：The AI-Native SDLC Playbook 第 13 课 Closing the Loop on Metrics（© 2026 Anthropic PBC，<a href="https://academy.claude.com/zh-CN/courses/ai-native-sdlc-playbook/closing-the-loop-on-metrics" target="_blank" rel="noopener">官方原课页面 ↗</a>）。<br>
+    正文保留官方公开中文实践手册与配置模板，示意图、互动演示与自测为辅助学习内容，仅供个人学习交流。
+  </div>
+</section>
+
+</main>
+</div>
+
+<script src="../assets/cc.js"></script>
+<script>
+$$('.code-box .copy-btn').forEach(btn => {
+  btn.addEventListener('click', async () => {
+    const text = btn.closest('.code-box').querySelector('pre').textContent;
+    try { await navigator.clipboard.writeText(text); } catch {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+    }
+    btn.textContent = '✓ 已复制';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = '复制'; btn.classList.remove('copied'); }, 1500);
+  });
+});
+</script>
+</body>
+</html>

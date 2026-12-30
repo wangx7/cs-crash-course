@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>03 需求与设计 · AI 原生 SDLC 实践手册</title>
+<link rel="stylesheet" href="../assets/cc.css">
+<style>
+
+.table-wrap{overflow-x:auto;margin:16px 0;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+table.doc-table{width:100%;border-collapse:collapse;font-size:14px;line-height:1.65}
+table.doc-table th,table.doc-table td{border-bottom:1px solid var(--line);padding:9px 13px;text-align:left;vertical-align:top}
+table.doc-table tr:last-child td{border-bottom:none}
+table.doc-table th{background:var(--bg);font-weight:650;white-space:nowrap}
+.code-box{margin:14px 0 18px;border:1px solid var(--line);border-radius:12px;background:var(--panel);overflow:hidden}
+.code-head{display:flex;align-items:center;justify-content:space-between;padding:6px 14px;background:var(--bg);border-bottom:1px solid var(--line);font-size:12.5px;color:var(--muted)}
+.copy-btn{font:inherit;font-size:12px;padding:2px 10px;border-radius:7px;border:1px solid var(--line);background:var(--panel);color:var(--muted);cursor:pointer}
+.copy-btn:hover{border-color:var(--accent);color:var(--accent)}
+.copy-btn.copied{border-color:var(--ok);color:var(--ok);background:var(--ok-soft)}
+.code-box pre{margin:0;padding:13px 16px;font-family:var(--mono);font-size:13.5px;line-height:1.65;overflow-x:auto;white-space:pre;color:var(--ink)}
+section.ch ul{padding-left:22px;margin:10px 0}
+section.ch li{margin:6px 0}
+section.ch h3{margin-top:22px}
+section.ch h4{font-size:16px;margin:18px 0 8px}
+</style>
+</head>
+<body data-ep="3" data-store="ai-sdlc-read" data-unit="课">
+
+<div class="topbar">
+  <a href="index.html">← 课程目录</a>
+  <a href="https://academy.claude.com/zh-CN/courses/ai-native-sdlc-playbook/requirements-and-design" target="_blank" rel="noopener">查看官方原课 ↗</a>
+</div>
+
+<header class="hero">
+  <div class="eyebrow">AI 原生 SDLC 实践手册 · 阶段 2 · 设计 · 第 3 课</div>
+  <h1>需求与设计</h1>
+  <p class="en">Requirements and Design</p>
+  <p class="lead">把传统拆给分析师和设计师的两个串行阶段压缩进单次会话：让 Claude 吃进 `intent.md` 与组织品牌/安全/合规技能，吐出带风险标注的 `spec.md`，由产品负责人拍板。</p>
+  <div class="road"><span>单会话压缩需求与设计</span><i>→</i><span>组织政策编码为技能</span><i>→</i><span>先解标注风险点</span><i>→</i><span>intent + spec 成对提交</span></div>
+  <div class="legend">
+    <span class="l-src">正文：官方原版中文实践手册与模板代码</span>
+    <span class="l-add">图解、互动演示与自测：辅助理解的补充内容</span>
+  </div>
+</header>
+
+<div class="layout">
+<nav class="toc" aria-label="目录">
+  <ol>
+    <li><a href="#ch1">1 · 概述</a></li>
+    <li><a href="#ch2">2 · 有何变化</a></li>
+    <li><a href="#ch3">3 · 入门指南</a></li>
+    <li><a href="#ch4">4 · 如何执行</a></li>
+    <li><a href="#ch5">5 · 实际效果</a></li>
+    <li><a href="#ch6">6 · 图解与互动演示</a></li>
+    <li><a href="#ch7">7 · 治理考量</a></li>
+    <li><a href="#ch8">8 · 如何衡量</a></li>
+    <li><a href="#ch9">9 · 课末自测与打卡</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<!-- ============ ch1 ============ -->
+<section class="ch" id="ch1">
+  <div class="ch-num">第 1 节</div>
+  <h2>概述</h2>
+  <p>一旦产品负责人批准了 <code>intent.md</code>，Claude 就会接手并生成一份需求与设计规范。这一过程由组织针对品牌、安全、合规和用户体验（UX）制定的<a href="https://claude.com/blog/complete-guide-to-building-skills-for-claude" target="_blank" rel="noopener">技能</a>来指导。</p>
+  <p>产品负责人会审查该规范，但不会亲自编写它。此流程的目标是创建一份工程团队可以据以规划的规范，并标注出需要关注的问题领域。</p>
+  <p>前端工作是最清晰的例子。一旦 <code>intent.md</code> 被接受，产品负责人就会根据 <code>intent.md</code> 在 <a href="https://claude.com/product/design" target="_blank" rel="noopener">Claude Design</a> 中制作设计原型，对原型进行迭代，然后将其导出给 Claude Code 进行构建。</p>
+</section>
+
+<!-- ============ ch2 ============ -->
+<section class="ch" id="ch2">
+  <div class="ch-num">第 2 节</div>
+  <h2>有何变化</h2>
+  <div class="table-wrap"><table class="doc-table"><thead><tr><th>传统方式</th><th>AI 原生方式</th></tr></thead><tbody><tr><td>需求与设计是由不同团队分别运行的独立阶段。分析师将想法正式化为需求，然后设计师再将这些需求解析回设计。这种分离是出于问责制的考虑，但速度慢且存在信息损耗。</td><td>这两个阶段在单次提示会话中完成。Claude 接收 <code>intent.md</code>，并在组织技能的约束下生成一份需求与设计规范，同时标注出需要关注的问题领域。</td></tr></tbody></table></div>
+</section>
+
+<!-- ============ ch3 ============ -->
+<section class="ch" id="ch3">
+  <div class="ch-num">第 3 节</div>
+  <h2>入门指南</h2>
+  <ul>
+    <li><strong>前提条件</strong>：编写一份 <code>intent.md</code> 文件，并将品牌、安全、合规和用户体验（UX）政策编写为技能。</li>
+    <li><strong>基础设施</strong>：一位拥有 Claude 访问权限的产品负责人。不需要工程技能。</li>
+  </ul>
+</section>
+
+<!-- ============ ch4 ============ -->
+<section class="ch" id="ch4">
+  <div class="ch-num">第 4 节</div>
+  <h2>如何执行</h2>
+  <ul>
+    <li>产品负责人打开一个可使用组织技能的会话，并附上 <code>intent.md</code>。</li>
+    <li>产品负责人的提示指向该意图，列出约束条件，并要求标注出需要关注的问题。起初手动运行它，然后将其固化为组织级别的斜杠命令。在此基础上，将 <code>intent.md</code> 在意图主目录中被接受作为触发条件，由一个非交互式任务在合并时触发，加载组织的技能运行该流程，并将 <code>spec.md</code> 作为拉取请求提交（<strong>第 5 阶段：部署</strong>中的 CI/CD 方案涵盖了具体实现细节）。从那时起，产品负责人的首次参与就是审查。</li>
+    <li>同一位产品负责人会对照最初的想法审查该规范。该规范是否解决了所陈述的问题，<code>intent.md</code> 中的未决问题是否得到了解答或被延续下来？</li>
+    <li>首先处理被标注的问题，因为这些正是分析师原本会上报的要点。在工程团队看到该规范之前，产品负责人会与相应的政策负责人一起解决每一个问题。</li>
+    <li>将 <code>spec.md</code> 与 <code>intent.md</code> 一起提交。这对文件记录了最初的需求以及最终的决定。</li>
+    <li>产品负责人决定该规范与意图是否进入构建阶段，对于组织归类为较高风险的事项，会咨询技术负责人。这一决定始终由人类团队成员做出，而接受该规范正是启动<strong>第 3 阶段：构建</strong>中规划模式方案的动作。</li>
+  </ul>
+</section>
+
+<!-- ============ ch5 ============ -->
+<section class="ch" id="ch5">
+  <div class="ch-num">第 5 节</div>
+  <h2>实际效果</h2>
+  <p>提示：</p>
+  <p>阅读附带的 intent.md，并生成一份需求与设计规范，用于将其集成到我们现有的代码库中。应用您可用的技能，使该方案符合我们的品牌指南、安全政策和用户体验标准。将该规范完整记录为 spec.md，以便交给工程团队。清楚地描述任何需要关注的问题，尤其是在您无法同时满足相互矛盾的政策时。</p>
+  <p>此示例背后的 <code>intent.md</code> 来自一家保险公司，该公司希望客户能够在其门户网站中查看理赔状态。在其中，<code>claims-api</code> 是该门户的后端，而 <code>claims-core</code> 是保存理赔信息的较旧内部系统。上述提示将其转化为以下 <code>spec.md</code>：</p>
+  <div class="code-box"><div class="code-head"><span>MARKDOWN</span><button class="copy-btn" type="button">复制</button></div><pre># Spec: claims status self-service
+From: intent.md (J. Ortiz, claims operations). Status: ready for product owner review.
+Skills applied: secure-api-review, brand-voice, portal-ux.
+
+## Requirements
+- R1. A signed-in customer sees status, next step and expected date for each open claim.
+- R2. Status is one of four states: received, in review, approved, paid.
+- R3. The response carries those three fields and nothing else.
+- R4. What the customer sees is at most 60 seconds old.
+
+## Design
+- New endpoint GET /claims/{id}/status in claims-api, behind the gateway JWT.
+- claims-api reads the claim from claims-core. The portal never calls claims-core.
+- New StatusPanel on the portal claims page. It caches each answer for 60 seconds.
+
+## How each constraint in the intent is met
+| Constraint | Met by |
+| :---- | :---- |
+| No new PII in the portal session | R3. None of the three fields is tagged pii in the schema. |
+| Existing authentication only | The gateway JWT. No new login, token or role. |
+
+## Open questions from the intent
+- Do third-party loss adjusters need access too? Not answered. Carried forward as concern 1.
+
+## Areas of concern
+1. Loss adjusters have no portal account. Giving them access breaks "existing
+   authentication only", so they are left out of this spec. Owner: security.
+2. The portal-ux skill says every status shows a date. The brand-voice skill says
+   never to state a payment date as a commitment. I cannot satisfy both as written.
+   Proposed label: "Estimated date". Owner: compliance.
+3. claims-core allows 50 requests a second. The 60-second cache should keep the
+   portal under that, but nobody has load tested it. Owner: claims-core team.</pre></div>
+  <p>需求被编号，以便规划和审查可以引用它们。问题 2 使两项技能相互冲突，这正是提示要求 Claude 标注出来的那种冲突。</p>
+</section>
+
+<!-- ============ ch6 ============ -->
+<section class="ch" id="ch6">
+  <div class="ch-num">第 6 节</div>
+  <h2>图解与互动演示</h2>
+<div class="card">
+  <h3>图示：从 intent.md 到 spec.md 的政策约束压缩</h3>
+  <div class="scroll-x">
+    <svg class="diagram" viewBox="0 0 640 144" role="img" aria-label="intent.md 与组织技能生成 spec.md">
+      <defs><marker id="arrS3" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--muted)"/></marker></defs>
+      <rect x="20" y="18" width="166" height="46" rx="8" class="s-soft"/><text x="103" y="46" class="t-mono mid">已批准 intent.md</text>
+      <rect x="20" y="80" width="166" height="46" rx="8" class="s-soft"/><text x="103" y="108" class="t-sub mid">品牌 / 安全 / 合规 / UX 技能</text>
+      <path d="M190,41 L248,68" class="s-thin" marker-end="url(#arrS3)"/>
+      <path d="M190,103 L248,76" class="s-thin" marker-end="url(#arrS3)"/>
+      <rect x="252" y="42" width="144" height="60" rx="10" class="s-acc"/><text x="324" y="68" class="t-acc mid">Claude 单次会话</text><text x="324" y="88" class="t-sub mid">生成规范 + 标注风险</text>
+      <path d="M400,72 H436" class="s-thin" marker-end="url(#arrS3)"/>
+      <rect x="440" y="32" width="180" height="80" rx="10" class="s-panel"/><text x="530" y="58" class="t-mono mid t-on">spec.md</text><text x="530" y="79" class="t-sub mid">产品负责人解完风险点</text><text x="530" y="98" class="t-sub mid">与 intent.md 成对提交</text>
+    </svg>
+  </div>
+</div>
+</section>
+
+<!-- ============ ch7 ============ -->
+<section class="ch" id="ch7">
+  <div class="ch-num">第 7 节</div>
+  <h2>治理考量</h2>
+  <p>政策冲突不再是在数周后的审查中才被发现，而是在编写规范的同时就读取并应用实时政策。组织的技能被作为规范的约束条件加以应用。该规范、生成它的提示以及当时生效的技能版本都会被记录在版本控制中。产品负责人对该规范签字确认，并将被标注的问题转交给指定的政策负责人。</p>
+</section>
+
+<!-- ============ ch8 ============ -->
+<section class="ch" id="ch8">
+  <div class="ch-num">第 8 节</div>
+  <h2>如何衡量</h2>
+  <ul>
+    <li><strong>领先指标</strong>：同一变更中 <code>intent.md</code> 提交与 <code>spec.md</code> 提交之间经过的时间（两个 Git 时间戳），与旧的需求加设计周期进行比较。</li>
+    <li><strong>滞后指标</strong>：构建开始后的需求返工。统计同一变更中，日期晚于首次 <code>plan.md</code> 提交的 <code>spec.md</code> 提交数量。Git 日志可以直接给出这一数据。</li>
+  </ul>
+</section>
+
+<!-- ============ ch9 ============ -->
+<section class="ch" id="ch9">
+  <div class="ch-num">第 9 节</div>
+  <h2>课末自测与打卡</h2>
+  <h3 style="margin-top:8px">合上页面，试着回答</h3>
+  <div class="card">
+    <div class="q">
+      <div class="qt">1. AI 生成 `spec.md` 后，产品负责人审查时最先要处理哪一部分？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans">最先处理被标注出的<b>需要关注的问题领域（Areas of concern）</b>——这正是过去分析师需要上报给安全/法务/政策负责人的要点，必须在工程动工前解决。</div>
+    </div>
+    <div class="q">
+      <div class="qt">2. 为什么强调把 `spec.md` 和 `intent.md` 成对提交进 Git？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans">因为这对文件完整留存了“最初为什么做（意图）”和“最终决定做成什么样（规范与取舍）”，成为可审计的决策证据链。</div>
+    </div>
+  </div>
+  <div class="btns" style="margin-top:24px"><button class="btn primary" id="mark-read">读完了，打个卡</button></div>
+  <div class="pager">
+    <a href="02.html"><small>← 上一课</small>02 将意图捕获为 intent.md</a>
+    <a class="next" href="04.html"><small>下一课 →</small>04 将 Claude Code 的计划模式作为默认起点</a>
+  </div>
+  <div class="credit">
+    课程原作：The AI-Native SDLC Playbook 第 3 课 Requirements and Design（© 2026 Anthropic PBC，<a href="https://academy.claude.com/zh-CN/courses/ai-native-sdlc-playbook/requirements-and-design" target="_blank" rel="noopener">官方原课页面 ↗</a>）。<br>
+    正文保留官方公开中文实践手册与配置模板，示意图、互动演示与自测为辅助学习内容，仅供个人学习交流。
+  </div>
+</section>
+
+</main>
+</div>
+
+<script src="../assets/cc.js"></script>
+<script>
+$$('.code-box .copy-btn').forEach(btn => {
+  btn.addEventListener('click', async () => {
+    const text = btn.closest('.code-box').querySelector('pre').textContent;
+    try { await navigator.clipboard.writeText(text); } catch {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+    }
+    btn.textContent = '✓ 已复制';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = '复制'; btn.classList.remove('copied'); }, 1500);
+  });
+});
+</script>
+</body>
+</html>

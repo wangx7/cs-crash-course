@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>01 哪些在变化，从何处开始 · AI 原生 SDLC 实践手册</title>
+<link rel="stylesheet" href="../assets/cc.css">
+<style>
+
+.table-wrap{overflow-x:auto;margin:16px 0;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+table.doc-table{width:100%;border-collapse:collapse;font-size:14px;line-height:1.65}
+table.doc-table th,table.doc-table td{border-bottom:1px solid var(--line);padding:9px 13px;text-align:left;vertical-align:top}
+table.doc-table tr:last-child td{border-bottom:none}
+table.doc-table th{background:var(--bg);font-weight:650;white-space:nowrap}
+.code-box{margin:14px 0 18px;border:1px solid var(--line);border-radius:12px;background:var(--panel);overflow:hidden}
+.code-head{display:flex;align-items:center;justify-content:space-between;padding:6px 14px;background:var(--bg);border-bottom:1px solid var(--line);font-size:12.5px;color:var(--muted)}
+.copy-btn{font:inherit;font-size:12px;padding:2px 10px;border-radius:7px;border:1px solid var(--line);background:var(--panel);color:var(--muted);cursor:pointer}
+.copy-btn:hover{border-color:var(--accent);color:var(--accent)}
+.copy-btn.copied{border-color:var(--ok);color:var(--ok);background:var(--ok-soft)}
+.code-box pre{margin:0;padding:13px 16px;font-family:var(--mono);font-size:13.5px;line-height:1.65;overflow-x:auto;white-space:pre;color:var(--ink)}
+section.ch ul{padding-left:22px;margin:10px 0}
+section.ch li{margin:6px 0}
+section.ch h3{margin-top:22px}
+section.ch h4{font-size:16px;margin:18px 0 8px}
+</style>
+</head>
+<body data-ep="1" data-store="ai-sdlc-read" data-unit="课">
+
+<div class="topbar">
+  <a href="index.html">← 课程目录</a>
+  <a href="https://academy.claude.com/zh-CN/courses/ai-native-sdlc-playbook/introduction" target="_blank" rel="noopener">查看官方原课 ↗</a>
+</div>
+
+<header class="hero">
+  <div class="eyebrow">AI 原生 SDLC 实践手册 · 导言 · 第 1 课</div>
+  <h1>哪些在变化，从何处开始</h1>
+  <p class="en">What Changes, and Where to Start</p>
+  <p class="lead">代码编写速度已经提升了一个量级，但围绕代码的研发流程还停留在旧时代。这本实践手册把软件开发生命周期拆成 6 个阶段、12 个模块化玩法，帮团队按痛点渐进转型。</p>
+  <div class="road"><span>6 阶段范式转变</span><i>→</i><span>intent.md 与控制带</span><i>→</i><span>6 个零前置切入点</span><i>→</i><span>默认首选 CLAUDE.md</span></div>
+  <div class="legend">
+    <span class="l-src">正文：官方原版中文实践手册与模板代码</span>
+    <span class="l-add">图解、互动演示与自测：辅助理解的补充内容</span>
+  </div>
+</header>
+
+<div class="layout">
+<nav class="toc" aria-label="目录">
+  <ol>
+    <li><a href="#ch1">1 · 概述</a></li>
+    <li><a href="#ch2">2 · 转变</a></li>
+    <li><a href="#ch3">3 · 玩法（plays）如何运作</a></li>
+    <li><a href="#ch4">4 · 选择您的第一个玩法</a></li>
+    <li><a href="#ch5">5 · 图解与互动演示</a></li>
+    <li><a href="#ch6">6 · 课末自测与打卡</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<!-- ============ ch1 ============ -->
+<section class="ch" id="ch1">
+  <div class="ch-num">第 1 节</div>
+  <h2>概述</h2>
+  <p>各组织已经开始以一年前难以想象的速度使用 AI 来编写代码，然而围绕代码的流程却没有以同样的速度发生变化。</p>
+  <p>软件开发生命周期（SDLC）是将软件从构想带到生产的过程。大多数组织运行着某种版本的相同六个阶段，涵盖规划、设计、构建、测试、部署和维护软件。</p>
+</section>
+
+<!-- ============ ch2 ============ -->
+<section class="ch" id="ch2">
+  <div class="ch-num">第 2 节</div>
+  <h2>转变</h2>
+  <p>下表突出了传统 SDLC 与由 Claude 支持的 AI 原生 SDLC 这两个极端之间的光谱。大多数组织处于这两列之间的某个位置。</p>
+  <div class="table-wrap"><table class="doc-table"><thead><tr><th>阶段</th><th>传统 SDLC</th><th>AI 原生 SDLC</th></tr></thead><tbody><tr><td>规划</td><td>由委员会收集需求，通过研讨会和审批逐步提炼，手工撰写</td><td>Claude 直接从源头综合痛点，并将其记录在 <code>intent.md</code> 中，该文件既可供人类阅读，也可由机器执行</td></tr><tr><td>设计</td><td>规格由分析师撰写，由设计师解析</td><td>需求和设计在一次与智能体的工作会话中被压缩完成，由编码为技能（skill）的标准指导，并在 Git 中进行版本控制</td></tr><tr><td>构建</td><td>测试和代码均为手写，文档在主要开发工作完成后才编写</td><td>测试和代码由 AI 生成，机构知识以版本化的机器可读 <code>CLAUDE.md</code> 文件和技能的形式维护</td></tr><tr><td>测试</td><td>在阶段边界设置 QA 关卡</td><td>持续的评估贯穿实现过程</td></tr><tr><td>部署</td><td>人类审查每一行代码，治理发生在审查周期中，往往不一致</td><td>多层智能体审查，人类审查仅保留给受监管和关键的代码。治理在 AI 行动时被强制执行，钩子（hook）作为审批关卡</td></tr><tr><td>维护</td><td>人类监视生产环境以发现错误</td><td>智能体监控实时部署。任何被突破的控制带都会被诊断出来，并作为新的 <code>intent.md</code> 写回循环中</td></tr></tbody></table></div>
+  <p>对于任何需要判断的决策，人类始终承担责任。</p>
+  <p>表格中反复出现两个术语。<code>intent.md</code> 是一个简短的、受版本控制的文件，说明所需要的内容、原因以及在哪些约束条件下。控制带（control band）是生产指标正常水平周围的区间范围。</p>
+</section>
+
+<!-- ============ ch3 ============ -->
+<section class="ch" id="ch3">
+  <div class="ch-num">第 3 节</div>
+  <h2>玩法（plays）如何运作</h2>
+  <p>这些玩法是该剧本（playbook）的核心，被分为六个非线性的阶段（规划、设计、构建、测试、部署、维护），它们共同覆盖整个生命周期。</p>
+  <p>每个玩法涵盖：</p>
+  <ul>
+    <li>哪些在变化</li>
+    <li>如何开始</li>
+    <li>具体的实施步骤</li>
+    <li>治理考量</li>
+    <li>如何衡量其是否有效</li>
+  </ul>
+  <p>每个玩法都在"前提条件"下列出其依赖项，依赖关系图对此做了进一步说明。</p>
+  <p><em>该玩法依赖关系图。顶行的玩法没有前提条件；实线箭头指向以其为基础的玩法，虚线箭头表示有帮助但并非必需。</em></p>
+</section>
+
+<!-- ============ ch4 ============ -->
+<section class="ch" id="ch4">
+  <div class="ch-num">第 4 节</div>
+  <h2>选择您的第一个玩法</h2>
+  <p>这些玩法是模块化的，各组织可以根据自身的独特需求，选择在不同时间优先转型不同的阶段。</p>
+  <p>上图顶行的六个玩法没有前提条件：</p>
+  <ul>
+    <li><strong>规划</strong>：以 intent.md 捕获意图</li>
+    <li><strong>构建</strong>：以 Claude Code 计划模式（plan mode）作为默认起点</li>
+    <li><strong>构建</strong>：CLAUDE.md</li>
+    <li><strong>构建</strong>：将技能（Skills）作为机构知识</li>
+    <li><strong>测试</strong>：为 Claude 提供反馈循环</li>
+    <li><strong>部署</strong>：以钩子（Hooks）作为审批关卡</li>
+  </ul>
+  <p>如果您尚不确定，请从 <strong>CLAUDE.md</strong> 开始。它只需要一个代码仓库、Claude Code，以及一位了解代码库的工程师，而子智能体（subagents）和评估（evals）玩法则建立在它之上。</p>
+</section>
+
+<!-- ============ ch5 ============ -->
+<section class="ch" id="ch5">
+  <div class="ch-num">第 5 节</div>
+  <h2>图解与互动演示</h2>
+<div class="card">
+  <h3>动手：你的团队现在最痛哪一环？挑第一个零前置切入玩法</h3>
+  <div class="btns" id="s1-btns">
+    <button class="btn primary" data-k="start">拿不准从哪开始</button>
+    <button class="btn" data-k="plan">需求层层传话走样</button>
+    <button class="btn" data-k="build">AI 写代码常违背团队规范</button>
+    <button class="btn" data-k="test">人工帮 AI 测代码成瓶颈</button>
+    <button class="btn" data-k="gate">担心高危操作无审批</button>
+  </div>
+  <div class="step-text" id="s1-out"></div>
+</div>
+</section>
+
+<!-- ============ ch6 ============ -->
+<section class="ch" id="ch6">
+  <div class="ch-num">第 6 节</div>
+  <h2>课末自测与打卡</h2>
+  <h3 style="margin-top:8px">合上页面，试着回答</h3>
+  <div class="card">
+    <div class="q">
+      <div class="qt">1. 手册里反复出现的两个核心术语 `intent.md` 和“控制带（control band）”分别指什么？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans">`intent.md` 是一份简短、受版本控制的文件，记录想要什么、为什么以及在哪些约束下；控制带是生产环境核心指标的正常波动区间，一旦被突破就会触发诊断并把新 `intent.md` 写回循环。</div>
+    </div>
+    <div class="q">
+      <div class="qt">2. 如果团队还不确定先落地哪一个玩法，官方推荐从哪一课开始？为什么？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans">推荐从 <b>CLAUDE.md</b> 开始——它无前置依赖，只需一个仓库和一位懂代码库的工程师，而后续的子代理和 CI 评估玩法都建立在它之上。</div>
+    </div>
+  </div>
+  <div class="btns" style="margin-top:24px"><button class="btn primary" id="mark-read">读完了，打个卡</button></div>
+  <div class="pager">
+    <a class="off" href="#"><small>← 上一课</small>已是第 1 课</a>
+    <a class="next" href="02.html"><small>下一课 →</small>02 将意图捕获为 intent.md</a>
+  </div>
+  <div class="credit">
+    课程原作：The AI-Native SDLC Playbook 第 1 课 What Changes, and Where to Start（© 2026 Anthropic PBC，<a href="https://academy.claude.com/zh-CN/courses/ai-native-sdlc-playbook/introduction" target="_blank" rel="noopener">官方原课页面 ↗</a>）。<br>
+    正文保留官方公开中文实践手册与配置模板，示意图、互动演示与自测为辅助学习内容，仅供个人学习交流。
+  </div>
+</section>
+
+</main>
+</div>
+
+<script src="../assets/cc.js"></script>
+<script>
+$$('.code-box .copy-btn').forEach(btn => {
+  btn.addEventListener('click', async () => {
+    const text = btn.closest('.code-box').querySelector('pre').textContent;
+    try { await navigator.clipboard.writeText(text); } catch {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+    }
+    btn.textContent = '✓ 已复制';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = '复制'; btn.classList.remove('copied'); }, 1500);
+  });
+});
+
+(function(){
+  const P = {
+    start: '<b>官方默认推荐：第 5 课《CLAUDE.md 文件》</b><div style="margin-top:4px">只需要一个代码仓库、Claude Code 和一位熟悉代码库的工程师。它是子代理、技能和 CI 持续评估的地基。</div>',
+    plan: '<b>推荐切入：第 2 课《将意图捕获为 intent.md》</b><div style="margin-top:4px">零前置条件。让发起者直接用自己的话与 Claude 头脑风暴出版本化的原型规格，告别层层转述损耗。</div>',
+    build: '<b>推荐切入：第 4 课《计划模式》+ 第 6 课《技能作为机构知识》</b><div style="margin-top:4px">零前置条件。动工前先出可审查的计划，并把反复强调的团队标准沉淀为可复用技能。</div>',
+    test: '<b>推荐切入：第 8 课《为 Claude 提供反馈循环》</b><div style="margin-top:4px">零前置条件。把构建、测试和截图验证接进本地单条命令，让 Claude 自己迭代到全绿再交给人看。</div>',
+    gate: '<b>推荐切入：第 11 课《将 Hooks 用作审批关卡》</b><div style="margin-top:4px">零前置条件。把合规和生产红线写进确定性运行的 PreToolUse Hook，在行动发生前直接拦住。</div>'
+  };
+  const btns = $$('#s1-btns .btn');
+  function pick(k){ btns.forEach(b => b.classList.toggle('primary', b.dataset.k === k)); $('#s1-out').innerHTML = P[k]; }
+  btns.forEach(b => b.addEventListener('click', () => pick(b.dataset.k)));
+  pick('start');
+})();
+</script>
+</body>
+</html>

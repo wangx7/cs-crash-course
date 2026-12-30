@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>10 PR 审查循环中的 AI · AI 原生 SDLC 实践手册</title>
+<link rel="stylesheet" href="../assets/cc.css">
+<style>
+
+.table-wrap{overflow-x:auto;margin:16px 0;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+table.doc-table{width:100%;border-collapse:collapse;font-size:14px;line-height:1.65}
+table.doc-table th,table.doc-table td{border-bottom:1px solid var(--line);padding:9px 13px;text-align:left;vertical-align:top}
+table.doc-table tr:last-child td{border-bottom:none}
+table.doc-table th{background:var(--bg);font-weight:650;white-space:nowrap}
+.code-box{margin:14px 0 18px;border:1px solid var(--line);border-radius:12px;background:var(--panel);overflow:hidden}
+.code-head{display:flex;align-items:center;justify-content:space-between;padding:6px 14px;background:var(--bg);border-bottom:1px solid var(--line);font-size:12.5px;color:var(--muted)}
+.copy-btn{font:inherit;font-size:12px;padding:2px 10px;border-radius:7px;border:1px solid var(--line);background:var(--panel);color:var(--muted);cursor:pointer}
+.copy-btn:hover{border-color:var(--accent);color:var(--accent)}
+.copy-btn.copied{border-color:var(--ok);color:var(--ok);background:var(--ok-soft)}
+.code-box pre{margin:0;padding:13px 16px;font-family:var(--mono);font-size:13.5px;line-height:1.65;overflow-x:auto;white-space:pre;color:var(--ink)}
+section.ch ul{padding-left:22px;margin:10px 0}
+section.ch li{margin:6px 0}
+section.ch h3{margin-top:22px}
+section.ch h4{font-size:16px;margin:18px 0 8px}
+</style>
+</head>
+<body data-ep="10" data-store="ai-sdlc-read" data-unit="课">
+
+<div class="topbar">
+  <a href="index.html">← 课程目录</a>
+  <a href="https://academy.claude.com/zh-CN/courses/ai-native-sdlc-playbook/ai-in-the-pr-review-loop" target="_blank" rel="noopener">查看官方原课 ↗</a>
+</div>
+
+<header class="hero">
+  <div class="eyebrow">AI 原生 SDLC 实践手册 · 阶段 5 · 部署 · 第 10 课</div>
+  <h1>PR 审查循环中的 AI</h1>
+  <p class="en">AI in the PR Review Loop</p>
+  <p class="lead">把机械性的安全、契约、边界和规范检查交给分层 AI 审查，用明确的重要性分级和“吹毛求疵上限”防噪音疲劳，把人类审查者的精力真正留给架构、意图与风险。</p>
+  <div class="road"><span>多层专业审查 Passes</span><i>→</i><span>明确 Important 定义</span><i>→</i><span>限制琐碎吹毛求疵</span><i>→</i><span>人类聚焦高风险判断</span></div>
+  <div class="legend">
+    <span class="l-src">正文：官方原版中文实践手册与模板代码</span>
+    <span class="l-add">图解、互动演示与自测：辅助理解的补充内容</span>
+  </div>
+</header>
+
+<div class="layout">
+<nav class="toc" aria-label="目录">
+  <ol>
+    <li><a href="#ch1">1 · 概述</a></li>
+    <li><a href="#ch2">2 · 发生了什么变化</a></li>
+    <li><a href="#ch3">3 · 入门指南</a></li>
+    <li><a href="#ch4">4 · 如何执行</a></li>
+    <li><a href="#ch5">5 · 实际效果</a></li>
+    <li><a href="#ch6">6 · 图解与互动演示</a></li>
+    <li><a href="#ch7">7 · 治理注意事项</a></li>
+    <li><a href="#ch8">8 · 如何衡量效果</a></li>
+    <li><a href="#ch9">9 · 课末自测与打卡</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<!-- ============ ch1 ============ -->
+<section class="ch" id="ch1">
+  <div class="ch-num">第 1 节</div>
+  <h2>概述</h2>
+  <p>Claude 既给出审查，也接受审查。它根据组织的策略审查传入的 PR，并针对自己提交的 PR 处理审查评论。这让工程师可以专注于 PR 审查中的行为判断，归根结底就是判断意图和风险。</p>
+</section>
+
+<!-- ============ ch2 ============ -->
+<section class="ch" id="ch2">
+  <div class="ch-num">第 2 节</div>
+  <h2>发生了什么变化</h2>
+  <div class="table-wrap"><table class="doc-table"><thead><tr><th>传统方式</th><th>AI 原生方式</th></tr></thead><tbody><tr><td>审查能力的规划围绕人工产出展开。PR 要等待审查者读完全部内容，审查质量随审查者的工作量而波动，作者不断催促，积压则持续增长。</td><td>所有 PR 都会经过一组相同的审查流程，发现的问题按严重程度排序。人的注意力上移一层，聚焦于变更是否实现了计划的意图，以及风险是否可以接受。</td></tr></tbody></table></div>
+</section>
+
+<!-- ============ ch3 ============ -->
+<section class="ch" id="ch3">
+  <div class="ch-num">第 3 节</div>
+  <h2>入门指南</h2>
+  <ul>
+    <li><strong>前提条件</strong>：来自<strong>阶段 3：构建</strong>的最新 <code>CLAUDE.md</code> 文件、若审查流程要强制执行书面策略则需要的技能，以及已定义的子代理。</li>
+    <li><strong>基础设施</strong>：一个已安装 Claude 集成的代码仓库，可以是由您的 Claude 组织的所有者启用的托管<a href="https://code.claude.com/docs/en/code-review" target="_blank" rel="noopener">代码审查</a>服务，也可以是在您自己的 CI 中运行的 claude-code-action，并在需要时通过 Amazon Bedrock、Google Cloud 的 Vertex AI 或 Microsoft Foundry 发起模型调用（CI/CD 实践涵盖了部署选项）。您还需要要求代码所有者批准的分支保护，正如治理注意事项中所解释的那样。</li>
+  </ul>
+</section>
+
+<!-- ============ ch4 ============ -->
+<section class="ch" id="ch4">
+  <div class="ch-num">第 4 节</div>
+  <h2>如何执行</h2>
+  <ul>
+    <li>托管的代码审查服务是最快的入门方式。您的 Claude 组织的所有者启用该服务并选择仓库。当您需要控制流水线，或希望模型调用通过您自己的云协议路由时，请在您自己的 CI 中使用 claude-code-action 运行审查（CI/CD 实践涵盖了相关的配置细节）。</li>
+    <li>技术负责人将审查策略编写为仓库根目录下的 <code>REVIEW.md</code>，并按组织关心的审查流程划分：错误与逻辑问题；安全性与漏洞；与规格说明（来自需求实践的 <code>spec.md</code>）、实施计划（来自计划模式实践的 <code>plan.md</code>）以及设计原则的合规性。<code>REVIEW.md</code> 还定义了什么算作"重要"而不是"小问题"，以及哪些应跳过。</li>
+    <li>技术负责人设定人工介入的阈值。发现的问题本身不会批准或阻止 PR，分支保护仍然要求代码所有者批准。想要根据发现的问题来限制合并的平台工程师，可以读取检查运行发布的严重程度计数，这是一份机器可读的统计表。</li>
+    <li>当审查者或作者在审查评论中标记 <code>@claude</code> 时，Claude 会处理该评论并推送修复。PR 讨论串会同时记录请求和变更。此修复循环通过 claude-code-action 运行。在托管服务中，评论 <code>@claude review</code> 则会请求重新审查。对于 Claude 打开的 PR，可以更进一步，让 Claude 负责照看该 PR 直到合并。团队会将此循环封装在一个自定义斜杠命令中，扫描 PR 上未解决的审查评论和失败的检查，处理它们并推送修复，直到 PR 变绿，只等待代码所有者批准。</li>
+    <li>审查发现会反馈到 <code>CLAUDE.md</code> 中。当某个审查第二次标记同一个错误时，该修正会作为该次审查的一部分写入 <code>CLAUDE.md</code>，由于审查会读取 <code>CLAUDE.md</code>，从下一个 PR 开始就能捕获该错误。审查还会标记何时某项变更使 <code>CLAUDE.md</code> 过时。</li>
+    <li>技术负责人每月都会调校该设置：对发现的问题进行评分以改进审查器，并在 <code>REVIEW.md</code> 中限制"小问题"的数量。生成的路径以及 CI 已经强制执行的内容会被排除在外。</li>
+  </ul>
+</section>
+
+<!-- ============ ch5 ============ -->
+<section class="ch" id="ch5">
+  <div class="ch-num">第 5 节</div>
+  <h2>实际效果</h2>
+  <p><code>REVIEW.md</code>：</p>
+  <div class="code-box"><div class="code-head"><span>MARKDOWN</span><button class="copy-btn" type="button">复制</button></div><pre># Review instructions
+## Passes
+Run three passes and tag each finding with its pass:
+- Bugs: logic errors, broken edge cases, subtle regressions
+- Security: injection risks, authentication gaps, PII in logs
+- Compliance: the change matches spec.md, plan.md and our design principles
+## What Important means here
+Reserve Important for findings that would break behavior, leak data
+or breach a policy. Style and naming are nits.
+## Cap the nits
+Report at most five nits per review; summarize the rest as a count.
+## Do not report
+Generated files under src/gen/ and anything CI already enforces.</pre></div>
+  <p>以下示例是针对一个为保险公司客户门户添加理赔状态面板的拉取请求,检查运行所列出的内容，其中 <code>claims-core</code> 是门户后端背后较旧的内部系统：</p>
+  <div class="table-wrap"><table class="doc-table"><thead><tr><th>严重程度</th><th>文件：行号</th><th>问题</th></tr></thead><tbody><tr><td>重要</td><td><code>portal/src/claims/StatusPanel.tsx:22</code></td><td>合规性：该面板在每次渲染时都会发起请求。<code>plan.md</code> 规定必须进行缓存，因为 claims-core 每秒只允许 50 个请求</td></tr><tr><td>重要</td><td><code>claims-api/routes/status.py:31</code></td><td>安全性：错误路径记录了整个 claims-core 响应，其中包含 <code>policy_holder_name</code></td></tr><tr><td>小问题</td><td><code>claims-api/tests/test_status.py:8</code></td><td>错误：没有测试覆盖没有预期日期的 <code>paid</code> 理赔</td></tr></tbody></table></div>
+  <p>第一项发现之所以能被发现，只是因为合规性审查流程读取了已提交的 <code>plan.md</code>，而只看差异的审查者是不会打开这个文件的。</p>
+</section>
+
+<!-- ============ ch6 ============ -->
+<section class="ch" id="ch6">
+  <div class="ch-num">第 6 节</div>
+  <h2>图解与互动演示</h2>
+<div class="card">
+  <h3>一条高信噪比 AI PR 审查规则的四个关键设计</h3>
+  <div class="btns" id="s10-btns">
+    <button class="btn primary" data-k="pass">分维度审查（Passes）</button>
+    <button class="btn" data-k="imp">写清“重要”标准</button>
+    <button class="btn" data-k="nit">给琐碎意见设上限</button>
+    <button class="btn" data-k="no">列出“绝不汇报”清单</button>
+  </div>
+  <div class="step-text" id="s10-out"></div>
+</div>
+</section>
+
+<!-- ============ ch7 ============ -->
+<section class="ch" id="ch7">
+  <div class="ch-num">第 7 节</div>
+  <h2>治理注意事项</h2>
+  <p>只有当分支保护要求人工批准时，职责分离才能成立。仅要求达到一定数量的批准是不够的，因为 GitHub 可能会将机器人的批准审查计入其中。因此，请要求由<a href="https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners" target="_blank" rel="noopener">代码所有者</a>进行审查，为每个路径指定所有者，并确保这些所有者是真人。同时，在推送新提交时取消已有批准，关闭绕过功能，并使代理无法接触到代码所有者的凭据。做到这些之后，批准就来自一个了解发现问题的真人。<code>REVIEW.md</code> 中的审查策略适用于所有 PR，发现的问题、修复、评分和批准都记录在 PR 历史中，因此该 PR 本身就是审计记录。</p>
+</section>
+
+<!-- ============ ch8 ============ -->
+<section class="ch" id="ch8">
+  <div class="ch-num">第 8 节</div>
+  <h2>如何衡量效果</h2>
+  <ul>
+    <li><strong>领先指标</strong>：首次审查所需时间，应缩短至几分钟，以及无需人工接触分支即被解决的审查评论比例，数据直接存储在 Git 上。</li>
+    <li><strong>滞后指标</strong>：合并前捕获的缺陷和漏洞数，相对于流入生产环境的缺陷和漏洞数，数据来自 PR 历史和事件追踪系统。</li>
+  </ul>
+</section>
+
+<!-- ============ ch9 ============ -->
+<section class="ch" id="ch9">
+  <div class="ch-num">第 9 节</div>
+  <h2>课末自测与打卡</h2>
+  <h3 style="margin-top:8px">合上页面，试着回答</h3>
+  <div class="card">
+    <div class="q">
+      <div class="qt">1. AI PR 审查最容易失败的原因是什么？本课给出哪两招防噪音？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans">最容易失败的原因是<b>评论噪音过多导致工程师直接无视</b>。防法是：① 明确定义什么算 `Important`；② 对吹毛求疵（nits）设上限并列出 `Do not report` 清单（如 Linter 已覆盖项）。</div>
+    </div>
+    <div class="q">
+      <div class="qt">2. 引入 AI 审查后，人类代码所有者（Code Owner）的角色应该怎么变？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans">不再花时间逐行找机械错误和漏判空，而是基于已附带的验证证据，把精力集中在业务意图、架构取舍与受监管/高风险变更上。</div>
+    </div>
+  </div>
+  <div class="btns" style="margin-top:24px"><button class="btn primary" id="mark-read">读完了，打个卡</button></div>
+  <div class="pager">
+    <a href="09.html"><small>← 上一课</small>09 CI 中的持续评估</a>
+    <a class="next" href="11.html"><small>下一课 →</small>11 将 Hooks 用作审批关卡</a>
+  </div>
+  <div class="credit">
+    课程原作：The AI-Native SDLC Playbook 第 10 课 AI in the PR Review Loop（© 2026 Anthropic PBC，<a href="https://academy.claude.com/zh-CN/courses/ai-native-sdlc-playbook/ai-in-the-pr-review-loop" target="_blank" rel="noopener">官方原课页面 ↗</a>）。<br>
+    正文保留官方公开中文实践手册与配置模板，示意图、互动演示与自测为辅助学习内容，仅供个人学习交流。
+  </div>
+</section>
+
+</main>
+</div>
+
+<script src="../assets/cc.js"></script>
+<script>
+$$('.code-box .copy-btn').forEach(btn => {
+  btn.addEventListener('click', async () => {
+    const text = btn.closest('.code-box').querySelector('pre').textContent;
+    try { await navigator.clipboard.writeText(text); } catch {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+    }
+    btn.textContent = '✓ 已复制';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = '复制'; btn.classList.remove('copied'); }, 1500);
+  });
+});
+
+(function(){
+  const D = {
+    pass: '<b>Passes：</b>按正确性、安全合规、接口契约等维度分轮审视，避免单轮笼统扫读漏掉深层隐患。',
+    imp: '<b>What Important means here：</b>明确定义哪些属于必改问题（如数据泄露、破坏向后兼容、静默吞错），把评审标准写死。',
+    nit: '<b>Cap the nits：</b>严格限制风格类吹毛求疵的数量上限，防止一条 PR 冒出 40 条无痛评论把真正的高危漏洞埋掉。',
+    no: '<b>Do not report：</b>把已经由 Linter/Formatter 自动处理的问题，或与本次 PR 无关的旧代码债务明确列入“不要汇报”，极大提升团队信任度。'
+  };
+  const btns = $$('#s10-btns .btn');
+  function pick(k){ btns.forEach(b => b.classList.toggle('primary', b.dataset.k === k)); $('#s10-out').innerHTML = D[k]; }
+  btns.forEach(b => b.addEventListener('click', () => pick(b.dataset.k)));
+  pick('pass');
+})();
+</script>
+</body>
+</html>

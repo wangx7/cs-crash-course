@@ -168,6 +168,10 @@ const mdxComponents = {
   },
   Tabs(p) { return `\n${renderChildren(p.children)}\n`; },
   Tab(p) { return `\n#### ${p.title || p.label || '标签'}\n${renderChildren(p.children).trim()}\n`; },
+  Expandable(p) {
+    const head = p.title || p.label || '展开详情';
+    return `\n#### ${head}\n${renderChildren(p.children).trim()}\n`;
+  },
   Callout(p) { return `\n> **${p.title || '提示'}**\n> ${renderChildren(p.children).trim().replace(/\n/g, '\n> ')}\n`; },
   ChatPrompt(p) { return `\n\`\`\`prompt\n${renderChildren(p.children || p.prompt).trim()}\n\`\`\`\n`; },
   ResourceWidget(p) { return p.title ? `\n- 官方资源：${p.title}${p.href || p.url ? ` (${p.href || p.url})` : ''}\n` : ''; },
@@ -181,12 +185,16 @@ const mdxComponents = {
 };
 
 function renderMdxBundle(jsCode) {
-  const stripped = jsCode
-    .replace(/^import[^;]+;\s*/gm, '')
-    .replace(/export\s*\{([^}]+)\}\s*;?\s*$/, (_, exports) => {
-      const m = exports.match(/(\w+)\s+as\s+default/);
-      return `return ${m ? m[1] : 'default'};`;
-    });
+  let stripped = jsCode.trimStart();
+  while (stripped.startsWith('import')) {
+    const next = stripped.replace(/^import[^;]+;\s*/, '');
+    if (next === stripped) break;
+    stripped = next;
+  }
+  stripped = stripped.replace(/export\s*\{([^}]+)\}\s*;?\s*$/, (_, exports) => {
+    const m = exports.match(/(\w+)\s+as\s+default/);
+    return `return ${m ? m[1] : 'default'};`;
+  });
 
   const mockUseMDXComponents = () => mdxComponents;
   const mockJsxRuntime = () => ({ jsx, jsxs: jsx, Fragment: Symbol.for('Fragment') });

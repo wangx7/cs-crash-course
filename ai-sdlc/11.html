@@ -1,0 +1,406 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>11 将 Hooks 用作审批关卡 · AI 原生 SDLC 实践手册</title>
+<link rel="stylesheet" href="../assets/cc.css">
+<style>
+
+.table-wrap{overflow-x:auto;margin:16px 0;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+table.doc-table{width:100%;border-collapse:collapse;font-size:14px;line-height:1.65}
+table.doc-table th,table.doc-table td{border-bottom:1px solid var(--line);padding:9px 13px;text-align:left;vertical-align:top}
+table.doc-table tr:last-child td{border-bottom:none}
+table.doc-table th{background:var(--bg);font-weight:650;white-space:nowrap}
+.code-box{margin:14px 0 18px;border:1px solid var(--line);border-radius:12px;background:var(--panel);overflow:hidden}
+.code-head{display:flex;align-items:center;justify-content:space-between;padding:6px 14px;background:var(--bg);border-bottom:1px solid var(--line);font-size:12.5px;color:var(--muted)}
+.copy-btn{font:inherit;font-size:12px;padding:2px 10px;border-radius:7px;border:1px solid var(--line);background:var(--panel);color:var(--muted);cursor:pointer}
+.copy-btn:hover{border-color:var(--accent);color:var(--accent)}
+.copy-btn.copied{border-color:var(--ok);color:var(--ok);background:var(--ok-soft)}
+.code-box pre{margin:0;padding:13px 16px;font-family:var(--mono);font-size:13.5px;line-height:1.65;overflow-x:auto;white-space:pre;color:var(--ink)}
+section.ch ul{padding-left:22px;margin:10px 0}
+section.ch li{margin:6px 0}
+section.ch h3{margin-top:22px}
+section.ch h4{font-size:16px;margin:18px 0 8px}
+</style>
+</head>
+<body data-ep="11" data-store="ai-sdlc-read" data-unit="课">
+
+<div class="topbar">
+  <a href="index.html">← 课程目录</a>
+  <a href="https://academy.claude.com/zh-CN/courses/ai-native-sdlc-playbook/hooks-as-approval-gates" target="_blank" rel="noopener">查看官方原课 ↗</a>
+</div>
+
+<header class="hero">
+  <div class="eyebrow">AI 原生 SDLC 实践手册 · 阶段 5 · 部署 · 第 11 课</div>
+  <h1>将 Hooks 用作审批关卡</h1>
+  <p class="en">Hooks as Approval Gates</p>
+  <p class="lead">别把合规治理押在事后人工抽查上。把审批关卡写进执行前的确定性 Hook，并用受监管企业级托管设置（Managed Settings）从凭据、Hook、插件、MCP 到版本全链路锁死。</p>
+  <div class="road"><span>行动前实时治理</span><i>→</i><span>onFailure: block 兜底</span><i>→</i><span>受监管企业托管设置</span><i>→</i><span>OpenTelemetry 审计度量</span></div>
+  <div class="legend">
+    <span class="l-src">正文：官方原版中文实践手册与模板代码</span>
+    <span class="l-add">图解、互动演示与自测：辅助理解的补充内容</span>
+  </div>
+</header>
+
+<div class="layout">
+<nav class="toc" aria-label="目录">
+  <ol>
+    <li><a href="#ch1">1 · 概述</a></li>
+    <li><a href="#ch2">2 · 入门指南</a></li>
+    <li><a href="#ch3">3 · 如何执行</a></li>
+    <li><a href="#ch4">4 · 实际效果</a></li>
+    <li><a href="#ch5">5 · 图解与互动演示</a></li>
+    <li><a href="#ch6">6 · 治理考量</a></li>
+    <li><a href="#ch7">7 · 面向受监管企业的托管设置</a></li>
+    <li><a href="#ch8">8 · 如何衡量</a></li>
+    <li><a href="#ch9">9 · 课末自测与打卡</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<!-- ============ ch1 ============ -->
+<section class="ch" id="ch1">
+  <div class="ch-num">第 1 节</div>
+  <h2>概述</h2>
+  <p>构建阶段使用 hooks 作为护栏，在没有人参与的情况下允许或阻止操作（<strong>阶段 3：构建</strong>）。hook 也可以询问，暂停操作直到运行会话的人确认。当审批者是其他人，例如发布经理时，hook 会查找其已记录的批准，并在批准存在之前一直阻止。</p>
+  <p>这个实践位于<strong>阶段 5：部署</strong>中，因为发布关卡是最清晰的示例，但 hooks 并非部署专属：它们在 Claude 执行操作的任何地方运行。例如，hooks 可以在<strong>阶段 3：构建</strong>期间阻止没有变更工单的迁移和基础设施编辑，并在<strong>阶段 4：测试</strong>的修复任务期间阻止代理编辑测试文件。</p>
+</section>
+
+<!-- ============ ch2 ============ -->
+<section class="ch" id="ch2">
+  <div class="ch-num">第 2 节</div>
+  <h2>入门指南</h2>
+  <ul>
+    <li><strong>前提条件</strong>：无。</li>
+    <li><strong>基础设施</strong>：变更流程所需批准的书面清单。</li>
+  </ul>
+</section>
+
+<!-- ============ ch3 ============ -->
+<section class="ch" id="ch3">
+  <div class="ch-num">第 3 节</div>
+  <h2>如何执行</h2>
+  <ul>
+    <li>工程领导层与变更管理和合规部门一起，列出必须保留的人工审批关卡，例如变更管理签核、发布授权，以及对受保护路径的编辑。</li>
+    <li>平台工程师将每个关卡表示为一个 hook——一个在 Claude 执行操作之前运行、可以允许、询问或阻止的脚本。</li>
+    <li>团队级 hooks 放在 Git 中的 <code>.claude/settings.json</code> 中，而不可协商的 hooks 放在由平台或 IT 管理员拥有的托管设置中，个别工程师无法关闭它们。</li>
+    <li>阻止应当自我说明，因此当 hook 阻止某个操作时，原因和批准途径会出现在 Claude 的输出中。</li>
+  </ul>
+</section>
+
+<!-- ============ ch4 ============ -->
+<section class="ch" id="ch4">
+  <div class="ch-num">第 4 节</div>
+  <h2>实际效果</h2>
+  <p>此示例是一家保险公司的客户门户，发布到开发、预发布和生产环境。部署通过 MCP 工具运行，每个环境一台服务器，每台服务器都有一个 <code>release</code> 工具。</p>
+  <p>下面的条目是项目 <code>.claude/settings.json</code> 中的一个独立示例。它的匹配器会捕获每台服务器上的 <code>release</code>。空的 <code>args</code> 列表使 Claude Code 直接运行脚本，而不是通过 shell 运行。将 <code>onFailure</code> 设置为 <code>block</code> 后，如果脚本无法启动或超时，Claude Code 会阻止发布：</p>
+  <div class="code-box"><div class="code-head"><span>JSON</span><button class="copy-btn" type="button">复制</button></div><pre>{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "^mcp__.*__release$",
+        "hooks": [
+          { "type": "command",
+            "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/release-gate.sh",
+            "args": [],
+            "onFailure": "block" }
+        ]
+      }
+    ]
+  }
+}</pre></div>
+  <p><code>onFailure</code> 需要 Claude Code 2.1.295 或更高版本。在 WSL 之外的 Windows 上，此脚本无法启动，因此每次发布都会被阻止。</p>
+  <p>将关卡本身保存为 <code>.claude/hooks/release-gate.sh</code>，并使用 <code>chmod +x</code> 使其可执行：</p>
+  <div class="code-box"><div class="code-head"><span>BASH</span><button class="copy-btn" type="button">复制</button></div><pre>#!/bin/bash
+# 发布门禁。dev：允许。staging：询问。production：需要本版本的已批准变更工单，否则阻止。
+jq=/usr/bin/jq   # absolute path, so a jq earlier on PATH is never used
+fail() {   # exit code 2 blocks the call
+  echo "Release gate: jq failed, so this release is blocked. Tell the platform team." &gt;&amp;2
+  exit 2
+}
+input=$(cat)
+tool=$("$jq" -r '.tool_name' &lt;&lt;&lt;"$input") || fail
+version=$("$jq" -r '.tool_input.version' &lt;&lt;&lt;"$input") || fail
+ticket=$("$jq" -r '.tool_input.ticket // empty' &lt;&lt;&lt;"$input") || fail
+
+decide() {   # decide &lt;allow|ask|deny&gt; &lt;reason&gt;
+  "$jq" -n --arg decision "$1" --arg reason "$2" '{hookSpecificOutput: {
+    hookEventName: "PreToolUse",
+    permissionDecision: $decision,
+    permissionDecisionReason: $reason}}' || fail
+  exit 0
+}
+
+case "$tool" in
+  mcp__deploy-dev__release)
+    decide allow "dev needs no approval" ;;
+  mcp__deploy-staging__release)
+    [ "$GITHUB_REF" = "refs/heads/main" ] &amp;&amp; decide allow "pipeline release from main"
+    decide ask "This ships $version to staging. Approve only if you own this release." ;;
+  mcp__deploy-prod__release)
+    route="Open a change ticket at https://change.example.com/new for version $version, \
+wait for the release manager to approve it, then call release again with that ticket number."
+    [[ "$ticket" =~ ^CHG-[0-9]+$ &amp;&amp; "$version" =~ ^[0-9a-f]{7,40}$ ]] ||
+      decide deny "Production needs an approved change ticket. $route"
+    if approver=$(/usr/local/bin/change-ticket show --ticket "$ticket" --format json |
+        "$jq" -er --arg v "$version" 'select(.state == "approved" and .version == $v) | .approver' 2&gt;/dev/null); then
+      decide allow "$ticket approved by $approver"
+    fi
+    decide deny "$ticket is not approved for version $version. $route" ;;
+  *)
+    decide deny "No release rule for $tool. Add one to release-gate.sh first." ;;
+esac</pre></div>
+  <p>在脚本中，<code>version</code> 和 <code>ticket</code> 是 Claude 传递给 <code>release</code> 工具的输入。<code>change-ticket</code> 代表您的变更系统自己的命令行工具。这道关卡依赖于代理无法写入该关卡所读取的记录这一前提。</p>
+  <p>在非交互式运行中，没有人可以回答 <code>ask</code>，因此 Claude Code 会拒绝调用。这就是为什么该关卡允许从 <code>main</code> 分支的流水线部署到预发布环境——因为已批准的合并本身就是批准。</p>
+  <p>该关卡有三个局限：</p>
+  <ul>
+    <li>工程师可以在自己的会话中手动设置 <code>GITHUB_REF</code>，不过这样做只会跳过他们本来要自己回答的提示。</li>
+    <li>脚本通过服务器名称来区分环境，而服务器名称是添加该服务器的人选择的标签。下面的托管设置允许任何 URL 匹配 <code>https://deploy.example.com/*</code> 的服务器，无论其名称如何，因此名为 <code>deploy-dev</code> 的服务器也可能指向生产环境。请让生产部署服务器也检查变更工单。</li>
+    <li>脚本在启动它的会话环境中运行，因此修改该环境的工程师仍然可以更改其答案，甚至允许生产发布。它通过绝对路径调用 <code>jq</code>。如果 <code>jq</code> 缺失或以错误退出，脚本会阻止此次调用。</li>
+  </ul>
+  <p><code>ask</code> 的原因会展示给本人。<code>deny</code> 的原因会展示给 Claude，因此阻止消息会说明批准途径，以便 Claude 转达。预发布的结果在前，接着是没有工单的生产环境：</p>
+  <div class="code-box"><div class="code-head"><span>JSON</span><button class="copy-btn" type="button">复制</button></div><pre>{
+  "hookSpecificOutput": {
+    "hookEventName": "PreToolUse",
+    "permissionDecision": "ask",
+    "permissionDecisionReason": "This ships 4f2c9e1 to staging. Approve only if you own this release."
+  }
+}</pre></div>
+  <div class="code-box"><div class="code-head"><span>JSON</span><button class="copy-btn" type="button">复制</button></div><pre>{
+  "hookSpecificOutput": {
+    "hookEventName": "PreToolUse",
+    "permissionDecision": "deny",
+    "permissionDecisionReason": "Production needs an approved change ticket. Open a change ticket at https://change.example.com/new for version 4f2c9e1, wait for the release manager to approve it, then call release again with that ticket number."
+  }
+}</pre></div>
+</section>
+
+<!-- ============ ch5 ============ -->
+<section class="ch" id="ch5">
+  <div class="ch-num">第 5 节</div>
+  <h2>图解与互动演示</h2>
+<div class="card">
+  <h3>动手：受监管企业 Managed Settings 5 维锁死速查</h3>
+  <div class="btns" id="s11-btns">
+    <button class="btn primary" data-k="cred">1 · 凭据隔离</button>
+    <button class="btn" data-k="hook">2 · 仅托管 Hooks</button>
+    <button class="btn" data-k="plug">3 · 插件与技能白名单</button>
+    <button class="btn" data-k="mcp">4 · MCP URL 白名单</button>
+    <button class="btn" data-k="ver">5 · 最低版本下限</button>
+  </div>
+  <div class="step-text" id="s11-out"></div>
+</div>
+</section>
+
+<!-- ============ ch6 ============ -->
+<section class="ch" id="ch6">
+  <div class="ch-num">第 6 节</div>
+  <h2>治理考量</h2>
+  <p>Hooks 就是审批关卡。工程师自己的设置无法关闭托管设置中的关卡，不过上述局限以及下一节中的交付局限仍然适用。项目 <code>.claude/settings.json</code> 中的关卡是工程师可以关闭的，例如在其本地设置中使用 <code>disableAllHooks</code>。在终端中，Claude Code 仅从会话启动所在的文件夹或通过 <code>/cd</code> 移动到的文件夹加载该关卡。因此，在子文件夹中启动的会话，或移动到子文件夹的会话，会跳过该关卡。</p>
+  <p>一旦导出 OpenTelemetry 事件，Claude Code 就可以记录带有时间戳的允许和阻止决策，不过较旧的版本在托管 hook 拒绝直接工具调用时不会留下任何记录。该关卡还定义了什么算作批准，无论是已批准的变更工单，还是发布经理的签核。</p>
+</section>
+
+<!-- ============ ch7 ============ -->
+<section class="ch" id="ch7">
+  <div class="ch-num">第 7 节</div>
+  <h2>面向受监管企业的托管设置</h2>
+  <p>面向受监管企业的托管设置，由平台团队通过移动设备管理（MDM）或管理员控制台部署。工程师自己的设置文件、项目文件和 <code>--settings</code> 值都无法覆盖此处设置的值。设置的交付方式同样重要，本节末尾会介绍这一点。Claude Code 通常会将工程师自己设置中的条目添加到托管列表中。该示例还设置了一些键，以阻止这些条目扩大托管的权限规则、网络域名、可读路径和 MCP 服务器列表。请参见下文：</p>
+  <div class="code-box"><div class="code-head"><span>JSON</span><button class="copy-btn" type="button">复制</button></div><pre>{
+  "permissions": {
+    "deny": [
+      "Read(.env*)", "Read(./secrets/**)",
+      "WebFetch", "Bash(curl *)", "Bash(wget *)"
+    ],
+    "allow": [
+      "Bash(git status *)", "Bash(git add *)", "Bash(git commit *)",
+      "Bash(make build)", "Bash(make test)", "Bash(make lint)"
+    ],
+    "disableBypassPermissionsMode": "disable"
+  },
+  "allowManagedPermissionRulesOnly": true,
+  "disableAutoMode": "disable",
+  "sandbox": {
+    "enabled": true,
+    "failIfUnavailable": true,
+    "allowUnsandboxedCommands": false,
+    "autoAllowBashIfSandboxed": false,
+    "enableWeakerNestedSandbox": false,
+    "enableWeakerNetworkIsolation": false,
+    "allowAppleEvents": false,
+    "allowNestedUserNamespaces": false,
+    "allowNewRepositories": false,
+    "network": {
+      "allowedDomains": ["git.internal.example.com", "registry.npmjs.org"],
+      "allowManagedDomainsOnly": true,
+      "allowAllUnixSockets": false,
+      "allowLocalBinding": false
+    },
+    "filesystem": { "disabled": false, "allowManagedReadPathsOnly": true },
+    "credentials": {
+      "files": [
+        { "path": "~/.ssh", "mode": "deny" },
+        { "path": "~/.aws/credentials", "mode": "deny" }
+      ],
+      "envVars": [ { "name": "GITHUB_TOKEN", "mode": "deny" } ]
+    }
+  },
+  "allowManagedHooksOnly": true,
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "^mcp__.*__release$",
+        "hooks": [
+          { "type": "command",
+            "command": "/opt/example-corp/claude-hooks/release-gate.sh",
+            "args": [],
+            "onFailure": "block" }
+        ]
+      }
+    ]
+  },
+  "disableSideloadFlags": true,
+  "strictPluginOnlyCustomization": ["skills", "agents"],
+  "allowManagedMcpServersOnly": true,
+  "allowedMcpServers": [
+    { "serverUrl": "https://deploy.example.com/*" }
+  ],
+  "strictKnownMarketplaces": [
+    { "source": "github", "repo": "example-corp/approved-plugins" }
+  ],
+  "syncClaudeAiPlugins": false,
+  "requiredMinimumVersion": "2.1.309"
+}</pre></div>
+  <p><strong>这些设置在控制层面所做的事：</strong></p>
+  <p><strong>权限（Permissions）：</strong></p>
+  <ul>
+    <li><code>permissions.deny</code> 阻止 Claude 的文件工具读取项目的 <code>.env</code> 文件及其 <code>./secrets</code> 文件夹。默认情况下，它也会使沙箱化的命令无法访问 <code>./secrets</code>。沙箱只在顶层文件夹中隐藏 <code>.env</code> 文件，因此沙箱化的命令仍然可以读取子文件夹中的 <code>.env</code> 文件。<code>permissions.deny</code> 还会阻止 WebFetch 工具以及常见的 <code>curl</code> 和 <code>wget</code> 命令。</li>
+    <li><code>permissions.allow</code> 允许所列的 <code>git</code> 和 <code>make</code> 命令无需提示即可运行。该示例省略了 <code>Bash(git *)</code>，因为该规则会允许所有 <code>git</code> 命令，甚至包括运行 Claude 指定程序的形式。普通的 <code>git diff</code> 和 <code>git log</code> 仍然无需提示即可运行，但 <code>git push</code>、<code>git checkout</code> 和 <code>git reset</code> 每次都会提示。</li>
+    <li>无人值守的 <code>claude -p</code> 运行时没有人可以回答提示。因此，该策略需要为运行中每个会触发提示的 <code>git</code> 命令设置一条允许规则。保持每条规则的精确写法，例如 <code>Bash(git push origin HEAD)</code>，因为 <code>Bash(git push *)</code> 也会允许强制推送。</li>
+    <li>被允许的 <code>make</code> 命令会运行 <code>Makefile</code> 中所写的任何内容。因此，被编辑过的 <code>Makefile</code> 仍然可以在无需提示的情况下运行推送或重置操作。</li>
+    <li><code>allowManagedPermissionRulesOnly</code> 使托管设置成为权限规则的唯一来源。Claude Code 会忽略工程师或项目设置中的允许、询问和拒绝规则，也会忽略 <code>--allowedTools</code>。<code>--disallowedTools</code> 仍然生效，因为它只能起到限制作用。</li>
+    <li><code>disableBypassPermissionsMode</code> 阻止任何人进入 <code>bypassPermissions</code> 模式。</li>
+    <li><code>disableAutoMode</code> 会将自动模式从 <code>Shift+Tab</code> 循环中移除。原本会以自动模式启动的会话，转而以手动模式（<code>default</code>）启动，无论该模式是由 <code>--permission-mode auto</code>、某个设置文件，还是内置默认值所选定。因此在此策略下，<strong>阶段 3：构建</strong>中计划模式环节里的自动模式不可用，批准计划时提供的是自动接受编辑，而非自动模式。</li>
+  </ul>
+  <p><strong>沙箱（Sandbox）：</strong></p>
+  <ul>
+    <li><code>sandbox</code> 涵盖了权限无法覆盖的部分。对 WebFetch 的工具级拒绝不会阻止 shell 命令访问网络。在沙箱内部，shell 命令没有直接的外部通路，每次连接都会根据 <code>allowedDomains</code> 进行检查。</li>
+    <li><code>allowManagedDomainsOnly</code> 填补了该列表中的一个缺口。单独使用时，<code>allowedDomains</code> 只会跳过列表中主机的批准提示，因此工程师仍然可以批准另一个主机，或在自己的设置中添加一个主机。设置 <code>allowManagedDomainsOnly</code> 后，只有托管列表才算数，任何其他主机都会被直接拒绝而不会弹出提示。</li>
+    <li><code>failIfUnavailable</code> 和 <code>allowUnsandboxedCommands</code> 将沙箱变成一个前提条件。在工程师的机器上，当平台不受支持或缺少沙箱依赖项时，Claude Code 会拒绝启动，并且在沙箱随后失败时拒绝每个沙箱化的命令。在沙箱内失败的命令无法在沙箱外重试。</li>
+    <li>将 <code>autoAllowBashIfSandboxed</code> 设置为 <code>false</code> 后，沙箱化的命令会走常规的权限流程，因此由允许规则和权限模式来决定 Claude Code 在运行命令前是否会询问。该示例设置此项，是因为其默认值在不同 Claude Code 版本之间有所不同，并且仓库自身的设置原本也可能改变它。</li>
+    <li>沙箱有其局限性。它只覆盖 Claude 运行的 shell 命令。Hooks 和本地 MCP 服务器运行在沙箱之外，因此下面的 hook 和 MCP 设置会对它们加以限制。</li>
+    <li>工程师仍然可以在 <code>!</code> 提示符处输入命令并在沙箱之外运行它，其访问权限与在 Claude Code 之外的任何终端中相同。</li>
+    <li><a href="https://code.claude.com/docs/en/sandbox-admin-config#keep-developers-from-widening-the-policy" target="_blank" rel="noopener">沙箱文档</a>列出了工程师自己的设置可能开启、从而削弱沙箱的键，例如 <code>sandbox.network.allowAllUnixSockets</code>。该示例将其中每一项都设置为 <code>false</code>，因此工程师自己的设置无法开启其中任何一项。</li>
+    <li>工程师自己的设置仍然可以以该示例未锁定的方式放宽沙箱。例如，<code>sandbox.excludedCommands</code> 会使命令在沙箱之外运行，而 <code>sandbox.filesystem.allowWrite</code> 则允许沙箱化的命令写入更多路径。</li>
+    <li><code>credentials</code> 涵盖了拒绝规则未命名的凭据文件。该示例的拒绝规则只命名了 <code>.env</code> 文件和 <code>./secrets</code>，而默认情况下，沙箱化的命令可以读取机器上的大部分内容，包括 <code>~/.ssh</code> 和 <code>~/.aws/credentials</code>。此代码块拒绝这些读取操作，并从沙箱化命令的环境中剥离所列的密钥。</li>
+    <li><code>allowManagedReadPathsOnly</code> 阻止工程师自己设置中的 <code>allowRead</code> 条目重新打开被拒绝的路径。</li>
+  </ul>
+  <p><strong>Hooks：</strong></p>
+  <ul>
+    <li><code>allowManagedHooksOnly</code> 意味着只有托管设置中定义的 hooks 才会运行，以及 Agent SDK hooks 和托管设置强制启用的插件所带来的 hooks。</li>
+    <li>用户、项目和本地设置中的 hooks 在 <code>allowManagedHooksOnly</code> 下不会运行。因此上面的独立 <code>.claude/settings.json</code> 示例以及步骤 3 中的团队 hooks 都不会运行。<strong>阶段 3：构建</strong>中的 <code>api-policy.sh</code> hook，以及<strong>阶段 4：测试</strong>中的测试文件和验证 hooks，只要它们存放在仓库的设置中，就不会运行。</li>
+    <li>该示例自己的 <code>hooks</code> 代码块定义了此实践的审批关卡，因此该关卡保持强制执行。该条目通过绝对路径命名脚本，存放在只有管理员才能写入的文件夹中。位于 <code>${CLAUDE_PROJECT_DIR}</code> 下的路径会指向工程师自己的检出副本，他们可以在其中编辑脚本以允许每次调用。</li>
+    <li>从管理员控制台交付的设置可以携带该 <code>hooks</code> 条目，但不能携带脚本文件本身，因此需要由 MDM 在每台机器上安装该脚本。</li>
+    <li>将 <code>onFailure</code> 设置为 <code>block</code> 后，当脚本无法启动、超时或以意外代码退出时，Claude Code 会阻止该调用。</li>
+  </ul>
+  <p><strong>插件（Plugins）：</strong></p>
+  <ul>
+    <li><code>strictKnownMarketplaces</code>、<code>disableSideloadFlags</code>、<code>strictPluginOnlyCustomization</code> 和 <code>syncClaudeAiPlugins</code> 控制技能、代理和插件的来源。</li>
+    <li>市场白名单 <code>strictKnownMarketplaces</code> 控制可以安装哪些插件。它本身不注册任何内容。要将插件部署到每台机器上，并使其 hooks 在 <code>allowManagedHooksOnly</code> 下继续运行，托管文件还需要 <code>extraKnownMarketplaces</code>（在每台机器上注册该市场）以及 <code>enabledPlugins</code>（命名要从中安装并启用的插件）。</li>
+    <li>在启动时，<code>disableSideloadFlags</code> 会拒绝那些会为单次运行侧载插件、代理或 MCP 配置的标志。</li>
+    <li><code>strictPluginOnlyCustomization</code> 会阻止保存在主目录或仓库 <code>.claude/</code> 文件夹中的技能和代理——这些既不在市场白名单覆盖范围内，也不在侧载阻止范围内。Claude Code 仍会加载捆绑的技能、内置代理，以及来自托管策略目录或插件的技能和代理，但技能目录类插件除外。因此 <code>strictPluginOnlyCustomization</code> 排除了<strong>阶段 3：构建</strong>中签入仓库的技能和子代理，在此策略下，团队通过已批准市场中的插件来共享它们。</li>
+    <li><code>strictPluginOnlyCustomization</code> 还会阻止自定义斜杠命令从仓库或工程师的 <code>.claude/commands/</code> 或 <code>.claude/skills/</code> 文件夹加载。<strong>阶段 2：设计</strong>中的命令，以及<strong>阶段 5：部署</strong>中的 PR 审查实践，如果存放在那里，也在其中。</li>
+    <li>将 <code>syncClaudeAiPlugins</code> 设置为 <code>false</code> 会阻止 Claude Code 下载并加载工程师 claude.ai 账户已启用的插件。</li>
+  </ul>
+  <p><strong>MCP：</strong></p>
+  <ul>
+    <li><code>allowedMcpServers</code> 和 <code>allowManagedMcpServersOnly</code> 共同为平台团队提供了一份针对工程师、项目和插件所添加的 MCP 服务器的白名单。</li>
+    <li>该列表通过 URL 命名已批准的服务器，在这里即为部署服务器。由于每个条目都是一个 URL，因此在工程师机器上以命令形式运行的本地服务器会被阻止。</li>
+    <li><code>allowManagedMcpServersOnly</code> 使该托管列表成为唯一生效的白名单。它本身不限制任何内容。如果托管设置没有同时设置 <code>allowedMcpServers</code>，那么所有通过黑名单检查的服务器都会加载。</li>
+    <li>在 <code>.mcp.json</code> 文件中列出的服务器只有在匹配该列表时才会加载，<code>claude mcp add</code> 会拒绝不匹配的服务器。内置于 Claude Code 的服务器，例如 Claude in Chrome，会跳过白名单，而 <code>deniedMcpServers</code> 条目可以阻止内置服务器。</li>
+  </ul>
+  <p><strong>版本（Version）：</strong></p>
+  <ul>
+    <li>设置 <code>requiredMinimumVersion</code> 后，Claude Code 会拒绝在低于该下限的版本上启动，这样可以排除缺少部分这些设置或执行不够完整的旧版本。该键本身在 2026 年 6 月初的一个版本中引入，仅在该版本及之后版本上生效。</li>
+    <li>后续版本修复了这些设置执行方式中的更多漏洞，因此应随着组织批准更新的版本而提高下限。更新的版本仍然可以启动。若要将工程师限制在组织已评估过的版本上，还需设置 <code>requiredMaximumVersion</code>。</li>
+  </ul>
+  <p>将此示例视为起点，并根据您自己的环境进行定制。每条拒绝规则都会移除某些能力，而合适的平衡取决于仓库的数据分类。<a href="https://code.claude.com/docs/en/settings-reference" target="_blank" rel="noopener">设置参考</a>记录了所有键，包括仅限托管的那些。</p>
+  <p>从管理员控制台交付的设置是一种客户端控制，工程师可以在组织未管理的设备上绕过它。当 Claude Code 设置为使用第三方提供商（例如 Amazon Bedrock 或 Google Cloud's Agent Platform）时，这些设置也会被绕过。Claude Code 可以在启动时应用其本地缓存的控制台设置，因此工程师对该缓存的编辑可能会一直生效，直到下一次成功获取为止。管理员控制台交付的<a href="https://code.claude.com/docs/en/server-managed-settings#security-considerations" target="_blank" rel="noopener">安全注意事项</a>列出了每种情况。若需要更强的执行力度，请通过 MDM 将该文件交付给已注册的设备。</p>
+  <p>默认情况下，Claude Code 只使用第一个交付某个策略键的托管来源，并且它会先检查管理员控制台。因此，如果管理员控制台设置了哪怕一个策略键，Claude Code 就会在不发出警告的情况下忽略 MDM 副本，除了<a href="https://code.claude.com/docs/en/managed-settings#keys-read-from-every-admin-source" target="_blank" rel="noopener">从每个来源读取的键</a>之外。</p>
+</section>
+
+<!-- ============ ch8 ============ -->
+<section class="ch" id="ch8">
+  <div class="ch-num">第 8 节</div>
+  <h2>如何衡量</h2>
+  <p>对 hooks 本身而言：</p>
+  <ul>
+    <li><strong>先行指标</strong>：在每个审批关卡上等待所花费的时间。一旦导出 OpenTelemetry 事件（这需要 <code>CLAUDE_CODE_ENABLE_TELEMETRY</code> 和 <code>OTEL_LOGS_EXPORTER</code>），权限决策事件就会记录时间戳、允许或阻止判定，以及该决策是否由某个 hook 做出。在 2026 年 11 月中旬之前发布的版本（包括该示例所设定的下限版本）在托管 hook 拒绝直接工具调用时不会留下此类记录。</li>
+    <li><strong>滞后指标</strong>：来自事件追踪系统的数据，显示 hooks 引入前后到达生产环境的关卡违规次数。</li>
+  </ul>
+</section>
+
+<!-- ============ ch9 ============ -->
+<section class="ch" id="ch9">
+  <div class="ch-num">第 9 节</div>
+  <h2>课末自测与打卡</h2>
+  <h3 style="margin-top:8px">合上页面，试着回答</h3>
+  <div class="card">
+    <div class="q">
+      <div class="qt">1. 在受监管企业中，为什么审批关卡脚本不能放在 `${CLAUDE_PROJECT_DIR}` 仓库里，而要放进管理员只读目录？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans">因为 `${CLAUDE_PROJECT_DIR}` 指向工程师本地检出副本，任何人都可以直接改掉脚本放行所有调用；高合规场景必须通过 MDM 将脚本分发到仅管理员可写的绝对路径，并开启 `allowManagedHooksOnly` 与 `onFailure: "block"`。</div>
+    </div>
+    <div class="q">
+      <div class="qt">2. 管理员控制台下发的托管设置和 MDM 下发的本机文件同时存在时，优先级规则有什么坑要注意？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans">Claude Code 默认优先检查管理员控制台，只要控制台设置了哪怕一个策略键，就会静默忽略 MDM 副本（少数跨来源合并键除外）。</div>
+    </div>
+  </div>
+  <div class="btns" style="margin-top:24px"><button class="btn primary" id="mark-read">读完了，打个卡</button></div>
+  <div class="pager">
+    <a href="10.html"><small>← 上一课</small>10 PR 审查循环中的 AI</a>
+    <a class="next" href="12.html"><small>下一课 →</small>12 CI/CD 集成与部署</a>
+  </div>
+  <div class="credit">
+    课程原作：The AI-Native SDLC Playbook 第 11 课 Hooks as Approval Gates（© 2026 Anthropic PBC，<a href="https://academy.claude.com/zh-CN/courses/ai-native-sdlc-playbook/hooks-as-approval-gates" target="_blank" rel="noopener">官方原课页面 ↗</a>）。<br>
+    正文保留官方公开中文实践手册与配置模板，示意图、互动演示与自测为辅助学习内容，仅供个人学习交流。
+  </div>
+</section>
+
+</main>
+</div>
+
+<script src="../assets/cc.js"></script>
+<script>
+$$('.code-box .copy-btn').forEach(btn => {
+  btn.addEventListener('click', async () => {
+    const text = btn.closest('.code-box').querySelector('pre').textContent;
+    try { await navigator.clipboard.writeText(text); } catch {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+    }
+    btn.textContent = '✓ 已复制';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = '复制'; btn.classList.remove('copied'); }, 1500);
+  });
+});
+
+(function(){
+  const D = {
+    cred: '<b>凭据隔离：</b>用 <code>credentials</code> + <code>allowManagedReadPathsOnly</code> 封死 <code>~/.ssh</code>、<code>~/.aws/credentials</code> 等敏感路径，阻止沙箱命令读取或从个人设置重新放开。',
+    hook: '<b>仅托管 Hooks：</b>开启 <code>allowManagedHooksOnly</code>，脚本通过绝对路径部署在仅管理员可写目录（MDM 分发），并设 <code>onFailure: "block"</code> 防止脚本失效时默认放行。',
+    plug: '<b>插件白名单：</b>组合 <code>strictKnownMarketplaces</code> + <code>disableSideloadFlags</code> + <code>strictPluginOnlyCustomization</code> + <code>syncClaudeAiPlugins: false</code>，杜绝未审计插件与侧载绕过。',
+    mcp: '<b>MCP 白名单：</b>用 <code>allowedMcpServers</code>（按 URL 指定）+ <code>allowManagedMcpServersOnly</code> 阻止本地任意命令型 MCP 服务器；内置服务器必要时用 <code>deniedMcpServers</code> 禁用。',
+    ver: '<b>版本控制：</b>设置 <code>requiredMinimumVersion</code>（以及可选 <code>requiredMaximumVersion</code>），拒绝旧版客户端启动以防止安全策略执行漏洞。'
+  };
+  const btns = $$('#s11-btns .btn');
+  function pick(k){ btns.forEach(b => b.classList.toggle('primary', b.dataset.k === k)); $('#s11-out').innerHTML = D[k]; }
+  btns.forEach(b => b.addEventListener('click', () => pick(b.dataset.k)));
+  pick('cred');
+})();
+</script>
+</body>
+</html>

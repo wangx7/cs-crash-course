@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>14 结束语与资源 · AI 原生 SDLC 实践手册</title>
+<link rel="stylesheet" href="../assets/cc.css">
+<style>
+
+.table-wrap{overflow-x:auto;margin:16px 0;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+table.doc-table{width:100%;border-collapse:collapse;font-size:14px;line-height:1.65}
+table.doc-table th,table.doc-table td{border-bottom:1px solid var(--line);padding:9px 13px;text-align:left;vertical-align:top}
+table.doc-table tr:last-child td{border-bottom:none}
+table.doc-table th{background:var(--bg);font-weight:650;white-space:nowrap}
+.code-box{margin:14px 0 18px;border:1px solid var(--line);border-radius:12px;background:var(--panel);overflow:hidden}
+.code-head{display:flex;align-items:center;justify-content:space-between;padding:6px 14px;background:var(--bg);border-bottom:1px solid var(--line);font-size:12.5px;color:var(--muted)}
+.copy-btn{font:inherit;font-size:12px;padding:2px 10px;border-radius:7px;border:1px solid var(--line);background:var(--panel);color:var(--muted);cursor:pointer}
+.copy-btn:hover{border-color:var(--accent);color:var(--accent)}
+.copy-btn.copied{border-color:var(--ok);color:var(--ok);background:var(--ok-soft)}
+.code-box pre{margin:0;padding:13px 16px;font-family:var(--mono);font-size:13.5px;line-height:1.65;overflow-x:auto;white-space:pre;color:var(--ink)}
+section.ch ul{padding-left:22px;margin:10px 0}
+section.ch li{margin:6px 0}
+section.ch h3{margin-top:22px}
+section.ch h4{font-size:16px;margin:18px 0 8px}
+</style>
+</head>
+<body data-ep="14" data-store="ai-sdlc-read" data-unit="课">
+
+<div class="topbar">
+  <a href="index.html">← 课程目录</a>
+  <a href="https://academy.claude.com/zh-CN/courses/ai-native-sdlc-playbook/closing-thoughts-and-resources" target="_blank" rel="noopener">查看官方原课 ↗</a>
+</div>
+
+<header class="hero">
+  <div class="eyebrow">AI 原生 SDLC 实践手册 · 结语 · 第 14 课</div>
+  <h1>结束语与资源</h1>
+  <p class="en">Closing Thoughts &amp; Resources</p>
+  <p class="lead">AI 原生转型不是一场推倒重来的大爆炸，而是从 1 个零前置玩法起步、用领先与滞后指标验证收益，再逐块拼起属于你们团队的完整闭环。</p>
+  <div class="road"><span>模块化渐进落地</span><i>→</i><span>以指标验证每一步</span><i>→</i><span>官方延伸文档入口</span></div>
+  <div class="legend">
+    <span class="l-src">正文：官方原版中文实践手册与模板代码</span>
+    <span class="l-add">图解、互动演示与自测：辅助理解的补充内容</span>
+  </div>
+</header>
+
+<div class="layout">
+<nav class="toc" aria-label="目录">
+  <ol>
+    <li><a href="#ch1">1 · 结束语</a></li>
+    <li><a href="#ch2">2 · 图解与互动演示</a></li>
+    <li><a href="#ch3">3 · 资源</a></li>
+    <li><a href="#ch4">4 · 课末自测与打卡</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<!-- ============ ch1 ============ -->
+<section class="ch" id="ch1">
+  <div class="ch-num">第 1 节</div>
+  <h2>结束语</h2>
+  <p>模型和运行环境已经变得更加先进，使组织不仅能够改变其生产代码的方式，还能改变整个软件开发生命周期。这种转变使人类判断始终处于流程的核心位置，并兼顾了大型企业组织的治理和监管要求。</p>
+  <p>本指南汇总了我们的应用人工智能团队每天为客户执行的许多真实最佳实践，我们希望您发现它是一份实用且可操作的资源。</p>
+</section>
+
+<!-- ============ ch2 ============ -->
+<section class="ch" id="ch2">
+  <div class="ch-num">第 2 节</div>
+  <h2>图解与互动演示</h2>
+<div class="card">
+  <h3>全书 12 个玩法一图速览（按 6 阶段）</h3>
+  <table class="doc-table" style="border:1px solid var(--line);border-radius:10px;overflow:hidden">
+    <thead><tr><th>阶段</th><th>核心玩法</th><th>产出工件 / 机制</th></tr></thead>
+    <tbody>
+      <tr><td><b>1 · 规划</b></td><td>捕获意图（02）</td><td><code>intent.md</code></td></tr>
+      <tr><td><b>2 · 设计</b></td><td>需求与设计（03）</td><td><code>spec.md</code> + 组织技能</td></tr>
+      <tr><td><b>3 · 构建</b></td><td>计划模式（04）/ CLAUDE.md（05）/ 技能（06）/ 并行与子代理（07）</td><td>计划清单 / <code>CLAUDE.md</code> / <code>SKILL.md</code> / worktree</td></tr>
+      <tr><td><b>4 · 测试</b></td><td>本地反馈循环（08）/ CI 持续评估（09）</td><td>红灯测试 + Hook / <code>evals/*.json</code></td></tr>
+      <tr><td><b>5 · 部署</b></td><td>AI PR 审查（10）/ Hooks 审批关卡（11）/ CI/CD 集成（12）</td><td>分层审查 / Managed Settings / 独立部署 MCP</td></tr>
+      <tr><td><b>6 · 维护</b></td><td>为指标闭环（13）</td><td>控制带告警 → 止血回滚 → 新 <code>intent.md</code></td></tr>
+    </tbody>
+  </table>
+</div>
+</section>
+
+<!-- ============ ch3 ============ -->
+<section class="ch" id="ch3">
+  <div class="ch-num">第 3 节</div>
+  <h2>资源</h2>
+  <p>以下文档是平台团队设置本指南中所述控制措施所需的内容，大致按照您推出这些措施的顺序排列。</p>
+  <ul>
+    <li><a href="https://code.claude.com/docs/en/admin-setup" target="_blank" rel="noopener">为您的组织设置 Claude Code</a>（管理员决策图；从这里开始）</li>
+    <li><a href="https://code.claude.com/docs/en/settings" target="_blank" rel="noopener">设置文件及优先级</a>、<a href="https://code.claude.com/docs/en/settings-reference" target="_blank" rel="noopener">所有设置</a>，以及<a href="https://code.claude.com/docs/en/managed-settings#keys-only-a-managed-source-can-set" target="_blank" rel="noopener">仅受管理来源可设置的键</a></li>
+    <li><a href="https://code.claude.com/docs/en/server-managed-settings" target="_blank" rel="noopener">来自 Claude 管理控制台的服务器管理设置</a></li>
+    <li><a href="https://code.claude.com/docs/en/permissions" target="_blank" rel="noopener">权限</a></li>
+    <li><a href="https://code.claude.com/docs/en/sandboxing" target="_blank" rel="noopener">沙盒化</a>（操作系统层面的文件系统与网络隔离）</li>
+    <li><a href="https://code.claude.com/docs/en/hooks-guide" target="_blank" rel="noopener">钩子指南</a>和<a href="https://code.claude.com/docs/en/hooks" target="_blank" rel="noopener">钩子参考</a></li>
+    <li><a href="https://code.claude.com/docs/en/skills" target="_blank" rel="noopener">技能</a></li>
+    <li><a href="https://code.claude.com/docs/en/plugin-marketplaces" target="_blank" rel="noopener">插件与私有市场</a>（技能和钩子在组织范围内的分发方式）</li>
+    <li><a href="https://code.claude.com/docs/en/managed-mcp" target="_blank" rel="noopener">受管理的 MCP</a>（对智能体工具面的集中控制）</li>
+    <li><a href="https://code.claude.com/docs/en/third-party-integrations" target="_blank" rel="noopener">企业部署概览</a>（Amazon Bedrock、Vertex AI、Microsoft Foundry）</li>
+    <li><a href="https://code.claude.com/docs/en/network-config" target="_blank" rel="noopener">企业网络配置</a></li>
+    <li><a href="https://code.claude.com/docs/en/monitoring-usage" target="_blank" rel="noopener">监控（OpenTelemetry）</a>和<a href="https://code.claude.com/docs/en/analytics" target="_blank" rel="noopener">分析仪表板</a></li>
+    <li><a href="https://platform.claude.com/docs/en/manage-claude/compliance-api" target="_blank" rel="noopener">合规性 API</a>（企业活动信息流、聊天记录检索与删除）</li>
+    <li><a href="https://code.claude.com/docs/en/security" target="_blank" rel="noopener">安全模型</a></li>
+  </ul>
+</section>
+
+<!-- ============ ch4 ============ -->
+<section class="ch" id="ch4">
+  <div class="ch-num">第 4 节</div>
+  <h2>课末自测与打卡</h2>
+  <h3 style="margin-top:8px">合上页面，试着回答</h3>
+  <div class="card">
+    <div class="q">
+      <div class="qt">1. 学完这 14 课后，给一个 10 人工程团队的第一个月落地路线，你会怎么排？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans">第 1 周：写精简 `CLAUDE.md`（05）+ 默认开计划模式（04）+ 单命令本地测试反馈循环（08）；第 2–3 周：把高频规范做成 Skills（06）+ 关键安全红线写成 Hooks（11）；第 4 周：接入 AI PR 审查（10）并把前 10 个真实 PR 沉淀成第一批 CI 评估（09）。</div>
+    </div>
+  </div>
+  <div class="btns" style="margin-top:24px"><button class="btn primary" id="mark-read">读完了，打个卡</button></div>
+  <div class="pager">
+    <a href="13.html"><small>← 上一课</small>13 为指标闭环</a>
+    <a class="next" href="index.html"><small>课程目录 →</small>回到全课目录</a>
+  </div>
+  <div class="credit">
+    课程原作：The AI-Native SDLC Playbook 第 14 课 Closing Thoughts &amp; Resources（© 2026 Anthropic PBC，<a href="https://academy.claude.com/zh-CN/courses/ai-native-sdlc-playbook/closing-thoughts-and-resources" target="_blank" rel="noopener">官方原课页面 ↗</a>）。<br>
+    正文保留官方公开中文实践手册与配置模板，示意图、互动演示与自测为辅助学习内容，仅供个人学习交流。
+  </div>
+</section>
+
+</main>
+</div>
+
+<script src="../assets/cc.js"></script>
+<script>
+$$('.code-box .copy-btn').forEach(btn => {
+  btn.addEventListener('click', async () => {
+    const text = btn.closest('.code-box').querySelector('pre').textContent;
+    try { await navigator.clipboard.writeText(text); } catch {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+    }
+    btn.textContent = '✓ 已复制';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = '复制'; btn.classList.remove('copied'); }, 1500);
+  });
+});
+</script>
+</body>
+</html>

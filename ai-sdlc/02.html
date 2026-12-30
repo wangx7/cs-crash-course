@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>02 将意图捕获为 intent.md · AI 原生 SDLC 实践手册</title>
+<link rel="stylesheet" href="../assets/cc.css">
+<style>
+
+.table-wrap{overflow-x:auto;margin:16px 0;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+table.doc-table{width:100%;border-collapse:collapse;font-size:14px;line-height:1.65}
+table.doc-table th,table.doc-table td{border-bottom:1px solid var(--line);padding:9px 13px;text-align:left;vertical-align:top}
+table.doc-table tr:last-child td{border-bottom:none}
+table.doc-table th{background:var(--bg);font-weight:650;white-space:nowrap}
+.code-box{margin:14px 0 18px;border:1px solid var(--line);border-radius:12px;background:var(--panel);overflow:hidden}
+.code-head{display:flex;align-items:center;justify-content:space-between;padding:6px 14px;background:var(--bg);border-bottom:1px solid var(--line);font-size:12.5px;color:var(--muted)}
+.copy-btn{font:inherit;font-size:12px;padding:2px 10px;border-radius:7px;border:1px solid var(--line);background:var(--panel);color:var(--muted);cursor:pointer}
+.copy-btn:hover{border-color:var(--accent);color:var(--accent)}
+.copy-btn.copied{border-color:var(--ok);color:var(--ok);background:var(--ok-soft)}
+.code-box pre{margin:0;padding:13px 16px;font-family:var(--mono);font-size:13.5px;line-height:1.65;overflow-x:auto;white-space:pre;color:var(--ink)}
+section.ch ul{padding-left:22px;margin:10px 0}
+section.ch li{margin:6px 0}
+section.ch h3{margin-top:22px}
+section.ch h4{font-size:16px;margin:18px 0 8px}
+</style>
+</head>
+<body data-ep="2" data-store="ai-sdlc-read" data-unit="课">
+
+<div class="topbar">
+  <a href="index.html">← 课程目录</a>
+  <a href="https://academy.claude.com/zh-CN/courses/ai-native-sdlc-playbook/capture-intent" target="_blank" rel="noopener">查看官方原课 ↗</a>
+</div>
+
+<header class="hero">
+  <div class="eyebrow">AI 原生 SDLC 实践手册 · 阶段 1 · 规划 · 第 2 课</div>
+  <h1>将意图捕获为 intent.md</h1>
+  <p class="en">Capture Intent as intent.md</p>
+  <p class="lead">别让原始想法在会议、工单和层层转述中面目全非。让发起人直接用自己的话与 Claude 头脑风暴出版本化的 `intent.md`，再交由产品负责人审阅合并。</p>
+  <div class="road"><span>发起人直出原型规格</span><i>→</i><span>Git 版本化存放</span><i>→</i><span>GitHub MCP 连接器</span><i>→</i><span>领先/滞后指标</span></div>
+  <div class="legend">
+    <span class="l-src">正文：官方原版中文实践手册与模板代码</span>
+    <span class="l-add">图解、互动演示与自测：辅助理解的补充内容</span>
+  </div>
+</header>
+
+<div class="layout">
+<nav class="toc" aria-label="目录">
+  <ol>
+    <li><a href="#ch1">1 · 概述</a></li>
+    <li><a href="#ch2">2 · 发生了哪些变化</a></li>
+    <li><a href="#ch3">3 · 入门指南</a></li>
+    <li><a href="#ch4">4 · 如何执行</a></li>
+    <li><a href="#ch5">5 · 实际效果</a></li>
+    <li><a href="#ch6">6 · 图解与互动演示</a></li>
+    <li><a href="#ch7">7 · 治理考量</a></li>
+    <li><a href="#ch8">8 · 如何衡量</a></li>
+    <li><a href="#ch9">9 · 课末自测与打卡</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<!-- ============ ch1 ============ -->
+<section class="ch" id="ch1">
+  <div class="ch-num">第 1 节</div>
+  <h2>概述</h2>
+  <p>启动软件开发流程的 <code>intent.md</code>，可以通过不同的途径进入。一个人有了想法、提交了一个工单，或者通过警报发现了一个事件<strong>（参见第 6 阶段：维护）</strong>。</p>
+  <p>当一个人有了想法时，他们会与 Claude 进行头脑风暴，并生成一份 Markdown 原型规格说明（proto-spec）。在传统的软件开发生命周期（SDLC）中，同一个人随后必须说服产品团队的某位成员与他们一起或代表他们把这个想法写下来。</p>
+  <p>Claude 生成的原型规格说明是人类可读的、受版本控制的，并且可以立即被下一阶段使用。该原型规格说明被保存为 <code>intent.md</code>。</p>
+  <p>无论意图是源自事件触发器还是源自某个人，所应用的步骤都是相同的：产品负责人在合并之前审阅并修正由智能体撰写的 <code>intent.md</code>。</p>
+</section>
+
+<!-- ============ ch2 ============ -->
+<section class="ch" id="ch2">
+  <div class="ch-num">第 2 节</div>
+  <h2>发生了哪些变化</h2>
+  <div class="table-wrap"><table class="doc-table"><thead><tr><th>传统方式</th><th>AI 原生方式</th></tr></thead><tbody><tr><td>一个想法要经过待办事项条目、用户故事、故事点以及细化会议，然后才有人能够据此采取行动。每次交接时所有权都会转移，因此最终到达工程团队手中的内容，已经与发起者最初的意图相去甚远。</td><td>发起者与 Claude 进行头脑风暴，并将结果以发起者自己的措辞写成 <code>intent.md</code>，即一份原型规格说明。该工件包含了想要什么、为什么想要，以及在哪些约束条件下。重复性流程通过技能（skills）进行编码。</td></tr></tbody></table></div>
+</section>
+
+<!-- ============ ch3 ============ -->
+<section class="ch" id="ch3">
+  <div class="ch-num">第 3 节</div>
+  <h2>入门指南</h2>
+  <ul>
+    <li><strong>前提条件</strong>：无。</li>
+    <li><strong>基础设施</strong>：为非工程师人员提供 Claude 访问权限（claude.ai 或 Cowork）；一份商定好的 <code>intent.md</code> 模板；一个共享的、受版本控制的意图存放位置，供产品负责人关注。对于单一产品而言，最简单的存放位置是产品代码仓库中的一个 <code>intent/</code> 文件夹。这种设置使该工件链与由其衍生出的代码保持相邻。只有当意图跨越多个代码仓库时，设立专门的意图仓库才值得付出额外开销；而在单体仓库（monorepo）中，它只是一个目录。<strong>第 3 阶段：构建</strong>中的"遗留系统"部分介绍了这个存放位置与已经保存记录的 Jira 或需求工具之间的关系。</li>
+  </ul>
+  <p>搭建这一环境是平台团队或工程团队的一次性任务。需要一名技术团队成员来建立意图存放位置，并决定谁可以向其写入内容，因为许多贡献者将来自组织的各个部门。</p>
+  <p>仓库一旦建立，没有 Git 经验的贡献者就不需要直接使用 Git。取而代之的是一个能够写入版本控制系统的连接器，它可以让 Claude 代表他们从 claude.ai 或 Cowork 提交 Markdown 文件。</p>
+  <p>Claude 用于聊天和项目的 GitHub 集成无法做到这一点，因为它只能读取文件。因此，请使用其基础 URL，<a href="https://claude.com/docs/connectors/custom/add-unlisted#add-the-github-mcp-server" target="_blank" rel="noopener">添加 GitHub 的 MCP 服务器</a>作为自定义连接器。在 Team 和 Enterprise 套餐中，由所有者（Owner）添加该连接器。随后每位贡献者使用自己的 GitHub 账户登录，该账户需要拥有对仓库的写入权限。</p>
+</section>
+
+<!-- ============ ch4 ============ -->
+<section class="ch" id="ch4">
+  <div class="ch-num">第 4 节</div>
+  <h2>如何执行</h2>
+  <ul>
+    <li>发起者用自己的话向 Claude 描述问题。发起者可以描述他们今天无法做到的事情、受该想法影响的人员、更好的状态是什么样子，或者哪些内容不在范围之内。不需要使用正式的语言。</li>
+    <li>进行头脑风暴，直到这个想法变得具体。Claude 会提出分析师会问的问题：范围、用户、约束条件，以及成功的标准是什么。</li>
+    <li>请 Claude 使用组织的模板将结果写成 <code>intent.md</code>，该模板可以被编码为一个技能集，由技术团队成员搭建并由负责人签字确认。这可以涵盖问题、提议的结果、受影响的用户和系统、约束条件以及待解决的问题。</li>
+    <li>发起者纠正 Claude 理解有误的任何内容。</li>
+    <li>将 <code>intent.md</code> 提交到共享存放位置。作者和时间戳会加入记录，产品负责人从此处接手该想法。</li>
+  </ul>
+</section>
+
+<!-- ============ ch5 ============ -->
+<section class="ch" id="ch5">
+  <div class="ch-num">第 5 节</div>
+  <h2>实际效果</h2>
+  <p><code>intent.md</code>：</p>
+  <div class="code-box"><div class="code-head"><span>MARKDOWN</span><button class="copy-btn" type="button">复制</button></div><pre># Intent: claims status self-service
+Author: J. Ortiz (claims operations). Status: draft.
+## Problem
+Customers phone the contact center to ask where their claim is.
+Handlers spend roughly a third of call time on status-only queries.
+## Proposed outcome
+Customers see claim status, next step and expected date in the portal.
+## Affected users and systems
+Claims handlers, portal team, claims-core API.
+## Constraints
+No new PII in the portal session. Existing authentication only.
+## Open questions
+Do third-party loss adjusters need access too?</pre></div>
+</section>
+
+<!-- ============ ch6 ============ -->
+<section class="ch" id="ch6">
+  <div class="ch-num">第 6 节</div>
+  <h2>图解与互动演示</h2>
+<div class="card">
+  <h3>图示：AI 原生规划链（告别层层转述失真）</h3>
+  <div class="scroll-x">
+    <svg class="diagram" viewBox="0 0 640 120" role="img" aria-label="intent.md 捕获与流转链路">
+      <defs><marker id="arrS2" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--muted)"/></marker></defs>
+      <rect x="14" y="24" width="132" height="70" rx="10" class="s-soft"/><text x="80" y="53" class="t-main mid">发起人 / 告警</text><text x="80" y="73" class="t-sub mid">用自然语言描述痛点</text>
+      <path d="M150,59 H176" class="s-thin" marker-end="url(#arrS2)"/>
+      <rect x="180" y="24" width="136" height="70" rx="10" class="s-acc"/><text x="248" y="53" class="t-acc mid">Claude 头脑风暴</text><text x="248" y="73" class="t-sub mid">追问范围/约束/标准</text>
+      <path d="M320,59 H346" class="s-thin" marker-end="url(#arrS2)"/>
+      <rect x="350" y="24" width="132" height="70" rx="10" class="s-panel"/><text x="416" y="53" class="t-mono mid t-on" style="font-size:13px">intent.md</text><text x="416" y="73" class="t-sub mid">MCP 提交至 intent/</text>
+      <path d="M486,59 H512" class="s-thin" marker-end="url(#arrS2)"/>
+      <rect x="516" y="24" width="110" height="70" rx="10" class="s-soft"/><text x="571" y="53" class="t-main mid">产品负责人</text><text x="571" y="73" class="t-sub mid">审阅并合并进入设计</text>
+    </svg>
+  </div>
+</div>
+</section>
+
+<!-- ============ ch7 ============ -->
+<section class="ch" id="ch7">
+  <div class="ch-num">第 7 节</div>
+  <h2>治理考量</h2>
+  <p>证据就是已提交的 <code>intent.md</code>，其中列出了作者、时间戳以及完整的修订历史。它被记录在意图存放位置的 Git 历史中。产品负责人进行批准，而将意图送入<strong>第 2 阶段：设计</strong>的接受或拒绝决定，会被记录为合并操作或结束审查。</p>
+</section>
+
+<!-- ============ ch8 ============ -->
+<section class="ch" id="ch8">
+  <div class="ch-num">第 8 节</div>
+  <h2>如何衡量</h2>
+  <ul>
+    <li><strong>领先指标</strong>：从首次对话到提交 <code>intent.md</code> 所经过的时间，该数据从意图存放位置的 Git 历史中读取，其中记录了作者和时间戳。预期这一时间会从历时数周的征询与细化周期，缩短为几个小时。</li>
+    <li><strong>滞后指标</strong>：存活率，即产品负责人接受进入<strong>第 2 阶段：设计</strong>而非关闭的 <code>intent.md</code> 文件所占的比例。接受或拒绝的决定会被记录为该工件的合并操作或已关闭的审查。此外，还要统计在同一变更的首次 <code>spec.md</code> 提交之后对 <code>intent.md</code> 所做的修改次数。</li>
+  </ul>
+</section>
+
+<!-- ============ ch9 ============ -->
+<section class="ch" id="ch9">
+  <div class="ch-num">第 9 节</div>
+  <h2>课末自测与打卡</h2>
+  <h3 style="margin-top:8px">合上页面，试着回答</h3>
+  <div class="card">
+    <div class="q">
+      <div class="qt">1. 非工程师贡献者没有 Git 经验，如何把 Claude 生成的 `intent.md` 提交进仓库？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans">内置聊天 GitHub 集成只能读不能写，需要管理员添加 GitHub 的自定义 MCP 服务器连接器，让贡献者登录后由 Claude 代为提交 Markdown 文件。</div>
+    </div>
+    <div class="q">
+      <div class="qt">2. 用什么指标衡量 `intent.md` 玩法是否真的有效？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans">领先指标：从首次对话到提交 `intent.md` 的耗时（从数周缩至几小时）；滞后指标：`intent.md` 被接受进入设计阶段的存活率，以及 `spec.md` 提交后反过来修改 `intent.md` 的次数。</div>
+    </div>
+  </div>
+  <div class="btns" style="margin-top:24px"><button class="btn primary" id="mark-read">读完了，打个卡</button></div>
+  <div class="pager">
+    <a href="01.html"><small>← 上一课</small>01 哪些在变化，从何处开始</a>
+    <a class="next" href="03.html"><small>下一课 →</small>03 需求与设计</a>
+  </div>
+  <div class="credit">
+    课程原作：The AI-Native SDLC Playbook 第 2 课 Capture Intent as intent.md（© 2026 Anthropic PBC，<a href="https://academy.claude.com/zh-CN/courses/ai-native-sdlc-playbook/capture-intent" target="_blank" rel="noopener">官方原课页面 ↗</a>）。<br>
+    正文保留官方公开中文实践手册与配置模板，示意图、互动演示与自测为辅助学习内容，仅供个人学习交流。
+  </div>
+</section>
+
+</main>
+</div>
+
+<script src="../assets/cc.js"></script>
+<script>
+$$('.code-box .copy-btn').forEach(btn => {
+  btn.addEventListener('click', async () => {
+    const text = btn.closest('.code-box').querySelector('pre').textContent;
+    try { await navigator.clipboard.writeText(text); } catch {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+    }
+    btn.textContent = '✓ 已复制';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = '复制'; btn.classList.remove('copied'); }, 1500);
+  });
+});
+</script>
+</body>
+</html>

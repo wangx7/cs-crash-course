@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>05 CLAUDE.md 文件 · AI 原生 SDLC 实践手册</title>
+<link rel="stylesheet" href="../assets/cc.css">
+<style>
+
+.table-wrap{overflow-x:auto;margin:16px 0;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+table.doc-table{width:100%;border-collapse:collapse;font-size:14px;line-height:1.65}
+table.doc-table th,table.doc-table td{border-bottom:1px solid var(--line);padding:9px 13px;text-align:left;vertical-align:top}
+table.doc-table tr:last-child td{border-bottom:none}
+table.doc-table th{background:var(--bg);font-weight:650;white-space:nowrap}
+.code-box{margin:14px 0 18px;border:1px solid var(--line);border-radius:12px;background:var(--panel);overflow:hidden}
+.code-head{display:flex;align-items:center;justify-content:space-between;padding:6px 14px;background:var(--bg);border-bottom:1px solid var(--line);font-size:12.5px;color:var(--muted)}
+.copy-btn{font:inherit;font-size:12px;padding:2px 10px;border-radius:7px;border:1px solid var(--line);background:var(--panel);color:var(--muted);cursor:pointer}
+.copy-btn:hover{border-color:var(--accent);color:var(--accent)}
+.copy-btn.copied{border-color:var(--ok);color:var(--ok);background:var(--ok-soft)}
+.code-box pre{margin:0;padding:13px 16px;font-family:var(--mono);font-size:13.5px;line-height:1.65;overflow-x:auto;white-space:pre;color:var(--ink)}
+section.ch ul{padding-left:22px;margin:10px 0}
+section.ch li{margin:6px 0}
+section.ch h3{margin-top:22px}
+section.ch h4{font-size:16px;margin:18px 0 8px}
+</style>
+</head>
+<body data-ep="5" data-store="ai-sdlc-read" data-unit="课">
+
+<div class="topbar">
+  <a href="index.html">← 课程目录</a>
+  <a href="https://academy.claude.com/zh-CN/courses/ai-native-sdlc-playbook/claude-md" target="_blank" rel="noopener">查看官方原课 ↗</a>
+</div>
+
+<header class="hero">
+  <div class="eyebrow">AI 原生 SDLC 实践手册 · 阶段 3 · 构建 · 第 5 课</div>
+  <h1>CLAUDE.md 文件</h1>
+  <p class="en">The CLAUDE.md File</p>
+  <p class="lead">把团队脑子里的隐性知识——怎么构建、什么约定、核心架构、Claude 常犯的错——写进版本化的 `CLAUDE.md`，让每个新会话第一秒就进入团队上下文。</p>
+  <div class="road"><span>四大核心板块</span><i>→</i><span>写“常犯的错”</span><i>→</i><span>保持短小精悍</span><i>→</i><span>随 PR 同步演进</span></div>
+  <div class="legend">
+    <span class="l-src">正文：官方原版中文实践手册与模板代码</span>
+    <span class="l-add">图解、互动演示与自测：辅助理解的补充内容</span>
+  </div>
+</header>
+
+<div class="layout">
+<nav class="toc" aria-label="目录">
+  <ol>
+    <li><a href="#ch1">1 · 概述</a></li>
+    <li><a href="#ch2">2 · 入门</a></li>
+    <li><a href="#ch3">3 · 如何执行</a></li>
+    <li><a href="#ch4">4 · 实际效果</a></li>
+    <li><a href="#ch5">5 · 图解与互动演示</a></li>
+    <li><a href="#ch6">6 · 治理考量</a></li>
+    <li><a href="#ch7">7 · 如何衡量</a></li>
+    <li><a href="#ch8">8 · 课末自测与打卡</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<!-- ============ ch1 ============ -->
+<section class="ch" id="ch1">
+  <div class="ch-num">第 1 节</div>
+  <h2>概述</h2>
+  <p><code>CLAUDE.md</code> 为 Claude 提供了新成员所需的上下文，涵盖约定、命令、架构以及团队最常遇到的错误。以前存在于人们脑海中和 wiki 上的知识，变成了一个代理在每次会话开始时都会读取的文件，由整个团队维护，并在每次出现错误时进行迭代。</p>
+</section>
+
+<!-- ============ ch2 ============ -->
+<section class="ch" id="ch2">
+  <div class="ch-num">第 2 节</div>
+  <h2>入门</h2>
+  <ul>
+    <li><strong>前提条件</strong>：无。</li>
+    <li><strong>基础设施</strong>：一个代码仓库、已安装的 Claude Code，以及一位熟悉代码库的工程师。</li>
+  </ul>
+</section>
+
+<!-- ============ ch3 ============ -->
+<section class="ch" id="ch3">
+  <div class="ch-num">第 3 节</div>
+  <h2>如何执行</h2>
+  <ul>
+    <li>在代码仓库中运行 <code>/init</code>。Claude 会根据它发现的内容生成一个初始的 <code>CLAUDE.md</code>。</li>
+    <li>将生成的文件精简到新成员第一天所需的内容。保留构建、测试和 lint 命令、重要的约定，以及 Claude 一直出错的地方。</li>
+    <li>将 <code>CLAUDE.md</code> 提交到代码仓库根目录的 Git 中，以便整个团队共享同一个版本，并像代码一样对变更进行审查。</li>
+    <li>这里有一条实用的规则：当 Claude 两次犯同一个错误时，就将更正内容加入 <code>CLAUDE.md</code>。</li>
+    <li>保持在一页以内，因为 Claude 会在会话开始时读取全部内容，任何过时的内容都会占用上下文而没有任何好处。</li>
+  </ul>
+</section>
+
+<!-- ============ ch4 ============ -->
+<section class="ch" id="ch4">
+  <div class="ch-num">第 4 节</div>
+  <h2>实际效果</h2>
+  <p>这个 <code>CLAUDE.md</code> 属于一家保险公司客户门户的代码仓库。保存理赔信息的较旧内部系统是 <code>claims-core</code>，<code>intent/</code> 保存每次变更的规划文件。</p>
+  <p><code>CLAUDE.md</code>：</p>
+  <div class="code-box"><div class="code-head"><span>MARKDOWN</span><button class="copy-btn" type="button">复制</button></div><pre># Claims portal
+## Commands
+- Build: make build
+- Test: make test (unit), make itest (integration, needs docker)
+- Lint: make lint (runs in CI; fix before pushing)
+- Run: make run (portal on :3000, claims-api on :8000)
+## Conventions
+- claims-api is Python 3.12 and FastAPI. portal is TypeScript and React.
+- Every endpoint needs a test in claims-api/tests.
+- Dates cross the API as ISO 8601, never as formatted text.
+## Architecture
+- portal/ is the customer site, claims-api/ is its backend, and
+  intent/ holds the intent.md, spec.md and plan.md for each change.
+- Only claims-api talks to claims-core. The portal never calls it.
+- claims-core allows 50 requests a second. Cache reads; never poll it.
+## Things Claude gets wrong
+- Do not log request or response bodies in claims-api; they can hold PII.
+- Do not bump dependency versions; the platform team owns them.</pre></div>
+</section>
+
+<!-- ============ ch5 ============ -->
+<section class="ch" id="ch5">
+  <div class="ch-num">第 5 节</div>
+  <h2>图解与互动演示</h2>
+<div class="card">
+  <h3>图示：高信噪比 <code>CLAUDE.md</code> 四大核心区块</h3>
+  <div class="scroll-x">
+    <svg class="diagram" viewBox="0 0 640 132" role="img" aria-label="CLAUDE.md 四个核心板块">
+      <rect x="16" y="18" width="144" height="96" rx="10" class="s-acc"/><text x="88" y="48" class="t-mono mid t-acc">Commands</text><text x="88" y="72" class="t-sub mid">构建 / 测试 / Lint</text><text x="88" y="92" class="t-sub mid">单命令与健康输出</text>
+      <rect x="172" y="18" width="144" height="96" rx="10" class="s-soft"/><text x="244" y="48" class="t-mono mid t-on">Conventions</text><text x="244" y="72" class="t-sub mid">命名 / 目录 / 导出</text><text x="244" y="92" class="t-sub mid">具体且可核查</text>
+      <rect x="328" y="18" width="144" height="96" rx="10" class="s-soft"/><text x="400" y="48" class="t-mono mid t-on">Architecture</text><text x="400" y="72" class="t-sub mid">关键模块边界</text><text x="400" y="92" class="t-sub mid">数据流与禁用依赖</text>
+      <rect x="484" y="18" width="140" height="96" rx="10" class="s-panel"/><text x="554" y="44" class="t-mono mid" style="fill:var(--bad);font-size:11.5px">Gotchas</text><text x="554" y="68" class="t-sub mid">Claude 常犯的错</text><text x="554" y="88" class="t-sub mid">每次踩坑就补一条</text>
+    </svg>
+  </div>
+</div>
+</section>
+
+<!-- ============ ch6 ============ -->
+<section class="ch" id="ch6">
+  <div class="ch-num">第 6 节</div>
+  <h2>治理考量</h2>
+  <p><code>CLAUDE.md</code> 受版本控制，因此代理所遵循的指令是可审查和可审计的。团队约定通过该文件应用，对其的更改会记录在 Git 历史中，代码所有者在 PR 审查中批准这些更改。</p>
+</section>
+
+<!-- ============ ch7 ============ -->
+<section class="ch" id="ch7">
+  <div class="ch-num">第 7 节</div>
+  <h2>如何衡量</h2>
+  <ul>
+    <li><strong>领先指标</strong>：Claude 重复 <code>CLAUDE.md</code> 本应捕获的错误的频率。对 <code>CLAUDE.md</code> 的更正或更改应在 Git 历史中进行跟踪。</li>
+    <li><strong>滞后指标</strong>：根据 PR 历史，团队新成员首次合并 PR 所需的时间。</li>
+  </ul>
+</section>
+
+<!-- ============ ch8 ============ -->
+<section class="ch" id="ch8">
+  <div class="ch-num">第 8 节</div>
+  <h2>课末自测与打卡</h2>
+  <h3 style="margin-top:8px">合上页面，试着回答</h3>
+  <div class="card">
+    <div class="q">
+      <div class="qt">1. `CLAUDE.md` 里的 “Things Claude gets wrong（Claude 常犯的错）” 板块有什么独特价值？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans">它把团队成员反复纠正过的隐性踩坑直接沉淀下来，避免每个工程师、每次新会话都重复掉进同一个坑。</div>
+    </div>
+    <div class="q">
+      <div class="qt">2. 怎么判断一条内容该不该留在 `CLAUDE.md` 里？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans">如果它对每次会话都有用、简短且可核查就留着；如果只是特定场景的厚重流程则移到技能（Skills），如果是绝对红线则移到钩子（Hooks），过时条目定期删掉。</div>
+    </div>
+  </div>
+  <div class="btns" style="margin-top:24px"><button class="btn primary" id="mark-read">读完了，打个卡</button></div>
+  <div class="pager">
+    <a href="04.html"><small>← 上一课</small>04 将 Claude Code 的计划模式作为默认起点</a>
+    <a class="next" href="06.html"><small>下一课 →</small>06 技能作为机构知识</a>
+  </div>
+  <div class="credit">
+    课程原作：The AI-Native SDLC Playbook 第 5 课 The CLAUDE.md File（© 2026 Anthropic PBC，<a href="https://academy.claude.com/zh-CN/courses/ai-native-sdlc-playbook/claude-md" target="_blank" rel="noopener">官方原课页面 ↗</a>）。<br>
+    正文保留官方公开中文实践手册与配置模板，示意图、互动演示与自测为辅助学习内容，仅供个人学习交流。
+  </div>
+</section>
+
+</main>
+</div>
+
+<script src="../assets/cc.js"></script>
+<script>
+$$('.code-box .copy-btn').forEach(btn => {
+  btn.addEventListener('click', async () => {
+    const text = btn.closest('.code-box').querySelector('pre').textContent;
+    try { await navigator.clipboard.writeText(text); } catch {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+    }
+    btn.textContent = '✓ 已复制';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = '复制'; btn.classList.remove('copied'); }, 1500);
+  });
+});
+</script>
+</body>
+</html>
