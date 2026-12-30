@@ -128,6 +128,22 @@ function jsx(type, props = {}) {
     case 'blockquote': return `\n> ${body.replace(/\n/g, '\n> ')}\n`;
     case 'a': return props.href ? `[${body || props.href}](${props.href})` : body;
     case 'hr': return `\n---\n`;
+    case 'table': return `\n${body}\n`;
+    case 'thead': {
+      const rows = body.trim().split('\n').filter(Boolean);
+      if (!rows.length) return '';
+      const cols = Math.max(1, (rows[0].match(/\|/g) || []).length - 1);
+      const sep = '| ' + Array(cols).fill('---').join(' | ') + ' |';
+      return `${rows[0]}\n${sep}\n`;
+    }
+    case 'tbody': return `${body}\n`;
+    case 'tr': {
+      const cells = Array.isArray(props.children) ? props.children.map(renderChildren) : [renderChildren(props.children)];
+      const clean = cells.map(c => c.trim().replace(/\n+/g, ' ')).filter((_, idx) => idx < cells.length);
+      return `| ${clean.join(' | ')} |\n`;
+    }
+    case 'th':
+    case 'td': return body.replace(/\n+/g, ' ');
     default: return body;
   }
 }
@@ -135,6 +151,7 @@ function jsx(type, props = {}) {
 const mdxComponents = {
   h1: 'h1', h2: 'h2', h3: 'h3', h4: 'h4', p: 'p', ul: 'ul', ol: 'ol', li: 'li',
   strong: 'strong', em: 'em', code: 'code', pre: 'pre', blockquote: 'blockquote', a: 'a', hr: 'hr',
+  table: 'table', thead: 'thead', tbody: 'tbody', tr: 'tr', th: 'th', td: 'td',
   LessonVideo(p) {
     const parts = [];
     if (p.title) parts.push(`\n## 视频：${p.title}${p.duration ? `（${p.duration}）` : ''}\n`);

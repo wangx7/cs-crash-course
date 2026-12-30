@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>02 编写一份 Claude 真正会遵循的 CLAUDE.md · Claude Code 实战</title>
+<link rel="stylesheet" href="../assets/cc.css">
+<style>
+
+.video-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;padding:10px 14px;margin:0 0 22px;border-radius:10px;background:var(--panel);border:1px solid var(--line);font-size:14px;color:var(--muted)}
+.video-bar b{color:var(--ink)}
+.video-bar a{text-decoration:none;font-weight:600}
+.table-wrap{overflow-x:auto;margin:16px 0;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+table.doc-table{width:100%;border-collapse:collapse;font-size:14px;line-height:1.65}
+table.doc-table th,table.doc-table td{border-bottom:1px solid var(--line);padding:9px 13px;text-align:left;vertical-align:top}
+table.doc-table tr:last-child td{border-bottom:none}
+table.doc-table th{background:var(--bg);font-weight:650;white-space:nowrap}
+.code-box{margin:14px 0 18px;border:1px solid var(--line);border-radius:12px;background:var(--panel);overflow:hidden}
+.code-head{display:flex;align-items:center;justify-content:space-between;padding:6px 14px;background:var(--bg);border-bottom:1px solid var(--line);font-size:12.5px;color:var(--muted)}
+.copy-btn{font:inherit;font-size:12px;padding:2px 10px;border-radius:7px;border:1px solid var(--line);background:var(--panel);color:var(--muted);cursor:pointer}
+.copy-btn:hover{border-color:var(--accent);color:var(--accent)}
+.copy-btn.copied{border-color:var(--ok);color:var(--ok);background:var(--ok-soft)}
+.code-box pre{margin:0;padding:13px 16px;font-family:var(--mono);font-size:13.5px;line-height:1.65;overflow-x:auto;white-space:pre;color:var(--ink)}
+section.ch ul{padding-left:22px;margin:10px 0}
+section.ch li{margin:6px 0}
+section.ch h3{margin-top:22px}
+</style>
+</head>
+<body data-ep="2" data-store="claude-code-action-read" data-unit="课">
+
+<div class="topbar">
+  <a href="index.html">← 课程目录</a>
+  <a href="https://academy.claude.com/zh-CN/courses/claude-code-in-action/a-claude-md-that-follows" target="_blank" rel="noopener">查看官方原课 ↗</a>
+</div>
+
+<header class="hero">
+  <div class="eyebrow">CLAUDE CODE 实战 · 第 2 课</div>
+  <h1>编写一份 Claude 真正会遵循的 CLAUDE.md</h1>
+  <p class="en">A CLAUDE.md That Follows</p>
+  <p class="lead">CLAUDE.md 越精简，被遵循的比例越高。先区分“软约定”与必须用 Hook 拦死的“硬底线”，再理清四个叠加位置、@导入的真相与可核查的措辞法则。</p>
+  <div class="road"><span>先区分软约定 vs 硬底线</span><i>→</i><span>四个叠加位置</span><i>→</i><span>@导入不省上下文</span><i>→</i><span>具体/给替代/平实</span><i>→</i><span>把出错当 Bug 持续修订</span></div>
+  <div class="legend">
+    <span class="l-src">正文：官方原版中文讲义与配置示例</span>
+    <span class="l-add">图解、互动演示与自测：辅助理解的补充内容</span>
+  </div>
+</header>
+
+<div class="layout">
+<nav class="toc" aria-label="目录">
+  <ol>
+    <li><a href="#ch1">1 · 首先，问问 CLAUDE.md 是否真的是合适的工具</a></li>
+    <li><a href="#ch2">2 · 四个位置</a></li>
+    <li><a href="#ch3">3 · 用导入拆分大文件</a></li>
+    <li><a href="#ch4">4 · 措辞决定规则能否真正被遵循</a></li>
+    <li><a href="#ch5">5 · 持续修订这份文件</a></li>
+    <li><a href="#ch6">6 · 图解与互动演示</a></li>
+    <li><a href="#ch7">7 · 总结</a></li>
+    <li><a href="#ch8">8 · 课末自测与打卡</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<!-- ============ ch1 ============ -->
+<section class="ch" id="ch1">
+  <div class="ch-num">第 1 节</div>
+  <h2>首先，问问 CLAUDE.md 是否真的是合适的工具</h2>
+  <div class="video-bar"><span>🎬 <b>原版视频：</b>编写一份 Claude 真正会遵循的 CLAUDE.md</span><a href="https://www.youtube.com/watch?v=o9-NIQF9tNw" target="_blank" rel="noopener">观看原视频（YouTube） ↗</a></div>
+  <p>在写下一条规则之前，先问问它是否真的应该放进 CLAUDE.md。有些规则是指导性的，而有些规则是绝不能逾越的硬性底线。这是两项不同的工作。</p>
+  <p>以"绝不能推送到 main 分支"这样的规则为例。如果您把它写进 CLAUDE.md，您只是在期望 Claude 会读到并遵守它。大多数情况下它确实会。但对于这种危险程度的事情，"大多数情况下"还不够好。这种硬性规则应该放进 pre-tool-use 钩子（hook）中。</p>
+  <p>这个区别很重要。钩子是在 Claude 执行操作之前运行的代码，它可以真正阻止该操作。所以即使 Claude 确实尝试推送到 main 分支，钩子也会将其拦下。那才是真正的强制执行，而不是礼貌的请求。把您的硬性规则移到钩子里，让 CLAUDE.md 去处理那些相对宽松的约定。</p>
+</section>
+
+<!-- ============ ch2 ============ -->
+<section class="ch" id="ch2">
+  <div class="ch-num">第 2 节</div>
+  <h2>四个位置</h2>
+  <p>CLAUDE.md 并不只是项目里的一个文件。它可以存在于四个位置，Claude 在启动时会把它们全部一起加载。没有任何一个会被遗漏，它们是叠加的。</p>
+  <p>以下是每一个的用途：</p>
+  <ul>
+    <li><strong>托管策略（Managed policy）</strong> — 由您的平台团队控制的组织级文件。您无法单独排除这个文件。但如果 CLAUDE.md 加载功能被关闭（例如使用 <code>--bare</code> 时），会话就会跳过它。因此，应该在<a href="https://code.claude.com/docs/en/managed-settings" target="_blank" rel="noopener">托管设置（managed settings）</a>中使用拒绝规则或钩子来强制执行硬性的组织规则。</li>
+    <li><strong>用户（User）</strong> — 您的个人偏好设置，会跟随您应用到本机上的每一个项目，位于 <code>~/.claude/CLAUDE.md</code> 中。</li>
+    <li><strong>项目（Project）</strong> — 与团队共享的 <code>CLAUDE.md</code> 文件，会被提交到代码仓库中。</li>
+    <li><strong>本地（Local）</strong> — 仅针对这一个代码仓库的个人笔记，位于 <code>CLAUDE.local.md</code> 中。请将其加入 <code>.gitignore</code>，这样它就不会被提交。</li>
+  </ul>
+  <p>最后这个"本地"位置很容易被忽略，但其实非常好用。假设您正在自己的分支上做重构，希望 Claude 在工作时记住一些架构决策。这些内容不应该放进团队共享的项目文件里，因为那会影响整个团队。它应该放在本地文件里，只属于您，仅针对这个代码仓库。</p>
+</section>
+
+<!-- ============ ch3 ============ -->
+<section class="ch" id="ch3">
+  <div class="ch-num">第 3 节</div>
+  <h2>用导入拆分大文件</h2>
+  <p>当您的项目文件开始变长时，您可以使用路径导入（path-to-file import）语法将其拆分成多个部分。与其堆砌成一大段文字，不如指向其他文件：</p>
+  <div class="code-box"><div class="code-head"><span>配置 / 代码</span><button class="copy-btn" type="button">复制</button></div><pre>@.claude/conventions/code-style.md
+@.claude/conventions/testing.md
+@.claude/conventions/workflow.md</pre></div>
+  <p>这对于组织结构非常有用。但请准确了解它到底能带来什么好处，因为很容易产生错误的想法。当 Claude 启动时，它会把这些导入的文件与您的 CLAUDE.md 一起加载进来。所以导入可以帮助您保持整洁，但所有内容仍然会在一开始就全部加载进来。它们并不会减少 Claude 需要读取的上下文量。使用导入是为了组织内容，而不是为了缩减加载量。</p>
+</section>
+
+<!-- ============ ch4 ============ -->
+<section class="ch" id="ch4">
+  <div class="ch-num">第 4 节</div>
+  <h2>措辞决定规则能否真正被遵循</h2>
+  <p>一旦您确定某条规则应该放进 CLAUDE.md，Claude 是否真正遵守它，就取决于您如何措辞。大多数规则失败的原因是它们太含糊。下面是解决方法。</p>
+  <h3>具体且可核查</h3>
+  <p>不要写"遵循最佳实践"。您自己真的清楚那到底是什么意思吗？如果您都无法判断它是否被遵循，Claude 同样也无法判断。比较以下两种写法：</p>
+  <ul>
+    <li>含糊："<em>对 API 路由遵循最佳实践。</em>"</li>
+    <li>具体："<em>把新的 API 路由放在 <code>src/api/handlers</code> 中，每个文件一个路由。</em>"</li>
+  </ul>
+  <p>第二种写法是明确的。您可以直接查看结果，立刻判断是否做对了。这才是每条规则都应该达到的标准。</p>
+  <h3>给出替代方案，而不只是禁止某事</h3>
+  <p>当您告诉 Claude 不要做某事时，要说明应该做什么来代替。否则就等于留了一扇敞开的门。</p>
+  <ul>
+    <li>留了一扇门："<em>不要使用默认导出（default exports）。</em>"好吧，那该用什么呢？</li>
+    <li>关上了这扇门："<em>使用具名导出（named exports），不要使用默认导出。</em>"</li>
+  </ul>
+  <p>第二种写法给出了替代方案，因此没有留下任何被误解的空间。</p>
+  <h3>平实表达，而不是用大写吼叫</h3>
+  <p>像"IMPORTANT"和"YOU MUST"这样的词，几乎无法拯救一条 Claude 一直忽略的规则。当前的模型会遵循措辞平实的语句，而堆砌过多强调语气反而往往会让 Claude 过度执行这条规则。如果一条规则不能有任何弹性，就把它做成钩子。如果一条规则总是被忽略，就把文件精简一些。</p>
+</section>
+
+<!-- ============ ch5 ============ -->
+<section class="ch" id="ch5">
+  <div class="ch-num">第 5 节</div>
+  <h2>持续修订这份文件</h2>
+  <p>您的 CLAUDE.md 文件永远不算完成。要把它当作需要不断编辑的活代码来对待。</p>
+  <p>当 Claude 做错了某件事时，不要只是叹口气然后手动修正。要把它当作针对您 CLAUDE.md 文件的一个 bug 报告。您甚至可以直接告诉 Claude："把这个加到 CLAUDE.md 文件里"，它就会为您写好这条规则。这样一来，每次出错，这份文件都会变得更好一点。</p>
+</section>
+
+<!-- ============ ch6 ============ -->
+<section class="ch" id="ch6">
+  <div class="ch-num">第 6 节</div>
+  <h2>图解与互动演示</h2>
+<div class="card">
+  <h3>图示：CLAUDE.md 四个叠加加载位置</h3>
+  <div class="scroll-x">
+    <svg class="diagram" viewBox="0 0 640 164" role="img" aria-label="CLAUDE.md 四个叠加位置">
+      <rect x="16" y="18" width="144" height="128" rx="10" class="s-soft"/>
+      <text x="88" y="42" class="t-mono mid t-on" style="font-size:11px">1 · 组织级</text>
+      <text x="88" y="64" class="t-main mid">托管策略</text>
+      <text x="88" y="88" class="t-sub mid">平台团队管控</text>
+      <text x="88" y="108" class="t-sub mid">硬规则应放托管</text>
+      <text x="88" y="126" class="t-sub mid">拒绝规则 / Hook</text>
+
+      <rect x="172" y="18" width="144" height="128" rx="10" class="s-soft"/>
+      <text x="244" y="42" class="t-mono mid t-on" style="font-size:11px">2 · 本机全局</text>
+      <text x="244" y="64" class="t-main mid">用户级</text>
+      <text x="244" y="88" class="t-mono mid" style="font-size:11px">~/.claude/</text>
+      <text x="244" y="106" class="t-mono mid" style="font-size:11px">CLAUDE.md</text>
+      <text x="244" y="126" class="t-sub mid">跟随本机所有项目</text>
+
+      <rect x="328" y="18" width="144" height="128" rx="10" class="s-acc"/>
+      <text x="400" y="42" class="t-mono mid t-acc" style="font-size:11px">3 · 团队共享</text>
+      <text x="400" y="64" class="t-acc mid">项目级</text>
+      <text x="400" y="88" class="t-mono mid" style="font-size:11px">CLAUDE.md</text>
+      <text x="400" y="108" class="t-sub mid">提交进 Git 仓库</text>
+      <text x="400" y="126" class="t-sub mid">可用 @路径 拆分</text>
+
+      <rect x="484" y="18" width="140" height="128" rx="10" class="s-panel"/>
+      <text x="554" y="42" class="t-mono mid t-on" style="font-size:11px">4 · 个人私有</text>
+      <text x="554" y="64" class="t-main mid">本地级</text>
+      <text x="554" y="88" class="t-mono mid" style="font-size:11px">CLAUDE.local.md</text>
+      <text x="554" y="108" class="t-sub mid">加进 .gitignore</text>
+      <text x="554" y="126" class="t-sub mid">仅针对当前仓库</text>
+    </svg>
+  </div>
+  <figcaption>启动时四层全部叠加加载；用 <code>@路径</code> 拆分文件可以理顺结构，但不会减少初始加载的上下文量。</figcaption>
+</div>
+
+<div class="card">
+  <h3>动手：对比 CLAUDE.md 的“无效写法”与“高遵循写法”</h3>
+  <div class="btns" id="cc2-btns">
+    <button class="btn primary" data-k="spec">具体且可核查</button>
+    <button class="btn" data-k="alt">给替代方案</button>
+    <button class="btn" data-k="tone">平实 vs 吼叫</button>
+    <button class="btn" data-k="hard">硬底线移到 Hook</button>
+  </div>
+  <div class="step-text" id="cc2-out"></div>
+</div>
+</section>
+
+<!-- ============ ch7 ============ -->
+<section class="ch" id="ch7">
+  <div class="ch-num">第 7 节</div>
+  <h2>总结</h2>
+  <p>把您的 CLAUDE.md 当作生产代码来对待。如果您无法为某一行找到理由，就删掉它。为了让文件保持精简且易于遵循：</p>
+  <ul>
+    <li>把硬性规则移到钩子里，让它们真正被强制执行。</li>
+    <li>用导入来组织过长的文件（但要记住，它们并不会减少上下文量）。</li>
+    <li>让每条规则都具体且可核查，并给出替代方案。</li>
+    <li>用平实的措辞表达规则，而不是堆砌强调语气。</li>
+    <li>每当 Claude 出错时，持续修订这份文件。</li>
+  </ul>
+  <p>整个理念其实很简单：文件越精简，Claude 遵循的部分就越多。</p>
+</section>
+
+<!-- ============ ch8 ============ -->
+<section class="ch" id="ch8">
+  <div class="ch-num">第 8 节</div>
+  <h2>课末自测与打卡</h2>
+  <h3 style="margin-top:8px">合上页面，试着回答</h3>
+  <div class="card">
+    <div class="q">
+      <div class="qt">1. 用 `@.claude/conventions/testing.md` 这种导入语法拆分 CLAUDE.md，能减少启动时的上下文占用吗？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans"><b>不能。</b>Claude 启动时会把所有导入的文件一并加载进来。`@` 导入的价值在于让文件结构更整洁、便于团队维护，而不是缩减上下文加载量。</div>
+    </div>
+    <div class="q">
+      <div class="qt">2. 什么时候应该用 `CLAUDE.local.md`？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans">当你只针对当前这一个仓库有一些个人笔记或分支级重构决策，不想提交进仓库影响全团队时，放进 `CLAUDE.local.md` 并加入 `.gitignore`。</div>
+    </div>
+    <div class="q">
+      <div class="qt">3. 如果 Claude 在你项目里犯了一个规范错误，课程推荐怎样处理？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans">把这次出错当作针对 `CLAUDE.md` 的一个 Bug 报告，直接让 Claude 把对应规则补充或修订进 `CLAUDE.md`，把文档当生产代码持续迭代。</div>
+    </div>
+  </div>
+  <div class="btns" style="margin-top:24px"><button class="btn primary" id="mark-read">读完了，打个卡</button></div>
+  <div class="pager">
+    <a href="01.html"><small>← 上一课</small>01 引导长时间会话</a>
+    <a class="next" href="03.html"><small>下一课 →</small>03 验证技能</a>
+  </div>
+  <div class="credit">
+    课程原作：Claude Code in Action 第 2 课 A CLAUDE.md That Follows（© 2026 Anthropic PBC，<a href="https://academy.claude.com/zh-CN/courses/claude-code-in-action/a-claude-md-that-follows" target="_blank" rel="noopener">官方原课页面 ↗</a>）。<br>
+    正文保留官方公开中文讲义与代码配置，示意图、互动演示与自测为辅助学习内容，仅供个人学习交流。
+  </div>
+</section>
+
+</main>
+</div>
+
+<script src="../assets/cc.js"></script>
+<script>
+$$('.code-box .copy-btn').forEach(btn => {
+  btn.addEventListener('click', async () => {
+    const text = btn.closest('.code-box').querySelector('pre').textContent;
+    try { await navigator.clipboard.writeText(text); } catch {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+    }
+    btn.textContent = '✓ 已复制';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = '复制'; btn.classList.remove('copied'); }, 1500);
+  });
+});
+
+(function(){
+  const C = {
+    spec: '<b>含糊（差）：</b>“对 API 路由遵循最佳实践。”<br><b>具体（好）：</b>“把新的 API 路由放在 <code>src/api/handlers</code> 中，每个文件一个路由。”<br><span class="muted">检验标准：你自己扫一眼目录就能立刻判断对不对。</span>',
+    alt: '<b>只禁止（差）：</b>“不要使用默认导出（default exports）。”<br><b>给替代（好）：</b>“使用具名导出（named exports），不要使用默认导出。”<br><span class="muted">只说不要什么会留下一扇敞开的门；给出替代方案才能把门彻底关上。</span>',
+    tone: '<b>大写吼叫（差）：</b>“IMPORTANT!! YOU MUST ALWAYS ...”<br><b>平实精简（好）：</b>直接用平实语句写清楚；如果某条规则总被忽略，正确做法是<b>给整个 CLAUDE.md 瘦身</b>，而不是加大音量。',
+    hard: '<b>错误位置：</b>把“绝不能推送到 main 分支”写进 CLAUDE.md（只是礼貌请求）。<br><b>正确位置：</b>放进 <code>PreToolUse</code> 钩子脚本，在代码层真正拦死——硬性底线交给代码，宽松约定留给 CLAUDE.md。'
+  };
+  const btns = $$('#cc2-btns .btn');
+  function pick(k){
+    btns.forEach(b => b.classList.toggle('primary', b.dataset.k === k));
+    $('#cc2-out').innerHTML = C[k];
+  }
+  btns.forEach(b => b.addEventListener('click', () => pick(b.dataset.k)));
+  pick('spec');
+})();
+</script>
+</body>
+</html>

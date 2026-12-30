@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>08 信任它：验证无人监督的运行 · Claude Code 实战</title>
+<link rel="stylesheet" href="../assets/cc.css">
+<style>
+.chk-list{display:grid;gap:8px;margin:10px 0}
+.chk-item{display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-size:14.5px}
+.chk-item.done{border-color:var(--ok);background:var(--ok-soft)}
+.chk-item input{margin-top:4px;accent-color:var(--ok)}
+.video-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;padding:10px 14px;margin:0 0 22px;border-radius:10px;background:var(--panel);border:1px solid var(--line);font-size:14px;color:var(--muted)}
+.video-bar b{color:var(--ink)}
+.video-bar a{text-decoration:none;font-weight:600}
+.table-wrap{overflow-x:auto;margin:16px 0;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+table.doc-table{width:100%;border-collapse:collapse;font-size:14px;line-height:1.65}
+table.doc-table th,table.doc-table td{border-bottom:1px solid var(--line);padding:9px 13px;text-align:left;vertical-align:top}
+table.doc-table tr:last-child td{border-bottom:none}
+table.doc-table th{background:var(--bg);font-weight:650;white-space:nowrap}
+.code-box{margin:14px 0 18px;border:1px solid var(--line);border-radius:12px;background:var(--panel);overflow:hidden}
+.code-head{display:flex;align-items:center;justify-content:space-between;padding:6px 14px;background:var(--bg);border-bottom:1px solid var(--line);font-size:12.5px;color:var(--muted)}
+.copy-btn{font:inherit;font-size:12px;padding:2px 10px;border-radius:7px;border:1px solid var(--line);background:var(--panel);color:var(--muted);cursor:pointer}
+.copy-btn:hover{border-color:var(--accent);color:var(--accent)}
+.copy-btn.copied{border-color:var(--ok);color:var(--ok);background:var(--ok-soft)}
+.code-box pre{margin:0;padding:13px 16px;font-family:var(--mono);font-size:13.5px;line-height:1.65;overflow-x:auto;white-space:pre;color:var(--ink)}
+section.ch ul{padding-left:22px;margin:10px 0}
+section.ch li{margin:6px 0}
+section.ch h3{margin-top:22px}
+</style>
+</head>
+<body data-ep="8" data-store="claude-code-action-read" data-unit="课">
+
+<div class="topbar">
+  <a href="index.html">← 课程目录</a>
+  <a href="https://academy.claude.com/zh-CN/courses/claude-code-in-action/trust-it-verifying-unsupervised-runs" target="_blank" rel="noopener">查看官方原课 ↗</a>
+</div>
+
+<header class="hero">
+  <div class="eyebrow">CLAUDE CODE 实战 · 第 8 课</div>
+  <h1>信任它：验证无人监督的运行</h1>
+  <p class="en">Trust It: Verifying Unsupervised Runs</p>
+  <p class="lead">“我没看着的时候 Claude 把活干完了”不该靠信仰去信。靠一套四关验收机制：从完整 diff 而非摘要查起、把测试接成卡住回合的 Hook，再拉一个全新视角做冷静二审。</p>
+  <div class="road"><span>保持自动模式安全网</span><i>→</i><span>看 diff 不轻信摘要</span><i>→</i><span>测试变强制 Hook 关卡</span><i>→</i><span>全新会话冷静二审</span></div>
+  <div class="legend">
+    <span class="l-src">正文：官方原版中文讲义与配置示例</span>
+    <span class="l-add">图解、互动演示与自测：辅助理解的补充内容</span>
+  </div>
+</header>
+
+<div class="layout">
+<nav class="toc" aria-label="目录">
+  <ol>
+    <li><a href="#ch1">1 · 让无人值守的运行保持在自动模式下</a></li>
+    <li><a href="#ch2">2 · 从diff开始，而不是从摘要开始</a></li>
+    <li><a href="#ch3">3 · 把测试变成一道关卡，而不是一句承诺</a></li>
+    <li><a href="#ch4">4 · 获取一个冷静的第二意见</a></li>
+    <li><a href="#ch5">5 · 图解与互动演示</a></li>
+    <li><a href="#ch6">6 · 把这些整合起来</a></li>
+    <li><a href="#ch7">7 · 课末自测与打卡</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<!-- ============ ch1 ============ -->
+<section class="ch" id="ch1">
+  <div class="ch-num">第 1 节</div>
+  <h2>让无人值守的运行保持在自动模式下</h2>
+  <div class="video-bar"><span>🎬 <b>原版视频：</b>信任它：验证无人监督的运行</span><a href="https://www.youtube.com/watch?v=sXonYL7kAoc" target="_blank" rel="noopener">观看原视频（YouTube） ↗</a></div>
+  <p>当工作中的一次运行处于无人值守状态时，让它保持在自动模式下，而不是绕过权限。在自动模式下，分类器仍会审查大多数操作是否存在危险。这是一张值得保留的安全网。</p>
+  <p>但要清楚这张网能做什么、不能做什么。分类器从不判断代码是否真的正确，它只标记危险操作。所以您的验证标准应保持不变。根据这次运行的无人监督程度来设定这个标准。</p>
+</section>
+
+<!-- ============ ch2 ============ -->
+<section class="ch" id="ch2">
+  <div class="ch-num">第 2 节</div>
+  <h2>从diff开始，而不是从摘要开始</h2>
+  <p>不要从Claude对其所做工作的摘要开始。要从diff本身开始。</p>
+  <ul>
+    <li>运行 <code>/code-review</code> 来逐一检查这些更改并标记问题。</li>
+    <li>然后亲自去查看这份diff。普通的 <code>git diff</code> 会跳过新文件以及任何已经暂存或已提交的内容。所以要用Claude开始时所在的那个commit，运行 <code>git diff &lt;commit&gt;</code>。接下来，运行 <code>git status</code>，并打开它列出的所有新文件。</li>
+  </ul>
+  <p>陷阱在于：一份读起来完全合理的整洁摘要，而实际的diff却改动了一个您根本没想到它会改动的文件。摘要不会告诉您这一点，diff会。</p>
+  <p>所以要阅读发生了什么变化。先阅读计划内的文件，然后再寻找计划之外的任何内容。一份干净的说明并不能证明代码是干净的。</p>
+</section>
+
+<!-- ============ ch3 ============ -->
+<section class="ch" id="ch3">
+  <div class="ch-num">第 3 节</div>
+  <h2>把测试变成一道关卡，而不是一句承诺</h2>
+  <p>对一次无人监督运行而言，真正的关卡在于测试是否通过了，以及Claude是否真的运行了测试，还是只是声称运行了。不要把这件事交给信任去判断。把它接成一个hook，让Claude无法跳过它。</p>
+  <p>有几个hook可以完成这项工作：</p>
+  <ul>
+    <li>一个<strong>stop hook</strong>，运行您的测试，并在失败时拒绝结束这一轮。</li>
+    <li>一个<strong>post-tool-use hook</strong>，在每次编辑后进行lint检查和类型检查。</li>
+  </ul>
+  <p>这里的关键细节是退出码。以 <code>exit 2</code> 退出的hook会把失败信息直接反馈给Claude。Claude读到这个失败信息后，会在您没有要求的情况下自行修复它。最棒的是，无论您是否记得要求检查，这项检查都会被触发。</p>
+  <p>请留意两个常见的漏洞。<code>--bare</code> 标志会跳过您的hook，所以在这些运行中不要使用它。另外，当某个测试报告有文件缺失时，<code>exit 2</code> 可能会让Claude就此停下。所以应该让stop hook改用<a href="https://code.claude.com/docs/en/hooks#stop-decision-control" target="_blank" rel="noopener">带JSON的阻止方式</a>，不要输出其他任何内容，并以exit 0退出。</p>
+</section>
+
+<!-- ============ ch4 ============ -->
+<section class="ch" id="ch4">
+  <div class="ch-num">第 4 节</div>
+  <h2>获取一个冷静的第二意见</h2>
+  <p>您在提交pull request之前会运行的子代理代码审查，在这里同样适用。把它指向一次无人监督的运行。</p>
+  <p>打开一个全新的会话或子代理，让它在不知道代码是如何构建出来的情况下审查变更后的代码。正因为它对所采用的方法没有任何利害关系，它能发现原始运行过程中自我说服而忽略掉的问题。一个带着全新视角的第二审查者，能发现作者为自己找借口开脱的地方。</p>
+</section>
+
+<!-- ============ ch5 ============ -->
+<section class="ch" id="ch5">
+  <div class="ch-num">第 5 节</div>
+  <h2>图解与互动演示</h2>
+<div class="card">
+  <h3>动手：无人值守运行 4 关验收清单（点选核对）</h3>
+  <div class="chk-list" id="cc8-list">
+    <label class="chk-item"><input type="checkbox"><span><b>第 1 关 · 查完整 diff 而非摘要：</b>用起始提交跑 <code>git diff &lt;start-commit&gt;</code> 并查 <code>git status</code> 打开所有新文件，确认没有计划外改动。</span></label>
+    <label class="chk-item"><input type="checkbox"><span><b>第 2 关 · 跑本地审查：</b>运行 <code>/code-review</code> 逐项扫描变更中的潜在隐患。</span></label>
+    <label class="chk-item"><input type="checkbox"><span><b>第 3 关 · Hook 硬关卡：</b>确认未误加 <code>--bare</code>，测试通过 Stop Hook（JSON 阻止 + <code>exit 0</code>）与 PostToolUse lint/typecheck 真实跑过。</span></label>
+    <label class="chk-item"><input type="checkbox"><span><b>第 4 关 · 冷静第二意见：</b>另开全新会话或子代理，在不了解实现过程的前提下独立审一遍最终代码。</span></label>
+  </div>
+  <div class="step-text" id="cc8-res">已核对 0 / 4 关——重要改动建议四关全过再合入主干。</div>
+</div>
+</section>
+
+<!-- ============ ch6 ============ -->
+<section class="ch" id="ch6">
+  <div class="ch-num">第 6 节</div>
+  <h2>把这些整合起来</h2>
+  <p>让检查的严格程度与这次运行的无人监督程度相匹配：</p>
+  <ul>
+    <li>亲自阅读diff。</li>
+    <li>把测试变成一个能卡住这一轮的hook。</li>
+    <li>通过JSON结果和退出码来验证无头运行。</li>
+    <li>对任何重要的事情，获取一个冷静的第二意见。</li>
+  </ul>
+  <p>做到这些，"Claude在我没看着的时候完成了它"就不再需要凭信念去相信了。</p>
+</section>
+
+<!-- ============ ch7 ============ -->
+<section class="ch" id="ch7">
+  <div class="ch-num">第 7 节</div>
+  <h2>课末自测与打卡</h2>
+  <h3 style="margin-top:8px">合上页面，试着回答</h3>
+  <div class="card">
+    <div class="q">
+      <div class="qt">1. 为什么检查无人值守运行的结果时，普通 `git diff` 还不够？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans">因为普通 `git diff` 会跳过未追踪的新文件，以及已经 `git add` 暂存或已经提交的改动。正确做法是用 Claude 开工前的 commit 跑 `git diff <commit>`，再配合 `git status` 打开所有新文件。</div>
+    </div>
+    <div class="q">
+      <div class="qt">2. 为什么要开一个“不知道实现过程”的全新会话/子代理来复审代码？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans">因为原作者（原始运行会话）在构建过程中容易自我说服而忽略盲区；全新视角的第二审查者没有历史包袱，更能冷静挑出隐患。</div>
+    </div>
+  </div>
+  <div class="btns" style="margin-top:24px"><button class="btn primary" id="mark-read">读完了，打个卡</button></div>
+  <div class="pager">
+    <a href="07.html"><small>← 上一课</small>07 GitHub Actions 与代码审查</a>
+    <a class="next" href="09.html"><small>下一课 →</small>09 插件（Plugins）</a>
+  </div>
+  <div class="credit">
+    课程原作：Claude Code in Action 第 8 课 Trust It: Verifying Unsupervised Runs（© 2026 Anthropic PBC，<a href="https://academy.claude.com/zh-CN/courses/claude-code-in-action/trust-it-verifying-unsupervised-runs" target="_blank" rel="noopener">官方原课页面 ↗</a>）。<br>
+    正文保留官方公开中文讲义与代码配置，示意图、互动演示与自测为辅助学习内容，仅供个人学习交流。
+  </div>
+</section>
+
+</main>
+</div>
+
+<script src="../assets/cc.js"></script>
+<script>
+$$('.code-box .copy-btn').forEach(btn => {
+  btn.addEventListener('click', async () => {
+    const text = btn.closest('.code-box').querySelector('pre').textContent;
+    try { await navigator.clipboard.writeText(text); } catch {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+    }
+    btn.textContent = '✓ 已复制';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = '复制'; btn.classList.remove('copied'); }, 1500);
+  });
+});
+
+(function(){
+  const items = $$('#cc8-list .chk-item');
+  function upd(){
+    let n = 0;
+    items.forEach(it => {
+      const on = $('input', it).checked;
+      it.classList.toggle('done', on);
+      if (on) n++;
+    });
+    $('#cc8-res').innerHTML = n === 4
+      ? '<b>✓ 4 / 4 关全部通过！</b>这份无人监督产出的改动已经用证据而非信念完成了验证。'
+      : '已核对 <b>' + n + ' / 4</b> 关——让验证严格程度与无人监督的程度相匹配。';
+  }
+  items.forEach(it => $('input', it).addEventListener('change', upd));
+})();
+</script>
+</body>
+</html>

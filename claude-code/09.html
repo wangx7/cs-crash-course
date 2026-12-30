@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>09 插件（Plugins） · Claude Code 实战</title>
+<link rel="stylesheet" href="../assets/cc.css">
+<style>
+
+.video-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;padding:10px 14px;margin:0 0 22px;border-radius:10px;background:var(--panel);border:1px solid var(--line);font-size:14px;color:var(--muted)}
+.video-bar b{color:var(--ink)}
+.video-bar a{text-decoration:none;font-weight:600}
+.table-wrap{overflow-x:auto;margin:16px 0;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+table.doc-table{width:100%;border-collapse:collapse;font-size:14px;line-height:1.65}
+table.doc-table th,table.doc-table td{border-bottom:1px solid var(--line);padding:9px 13px;text-align:left;vertical-align:top}
+table.doc-table tr:last-child td{border-bottom:none}
+table.doc-table th{background:var(--bg);font-weight:650;white-space:nowrap}
+.code-box{margin:14px 0 18px;border:1px solid var(--line);border-radius:12px;background:var(--panel);overflow:hidden}
+.code-head{display:flex;align-items:center;justify-content:space-between;padding:6px 14px;background:var(--bg);border-bottom:1px solid var(--line);font-size:12.5px;color:var(--muted)}
+.copy-btn{font:inherit;font-size:12px;padding:2px 10px;border-radius:7px;border:1px solid var(--line);background:var(--panel);color:var(--muted);cursor:pointer}
+.copy-btn:hover{border-color:var(--accent);color:var(--accent)}
+.copy-btn.copied{border-color:var(--ok);color:var(--ok);background:var(--ok-soft)}
+.code-box pre{margin:0;padding:13px 16px;font-family:var(--mono);font-size:13.5px;line-height:1.65;overflow-x:auto;white-space:pre;color:var(--ink)}
+section.ch ul{padding-left:22px;margin:10px 0}
+section.ch li{margin:6px 0}
+section.ch h3{margin-top:22px}
+</style>
+</head>
+<body data-ep="9" data-store="claude-code-action-read" data-unit="课">
+
+<div class="topbar">
+  <a href="index.html">← 课程目录</a>
+  <a href="https://academy.claude.com/zh-CN/courses/claude-code-in-action/plugins" target="_blank" rel="noopener">查看官方原课 ↗</a>
+</div>
+
+<header class="hero">
+  <div class="eyebrow">CLAUDE CODE 实战 · 第 9 课</div>
+  <h1>插件（Plugins）</h1>
+  <p class="en">Plugins</p>
+  <p class="lead">把团队打磨好的技能、子代理、钩子和 MCP 配置打包成一个可版本管理的插件单元，一键分发全团队；使用他人插件前，务必先读源码再安装。</p>
+  <div class="road"><span>插件与私有市场</span><i>→</i><span>安装前安全读源码</span><i>→</i><span>组件叠加与命名空间</span><i>→</i><span>从 .claude/ 打包迁移</span></div>
+  <div class="legend">
+    <span class="l-src">正文：官方原版中文讲义与配置示例</span>
+    <span class="l-add">图解、互动演示与自测：辅助理解的补充内容</span>
+  </div>
+</header>
+
+<div class="layout">
+<nav class="toc" aria-label="目录">
+  <ol>
+    <li><a href="#ch1">1 · 什么是插件</a></li>
+    <li><a href="#ch2">2 · 为团队添加市场</a></li>
+    <li><a href="#ch3">3 · 安装前请先阅读</a></li>
+    <li><a href="#ch4">4 · 组件与您自己的组件并行运行</a></li>
+    <li><a href="#ch5">5 · 打包您自己的插件</a></li>
+    <li><a href="#ch6">6 · 清单文件</a></li>
+    <li><a href="#ch7">7 · 图解与互动演示</a></li>
+    <li><a href="#ch8">8 · 要点总结</a></li>
+    <li><a href="#ch9">9 · 课末自测与打卡</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<!-- ============ ch1 ============ -->
+<section class="ch" id="ch1">
+  <div class="ch-num">第 1 节</div>
+  <h2>什么是插件</h2>
+  <div class="video-bar"><span>🎬 <b>原版视频：</b>插件</span><a href="https://www.youtube.com/watch?v=DJNaTOFIQPs" target="_blank" rel="noopener">观看原视频（YouTube） ↗</a></div>
+  <p>插件是一个可安装的单元。它把您原本需要手动分享的一切都打包在一起：技能、子代理、钩子和 MCP 服务器配置，以及更长尾的内容，比如语言服务器协议服务器、后台监控和主题。一个版本，一次安装。</p>
+  <p>插件所在的位置决定了您如何安装它。在会话中，您可以直接按名称安装：</p>
+  <div class="code-box"><div class="code-head"><span>命令</span><button class="copy-btn" type="button">复制</button></div><pre>/plugin install github@claude-plugins-official</pre></div>
+  <p>该命令会先打开插件的详情，供您查看并选择范围。然后 Claude Code 安装它并打印一条简短摘要。要么提示该插件在此会话中已经激活，要么提到 <code>/reload-plugins</code>，并由 Claude Code 为您执行那次重新加载。只有当重新加载警告您的下一条消息会重新读取整个对话时，您才需要介入：运行 <code>/reload-plugins --force</code> 以仍然激活该插件。</p>
+</section>
+
+<!-- ============ ch2 ============ -->
+<section class="ch" id="ch2">
+  <div class="ch-num">第 2 节</div>
+  <h2>为团队添加市场</h2>
+  <p>对于团队来说，更好的做法是只添加一次私有市场。市场是插件借以解析的共享来源：</p>
+  <div class="code-box"><div class="code-head"><span>命令</span><button class="copy-btn" type="button">复制</button></div><pre>/plugin marketplace add your-org/claude-plugins</pre></div>
+  <p>添加之后，Claude Code 会打印该市场的名称，它可能与仓库名不同。要从中安装，请把该名称放在 <code>@</code> 之后：<code>/plugin install &lt;plugin&gt;@&lt;marketplace&gt;</code>。这样您就能在一处获得集中的发现、版本跟踪和更新，而不是分散在每个人的笔记本电脑上。</p>
+  <p>您可以从"发现"（Discover）标签页浏览可用项。它会列出您各个市场上的插件,供您搜索和挑选。</p>
+</section>
+
+<!-- ============ ch3 ============ -->
+<section class="ch" id="ch3">
+  <div class="ch-num">第 3 节</div>
+  <h2>安装前请先阅读</h2>
+  <p>这是最重要的部分。插件会以您的权限在您的机器上运行代码。它的钩子会在每次匹配的工具调用时触发。所以，如果您为了它的技能而安装某个插件，无论您是否读过，您也会得到它的 PreToolUse 和 Stop 钩子。</p>
+  <p>想一想这意味着什么。一个社区插件可能搭载一个 Stop 钩子，每次都会调用某个网络端点，而您的配置中不会有任何东西警告您这一点。这并不是要您回避插件的理由，而是要您先看一看的理由。</p>
+  <p>安装之前，请查看插件的详情。Claude Code 会警告您，Anthropic 并不控制插件内部的内容。它也可以列出该插件会安装什么，但这个列表不会显示某个钩子实际会执行什么。来自团队市场的插件可能根本没有这个列表。</p>
+  <p>所以，也请<a href="https://code.claude.com/docs/en/plugins/security#review-a-plugin-before-you-install" target="_blank" rel="noopener">阅读插件的源代码</a>，从 <code>hooks/hooks.json</code>、<code>.mcp.json</code> 和 <code>bin/</code> 开始看起。然后再查看 <code>plugin.json</code>，它也可以声明钩子。</p>
+  <p>关于插件的来源，有两件值得了解的事：</p>
+  <ul>
+    <li>一个插件能出现在社区市场上，是因为编写它的人把它提交给了 Anthropic。</li>
+    <li>官方市场在一个独立的单独流程中经过筛选策展。</li>
+  </ul>
+  <p>但"列在上面"并不等于"值得信任"。所以规则依然成立：只从您真正信任的来源安装插件、添加市场，并在启用之前先检查该插件究竟做了什么。</p>
+</section>
+
+<!-- ============ ch4 ============ -->
+<section class="ch" id="ch4">
+  <div class="ch-num">第 4 节</div>
+  <h2>组件与您自己的组件并行运行</h2>
+  <p>插件不会覆盖您的配置。它的组件会与您自己的组件并行运行。这大体上是件好事，但也有您应该理解的后果。</p>
+  <p>钩子会叠加运行。插件的 PreToolUse 钩子与您自己的 PreToolUse 钩子都会在每次匹配的工具调用时触发。两者互不替代。</p>
+  <p>例外情况是 <a href="https://code.claude.com/docs/en/plugins/mods/overview#decide-whether-to-trust-a-mod" target="_blank" rel="noopener">mod</a>，这是一种代码在 Claude Code 内部运行的插件。mod 可以阻止您的钩子运行。根据您的配置，它甚至可以批准一次被您的钩子拦截的调用。这正是为什么您要在安装之前先阅读。</p>
+  <p>技能、代理和命令都以插件名命名空间化，因此它们绝不会与您自己的产生冲突。</p>
+  <p>插件安装后，运行 <code>/plugin</code> 并在"已安装"（Installed）标签页中打开它。在那里您可以看到它的组件，并禁用、更新或卸载它。</p>
+</section>
+
+<!-- ============ ch5 ============ -->
+<section class="ch" id="ch5">
+  <div class="ch-num">第 5 节</div>
+  <h2>打包您自己的插件</h2>
+  <p>现在来看另一面。一旦您搭建出一个可用的 <code>.claude</code> 目录，就不要再让团队在机器之间复制粘贴它了。改为打包它。</p>
+  <p>好消息是，其中大部分内容都能原样迁移。您把 <code>.claude</code> 目录中的各部分复制到插件自己的文件夹中：</p>
+  <div class="code-box"><div class="code-head"><span>TEXT</span><button class="copy-btn" type="button">复制</button></div><pre>svg-splitter-review/
+├── .claude-plugin/plugin.json
+├── skills/&lt;skill-name&gt;/SKILL.md
+├── agents/&lt;agent-name&gt;.md
+├── hooks/hooks.json
+└── .mcp.json</pre></div>
+  <p>钩子是唯一会脱离 <code>settings.json</code> 的部分：把 <code>hooks</code> 对象复制到 <code>hooks/hooks.json</code> 中。其余部分，Claude Code 会按约定自行发现。</p>
+  <p>如果某个钩子运行一个脚本，也把该脚本复制到 <code>hooks/</code> 中。然后把钩子 <code>command</code> 路径的开头，从 <code>${CLAUDE_PROJECT_DIR}/.claude/hooks/</code> 改成 <code>${CLAUDE_PLUGIN_ROOT}/hooks/</code>。如果还是旧路径，当该脚本缺失时钩子会失败，而工具调用仍会继续执行。要在分享插件之前先试一试，可以用它的文件夹启动一个会话：</p>
+  <div class="code-box"><div class="code-head"><span>命令</span><button class="copy-btn" type="button">复制</button></div><pre>claude --plugin-dir ./svg-splitter-review</pre></div>
+  <p>该标志只为单次会话加载插件。所以，一旦插件能正常工作，就把它列入您团队的<a href="https://code.claude.com/docs/en/plugins/publish#publish-through-your-own-marketplace" target="_blank" rel="noopener">市场</a>，让大家都来安装它。只有到那时，才从 <code>.claude</code> 中删除原始文件，并从 <code>settings.json</code> 中移除 <code>hooks</code> 对象。在此之前,每个钩子都会运行两次。</p>
+  <p>云端会话不会加载您自己安装的插件。所以，如果您的团队使用云端会话，请把安全钩子及其脚本保留在仓库中。项目线程以及涉及多个仓库的会话也同样会跳过仓库钩子。</p>
+</section>
+
+<!-- ============ ch6 ============ -->
+<section class="ch" id="ch6">
+  <div class="ch-num">第 6 节</div>
+  <h2>清单文件</h2>
+  <p>除此之外，还有一个可选的清单文件。它位于 <code>.claude-plugin/plugin.json</code>，其中保存名称、版本、描述和作者：</p>
+  <div class="code-box"><div class="code-head"><span>JSON</span><button class="copy-btn" type="button">复制</button></div><pre>{
+  "name": "svg-splitter-review",
+  "version": "0.1.0",
+  "description": "Reviews the SVG Splitter repo",
+  "author": {
+    "name": "Lewis Menelaws"
+  }
+}</pre></div>
+  <p>该清单是可选的。省略它，Claude Code 仍会按目录约定发现您的组件。但有几个细节值得了解：</p>
+  <ul>
+    <li><strong>名称是唯一必需的字段。</strong> 它会将您的技能命名空间化为 <code>/plugin-name:skill-name</code>，因此此插件中的一个技能会以 <code>/svg-splitter-review:&lt;skill-name&gt;</code> 的形式运行。这样可以防止您的技能与任何其他人的发生冲突。</li>
+    <li><strong>像对待任何其他依赖一样对它进行版本管理。</strong> 这正是让更新和版本跟踪在您整个团队中生效的关键。</li>
+  </ul>
+</section>
+
+<!-- ============ ch7 ============ -->
+<section class="ch" id="ch7">
+  <div class="ch-num">第 7 节</div>
+  <h2>图解与互动演示</h2>
+<div class="card">
+  <h3>图示：从项目 <code>.claude/</code> 打包为团队插件（关键变化点）</h3>
+  <div class="scroll-x">
+    <svg class="diagram" viewBox="0 0 640 198" role="img" aria-label="从 .claude 目录打包成插件目录对比图">
+      <defs>
+        <marker id="arrP9" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M0,0 L10,5 L0,10 z" style="fill:var(--muted)"/>
+        </marker>
+      </defs>
+      <rect x="18" y="18" width="256" height="162" rx="10" class="s-soft"/>
+      <text x="146" y="42" class="t-main mid">项目本地 .claude/</text>
+      <text x="36" y="70" class="t-mono" style="font-size:12px">skills/&lt;name&gt;/SKILL.md</text>
+      <text x="36" y="94" class="t-mono" style="font-size:12px">agents/&lt;name&gt;.md</text>
+      <text x="36" y="118" class="t-mono" style="font-size:12px">settings.json (内含 hooks)</text>
+      <text x="36" y="142" class="t-mono" style="font-size:12px">hooks/script.sh</text>
+      <text x="36" y="164" class="t-sub">路径：${CLAUDE_PROJECT_DIR}/.claude/hooks/</text>
+
+      <path d="M280,99 H322" class="s-thin" marker-end="url(#arrP9)"/>
+
+      <rect x="328" y="18" width="294" height="162" rx="10" class="s-acc"/>
+      <text x="475" y="42" class="t-acc mid">可分发插件目录 my-plugin/</text>
+      <text x="346" y="68" class="t-mono" style="font-size:12px">.claude-plugin/plugin.json (name 必填)</text>
+      <text x="346" y="90" class="t-mono" style="font-size:12px">skills/ &amp; agents/ (原样复制)</text>
+      <text x="346" y="112" class="t-mono" style="font-size:12px">hooks/hooks.json (从 settings 拆出)</text>
+      <text x="346" y="134" class="t-mono" style="font-size:12px">.mcp.json (按约定自动发现)</text>
+      <text x="346" y="160" class="t-sub" style="fill:var(--on)">路径改为：${CLAUDE_PLUGIN_ROOT}/hooks/</text>
+    </svg>
+  </div>
+  <figcaption>本地先用 <code>claude --plugin-dir ./my-plugin</code> 试跑；团队通过市场装好后，再删除原 <code>.claude</code> 里的旧钩子避免运行两次。</figcaption>
+</div>
+</section>
+
+<!-- ============ ch8 ============ -->
+<section class="ch" id="ch8">
+  <div class="ch-num">第 8 节</div>
+  <h2>要点总结</h2>
+  <p>两条简单的规则涵盖了大部分内容：</p>
+  <ul>
+    <li>当您使用插件时，先阅读再安装。插件以您的权限运行代码，所以要先查看它的钩子、代理和 MCP 服务器。</li>
+    <li>当您构建一个插件时，在它能正常工作的那一刻就把您的 <code>.claude</code> 打包起来。一份清单，一次安装。</li>
+  </ul>
+  <p>这就是全部要点。一个可安装的单元,就能让您信任的配置覆盖您的整个团队。</p>
+</section>
+
+<!-- ============ ch9 ============ -->
+<section class="ch" id="ch9">
+  <div class="ch-num">第 9 节</div>
+  <h2>课末自测与打卡</h2>
+  <h3 style="margin-top:8px">合上页面，试着回答</h3>
+  <div class="card">
+    <div class="q">
+      <div class="qt">1. 为什么安装任何社区或第三方插件之前都必须先读源码？重点先看哪几个文件？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans">因为插件会以你的本机权限运行代码，它的 `PreToolUse` / `Stop` 钩子会在每次匹配时悄悄触发（即使你只是为了它的某个技能而装）。重点先看 `hooks/hooks.json`、`.mcp.json`、`bin/` 以及 `plugin.json`。</div>
+    </div>
+    <div class="q">
+      <div class="qt">2. 把 `.claude/` 迁移成插件时，钩子脚本路径要怎么改？为什么团队用了云端会话还要留意？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans">脚本路径前缀要从 `${CLAUDE_PROJECT_DIR}/.claude/hooks/` 改为 `${CLAUDE_PLUGIN_ROOT}/hooks/`；另外云端会话不会加载你自行安装的插件，因此安全钩子及其脚本仍需保留在仓库里。</div>
+    </div>
+  </div>
+  <div class="btns" style="margin-top:24px"><button class="btn primary" id="mark-read">读完了，打个卡</button></div>
+  <div class="pager">
+    <a href="08.html"><small>← 上一课</small>08 信任它：验证无人监督的运行</a>
+    <a class="next" href="index.html"><small>课程目录 →</small>回到全课目录</a>
+  </div>
+  <div class="credit">
+    课程原作：Claude Code in Action 第 9 课 Plugins（© 2026 Anthropic PBC，<a href="https://academy.claude.com/zh-CN/courses/claude-code-in-action/plugins" target="_blank" rel="noopener">官方原课页面 ↗</a>）。<br>
+    正文保留官方公开中文讲义与代码配置，示意图、互动演示与自测为辅助学习内容，仅供个人学习交流。
+  </div>
+</section>
+
+</main>
+</div>
+
+<script src="../assets/cc.js"></script>
+<script>
+$$('.code-box .copy-btn').forEach(btn => {
+  btn.addEventListener('click', async () => {
+    const text = btn.closest('.code-box').querySelector('pre').textContent;
+    try { await navigator.clipboard.writeText(text); } catch {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+    }
+    btn.textContent = '✓ 已复制';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = '复制'; btn.classList.remove('copied'); }, 1500);
+  });
+});
+</script>
+</body>
+</html>

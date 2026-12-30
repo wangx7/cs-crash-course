@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>03 验证技能 · Claude Code 实战</title>
+<link rel="stylesheet" href="../assets/cc.css">
+<style>
+
+.video-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;padding:10px 14px;margin:0 0 22px;border-radius:10px;background:var(--panel);border:1px solid var(--line);font-size:14px;color:var(--muted)}
+.video-bar b{color:var(--ink)}
+.video-bar a{text-decoration:none;font-weight:600}
+.table-wrap{overflow-x:auto;margin:16px 0;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+table.doc-table{width:100%;border-collapse:collapse;font-size:14px;line-height:1.65}
+table.doc-table th,table.doc-table td{border-bottom:1px solid var(--line);padding:9px 13px;text-align:left;vertical-align:top}
+table.doc-table tr:last-child td{border-bottom:none}
+table.doc-table th{background:var(--bg);font-weight:650;white-space:nowrap}
+.code-box{margin:14px 0 18px;border:1px solid var(--line);border-radius:12px;background:var(--panel);overflow:hidden}
+.code-head{display:flex;align-items:center;justify-content:space-between;padding:6px 14px;background:var(--bg);border-bottom:1px solid var(--line);font-size:12.5px;color:var(--muted)}
+.copy-btn{font:inherit;font-size:12px;padding:2px 10px;border-radius:7px;border:1px solid var(--line);background:var(--panel);color:var(--muted);cursor:pointer}
+.copy-btn:hover{border-color:var(--accent);color:var(--accent)}
+.copy-btn.copied{border-color:var(--ok);color:var(--ok);background:var(--ok-soft)}
+.code-box pre{margin:0;padding:13px 16px;font-family:var(--mono);font-size:13.5px;line-height:1.65;overflow-x:auto;white-space:pre;color:var(--ink)}
+section.ch ul{padding-left:22px;margin:10px 0}
+section.ch li{margin:6px 0}
+section.ch h3{margin-top:22px}
+</style>
+</head>
+<body data-ep="3" data-store="claude-code-action-read" data-unit="课">
+
+<div class="topbar">
+  <a href="index.html">← 课程目录</a>
+  <a href="https://academy.claude.com/zh-CN/courses/claude-code-in-action/verification-skills" target="_blank" rel="noopener">查看官方原课 ↗</a>
+</div>
+
+<header class="hero">
+  <div class="eyebrow">CLAUDE CODE 实战 · 第 3 课</div>
+  <h1>验证技能</h1>
+  <p class="en">Verification Skills</p>
+  <p class="lead">不要靠“自己记得提醒它跑测试”来把关质量。把验证打包成技能放进 `.claude/skills`，同时彻底理清 CLAUDE.md、技能与钩子三者的分工边界。</p>
+  <div class="road"><span>自动触发的验证流程</span><i>→</i><span>SKILL.md + 旁支文件</span><i>→</i><span>三载体分工边界</span></div>
+  <div class="legend">
+    <span class="l-src">正文：官方原版中文讲义与配置示例</span>
+    <span class="l-add">图解、互动演示与自测：辅助理解的补充内容</span>
+  </div>
+</header>
+
+<div class="layout">
+<nav class="toc" aria-label="目录">
+  <ol>
+    <li><a href="#ch1">1 · 为什么验证技能是最值得最先构建的</a></li>
+    <li><a href="#ch2">2 · 一个技能文件夹可以承载的不只是指令</a></li>
+    <li><a href="#ch3">3 · 哪个指令载体负责哪条规则</a></li>
+    <li><a href="#ch4">4 · 图解与互动演示</a></li>
+    <li><a href="#ch5">5 · 小结</a></li>
+    <li><a href="#ch6">6 · 课末自测与打卡</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<!-- ============ ch1 ============ -->
+<section class="ch" id="ch1">
+  <div class="ch-num">第 1 节</div>
+  <h2>为什么验证技能是最值得最先构建的</h2>
+  <div class="video-bar"><span>🎬 <b>原版视频：</b>验证技能</span><a href="https://www.youtube.com/watch?v=rJOmCMeYTuo" target="_blank" rel="noopener">观看原视频（YouTube） ↗</a></div>
+  <p>想想您通常如何检查Claude的工作。您让它重构某些内容，它完成后，您必须记得去复查一遍。也许您会让它运行测试。也许您自己阅读diff。问题在于，检查这一步依赖于您记得去要求它。一旦漏掉这一步，糟糕的代码就会溜过去。</p>
+  <p>验证技能消除了这种依赖。它的形态是这样的。您让Claude重构某些内容。它完成后，这个改动与该技能的描述相匹配，于是技能会自行触发。从那时起，它会：</p>
+  <ul>
+    <li>运行测试套件。</li>
+    <li>阅读diff。</li>
+    <li>检查是否有测试仅仅为了通过而被削弱。</li>
+    <li>报告通过或失败，并附上证据。</li>
+  </ul>
+  <p>整个流程无需您开口就会运行。技能上的描述是触发它的依据，一旦触发，它每次都会走相同的步骤。</p>
+  <p>请注意这一连串检查中的最后一项。仅仅运行测试并看到绿色是不够的。测试可能被悄悄放宽，以至于无论如何都能通过。因此该技能会阅读diff，确认测试没有被削弱。"完成"不是仅凭阅读diff就得出的"代码看起来没问题"。完成是指各项关卡已被运行并被观察到，且结果被明确陈述出来。</p>
+  <p>这种形态适用于您团队重复的任何流程。一份发布清单。一份迁移方案。一次PR前检查。经验法则是：如果您已经把同一条多步骤指令输入了两次，那就是一个技能。</p>
+</section>
+
+<!-- ============ ch2 ============ -->
+<section class="ch" id="ch2">
+  <div class="ch-num">第 2 节</div>
+  <h2>一个技能文件夹可以承载的不只是指令</h2>
+  <p>一个技能不仅仅是一个单独的<code>SKILL.md</code>文件。围绕它的文件夹可以承载其他东西，这正是技能对验证有用的原因所在。</p>
+  <ul>
+    <li>在<code>SKILL.md</code>旁边放一个<code>reference.md</code>来存放详细材料，然后从<code>SKILL.md</code>中链接到它。Claude只有在需要那种深度时才会读取它。您的主文件保持简短。</li>
+    <li>也可以把脚本放进文件夹里。Claude会执行它们，而不是把它们的内容加载进上下文。这意味着一个技能可以携带自己的工具，比如一个运行所有关卡检查的<code>check.sh</code>。</li>
+  </ul>
+  <p>要点是：让<code>SKILL.md</code>本身保持精简。把繁重的材料（冗长的说明和可执行脚本）推到旁支文件中去。精简的文件描述要做什么。旁支文件承载深度内容和工具。</p>
+</section>
+
+<!-- ============ ch3 ============ -->
+<section class="ch" id="ch3">
+  <div class="ch-num">第 3 节</div>
+  <h2>哪个指令载体负责哪条规则</h2>
+  <p>到现在为止，您已经有了三个放置指令的地方，很容易把它们混在一起。这里有一个快速的方法来把它们理清楚。</p>
+  <p>始终适用的约定——比如命名规则或文件存放位置——属于您的<code>CLAUDE.md</code>文件。与特定类型任务相关的流程和参考材料属于技能。</p>
+  <p>还有第三种情况。一条Claude绝不能跳过的规则，属于钩子（hook），而不属于上述两者中的任何一个。这是因为<code>CLAUDE.md</code>和技能都是Claude遵循的指令，而钩子是实际运行的代码。如果跳过这条规则是不可接受的，就不要把它交给"遵循指令"来保证。</p>
+</section>
+
+<!-- ============ ch4 ============ -->
+<section class="ch" id="ch4">
+  <div class="ch-num">第 4 节</div>
+  <h2>图解与互动演示</h2>
+<div class="card">
+  <h3>动手：这条规则该放进 CLAUDE.md、技能（Skill）还是钩子（Hook）？</h3>
+  <div class="btns" id="cc3-btns">
+    <button class="btn primary" data-k="name">全仓通用的命名规范</button>
+    <button class="btn" data-k="pr">PR 前验证与 diff 审查流程</button>
+    <button class="btn" data-k="main">绝对禁止直接 push 到 main</button>
+    <button class="btn" data-k="script">300 行迁移指南 + check.sh</button>
+  </div>
+  <div class="step-text" id="cc3-out"></div>
+  <p class="hint">经验法则：同一套多步骤指令敲过两次，就该打包成一个技能</p>
+</div>
+</section>
+
+<!-- ============ ch5 ============ -->
+<section class="ch" id="ch5">
+  <div class="ch-num">第 5 节</div>
+  <h2>小结</h2>
+  <p>一个技能是一个内含<code>SKILL.md</code>的文件夹：一个名称、一个用于触发它的描述，以及流程本身。只有描述会加载进上下文，直到需要某个技能时才会加载其余内容，因此把您重复的每一个流程都打包成技能，成本很低。</p>
+  <p>从验证开始。构建这个技能，将它纳入您项目的<code>.claude/skills</code>中，现在整个团队都会继承同样的做法。每个人的工作都会以同样的方式被自动检查，无需任何人记得去要求检查。</p>
+</section>
+
+<!-- ============ ch6 ============ -->
+<section class="ch" id="ch6">
+  <div class="ch-num">第 6 节</div>
+  <h2>课末自测与打卡</h2>
+  <h3 style="margin-top:8px">合上页面，试着回答</h3>
+  <div class="card">
+    <div class="q">
+      <div class="qt">1. 验证技能为什么不能“只看测试全绿就完事”，还要专门读一遍 diff？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans">因为测试可能被悄悄改弱、删除断言或写死输入来骗过绿灯。真正的“完成”是指关卡实际运行并被观察到，且确认测试本身没有被削弱。</div>
+    </div>
+    <div class="q">
+      <div class="qt">2. 把脚本（如 `check.sh`）和长参考文档（`reference.md`）放进技能文件夹有什么好处？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans">主文件 `SKILL.md` 保持短小精悍；Claude 只有在需要时才读 `reference.md`，而且会直接**执行**脚本而不把脚本源码塞进上下文窗口。</div>
+    </div>
+  </div>
+  <div class="btns" style="margin-top:24px"><button class="btn primary" id="mark-read">读完了，打个卡</button></div>
+  <div class="pager">
+    <a href="02.html"><small>← 上一课</small>02 编写一份 Claude 真正会遵循的 CLAUDE.md</a>
+    <a class="next" href="04.html"><small>下一课 →</small>04 权限模式</a>
+  </div>
+  <div class="credit">
+    课程原作：Claude Code in Action 第 3 课 Verification Skills（© 2026 Anthropic PBC，<a href="https://academy.claude.com/zh-CN/courses/claude-code-in-action/verification-skills" target="_blank" rel="noopener">官方原课页面 ↗</a>）。<br>
+    正文保留官方公开中文讲义与代码配置，示意图、互动演示与自测为辅助学习内容，仅供个人学习交流。
+  </div>
+</section>
+
+</main>
+</div>
+
+<script src="../assets/cc.js"></script>
+<script>
+$$('.code-box .copy-btn').forEach(btn => {
+  btn.addEventListener('click', async () => {
+    const text = btn.closest('.code-box').querySelector('pre').textContent;
+    try { await navigator.clipboard.writeText(text); } catch {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+    }
+    btn.textContent = '✓ 已复制';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = '复制'; btn.classList.remove('copied'); }, 1500);
+  });
+});
+
+(function(){
+  const R = {
+    name: '<b>归宿：<code>CLAUDE.md</code></b><div style="margin-top:4px">始终适用的项目基础约定（命名规则、目录位置）放这里，每次会话自动生效。</div>',
+    pr: '<b>归宿：技能（<code>.claude/skills/</code>）</b><div style="margin-top:4px">平时只加载极简的描述触发器，任务匹配时才按需加载完整步骤：跑测试 → 读 diff → 检查测试是否被悄悄削弱 → 附证据报告通过/失败。</div>',
+    main: '<b>归宿：钩子（<code>Hook</code>）</b><div style="margin-top:4px"><code>CLAUDE.md</code> 和技能本质都是“让模型遵循的指令”，而钩子是<b>确定性运行的代码</b>。绝不能跳过的红线必须交给钩子拦死。</div>',
+    script: '<b>归宿：技能文件夹（精简 <code>SKILL.md</code> + <code>reference.md</code> + <code>check.sh</code>）</b><div style="margin-top:4px"><code>SKILL.md</code> 只写精简流程并链接 <code>reference.md</code>（需要深度时才读），<code>check.sh</code> 直接执行而不占上下文！</div>'
+  };
+  const btns = $$('#cc3-btns .btn');
+  function pick(k){
+    btns.forEach(b => b.classList.toggle('primary', b.dataset.k === k));
+    $('#cc3-out').innerHTML = R[k];
+  }
+  btns.forEach(b => b.addEventListener('click', () => pick(b.dataset.k)));
+  pick('name');
+})();
+</script>
+</body>
+</html>

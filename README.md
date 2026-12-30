@@ -12,6 +12,7 @@
 | `java/` | Java 后端 · 图文课 | 原创课，没有对应视频。从一个请求讲起，走到语言、并发、数据库，再到 Spring 和微服务；计划约 86 篇，陆续更新中 |
 | `ai-fluency/` | AI Fluency：框架与基础 · 图文版 | Anthropic 官方 AI 流畅度课程 14 课逐课收录：保留官方第一人称中文台词与讲义，并附 SVG 示意图、互动演示与课末自测 |
 | `ai-capabilities/` | AI 能力与局限 · 图文版 | 《AI Fluency》官方姊妹篇（10 课）：原版第一人称中文台词 + 两阶段训练、四大核心属性、U 形记忆实验与故障诊断交互演示 |
+| `claude-code/` | Claude Code 实战 · 图文版 | Anthropic 官方高阶 AI 编程课（9 课）：长会话引导、CLAUDE.md、验证技能、权限模式、Hooks、定时任务/Headless、GitHub Actions、无人值守验收与团队插件打包 |
 | `prompting/` | Claude 提示最佳实践 · 纯中文提示词版 | Anthropic 官方提示工程综合指南：保留完整技术要点，将全部英文示例提示词与安全指令块改写为可直接复制的纯中文版 |
 
 ## 目录结构
@@ -24,6 +25,7 @@ cs/                   计算机科学速成课
 java/                 Java 后端 · 图文课（原创）
 ai-fluency/           AI Fluency：框架与基础（Anthropic 官方课程图文版）
 ai-capabilities/      AI 能力与局限（Anthropic 官方课程图文版）
+claude-code/          Claude Code 实战（Anthropic 官方课程图文版）
 prompting/            Claude 提示最佳实践（纯中文提示词版）
 transcripts/<课程>/   逐集字幕文本（目前是黑马 Java 上部和 JavaWeb，备用）
 docs/java-roadmap.md  Java 学习路线和课程清单
@@ -39,6 +41,7 @@ tools/bili-transcripts/  B 站合集 → 字幕文本的工具（字幕下载 + 
 - **Java 后端 · 图文课**：原创内容，随本仓库以 CC BY-NC-SA 4.0 发布。文中引用的 [SpringBlade](https://github.com/chillzhuang/SpringBlade) 代码版权归原作者所有，按 Apache License 2.0 引用。各篇写作者见篇末署名。
 - **AI Fluency：框架与基础**：原作 [AI Fluency: Framework & Foundations](https://academy.claude.com/zh-CN/courses/ai-fluency-framework-foundations)（© 2025 Rick Dakan, Joseph Feller, and Anthropic，CC BY-NC-SA 4.0）。图文版保留官方公开中文文字记录与讲义，同样以 CC BY-NC-SA 4.0 发布。
 - **AI 能力与局限**：原作 [AI Capabilities and Limitations](https://academy.claude.com/zh-CN/courses/ai-capabilities-and-limitations)（© 2026 Anthropic PBC），正文保留官方公开中文文字记录与讲义，配套示意图、互动实验与自测仅供个人学习交流。
+- **Claude Code 实战**：原作 [Claude Code in Action](https://academy.claude.com/zh-CN/courses/claude-code-in-action)（© 2026 Anthropic PBC），正文保留官方公开中文讲义与代码配置，配套示意图、互动演示与自测仅供个人学习交流。
 - **Claude 提示最佳实践 · 纯中文提示词版**：原文来自 Anthropic [Claude Platform Docs](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/claude-prompting-best-practices)，本仓库将其中的英文提示词示例完整汉化以便中文查阅与复制，仅供个人学习。
 - **`transcripts/` 里的字幕文本**：来自黑马程序员在 B 站发布的视频（BV17F411T7Ao 等），视频和字幕版权归原作者所有，仅供个人学习。
 - 示意图、交互演示和“补充”内容的制作署名见各篇篇末。

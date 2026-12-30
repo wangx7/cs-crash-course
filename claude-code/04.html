@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>04 权限模式 · Claude Code 实战</title>
+<link rel="stylesheet" href="../assets/cc.css">
+<style>
+
+.video-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;padding:10px 14px;margin:0 0 22px;border-radius:10px;background:var(--panel);border:1px solid var(--line);font-size:14px;color:var(--muted)}
+.video-bar b{color:var(--ink)}
+.video-bar a{text-decoration:none;font-weight:600}
+.table-wrap{overflow-x:auto;margin:16px 0;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+table.doc-table{width:100%;border-collapse:collapse;font-size:14px;line-height:1.65}
+table.doc-table th,table.doc-table td{border-bottom:1px solid var(--line);padding:9px 13px;text-align:left;vertical-align:top}
+table.doc-table tr:last-child td{border-bottom:none}
+table.doc-table th{background:var(--bg);font-weight:650;white-space:nowrap}
+.code-box{margin:14px 0 18px;border:1px solid var(--line);border-radius:12px;background:var(--panel);overflow:hidden}
+.code-head{display:flex;align-items:center;justify-content:space-between;padding:6px 14px;background:var(--bg);border-bottom:1px solid var(--line);font-size:12.5px;color:var(--muted)}
+.copy-btn{font:inherit;font-size:12px;padding:2px 10px;border-radius:7px;border:1px solid var(--line);background:var(--panel);color:var(--muted);cursor:pointer}
+.copy-btn:hover{border-color:var(--accent);color:var(--accent)}
+.copy-btn.copied{border-color:var(--ok);color:var(--ok);background:var(--ok-soft)}
+.code-box pre{margin:0;padding:13px 16px;font-family:var(--mono);font-size:13.5px;line-height:1.65;overflow-x:auto;white-space:pre;color:var(--ink)}
+section.ch ul{padding-left:22px;margin:10px 0}
+section.ch li{margin:6px 0}
+section.ch h3{margin-top:22px}
+</style>
+</head>
+<body data-ep="4" data-store="claude-code-action-read" data-unit="课">
+
+<div class="topbar">
+  <a href="index.html">← 课程目录</a>
+  <a href="https://academy.claude.com/zh-CN/courses/claude-code-in-action/permission-modes" target="_blank" rel="noopener">查看官方原课 ↗</a>
+</div>
+
+<header class="hero">
+  <div class="eyebrow">CLAUDE CODE 实战 · 第 4 课</div>
+  <h1>权限模式</h1>
+  <p class="en">Permission Modes</p>
+  <p class="lead">用 Shift+Tab 在日常四种权限模式间无缝切换；看懂自动模式（Auto）分类器能守什么、守不住什么，以及为什么无人值守流水线必须用 dontAsk。</p>
+  <div class="road"><span>六种权限模式全景</span><i>→</i><span>Shift+Tab 日常切换</span><i>→</i><span>自动模式分类器边界</span><i>→</i><span>无人值守用 dontAsk</span></div>
+  <div class="legend">
+    <span class="l-src">正文：官方原版中文讲义与配置示例</span>
+    <span class="l-add">图解、互动演示与自测：辅助理解的补充内容</span>
+  </div>
+</header>
+
+<div class="layout">
+<nav class="toc" aria-label="目录">
+  <ol>
+    <li><a href="#ch1">1 · 六种权限模式</a></li>
+    <li><a href="#ch2">2 · 使用 shift-tab 循环切换</a></li>
+    <li><a href="#ch3">3 · 自动模式的工作原理</a></li>
+    <li><a href="#ch4">4 · 分类器无法做到的事</a></li>
+    <li><a href="#ch5">5 · 无人值守运行时的"禁止询问"</a></li>
+    <li><a href="#ch6">6 · 让模式匹配工作内容</a></li>
+    <li><a href="#ch7">7 · 图解与互动演示</a></li>
+    <li><a href="#ch8">8 · 课末自测与打卡</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<!-- ============ ch1 ============ -->
+<section class="ch" id="ch1">
+  <div class="ch-num">第 1 节</div>
+  <h2>六种权限模式</h2>
+  <div class="video-bar"><span>🎬 <b>原版视频：</b>权限模式</span><a href="https://www.youtube.com/watch?v=IS6larFJBK8" target="_blank" rel="noopener">观看原视频（YouTube） ↗</a></div>
+  <p>以下是完整的模式集合。每种模式在"自由运行的内容"和"需要您批准的内容"之间划出不同的界线。</p>
+  <ul>
+    <li><strong>手动</strong>仅进行读取操作，无需提示。其他所有操作都会先行询问。</li>
+    <li><strong>接受编辑</strong>在不询问的情况下运行读取、文件编辑和常见的文件系统 bash 命令。这适用于您事后审查所迭代的代码。</li>
+    <li><strong>计划</strong>进行研究并提出变更建议，但不编辑任何内容。读取操作可自由运行；当自动模式可用时，自动模式的分类器会审查 Claude 为进行探索而运行的命令，并允许已批准的命令在无需提示的情况下运行。</li>
+    <li><strong>自动</strong>接受一切操作，由一个独立的分类器模型在大多数操作运行前对其进行审查。</li>
+    <li><strong>禁止询问</strong>允许在您的工作目录内进行文件读取，以及使用预先批准的工具。任何原本会触发提示的操作都会被自动拒绝。</li>
+    <li><strong>绕过权限</strong>会跳过权限提示，但少数任何模式都不会自行批准的操作除外。这等同于 dangerously-skip-permissions 标志。仅应在隔离的容器或虚拟机内运行此模式。</li>
+  </ul>
+</section>
+
+<!-- ============ ch2 ============ -->
+<section class="ch" id="ch2">
+  <div class="ch-num">第 2 节</div>
+  <h2>使用 shift-tab 循环切换</h2>
+  <p>您无需为每种模式记住一个命令。按 shift-tab 即可在日常模式之间循环切换：手动、接受编辑、计划和自动。交互式终端会话默认以自动模式启动。底部的状态栏始终显示您当前所处的模式,因此您只需瞥一眼即可确认。模式设定了基线,而您设置中的<a href="https://code.claude.com/docs/en/permissions#manage-permissions" target="_blank" rel="noopener">权限规则</a>仍会允许或阻止特定工具,即便在手动模式下也是如此。</p>
+</section>
+
+<!-- ============ ch3 ============ -->
+<section class="ch" id="ch3">
+  <div class="ch-num">第 3 节</div>
+  <h2>自动模式的工作原理</h2>
+  <p>自动是放手不管的模式。Claude 会自主运行，但在大多数操作执行前，一个独立的分类器模型会对其进行审查。该分类器守护的是意图，它会留意那些超出您实际要求范围的行为。</p>
+  <p>以下是它旨在阻止的一类操作：</p>
+  <ul>
+    <li>生产环境部署和迁移</li>
+    <li>强制推送，或将下载的代码直接通过管道传输到 shell 中执行</li>
+    <li>将敏感数据发送到外部端点</li>
+    <li>不可逆地销毁会话开始前已存在的文件</li>
+  </ul>
+  <p>而对于日常工作，它会放行：对您项目中的本地编辑，从锁定文件安装依赖项，只读请求，以及推送到您正在使用的仓库的任意分支（包括默认分支）。例外情况是任何名称标明其为部署目标的其他分支，例如 <code>production</code> 或 <code>gh-pages</code>。对于推送到这类分支的操作，分类器会自行判断。</p>
+</section>
+
+<!-- ============ ch4 ============ -->
+<section class="ch" id="ch4">
+  <div class="ch-num">第 4 节</div>
+  <h2>分类器无法做到的事</h2>
+  <p>分类器检查的是意图，而非正确性。它无法判断代码是否真正可以运行。因此，如果您要求 Claude 重构身份验证逻辑，而它写出的身份验证代码存在问题，分类器依然会放行，因为"有问题"并不等于"危险"。</p>
+  <p>这正是为什么要将自动模式与运行您测试的停止钩子（stop hook）搭配使用。两者协同工作：</p>
+  <ul>
+    <li>自动模式在 Claude 运行期间，监视它<em>试图</em>做什么。</li>
+    <li>停止钩子在 Claude 完成后，确认代码确实能够运行。</li>
+  </ul>
+  <p>一个在大多数操作之前守护意图，另一个在之后守护正确性。自动模式的防护机制仍在不断演进中，请查阅文档以了解当前的阻止和允许列表。</p>
+</section>
+
+<!-- ============ ch5 ============ -->
+<section class="ch" id="ch5">
+  <div class="ch-num">第 5 节</div>
+  <h2>无人值守运行时的"禁止询问"</h2>
+  <p>每当没有人在场批准提示时，比如 CI 流水线、计划任务、通宵批处理作业，"禁止询问"就是正确的选择。Claude 仍会运行在手动模式下无需批准即可执行的操作，例如您工作目录内的文件读取，以及您预先批准的工具。其他任何原本会触发提示的操作都会被自动拒绝。这正是它的全部意义所在：您的流水线会持续运转，而不会卡在一个无人批准的请求上。</p>
+  <p>"禁止询问"不在 shift-tab 的循环范围内。请在启动 Claude Code 时开启它：</p>
+  <div class="code-box"><div class="code-head"><span>命令</span><button class="copy-btn" type="button">复制</button></div><pre>claude --permission-mode dontAsk</pre></div>
+</section>
+
+<!-- ============ ch6 ============ -->
+<section class="ch" id="ch6">
+  <div class="ch-num">第 6 节</div>
+  <h2>让模式匹配工作内容</h2>
+  <p>权限模式有多种，您通过循环按 shift-tab 来使用日常模式。总结如下：</p>
+  <ul>
+    <li><strong>自动</strong>是放手不管的模式。分类器在大多数操作之前检查意图，停止钩子在之后检查正确性。</li>
+    <li><strong>禁止询问</strong>适用于无人批准的无人值守流水线。</li>
+    <li><strong>绕过权限</strong>仅适用于隔离的容器和虚拟机内部。</li>
+  </ul>
+  <p>选择与您所做之事相符的模式，让 Claude 以该信任级别运行。</p>
+</section>
+
+<!-- ============ ch7 ============ -->
+<section class="ch" id="ch7">
+  <div class="ch-num">第 7 节</div>
+  <h2>图解与互动演示</h2>
+<div class="card">
+  <h3>动手：模拟按 <code>Shift+Tab</code> 切换 6 种权限模式</h3>
+  <div class="btns" id="cc4-btns">
+    <button class="btn primary" data-k="auto">自动（默认）</button>
+    <button class="btn" data-k="manual">手动</button>
+    <button class="btn" data-k="accept">接受编辑</button>
+    <button class="btn" data-k="plan">计划</button>
+    <button class="btn" data-k="dontAsk">禁止询问（CLI）</button>
+    <button class="btn" data-k="bypass">绕过权限（仅隔离环境）</button>
+  </div>
+  <div class="step-text" id="cc4-out"></div>
+  <p class="hint">前 4 种可通过 <code>Shift+Tab</code> 循环切换；后 2 种需在启动参数显式开启</p>
+</div>
+</section>
+
+<!-- ============ ch8 ============ -->
+<section class="ch" id="ch8">
+  <div class="ch-num">第 8 节</div>
+  <h2>课末自测与打卡</h2>
+  <h3 style="margin-top:8px">合上页面，试着回答</h3>
+  <div class="card">
+    <div class="q">
+      <div class="qt">1. 自动模式（Auto）的分类器为什么必须和 Stop Hook 配合使用？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans">因为分类器只审查<b>意图是否危险</b>（比如防删库、防强推），从不判断代码写得对不对；而 Stop Hook 在回合结束时跑测试守护<b>代码正确性</b>。两者一前一后形成闭环。</div>
+    </div>
+    <div class="q">
+      <div class="qt">2. CI 流水线或夜间无人值守任务，为什么应该用 `--permission-mode dontAsk`？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans">在无人审批时，`dontAsk` 会放行预批准工具并直接自动拒绝任何未授权操作，避免流水线无限卡死在等待人工确认的提示上。</div>
+    </div>
+  </div>
+  <div class="btns" style="margin-top:24px"><button class="btn primary" id="mark-read">读完了，打个卡</button></div>
+  <div class="pager">
+    <a href="03.html"><small>← 上一课</small>03 验证技能</a>
+    <a class="next" href="05.html"><small>下一课 →</small>05 钩子（Hooks）</a>
+  </div>
+  <div class="credit">
+    课程原作：Claude Code in Action 第 4 课 Permission Modes（© 2026 Anthropic PBC，<a href="https://academy.claude.com/zh-CN/courses/claude-code-in-action/permission-modes" target="_blank" rel="noopener">官方原课页面 ↗</a>）。<br>
+    正文保留官方公开中文讲义与代码配置，示意图、互动演示与自测为辅助学习内容，仅供个人学习交流。
+  </div>
+</section>
+
+</main>
+</div>
+
+<script src="../assets/cc.js"></script>
+<script>
+$$('.code-box .copy-btn').forEach(btn => {
+  btn.addEventListener('click', async () => {
+    const text = btn.closest('.code-box').querySelector('pre').textContent;
+    try { await navigator.clipboard.writeText(text); } catch {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+    }
+    btn.textContent = '✓ 已复制';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = '复制'; btn.classList.remove('copied'); }, 1500);
+  });
+});
+
+(function(){
+  const P = {
+    auto: '<b>自动模式（Auto · 交互式终端默认）</b><div style="margin-top:4px">独立分类器模型在大多数操作前审查意图：放行本地编辑、装锁文件依赖与常规推送；拦截生产部署/迁移、强推、curl 管道执行、外泄敏感数据与删原有文件。<b>注意：分类器只守意图、不守代码正确性</b>，需搭配 Stop Hook 跑测试！</div>',
+    manual: '<b>手动模式（Manual）</b><div style="margin-top:4px">仅自动放行读取操作，其余编辑与命令都会先弹窗征求你批准。适合极高敏感度操作。</div>',
+    accept: '<b>接受编辑（Accept Edits）</b><div style="margin-top:4px">自动放行读取、文件编辑和常见文件系统 bash 命令，适合你边看 diff 边快速迭代代码。</div>',
+    plan: '<b>计划模式（Plan）</b><div style="margin-top:4px">只研究代码并提出变更方案，绝不修改源文件；探索命令由分类器协助放行。</div>',
+    dontAsk: '<b>禁止询问（<code>claude --permission-mode dontAsk</code>）</b><div style="margin-top:4px">允许工作目录内读取和预批准工具，<b>任何本会弹窗询问的操作直接自动拒绝</b>。CI、定时任务、通宵批处理的标准选择——绝不会卡死在无人审批的弹窗上。</div>',
+    bypass: '<b>绕过权限（Bypass Permissions / dangerously-skip-permissions）</b><div style="margin-top:4px">跳过几乎所有权限提示。<b>仅限完全隔离的容器或虚拟机内部使用！</b></div>'
+  };
+  const btns = $$('#cc4-btns .btn');
+  function pick(k){
+    btns.forEach(b => b.classList.toggle('primary', b.dataset.k === k));
+    $('#cc4-out').innerHTML = P[k];
+  }
+  btns.forEach(b => b.addEventListener('click', () => pick(b.dataset.k)));
+  pick('auto');
+})();
+</script>
+</body>
+</html>

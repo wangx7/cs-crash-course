@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>06 定时任务与 headless 模式 · Claude Code 实战</title>
+<link rel="stylesheet" href="../assets/cc.css">
+<style>
+
+.video-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;padding:10px 14px;margin:0 0 22px;border-radius:10px;background:var(--panel);border:1px solid var(--line);font-size:14px;color:var(--muted)}
+.video-bar b{color:var(--ink)}
+.video-bar a{text-decoration:none;font-weight:600}
+.table-wrap{overflow-x:auto;margin:16px 0;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+table.doc-table{width:100%;border-collapse:collapse;font-size:14px;line-height:1.65}
+table.doc-table th,table.doc-table td{border-bottom:1px solid var(--line);padding:9px 13px;text-align:left;vertical-align:top}
+table.doc-table tr:last-child td{border-bottom:none}
+table.doc-table th{background:var(--bg);font-weight:650;white-space:nowrap}
+.code-box{margin:14px 0 18px;border:1px solid var(--line);border-radius:12px;background:var(--panel);overflow:hidden}
+.code-head{display:flex;align-items:center;justify-content:space-between;padding:6px 14px;background:var(--bg);border-bottom:1px solid var(--line);font-size:12.5px;color:var(--muted)}
+.copy-btn{font:inherit;font-size:12px;padding:2px 10px;border-radius:7px;border:1px solid var(--line);background:var(--panel);color:var(--muted);cursor:pointer}
+.copy-btn:hover{border-color:var(--accent);color:var(--accent)}
+.copy-btn.copied{border-color:var(--ok);color:var(--ok);background:var(--ok-soft)}
+.code-box pre{margin:0;padding:13px 16px;font-family:var(--mono);font-size:13.5px;line-height:1.65;overflow-x:auto;white-space:pre;color:var(--ink)}
+section.ch ul{padding-left:22px;margin:10px 0}
+section.ch li{margin:6px 0}
+section.ch h3{margin-top:22px}
+</style>
+</head>
+<body data-ep="6" data-store="claude-code-action-read" data-unit="课">
+
+<div class="topbar">
+  <a href="index.html">← 课程目录</a>
+  <a href="https://academy.claude.com/zh-CN/courses/claude-code-in-action/routines-and-headless" target="_blank" rel="noopener">查看官方原课 ↗</a>
+</div>
+
+<header class="hero">
+  <div class="eyebrow">CLAUDE CODE 实战 · 第 6 课</div>
+  <h1>定时任务与 headless 模式</h1>
+  <p class="en">Routines &amp; Headless Mode</p>
+  <p class="lead">沿着自动化控制权谱系由轻到重选工具：从零运维的云端定时任务（/schedule），到可管道传输、结构化输出、断点续跑的 `claude -p`，再到 `--bare` 与 Agent SDK。</p>
+  <div class="road"><span>云端定时任务 /schedule</span><i>→</i><span>headless (-p) 管道与 JSON</span><i>→</i><span>--resume 多步续跑</span><i>→</i><span>--bare 干净 CI</span><i>→</i><span>Agent SDK 嵌入产品</span></div>
+  <div class="legend">
+    <span class="l-src">正文：官方原版中文讲义与配置示例</span>
+    <span class="l-add">图解、互动演示与自测：辅助理解的补充内容</span>
+  </div>
+</header>
+
+<div class="layout">
+<nav class="toc" aria-label="目录">
+  <ol>
+    <li><a href="#ch1">1 · 定时任务：在云端运行的已保存提示</a></li>
+    <li><a href="#ch2">2 · 两种创建方式</a></li>
+    <li><a href="#ch3">3 · 在依赖云端定时任务之前需要了解的三件事</a></li>
+    <li><a href="#ch4">4 · Headless 模式：当您需要自己的环境时</a></li>
+    <li><a href="#ch5">5 · 获取结构化输出</a></li>
+    <li><a href="#ch6">6 · 使用会话实现多步自动化</a></li>
+    <li><a href="#ch7">7 · 为 CI 提供一致的运行方式</a></li>
+    <li><a href="#ch8">8 · Agent SDK：在您自己的应用中使用 Claude Code</a></li>
+    <li><a href="#ch9">9 · 图解与互动演示</a></li>
+    <li><a href="#ch10">10 · 您应该选用哪一种？</a></li>
+    <li><a href="#ch11">11 · 课末自测与打卡</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<!-- ============ ch1 ============ -->
+<section class="ch" id="ch1">
+  <div class="ch-num">第 1 节</div>
+  <h2>定时任务：在云端运行的已保存提示</h2>
+  <div class="video-bar"><span>🎬 <b>原版视频：</b>定时任务与 headless 模式</span><a href="https://www.youtube.com/watch?v=7u366zBuUTM" target="_blank" rel="noopener">观看原视频（YouTube） ↗</a></div>
+  <p>云端定时任务是自动化重复性工作最直接的方式。没有脚本，也没有服务器。它捆绑了三样东西：一个提示、它所作用的仓库，以及它所需要的任何连接器。然后，每当被触发时，它就会在云端运行这个组合。</p>
+  <p>关键在于，这个基础设施是 Anthropic 的。不需要您自己的机器整夜开着，也没有工作流文件需要您维护。您只需描述一次任务，它就会自动运行。</p>
+  <p>定时任务并不一定需要一个计划时间表。它可以由几种类型的触发条件来启动：</p>
+  <ul>
+    <li>一个 cron 计划，比如每天早上 9 点。</li>
+    <li>向其 API 端点发送 HTTP POST 请求，让您自己的代码来启动它。</li>
+    <li>一个 GitHub 事件，比如有新的拉取请求提交。</li>
+  </ul>
+  <p>任何在重复触发条件下使用相同提示的场景都很适合这种方式。比如每天早上的依赖审查、在有新拉取请求出现时触发的 PR 分诊器，或每日扫描您的 Sentry 工单以确定最紧急的事项。</p>
+  <p>下面是定时任务所整合内容的心智模型：一个提示、仓库、连接器和一个触发条件。</p>
+</section>
+
+<!-- ============ ch2 ============ -->
+<section class="ch" id="ch2">
+  <div class="ch-num">第 2 节</div>
+  <h2>两种创建方式</h2>
+  <p>您可以在网页端 <code>claude.ai/code/routines</code> 创建一个定时任务。您为它命名，写下描述 Claude 在每个会话中应该做什么的指令，选择一个仓库，并选择一个触发条件。</p>
+  <p>您也可以在 Claude Code 内部创建一个，而无需离开终端。只需运行 <code>/schedule</code> 命令，并用简单的语言描述您想要的内容，例如：</p>
+  <div class="code-box"><div class="code-head"><span>命令</span><button class="copy-btn" type="button">复制</button></div><pre>/schedule 每天早上9点的依赖审查</pre></div>
+  <p>无论哪个入口，思路都是一样的。选择适合您工作流程的那个即可。</p>
+</section>
+
+<!-- ============ ch3 ============ -->
+<section class="ch" id="ch3">
+  <div class="ch-num">第 3 节</div>
+  <h2>在依赖云端定时任务之前需要了解的三件事</h2>
+  <p>在您将任何重要事项依赖于云端定时任务之前，请记住以下三个限制。</p>
+  <ul>
+    <li><strong>云端定时任务目前是研究预览版。</strong> 其行为和限制会持续变化，如果有所改动请不要感到意外。</li>
+    <li><strong>重复计划最多每小时运行一次。</strong> 如果您需要更高频率的运行，云端定时任务就不是合适的工具。</li>
+    <li><strong>除非您的提示中指定了其他分支，否则运行会从默认分支的一个全新克隆开始，并推送到一个 <code>claude/</code> 分支。</strong> 当 GitHub 拉取请求事件触发运行时，只要该仓库是定时任务中的第一个仓库，拉取请求所在的仓库就会改为从该拉取请求的 head commit 开始。要控制一次运行可以推送到哪些分支，请在 GitHub 上使用分支保护规则或规则集。GitHub 会将这些规则应用到您所连接的 GitHub 访问权限上，因此如果您的访问权限可以绕过某条规则，该规则就无法阻止此次推送。</li>
+  </ul>
+</section>
+
+<!-- ============ ch4 ============ -->
+<section class="ch" id="ch4">
+  <div class="ch-num">第 4 节</div>
+  <h2>Headless 模式：当您需要自己的环境时</h2>
+  <p>当工作可以在 Anthropic 的基础设施上运行时，云端定时任务非常好用。但有时候任务需要您自己的环境，或者需要在运行外围包裹一些逻辑。这时您就需要降级到 headless 模式，文档中现在将其称为非交互模式。</p>
+  <p>headless 模式的核心是 <code>-p</code> 标志（<code>--print</code> 的缩写）。它将 Claude Code 作为一次性命令运行，没有交互式界面。它读取标准输入并写入标准输出，因此可以像其他任何 shell 工具一样进行管道传输：</p>
+  <div class="code-box"><div class="code-head"><span>命令</span><button class="copy-btn" type="button">复制</button></div><pre>git diff | claude -p "summarize the changes in this diff"</pre></div>
+  <p>有一点值得了解：单独使用时，<code>-p</code> 会加载与交互式会话相同的上下文，包括 hooks、技能、插件、MCP 服务器和 CLAUDE.md 文件。要跳过所有这些，可以添加 <code>--bare</code>，下文会介绍。</p>
+</section>
+
+<!-- ============ ch5 ============ -->
+<section class="ch" id="ch5">
+  <div class="ch-num">第 5 节</div>
+  <h2>获取结构化输出</h2>
+  <p>由于 headless 模式可以像任何 shell 工具一样进行管道传输，您通常会希望得到结构化数据而不是散文式文本。您可以将 JSON schema 与 JSON 输出格式配对，Claude 会将其输出约束为符合您的 schema。</p>
+  <p>与您的 schema 相匹配的对象会出现在 JSON 响应的 <code>structured_output</code> 字段中。因此，您可以用 <code>jq</code> 命令将其提取出来，并通过管道传入数据库或另一个脚本：</p>
+  <div class="code-box"><div class="code-head"><span>BASH</span><button class="copy-btn" type="button">复制</button></div><pre>claude -p "Extract the exported function names from src/core/style.js" \
+  --output-format json \
+  --json-schema '{"type":"object","properties":{"functions":{"type":"array","items":{"type":"string"}}},"required":["functions"]}' \
+  | jq '.structured_output.functions'</pre></div>
+  <p>这样您就能得到一个干净的数组，可以交给后续的任何流程处理。</p>
+</section>
+
+<!-- ============ ch6 ============ -->
+<section class="ch" id="ch6">
+  <div class="ch-num">第 6 节</div>
+  <h2>使用会话实现多步自动化</h2>
+  <p>对于跨多个步骤进行的工作，您不必把所有内容都塞进一个命令里。保存 JSON 输出，然后通过其 ID 恢复该会话：</p>
+  <div class="code-box"><div class="code-head"><span>BASH</span><button class="copy-btn" type="button">复制</button></div><pre>claude -p "Plan how to add input validation to the signup form" \
+  --output-format json &gt; /tmp/plan.json
+
+claude -p "Carry out the plan" \
+  --resume "$(jq -r .session_id /tmp/plan.json)" \
+  --permission-mode acceptEdits</pre></div>
+  <p>一个脚本启动工作，另一个脚本随后带着完整上下文恢复它。当第一次运行生成一个计划、第二次运行来执行它时，这种方式非常方便。</p>
+</section>
+
+<!-- ============ ch7 ============ -->
+<section class="ch" id="ch7">
+  <div class="ch-num">第 7 节</div>
+  <h2>为 CI 提供一致的运行方式</h2>
+  <p>当您希望 CI 运行更少地依赖于每台机器的配置时，有一种专为此而设计的模式。</p>
+  <p><code>--bare</code> 标志会跳过对 hooks、技能、插件、MCP 服务器和 CLAUDE.md 文件的自动发现。您将得到一个只拥有 Bash、文件读取和文件编辑工具的 Claude，再加上您通过 <code>--settings</code> 或 <code>--mcp-config</code> 等标志传入的内容。通过 <code>--settings</code> 传入的 hooks 仍然不会运行。启动速度更快，对机器的依赖也更少，但 Claude Code 仍会读取诸如 <code>~/.claude/settings.json</code> 之类的设置文件，以获取权限规则等内容。Bare 模式不使用您的订阅登录，因此请先设置 <code>ANTHROPIC_API_KEY</code>。</p>
+</section>
+
+<!-- ============ ch8 ============ -->
+<section class="ch" id="ch8">
+  <div class="ch-num">第 8 节</div>
+  <h2>Agent SDK：在您自己的应用中使用 Claude Code</h2>
+  <p>谱系上的最后一步是 Agent SDK。它为您提供了一个库，可以将 Claude Code 嵌入到您自己的 TypeScript 或 Python 应用程序中。</p>
+  <p>这两种语言都提供了一个 <code>query</code> 函数，以及与 CLI 相同的基本元素。您需要传入一个提示以及一些选项，比如：</p>
+  <ul>
+    <li><code>allowedTools</code>，用于列出 Claude 无需询问即可使用的工具，</li>
+    <li>一个系统提示，</li>
+    <li>以及一种权限模式。</li>
+  </ul>
+  <p>然后，您对 Claude 流式传回的消息进行迭代，并按照您的应用所需的方式来处理它们。这与 CLI 使用的是同一个引擎，只是可以从您的产品内部调用。</p>
+</section>
+
+<!-- ============ ch9 ============ -->
+<section class="ch" id="ch9">
+  <div class="ch-num">第 9 节</div>
+  <h2>图解与互动演示</h2>
+<div class="card">
+  <h3>动手：自动化方案选型器（由轻到重）</h3>
+  <div class="btns" id="cc6-btns">
+    <button class="btn primary" data-k="routine">每天早 9 点依赖审查</button>
+    <button class="btn" data-k="pipe">本地脚本提取结构化 JSON</button>
+    <button class="btn" data-k="ci">CI 中不受本机配置干扰</button>
+    <button class="btn" data-k="sdk">把能力嵌进自家产品里</button>
+  </div>
+  <div class="step-text" id="cc6-out"></div>
+</div>
+</section>
+
+<!-- ============ ch10 ============ -->
+<section class="ch" id="ch10">
+  <div class="ch-num">第 10 节</div>
+  <h2>您应该选用哪一种？</h2>
+  <p>下面是一份快速决策指南：</p>
+  <ul>
+    <li><strong>云端定时任务</strong>是重复性工作的默认选择。它们在 Anthropic 的基础设施上运行，您无需托管任何东西。</li>
+    <li><strong>使用 <code>-p</code> 的 headless 模式</strong>适用于任务需要您自己的流水线、并且您希望通过脚本传递数据的情况。</li>
+    <li><strong><code>--bare</code></strong> 适用于您希望 CI 运行更少依赖于每台机器配置的情况。</li>
+    <li><strong>Agent SDK</strong> 适用于工作本身属于您自己产品内部的情况。</li>
+  </ul>
+  <p>从云端定时任务开始。只有当任务需要额外的控制权时，才沿着这个谱系往下走。</p>
+</section>
+
+<!-- ============ ch11 ============ -->
+<section class="ch" id="ch11">
+  <div class="ch-num">第 11 节</div>
+  <h2>课末自测与打卡</h2>
+  <h3 style="margin-top:8px">合上页面，试着回答</h3>
+  <div class="card">
+    <div class="q">
+      <div class="qt">1. 用 `claude -p` 分两步做“先规划、再执行”的脚本自动化，怎么把上下文接上？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans">第一步加上 `--output-format json` 保存输出 JSON，第二步提取里面的 `.session_id` 并通过 `--resume <session_id>` 带着完整上下文继续执行。</div>
+    </div>
+    <div class="q">
+      <div class="qt">2. `--bare` 标志会跳过哪些自动发现？认证方式有什么变化？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans">会跳过 hooks、技能、插件、MCP 服务器和 `CLAUDE.md` 的自动发现（连 `--settings` 传入的 hooks 也不会跑）；且 `--bare` 不使用订阅登录，必须设置 `ANTHROPIC_API_KEY`。</div>
+    </div>
+  </div>
+  <div class="btns" style="margin-top:24px"><button class="btn primary" id="mark-read">读完了，打个卡</button></div>
+  <div class="pager">
+    <a href="05.html"><small>← 上一课</small>05 钩子（Hooks）</a>
+    <a class="next" href="07.html"><small>下一课 →</small>07 GitHub Actions 与代码审查</a>
+  </div>
+  <div class="credit">
+    课程原作：Claude Code in Action 第 6 课 Routines &amp; Headless Mode（© 2026 Anthropic PBC，<a href="https://academy.claude.com/zh-CN/courses/claude-code-in-action/routines-and-headless" target="_blank" rel="noopener">官方原课页面 ↗</a>）。<br>
+    正文保留官方公开中文讲义与代码配置，示意图、互动演示与自测为辅助学习内容，仅供个人学习交流。
+  </div>
+</section>
+
+</main>
+</div>
+
+<script src="../assets/cc.js"></script>
+<script>
+$$('.code-box .copy-btn').forEach(btn => {
+  btn.addEventListener('click', async () => {
+    const text = btn.closest('.code-box').querySelector('pre').textContent;
+    try { await navigator.clipboard.writeText(text); } catch {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+    }
+    btn.textContent = '✓ 已复制';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = '复制'; btn.classList.remove('copied'); }, 1500);
+  });
+});
+
+(function(){
+  const A = {
+    routine: '<b>首选：云端定时任务（<code>/schedule</code> 或 <code>claude.ai/code/routines</code>）</b><div style="margin-top:4px">跑在 Anthropic 云端基础设施上，零脚本、零服务器。支持 cron（最快每小时一次）、HTTP POST 或 GitHub 事件触发，默认推送到 <code>claude/</code> 分支。</div>',
+    pipe: '<b>选择：Headless 模式（<code>claude -p</code> + <code>--output-format json</code> + <code>--json-schema</code>）</b><div style="margin-top:4px">像普通 Unix 工具一样接管道，用 <code>jq .structured_output</code> 提取干净结构化数据，还可保存 <code>session_id</code> 配合 <code>--resume</code> 分步接力。</div>',
+    ci: '<b>选择：<code>claude -p --bare</code></b><div style="margin-top:4px">跳过 hooks、技能、插件、MCP 与 CLAUDE.md 的自动发现，启动更快、环境一致。注意：<code>--bare</code> 不走订阅登录，需配置 <code>ANTHROPIC_API_KEY</code>。</div>',
+    sdk: '<b>选择：Agent SDK（TypeScript / Python）</b><div style="margin-top:4px">直接调用 <code>query()</code> 函数传入提示、<code>allowedTools</code> 与权限模式，流式消费消息并深度集成进你的应用业务逻辑。</div>'
+  };
+  const btns = $$('#cc6-btns .btn');
+  function pick(k){
+    btns.forEach(b => b.classList.toggle('primary', b.dataset.k === k));
+    $('#cc6-out').innerHTML = A[k];
+  }
+  btns.forEach(b => b.addEventListener('click', () => pick(b.dataset.k)));
+  pick('routine');
+})();
+</script>
+</body>
+</html>

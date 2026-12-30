@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>07 GitHub Actions 与代码审查 · Claude Code 实战</title>
+<link rel="stylesheet" href="../assets/cc.css">
+<style>
+
+.video-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;padding:10px 14px;margin:0 0 22px;border-radius:10px;background:var(--panel);border:1px solid var(--line);font-size:14px;color:var(--muted)}
+.video-bar b{color:var(--ink)}
+.video-bar a{text-decoration:none;font-weight:600}
+.table-wrap{overflow-x:auto;margin:16px 0;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+table.doc-table{width:100%;border-collapse:collapse;font-size:14px;line-height:1.65}
+table.doc-table th,table.doc-table td{border-bottom:1px solid var(--line);padding:9px 13px;text-align:left;vertical-align:top}
+table.doc-table tr:last-child td{border-bottom:none}
+table.doc-table th{background:var(--bg);font-weight:650;white-space:nowrap}
+.code-box{margin:14px 0 18px;border:1px solid var(--line);border-radius:12px;background:var(--panel);overflow:hidden}
+.code-head{display:flex;align-items:center;justify-content:space-between;padding:6px 14px;background:var(--bg);border-bottom:1px solid var(--line);font-size:12.5px;color:var(--muted)}
+.copy-btn{font:inherit;font-size:12px;padding:2px 10px;border-radius:7px;border:1px solid var(--line);background:var(--panel);color:var(--muted);cursor:pointer}
+.copy-btn:hover{border-color:var(--accent);color:var(--accent)}
+.copy-btn.copied{border-color:var(--ok);color:var(--ok);background:var(--ok-soft)}
+.code-box pre{margin:0;padding:13px 16px;font-family:var(--mono);font-size:13.5px;line-height:1.65;overflow-x:auto;white-space:pre;color:var(--ink)}
+section.ch ul{padding-left:22px;margin:10px 0}
+section.ch li{margin:6px 0}
+section.ch h3{margin-top:22px}
+</style>
+</head>
+<body data-ep="7" data-store="claude-code-action-read" data-unit="课">
+
+<div class="topbar">
+  <a href="index.html">← 课程目录</a>
+  <a href="https://academy.claude.com/zh-CN/courses/claude-code-in-action/github-actions-and-code-review" target="_blank" rel="noopener">查看官方原课 ↗</a>
+</div>
+
+<header class="hero">
+  <div class="eyebrow">CLAUDE CODE 实战 · 第 7 课</div>
+  <h1>GitHub Actions 与代码审查</h1>
+  <p class="en">GitHub Actions &amp; Code Review</p>
+  <p class="lead">PR 上只要高质量审查评论就开零维护的托管 Code Review；需要 Claude 动手改代码、修 Issue 或按计划跑任务，就配 `claude-code-action@v1` 并加齐三道权限护栏。</p>
+  <div class="road"><span>Code Review vs Action</span><i>→</i><span>启用与触发时机</span><i>→</i><span>@claude 工作流配置</span><i>→</i><span>三道 claude_args 护栏</span></div>
+  <div class="legend">
+    <span class="l-src">正文：官方原版中文讲义与配置示例</span>
+    <span class="l-add">图解、互动演示与自测：辅助理解的补充内容</span>
+  </div>
+</header>
+
+<div class="layout">
+<nav class="toc" aria-label="目录">
+  <ol>
+    <li><a href="#ch1">1 · 您应该用哪一种？</a></li>
+    <li><a href="#ch2">2 · 启用代码审查</a></li>
+    <li><a href="#ch3">3 · 代码审查的作用</a></li>
+    <li><a href="#ch4">4 · 设置 GitHub Action</a></li>
+    <li><a href="#ch5">5 · 响应 @claude</a></li>
+    <li><a href="#ch6">6 · 限制一次运行能做的事</a></li>
+    <li><a href="#ch7">7 · 适配您的环境</a></li>
+    <li><a href="#ch8">8 · 图解与互动演示</a></li>
+    <li><a href="#ch9">9 · 关键要点</a></li>
+    <li><a href="#ch10">10 · 课末自测与打卡</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<!-- ============ ch1 ============ -->
+<section class="ch" id="ch1">
+  <div class="ch-num">第 1 节</div>
+  <h2>您应该用哪一种？</h2>
+  <div class="video-bar"><span>🎬 <b>原版视频：</b>GitHub Actions 与代码审查</span><a href="https://www.youtube.com/watch?v=nVGcWczH8fk" target="_blank" rel="noopener">观看原视频（YouTube） ↗</a></div>
+  <p>这两种方式解决的是不同的问题。<strong>拉取请求上的评论使用代码审查，Claude 需要在 CI 中执行工作时使用 GitHub Action。</strong></p>
+  <div class="table-wrap"><table class="doc-table"><thead><tr><th></th><th>代码审查</th><th>GitHub Action</th></tr></thead><tbody><tr><td>它做什么</td><td>在拉取请求上发布发现的问题</td><td>运行您为工作流编写的任何任务</td></tr><tr><td>谁来设置</td><td>您的 Claude 组织的所有者</td><td>仓库管理员</td></tr><tr><td>您需要什么</td><td>Team 或 Enterprise 套餐</td><td>一种登录方式，例如 API 密钥</td></tr><tr><td>您需要维护什么</td><td>无</td><td>一个工作流文件</td></tr></tbody></table></div>
+  <p>如果您不是 Team 或 Enterprise 套餐，请跳到 GitHub Action 部分。</p>
+</section>
+
+<!-- ============ ch2 ============ -->
+<section class="ch" id="ch2">
+  <div class="ch-num">第 2 节</div>
+  <h2>启用代码审查</h2>
+  <p>代码审查运行在 Anthropic 的基础设施上，因此无需构建或托管任何东西。您的 Claude 组织的所有者设置一次：</p>
+  <ul>
+    <li><strong>开始设置。</strong> 打开您组织的<a href="https://claude.ai/admin-settings/claude-code#code-review" target="_blank" rel="noopener">代码审查设置</a>，点击开关。<a href="https://code.claude.com/docs/en/code-review-setup" target="_blank" rel="noopener">设置指南</a>展示了每一次点击操作。</li>
+    <li><strong>选择仓库。</strong> 安装 Claude GitHub 应用，并选择它要监视的仓库。如果您不是该 GitHub 组织的所有者，则需要由所有者先安装并关联该应用。</li>
+    <li><strong>确认设置。</strong> 如果设置以一个对话框结束，代码审查会保持关闭状态，直到您确认。如果没有提示您选择仓库，可以从 Repositories 表中添加它们。</li>
+    <li><strong>设置时机。</strong> 每个仓库默认在每次推送时都进行审查，这会运行最多的审查，费用也更高。点击仓库行上的 Edit，可改为在 PR 打开时审查一次，或仅在有人评论 <code>@claude review</code> 时审查。</li>
+  </ul>
+</section>
+
+<!-- ============ ch3 ============ -->
+<section class="ch" id="ch3">
+  <div class="ch-num">第 3 节</div>
+  <h2>代码审查的作用</h2>
+  <p>一组审查代理会根据您的完整代码库检查每一次 diff。它们会去除重复项并对剩下的内容排序，这样您只需阅读少量真正的问题。每个问题都以一条内联评论的形式出现，包含严重程度、解释和建议的修复方案。检查运行会在一个表格中汇总这些内容。</p>
+  <p><strong>就其本身而言，代码审查只会发表评论，因此决定权和修复工作仍在您手中。</strong> 它不会批准或阻止 PR，也不会推送修复。您仓库的 GitHub 分支规则决定什么可以合并。</p>
+  <p>要在推送之前检查您的修复，请在您自己的终端中运行 <code>/code-review</code>。这会启动一次针对您的 diff 的独立审查，<code>--fix</code> 会将该次审查的发现应用到您的工作树中。</p>
+</section>
+
+<!-- ============ ch4 ============ -->
+<section class="ch" id="ch4">
+  <div class="ch-num">第 4 节</div>
+  <h2>设置 GitHub Action</h2>
+  <p>当工作超出审查范围时，请使用 action，<code>anthropics/claude-code-action@v1</code>。在 Claude Code 中运行 <code>/install-github-app</code>，该操作需要对该仓库的管理员权限。它会引导您安装 GitHub 应用，并将您的 Anthropic API 密钥保存为仓库密钥。它还可以在一个新分支上添加工作流文件，一旦您创建并合并该拉取请求，这些文件就会启用。</p>
+  <p><strong><code>prompt</code> 输入决定了 Claude 何时运行。</strong> 如果没有它，该 action 会等待有人提到 <code>@claude</code>。如果有了它，事件一触发 Claude 就会运行。该事件可以是一个计划任务，您可以在工作流的 <code>on</code> 块中进行设置。</p>
+</section>
+
+<!-- ============ ch5 ============ -->
+<section class="ch" id="ch5">
+  <div class="ch-num">第 5 节</div>
+  <h2>响应 @claude</h2>
+  <p>此工作流没有 <code>prompt</code>，因此它会等待 PR 和 issue 评论中出现 <code>@claude</code>。<strong>如果设置过程已经添加了 <code>claude.yml</code>，请合并那一个，不要再添加第二个。</strong> 否则，请将此工作流保存为 <code>.github/workflows/claude.yml</code>。<code>id-token: write</code> 权限允许 action 以 Claude GitHub 应用身份登录：</p>
+  <div class="code-box"><div class="code-head"><span>YAML</span><button class="copy-btn" type="button">复制</button></div><pre>name: Claude Code
+on:
+  issue_comment:
+    types: [created]
+  pull_request_review_comment:
+    types: [created]
+jobs:
+  claude:
+    if: contains(github.event.comment.body, '@claude')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+      id-token: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 1
+      - uses: anthropics/claude-code-action@v1
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          claude_args: "--model claude-sonnet-5"</pre></div>
+  <p>假设有人在拉取请求上评论 <code>@claude implement the spec in the linked GitHub issue</code>。该 action 会捕获这条评论，Claude 会推送提交并评论说明它做了什么。</p>
+</section>
+
+<!-- ============ ch6 ============ -->
+<section class="ch" id="ch6">
+  <div class="ch-num">第 6 节</div>
+  <h2>限制一次运行能做的事</h2>
+  <p>运行期间没有人在操作，因此<strong>只给每个任务赋予它所需的权限。</strong> <code>claude_args</code> 输入会将 CLI 参数直接传递给 Claude Code，其中有三个用来设置限制：</p>
+  <ul>
+    <li><code>--max-turns</code> 限制代理循环，使其不会无限运行。超出上限的运行会失败。所以要留出余量，因为即使是一次很小的 <code>@claude</code> 代码更改也可能需要超过五个轮次。</li>
+    <li><code>--allowedTools</code> 列出 Claude 无需询问即可使用的工具。对于带有 <code>prompt</code> 的任务，先从只读工具开始。然后只添加该任务所需的工具，例如用于发布结果的工具。</li>
+    <li><code>--permission-mode dontAsk</code> 会拒绝任何其他需要批准的操作。这包括您未列出的文件编辑。因此，一旦您的工具列表完整，就在带有 <code>prompt</code> 的任务上使用此模式。如果不使用它，该 action 会默认进入自动模式，此时安全审查可能会放行未列出的工具。</li>
+  </ul>
+</section>
+
+<!-- ============ ch7 ============ -->
+<section class="ch" id="ch7">
+  <div class="ch-num">第 7 节</div>
+  <h2>适配您的环境</h2>
+  <p><code>@claude</code> 工作流使用 API 密钥登录，并以 Claude GitHub 应用的身份执行操作。<strong>如果您的设置不同，请从以下输入开始：</strong></p>
+  <div class="table-wrap"><table class="doc-table"><thead><tr><th>如果您想要</th><th>使用</th></tr></thead><tbody><tr><td>使用 Claude 订阅登录</td><td><code>claude_code_oauth_token</code></td></tr><tr><td>不存储任何密钥</td><td>通过 Claude Console 服务账户设置的工作负载身份联合</td></tr><tr><td>在 Amazon Bedrock 上运行</td><td><code>use_bedrock: "true"</code></td></tr><tr><td>在 Google Cloud's Agent Platform 上运行</td><td><code>use_vertex: "true"</code></td></tr><tr><td>在 Microsoft Foundry 上运行</td><td><code>use_foundry: "true"</code></td></tr><tr><td>以应用之外的其他身份运行</td><td><code>github_token</code></td></tr><tr><td>监听不同的触发短语</td><td><code>trigger_phrase</code></td></tr></tbody></table></div>
+  <p>如果使用订阅，请将该输入指向 <code>CLAUDE_CODE_OAUTH_TOKEN</code> 密钥，并移除 API 密钥那一行。如果使用云提供商，您需要以云账户登录，这需要<a href="https://code.claude.com/docs/en/github-actions-cloud-providers" target="_blank" rel="noopener">更多设置步骤</a>。如果您更改了触发短语，请相应更改工作流的 <code>if</code> 行以匹配。</p>
+</section>
+
+<!-- ============ ch8 ============ -->
+<section class="ch" id="ch8">
+  <div class="ch-num">第 8 节</div>
+  <h2>图解与互动演示</h2>
+<div class="card">
+  <h3>图示：给 GitHub Action 装上三道权限护栏</h3>
+  <div class="scroll-x">
+    <svg class="diagram" viewBox="0 0 640 150" role="img" aria-label="GitHub Action claude_args 三道安全护栏">
+      <rect x="18" y="20" width="190" height="110" rx="10" class="s-soft"/>
+      <text x="113" y="46" class="t-mono mid t-on" style="font-size:12px">--max-turns</text>
+      <text x="113" y="70" class="t-main mid">限制最大轮次</text>
+      <text x="113" y="92" class="t-sub mid">防死循环烧预算</text>
+      <text x="113" y="112" class="t-sub mid">小改动也建议 &gt; 5 轮</text>
+
+      <rect x="225" y="20" width="190" height="110" rx="10" class="s-acc"/>
+      <text x="320" y="46" class="t-mono mid t-acc" style="font-size:12px">--allowedTools</text>
+      <text x="320" y="70" class="t-acc mid">最小工具白名单</text>
+      <text x="320" y="92" class="t-sub mid">先从只读工具起步</text>
+      <text x="320" y="112" class="t-sub mid">按需精准开放写入工具</text>
+
+      <rect x="432" y="20" width="190" height="110" rx="10" class="s-panel"/>
+      <text x="527" y="46" class="t-mono mid t-on" style="font-size:11.5px">--permission-mode dontAsk</text>
+      <text x="527" y="70" class="t-main mid">白名单外一律拒绝</text>
+      <text x="527" y="92" class="t-sub mid">防止默认落回自动模式</text>
+      <text x="527" y="112" class="t-sub mid">放行未列出的高危工具</text>
+    </svg>
+  </div>
+</div>
+</section>
+
+<!-- ============ ch9 ============ -->
+<section class="ch" id="ch9">
+  <div class="ch-num">第 9 节</div>
+  <h2>关键要点</h2>
+  <ul>
+    <li>当您希望在拉取请求上获得发现的问题而无需维护任何东西时，启用代码审查。</li>
+    <li>当 Claude 需要进行修改或按计划运行时，设置该 action。</li>
+    <li>使用 <code>claude_args</code> 来限制每次运行能做的事情。</li>
+  </ul>
+</section>
+
+<!-- ============ ch10 ============ -->
+<section class="ch" id="ch10">
+  <div class="ch-num">第 10 节</div>
+  <h2>课末自测与打卡</h2>
+  <h3 style="margin-top:8px">合上页面，试着回答</h3>
+  <div class="card">
+    <div class="q">
+      <div class="qt">1. 托管代码审查（Code Review）和 `claude-code-action@v1` 各自适合什么场景？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans">只需要在 PR 上发表去重排序后的审查评论、不想维护工作流文件 → 用<b>代码审查</b>（Team/Enterprise 套餐）；需要 Claude 动手改代码、推送提交、回复 `@claude` 或跑定时 CI 任务 → 用 <b>GitHub Action</b>。</div>
+    </div>
+    <div class="q">
+      <div class="qt">2. 在 `claude-code-action@v1` 里，`prompt` 输入有无填写会造成什么行为差异？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans">不填 `prompt` 时，Action 会等待 PR/Issue 评论里提到 `@claude` 才触发；填了 `prompt` 后，只要工作流 `on:` 定义的事件一触发，Claude 就会立即运行。</div>
+    </div>
+  </div>
+  <div class="btns" style="margin-top:24px"><button class="btn primary" id="mark-read">读完了，打个卡</button></div>
+  <div class="pager">
+    <a href="06.html"><small>← 上一课</small>06 定时任务与 headless 模式</a>
+    <a class="next" href="08.html"><small>下一课 →</small>08 信任它：验证无人监督的运行</a>
+  </div>
+  <div class="credit">
+    课程原作：Claude Code in Action 第 7 课 GitHub Actions &amp; Code Review（© 2026 Anthropic PBC，<a href="https://academy.claude.com/zh-CN/courses/claude-code-in-action/github-actions-and-code-review" target="_blank" rel="noopener">官方原课页面 ↗</a>）。<br>
+    正文保留官方公开中文讲义与代码配置，示意图、互动演示与自测为辅助学习内容，仅供个人学习交流。
+  </div>
+</section>
+
+</main>
+</div>
+
+<script src="../assets/cc.js"></script>
+<script>
+$$('.code-box .copy-btn').forEach(btn => {
+  btn.addEventListener('click', async () => {
+    const text = btn.closest('.code-box').querySelector('pre').textContent;
+    try { await navigator.clipboard.writeText(text); } catch {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+    }
+    btn.textContent = '✓ 已复制';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = '复制'; btn.classList.remove('copied'); }, 1500);
+  });
+});
+</script>
+</body>
+</html>

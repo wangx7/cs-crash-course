@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>01 引导长时间会话 · Claude Code 实战</title>
+<link rel="stylesheet" href="../assets/cc.css">
+<style>
+
+.video-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;padding:10px 14px;margin:0 0 22px;border-radius:10px;background:var(--panel);border:1px solid var(--line);font-size:14px;color:var(--muted)}
+.video-bar b{color:var(--ink)}
+.video-bar a{text-decoration:none;font-weight:600}
+.table-wrap{overflow-x:auto;margin:16px 0;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+table.doc-table{width:100%;border-collapse:collapse;font-size:14px;line-height:1.65}
+table.doc-table th,table.doc-table td{border-bottom:1px solid var(--line);padding:9px 13px;text-align:left;vertical-align:top}
+table.doc-table tr:last-child td{border-bottom:none}
+table.doc-table th{background:var(--bg);font-weight:650;white-space:nowrap}
+.code-box{margin:14px 0 18px;border:1px solid var(--line);border-radius:12px;background:var(--panel);overflow:hidden}
+.code-head{display:flex;align-items:center;justify-content:space-between;padding:6px 14px;background:var(--bg);border-bottom:1px solid var(--line);font-size:12.5px;color:var(--muted)}
+.copy-btn{font:inherit;font-size:12px;padding:2px 10px;border-radius:7px;border:1px solid var(--line);background:var(--panel);color:var(--muted);cursor:pointer}
+.copy-btn:hover{border-color:var(--accent);color:var(--accent)}
+.copy-btn.copied{border-color:var(--ok);color:var(--ok);background:var(--ok-soft)}
+.code-box pre{margin:0;padding:13px 16px;font-family:var(--mono);font-size:13.5px;line-height:1.65;overflow-x:auto;white-space:pre;color:var(--ink)}
+section.ch ul{padding-left:22px;margin:10px 0}
+section.ch li{margin:6px 0}
+section.ch h3{margin-top:22px}
+</style>
+</head>
+<body data-ep="1" data-store="claude-code-action-read" data-unit="课">
+
+<div class="topbar">
+  <a href="index.html">← 课程目录</a>
+  <a href="https://academy.claude.com/zh-CN/courses/claude-code-in-action/steering-long-sessions" target="_blank" rel="noopener">查看官方原课 ↗</a>
+</div>
+
+<header class="hero">
+  <div class="eyebrow">CLAUDE CODE 实战 · 第 1 课</div>
+  <h1>引导长时间会话</h1>
+  <p class="en">Steering Long Sessions</p>
+  <p class="lead">放手让 Claude Code 长时间运行之前，先掌握 5 个方向盘：计划模式定范围、带指示的 /compact、Esc×2 检查点回退、/goal 与循环、以及 --worktree 并行开发。</p>
+  <div class="road"><span>计划模式定范围</span><i>→</i><span>定向压缩 /compact</span><i>→</i><span>Esc×2 回退</span><i>→</i><span>目标与循环</span><i>→</i><span>worktree 并行</span></div>
+  <div class="legend">
+    <span class="l-src">正文：官方原版中文讲义与配置示例</span>
+    <span class="l-add">图解、互动演示与自测：辅助理解的补充内容</span>
+  </div>
+</header>
+
+<div class="layout">
+<nav class="toc" aria-label="目录">
+  <ol>
+    <li><a href="#ch1">1 · 先用计划模式界定工作范围</a></li>
+    <li><a href="#ch2">2 · 在 Claude 工作时进行引导</a></li>
+    <li><a href="#ch3">3 · 让 Claude 更自主地运行</a></li>
+    <li><a href="#ch4">4 · 使用 worktree 并行处理工作</a></li>
+    <li><a href="#ch5">5 · 图解与互动演示</a></li>
+    <li><a href="#ch6">6 · 综合运用</a></li>
+    <li><a href="#ch7">7 · 课末自测与打卡</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<!-- ============ ch1 ============ -->
+<section class="ch" id="ch1">
+  <div class="ch-num">第 1 节</div>
+  <h2>先用计划模式界定工作范围</h2>
+  <div class="video-bar"><span>🎬 <b>原版视频：</b>引导长时间会话</span><a href="https://www.youtube.com/watch?v=RWH3Z0ROCVc" target="_blank" rel="noopener">观看原视频（YouTube） ↗</a></div>
+  <p>在 Claude 动手写下第一行代码之前，先让它制定一份计划。在计划模式下，Claude 会被告知只进行研究，而不编辑您的源文件。它会阅读代码，弄清楚需要做哪些更改，然后把计划交给您审阅。</p>
+  <p>拿到计划后，一定要认真阅读，不要只是粗略浏览。计划越周全，Claude 开始执行后您遇到的意外就越少。如果有地方不对或遗漏了，只需让 Claude 在您想要的位置补上即可。相比让 Claude 直接运行、指望结果顺利、事后再收拾烂摊子，反复打磨计划要快得多。</p>
+</section>
+
+<!-- ============ ch2 ============ -->
+<section class="ch" id="ch2">
+  <div class="ch-num">第 2 节</div>
+  <h2>在 Claude 工作时进行引导</h2>
+  <p>一旦 Claude 开始运行，您有几种方法可以让它保持在正确方向上。第一种是压缩（compaction）。</p>
+  <h3>压缩</h3>
+  <p>压缩会对您的对话进行摘要，将该摘要用作新的上下文，并删除旧的消息。这会释放您的上下文窗口，使 Claude 能够继续工作。风险在于，某些重要内容可能在摘要中被遗漏，从而导致 Claude 偏离方向。</p>
+  <p>因此，不要只是单独运行 <code>/compact</code>。在命令后面加上说明，告诉 Claude 应该如何进行摘要。例如，如果您之前完成了调试，现在只关心一些 API 更改，就可以这样说：</p>
+  <div class="code-box"><div class="code-head"><span>命令</span><button class="copy-btn" type="button">复制</button></div><pre>/compact 专注于 --version 标志的实现</pre></div>
+  <p>您在命令后面写的任何内容，都会决定摘要保留哪些内容。这就是您引导上下文的方向盘。</p>
+  <h3>回退</h3>
+  <p>当 Claude 走错方向时，您不必通过提示一步步把它拉回来。回退（Rewind）会带您回到上一个检查点。每次用户提示都会创建一个可以回退到的检查点。要打开该菜单，请在空提示框中双击 Esc 键。</p>
+  <p>在回退菜单中，您可以看到以下几个选项：</p>
+  <ul>
+    <li><strong>恢复代码和对话</strong> - 将两者一起回滚。</li>
+    <li><strong>恢复对话</strong> - 只回滚聊天记录。</li>
+    <li><strong>恢复代码</strong> - 只回滚文件。</li>
+    <li><strong>从此处开始摘要</strong> - 对检查点之后的所有内容进行摘要。如果您进行了一段题外的对话，只想释放一些空间，这个选项很适合。</li>
+    <li><strong>摘要到此处为止</strong> - 对检查点之前的所有内容进行摘要。当您经历了一个想要压缩的漫长准备阶段，但又想保留实现部分的完整性时，这个选项很适合。</li>
+  </ul>
+</section>
+
+<!-- ============ ch3 ============ -->
+<section class="ch" id="ch3">
+  <div class="ch-num">第 3 节</div>
+  <h2>让 Claude 更自主地运行</h2>
+  <p>到目前为止，一切都假设您是亲力亲为地观察和纠正。如果您想要更自主一些的方式，可以使用目标（goal）和循环（loop）。</p>
+  <h3>目标</h3>
+  <p>目标（Goal）设置一个完成条件。您描述"完成"应该是什么样子，Claude 会在多个回合中持续工作，直到一个快速评估器确认这些条件已经满足。它不会在第一次自认为完成时就停下来。</p>
+  <p>例如：</p>
+  <div class="code-box"><div class="code-head"><span>命令</span><button class="copy-btn" type="button">复制</button></div><pre>/goal src/billing 中的所有测试都通过，且类型检查器报告零错误</pre></div>
+  <p>要取消它，运行 <code>/goal clear</code>。有一个重要的限制：评估器只会读取对话记录（transcript）。因此，您的条件必须能够从 Claude 实际产生的输出中得到验证，比如测试运行的结果。</p>
+  <h3>循环</h3>
+  <p>循环（Loop）会按照固定或自定节奏的时间间隔在各回合之间运行一个提示。可以用它来轮询某些外部状态，比如 CI 运行或部署，并在状态发生变化时采取行动。</p>
+  <p>要在自定节奏的循环等待下一次运行时将其停止，请按 Esc 键。固定间隔的循环会持续运行，直到您要求 Claude 取消它，或者七天时间过去为止。</p>
+</section>
+
+<!-- ============ ch4 ============ -->
+<section class="ch" id="ch4">
+  <div class="ch-num">第 4 节</div>
+  <h2>使用 worktree 并行处理工作</h2>
+  <p>到目前为止，方向盘的比喻都假设一辆车只有一个方向盘。但当您在同一个代码库上运行多个智能体时，您不会希望一辆车上有两个方向盘，那样并不安全。两个 Claude 会话争夺同样的文件会导致冲突。</p>
+  <p>这正是 worktree 发挥作用的地方。与其让各个会话互相干扰，不如让每个会话拥有自己独立的文件树。给 worktree 起一个名字，即可在新的 worktree 中启动一个会话：</p>
+  <div class="code-box"><div class="code-head"><span>命令</span><button class="copy-btn" type="button">复制</button></div><pre>claude --worktree feature-auth</pre></div>
+  <p>因为每个智能体都有自己的文件树，它们不会互相覆盖对方的更改。会话退出时，一个干净的 worktree 会被自动移除。如果您给会话起了名字，Claude 会先征求您的同意。</p>
+  <p>有一个很有用的文件值得了解。代码仓库根目录下的 <code>.worktreeinclude</code> 文件会列出需要复制到每个 worktree 中的、被 git 忽略的文件。这对于诸如环境变量文件或本地配置之类的内容很有用——您在每个 worktree 中都需要它们，但又不想将它们提交到版本控制中。</p>
+</section>
+
+<!-- ============ ch5 ============ -->
+<section class="ch" id="ch5">
+  <div class="ch-num">第 5 节</div>
+  <h2>图解与互动演示</h2>
+<div class="card">
+  <h3>动手：长会话遇到卡点，该拉哪个“方向盘”？</h3>
+  <div class="btns" id="cc1-btns">
+    <button class="btn primary" data-k="plan">动工前怕改偏</button>
+    <button class="btn" data-k="compact">上下文快满了</button>
+    <button class="btn" data-k="rewind">写着写着走歪了</button>
+    <button class="btn" data-k="goal">必须跑通测试才停</button>
+    <button class="btn" data-k="wt">同时做两个功能</button>
+  </div>
+  <div class="step-text" id="cc1-out"></div>
+  <p class="hint">点击不同痛点场景，快速对照最顺手的控制命令</p>
+</div>
+</section>
+
+<!-- ============ ch6 ============ -->
+<section class="ch" id="ch6">
+  <div class="ch-num">第 6 节</div>
+  <h2>综合运用</h2>
+  <p>处理长时间的 Claude Code 会话，归根结底依赖几个习惯：</p>
+  <ul>
+    <li>先界定工作范围，再进行引导。</li>
+    <li>引导压缩过程，让摘要保留重要内容。</li>
+    <li>当 Claude 偏离方向时，使用回退菜单进行纠正。</li>
+    <li>当您能更好地描述"完成"的样子而非具体步骤时，设置一个目标。</li>
+    <li>在 worktree 中并行处理工作。</li>
+  </ul>
+  <p>做到这些，您就可以放心地让长时间运行自行进行，而无需一步步盯着它。</p>
+</section>
+
+<!-- ============ ch7 ============ -->
+<section class="ch" id="ch7">
+  <div class="ch-num">第 7 节</div>
+  <h2>课末自测与打卡</h2>
+  <h3 style="margin-top:8px">合上页面，试着回答</h3>
+  <div class="card">
+    <div class="q">
+      <div class="qt">1. 为什么不要单独运行 `/compact`，而要在后面加上一句话说明？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans">裸压缩有遗漏关键细节的风险；在 `/compact` 后附带聚焦说明（如“专注于某模块的实现”），能直接决定摘要保留哪些上下文，相当于压缩时的方向盘。</div>
+    </div>
+    <div class="q">
+      <div class="qt">2. 设置 `/goal` 完成条件时，有一个什么关键限制必须满足？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans">快速评估器<b>只读取对话记录（transcript）</b>，因此完成条件必须能从 Claude 实际产生的输出中直接验证（例如运行测试命令打印出的通过结果）。</div>
+    </div>
+    <div class="q">
+      <div class="qt">3. 仓库根目录的 `.worktreeinclude` 文件是干什么用的？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans">用来列出那些被 `.gitignore` 忽略、但每个 worktree 运行时又都需要的本地文件（如 `.env`、本地配置），启动新 worktree 时会自动复制过去。</div>
+    </div>
+  </div>
+  <div class="btns" style="margin-top:24px"><button class="btn primary" id="mark-read">读完了，打个卡</button></div>
+  <div class="pager">
+    <a class="off" href="#"><small>← 上一课</small>已是第 1 课</a>
+    <a class="next" href="02.html"><small>下一课 →</small>02 编写一份 Claude 真正会遵循的 CLAUDE.md</a>
+  </div>
+  <div class="credit">
+    课程原作：Claude Code in Action 第 1 课 Steering Long Sessions（© 2026 Anthropic PBC，<a href="https://academy.claude.com/zh-CN/courses/claude-code-in-action/steering-long-sessions" target="_blank" rel="noopener">官方原课页面 ↗</a>）。<br>
+    正文保留官方公开中文讲义与代码配置，示意图、互动演示与自测为辅助学习内容，仅供个人学习交流。
+  </div>
+</section>
+
+</main>
+</div>
+
+<script src="../assets/cc.js"></script>
+<script>
+$$('.code-box .copy-btn').forEach(btn => {
+  btn.addEventListener('click', async () => {
+    const text = btn.closest('.code-box').querySelector('pre').textContent;
+    try { await navigator.clipboard.writeText(text); } catch {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+    }
+    btn.textContent = '✓ 已复制';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = '复制'; btn.classList.remove('copied'); }, 1500);
+  });
+});
+
+(function(){
+  const M = {
+    plan: '<b>对策：先用计划模式（Plan Mode）界定范围</b><div style="margin-top:4px">只读代码不改源文件，认真逐条审完计划再放行。反复打磨计划，比事后收拾烂摊子快得多。</div>',
+    compact: '<b>对策：带聚焦说明的 <code>/compact</code></b><div style="margin-top:4px">不要裸敲 <code>/compact</code>，而是写成 <code>/compact 专注于 --version 标志的实现</code>，明确指定摘要要保留什么、可以丢掉什么。</div>',
+    rewind: '<b>对策：空输入框双击 <code>Esc</code> 打开回退菜单（Rewind）</b><div style="margin-top:4px">可选 5 种精细回滚：恢复代码和对话 / 只恢复对话 / 只恢复代码 / 从此处开始摘要 / 摘要到此处为止，不用靠多轮对话硬掰回来。</div>',
+    goal: '<b>对策：<code>/goal &lt;可验证的完成条件&gt;</code></b><div style="margin-top:4px">例如 <code>/goal src/billing 中的所有测试都通过，且类型检查器报告零错误</code>。注意评估器只看对话记录，条件必须体现在可见输出里（如测试结果）；取消用 <code>/goal clear</code>。</div>',
+    wt: '<b>对策：<code>claude --worktree feature-auth</code></b><div style="margin-top:4px">给每个并行会话独立文件树，互不踩脚；把被 git 忽略的 <code>.env</code> 等本地配置列在根目录 <code>.worktreeinclude</code> 中即可自动复制到每个 worktree。</div>'
+  };
+  const btns = $$('#cc1-btns .btn');
+  function pick(k){
+    btns.forEach(b => b.classList.toggle('primary', b.dataset.k === k));
+    $('#cc1-out').innerHTML = M[k];
+  }
+  btns.forEach(b => b.addEventListener('click', () => pick(b.dataset.k)));
+  pick('plan');
+})();
+</script>
+</body>
+</html>
