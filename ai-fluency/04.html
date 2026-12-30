@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>04 生成式 AI 基础 · AI Fluency：框架与基础</title>
+<link rel="stylesheet" href="../assets/cc.css">
+<style>
+.tri-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0}
+.tri{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}
+.tri .k{font-family:var(--mono);font-size:12px;font-weight:700;color:var(--on)}
+.tri .t{font-size:16px;font-weight:700;margin:2px 0 6px}
+.tri p{font-size:14px;color:var(--muted);margin:0;line-height:1.65}
+@media (max-width:680px){.tri-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body data-ep="4" data-store="ai-fluency-read" data-unit="课">
+
+<div class="topbar">
+  <a href="index.html">← 课程目录</a>
+  <a href="https://academy.claude.com/zh-CN/courses/ai-fluency-framework-foundations/generative-ai-fundamentals" target="_blank" rel="noopener">查看官方原课 ↗</a>
+</div>
+
+<header class="hero">
+  <div class="eyebrow">AI FLUENCY：框架与基础 · 第 4 课</div>
+  <h1>生成式 AI 基础</h1>
+  <p class="en">Generative AI Fundamentals</p>
+  <p class="lead">每天都在和大模型对话，但幕后究竟发生了什么？这一课由 Anthropic 技术团队的 Drew Bent 讲透：生成式 AI 和传统 AI 的区别、支撑它的三大突破、两阶段训练过程，以及“上下文窗口”是怎么回事。</p>
+  <div class="road">
+    <span>分析 vs 创造</span><i>→</i><span>三大突破与缩放定律</span><i>→</i><span>预训练与微调</span><i>→</i><span>推理与上下文窗口</span><i>→</i><span>三大强大特征</span>
+  </div>
+  <div class="legend">
+    <span class="l-src">正文：据官方中文文字记录与讲义整理</span>
+    <span class="l-add">蓝色虚线框：课程之外的补充说明</span>
+  </div>
+</header>
+
+<div class="layout">
+<nav class="toc" aria-label="目录">
+  <ol>
+    <li><a href="#ch1">1 · 生成式 AI 与大语言模型是什么</a></li>
+    <li><a href="#ch2">2 · 哪三项突破让它成为可能</a></li>
+    <li><a href="#ch3">3 · 内部怎么运作：训练两阶段与生成</a></li>
+    <li><a href="#ch4">4 · 上下文窗口与三大核心特征</a></li>
+    <li><a href="#ch5">5 · 本课小结与自测</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<!-- ============ 1 ============ -->
+<section class="ch" id="ch1">
+  <div class="ch-num">第 1 节</div>
+  <h2>生成式 AI 与大语言模型（LLM）</h2>
+  <p>传统 AI 和生成式 AI 最根本的区别，在于一个是<b>“分析已有内容”</b>，另一个是<b>“创造原本不存在的新内容”</b>。</p>
+  <p>拿电子邮件举例：传统 AI 可以根据历史模式，把一封收到的邮件分类为“垃圾邮件”或“正常邮件”；而生成式 AI 可以直接替你<b>写出一封全新的邮件</b>。</p>
+  <p>像 Claude 这样的<b>大语言模型（Large Language Model, LLM）</b>，是生成式 AI 最典型的一类。名字拆开看很好理解：</p>
+  <ul>
+    <li><b>语言模型</b>：它经过训练，专门预测和生成人类语言；</li>
+    <li><b>大型</b>：它内部包含数十亿（乃至更多）个<b>参数</b>——也就是决定模型如何处理信息的数学数值，某种程度上可以类比大脑里的突触连接。</li>
+  </ul>
+</section>
+
+<!-- ============ 2 ============ -->
+<section class="ch" id="ch2">
+  <div class="ch-num">第 2 节</div>
+  <h2>三项汇合的突破，与“缩放定律”</h2>
+  <p>现代生成式 AI 不是凭空冒出来的，而是三件事在同一时间点撞到了一起：</p>
+
+  <div class="card">
+    <figure>
+      <svg class="diagram" viewBox="0 0 640 230" role="img" aria-label="三大技术突破汇合带来缩放定律与涌现能力">
+        <defs>
+          <marker id="arr4" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" style="fill:var(--muted)"/>
+          </marker>
+        </defs>
+        <!-- 三大支柱 -->
+        <rect x="20" y="18" width="180" height="72" rx="10" class="s-panel"/>
+        <text x="110" y="44" class="t-main mid">1 · 架构突破</text>
+        <text x="110" y="64" class="t-sub mid">2017 年 Transformer</text>
+        <text x="110" y="80" class="t-sub mid">擅长捕捉长文本上下文关系</text>
+
+        <rect x="230" y="18" width="180" height="72" rx="10" class="s-panel"/>
+        <text x="320" y="44" class="t-main mid">2 · 海量数字数据</text>
+        <text x="320" y="64" class="t-sub mid">网站、代码库、人类知识</text>
+        <text x="320" y="80" class="t-sub mid">提供训练所需的原材料</text>
+
+        <rect x="440" y="18" width="180" height="72" rx="10" class="s-panel"/>
+        <text x="530" y="44" class="t-main mid">3 · 算力爆发</text>
+        <text x="530" y="64" class="t-sub mid">GPU / TPU 与分布式集群</text>
+        <text x="530" y="80" class="t-sub mid">让超大规模训练成为现实</text>
+
+        <!-- 汇合箭头 -->
+        <path d="M110,90 V116 H320 V132" class="s-thin" marker-end="url(#arr4)"/>
+        <path d="M320,90 V132" class="s-thin" marker-end="url(#arr4)"/>
+        <path d="M530,90 V116 H320" class="s-thin"/>
+
+        <!-- 缩放定律与涌现 -->
+        <rect x="90" y="138" width="460" height="74" rx="12" class="s-on"/>
+        <text x="320" y="164" class="t-main mid">缩放定律（Scaling Laws）→ 涌现能力（Emergent Abilities）</text>
+        <text x="320" y="186" class="t-sub mid">模型更大 + 数据更多 + 算力更强 → 性能可预测地提升</text>
+        <text x="320" y="202" class="t-sub mid">并“长出”从未被显式编程的能力（如逐步推理、少样本适应新任务）</text>
+      </svg>
+      <figcaption>图 1　架构、数据与算力三者汇合，催生了缩放定律和意料之外的涌现能力。</figcaption>
+    </figure>
+  </div>
+
+  <p>神经网络的概念其实早就存在了几十年，但 2017 年出现的 <b>Transformer 架构</b>彻底改变了局面——它特别擅长处理文本序列，并在很长的段落里记住词语之间的远距离关联。加上互联网积累的海量文本、以及 GPU/TPU 集群提供的算力，研究人员观察到了<b>缩放定律（Scaling Laws）</b>：只要同步扩大模型规模、训练数据和算力，性能就会以可预测的方式持续上涨，甚至在跨过一定规模后，<b>涌现</b>出没人专门写代码去教的能力。</p>
+</section>
+
+<!-- ============ 3 ============ -->
+<section class="ch" id="ch3">
+  <div class="ch-num">第 3 节</div>
+  <h2>幕后怎么工作：训练两阶段 + 边写边生成</h2>
+  <p>一个现代大语言模型从零到可以陪你聊天，大体经过两个训练阶段，然后进入部署推理阶段：</p>
+
+  <div class="card">
+    <figure>
+      <svg class="diagram" viewBox="0 0 640 200" role="img" aria-label="大语言模型的预训练、微调与对话生成">
+        <defs>
+          <marker id="arr4b" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" style="fill:var(--muted)"/>
+          </marker>
+        </defs>
+        <rect x="16" y="28" width="184" height="136" rx="12" class="s-soft"/>
+        <text x="108" y="54" class="t-mono mid t-on" style="font-size:12px">STAGE 1</text>
+        <text x="108" y="76" class="t-main mid">预训练（Pre-training）</text>
+        <text x="108" y="102" class="t-sub mid">读数十亿段文本，反复练习</text>
+        <text x="108" y="120" class="t-sub mid">“预测下一个词是什么”</text>
+        <text x="108" y="144" class="t-sub mid">→ 画出语言与知识的统计地图</text>
+
+        <path d="M204,96 H224" class="s-line" marker-end="url(#arr4b)"/>
+
+        <rect x="228" y="28" width="184" height="136" rx="12" class="s-acc"/>
+        <text x="320" y="54" class="t-mono mid t-acc" style="font-size:12px">STAGE 2</text>
+        <text x="320" y="76" class="t-main mid">微调（Fine-tuning）</text>
+        <text x="320" y="102" class="t-sub mid">结合人类反馈与强化学习</text>
+        <text x="320" y="120" class="t-sub mid">学会听懂指令、避开有害内容</text>
+        <text x="320" y="144" class="t-sub mid">→ 更有帮助、诚实、无害</text>
+
+        <path d="M416,96 H436" class="s-line" marker-end="url(#arr4b)"/>
+
+        <rect x="440" y="28" width="184" height="136" rx="12" class="s-on"/>
+        <text x="532" y="54" class="t-mono mid t-on" style="font-size:12px">DEPLOY</text>
+        <text x="532" y="76" class="t-main mid">对话生成（Inference）</text>
+        <text x="532" y="102" class="t-sub mid">读入你的提示（Prompt）</text>
+        <text x="532" y="120" class="t-sub mid">按统计规律边写边续接</text>
+        <text x="532" y="144" class="t-sub mid">→ 不是从数据库里查现成答案</text>
+      </svg>
+      <figcaption>图 2　预训练学“语言和知识地图”，微调学“怎么当好助手”，对话时则是实时生成而非查库。</figcaption>
+    </figure>
+  </div>
+
+  <p>这里有一个非常容易误解、但极其重要的事实：<b>模型并不是去某个数据库里翻出一条预先写好的标准答案，而是在根据训练学到的统计模式，顺着你的提示实时写出新文本。</b>记住这一点，下一课讲“幻觉”和“为什么同样的问题问两次答案略有不同”时，你一下子就能想通。</p>
+</section>
+
+<!-- ============ 4 ============ -->
+<section class="ch" id="ch4">
+  <div class="ch-num">第 4 节</div>
+  <h2>上下文窗口与三大核心特征</h2>
+  <p>大模型每次对话时能同时“看在眼里”的信息量是有上限的，这个上限叫做<b>上下文窗口（Context Window）</b>。你可以把它想象成 AI 的<b>工作记忆</b>——里面装的是你的提示、AI 之前给过的回复，以及你在这次对话里贴给它的文档或背景资料。</p>
+  <p>虽然各家模型一直在把上下文窗口做得越来越大，但它终究不是无限的。如果没有联网搜索或外部工具的配合，<b>没放进当前上下文窗口里的信息，模型在这次对话里就是看不到的</b>。</p>
+
+  <p>把上面这些拼在一起，现代生成式 AI 之所以强大，核心靠这三大特征：</p>
+  <div class="tri-grid">
+    <div class="tri">
+      <div class="k">01 · SCALE OF LEARNING</div>
+      <div class="t">海量模式学习</div>
+      <p>在训练阶段吸收海量文本，学会语言、结构与各领域概念之间极其细致的统计关联。</p>
+    </div>
+    <div class="tri">
+      <div class="k">02 · IN-CONTEXT LEARNING</div>
+      <div class="t">上下文学习</div>
+      <p>不需要重新训练模型，只要你在提示里给清规则或示例，它就能当场适应全新任务。</p>
+    </div>
+    <div class="tri">
+      <div class="k">03 · EMERGENCE</div>
+      <div class="t">源于规模的涌现</div>
+      <p>模型大到一定程度后，自然长出许多未被显式设计的能力，常连创造者都感到意外。</p>
+    </div>
+  </div>
+
+  <div class="extra">
+    <span class="t">这和 4D 框架有什么关系？</span>
+    理解“上下文窗口”和“上下文学习”，你就立刻明白了为什么 <b>D2 描述</b>那么管用——你塞进提示里的背景、例子和格式要求，本质上就是在用它的工作记忆临时“定制”它这次的行为。
+  </div>
+</section>
+
+<!-- ============ 5 ============ -->
+<section class="ch" id="ch5">
+  <div class="ch-num">第 5 节</div>
+  <h2>本课小结与自测</h2>
+  <div class="callout key">
+    <span class="t">一句话</span>
+    大语言模型靠 Transformer + 海量数据 + 算力，先通过预训练学会预测语言、再通过微调学会当好助手；对话时它不是查数据库，而是基于上下文窗口实时生成文本。
+  </div>
+
+  <h3 style="margin-top:24px">合上页面，试着回答</h3>
+  <div class="card">
+    <div class="q">
+      <div class="qt">1. 传统 AI 和生成式 AI 最核心的区别是什么？用邮件举个例子。</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans">传统 AI 侧重<b>分析和分类</b>已有数据（例如判断一封邮件是不是垃圾邮件）；生成式 AI 能<b>创造原本不存在的新内容</b>（例如直接为你起草一封新邮件）。</div>
+    </div>
+    <div class="q">
+      <div class="qt">2. 预训练和微调两个阶段各自在教模型什么？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans"><b>预训练</b>让模型在海量文本里反复预测“下一个词”，从而建立语言与知识的广泛模式地图；<b>微调</b>（常结合人类反馈和强化学习）则教它听懂人类指令、提供有帮助的回答，并避免输出有害内容。</div>
+    </div>
+    <div class="q">
+      <div class="qt">3. 什么是“上下文学习（In-context learning）”？为什么它对普通用户很实用？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans">指模型<b>无需重新训练</b>，只需根据你在当前提示中给出的说明或几个示例，就能立刻学会按你的要求完成新任务。这意味着普通人不需要懂算法训练，光靠把提示写清楚就能定制输出。</div>
+    </div>
+  </div>
+
+  <div class="btns" style="margin-top:24px"><button class="btn primary" id="mark-read">读完了，打个卡</button></div>
+
+  <div class="pager">
+    <a href="03.html"><small>← 上一课</small>03 4D 框架全景</a>
+    <a class="next" href="05.html"><small>下一课 →</small>05 能力与局限性</a>
+  </div>
+
+  <div class="credit">
+    课程原作：AI Fluency: Framework &amp; Foundations 第 4 课 Generative AI Fundamentals（© 2025 Rick Dakan, Joseph Feller, and Anthropic，CC BY-NC-SA 4.0）。<br>
+    正文据官方公开的中文文字记录与讲义整理；示意图与自测由 AI 协助制作。本页以 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hans" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a> 协议发布。
+  </div>
+</section>
+
+</main>
+</div>
+
+<script src="../assets/cc.js"></script>
+</body>
+</html>

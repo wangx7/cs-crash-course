@@ -54,6 +54,13 @@ const COURSES = [
     video: '',
     extras: [],
   },
+  {
+    href: 'ai-fluency/index.html', icon: '🤖', key: 'ai-fluency-read', total: 14,
+    title: 'AI Fluency：框架与基础 · 图文版',
+    sub: 'Anthropic 官方 AI 流畅度课程（14 课）：围绕 4D 框架（委派、描述、甄别、尽责），建立有效、高效、安全的人机协作能力。',
+    video: 'https://academy.claude.com/zh-CN/courses/ai-fluency-framework-foundations',
+    extras: [],
+  },
 ];
 $('#courses').innerHTML = COURSES.map(c => {
   const read = new Set(ccStore.get(c.key, [])).size;

@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>14 额外活动 · AI Fluency：框架与基础</title>
+<link rel="stylesheet" href="../assets/cc.css">
+<style>
+.rate-row{display:grid;grid-template-columns:130px minmax(0,1fr);align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.rate-row:last-child{border-bottom:none}
+.rate-row .name{font-weight:600;font-size:15px}
+.rate-btns{display:flex;flex-wrap:wrap;gap:6px}
+.r-btn{font:inherit;font-size:13px;padding:4px 12px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.r-btn.active{background:var(--on);border-color:var(--on);color:#fff;font-weight:600}
+.game-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0}
+.game{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.game h4{margin:0 0 6px;font-size:16px;color:var(--accent)}
+.game p{margin:0;font-size:14px;color:var(--muted);line-height:1.7}
+@media (max-width:640px){.rate-row{grid-template-columns:1fr}.game-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body data-ep="14" data-store="ai-fluency-read" data-unit="课">
+
+<div class="topbar">
+  <a href="index.html">← 课程目录</a>
+  <a href="https://academy.claude.com/zh-CN/courses/ai-fluency-framework-foundations/additional-activities" target="_blank" rel="noopener">查看官方原课 ↗</a>
+</div>
+
+<header class="hero">
+  <div class="eyebrow">AI FLUENCY：框架与基础 · 第 14 课</div>
+  <h1>额外活动：把流畅度玩出来、用起来</h1>
+  <p class="en">Additional Activities</p>
+  <p class="lead">学完框架只是起点。这一课收集了三类可以长期玩下去的自主练习：给自己做 4D 成长计划、搭建个人提示与模式库，还有一组非常适合磨练描述与甄别手感的“游戏之夜”文字谜题。</p>
+  <div class="road">
+    <span>4D 个人成长计划</span><i>→</i><span>个人提示与模式库</span><i>→</i><span>游戏之夜（谜语 / 填字 / 联想）</span><i>→</i><span>更多延伸玩法</span>
+  </div>
+  <div class="legend">
+    <span class="l-src">正文：据官方中文讲义整理</span>
+    <span class="l-add">蓝色虚线框：课程之外的互动自评工具</span>
+  </div>
+</header>
+
+<div class="layout">
+<nav class="toc" aria-label="目录">
+  <ol>
+    <li><a href="#ch1">1 · 活动一：制定个人 AI 流畅度计划</a></li>
+    <li><a href="#ch2">2 · 活动二：建立个人提示与模式库</a></li>
+    <li><a href="#ch3">3 · 活动三：游戏之夜！（练精确描述与甄别）</a></li>
+    <li><a href="#ch4">4 · 更多趣味延伸游戏</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<!-- ============ 1 ============ -->
+<section class="ch" id="ch1">
+  <div class="ch-num">第 1 节</div>
+  <h2>活动一：制定个人 AI 流畅度计划</h2>
+  <p>与其笼统地想着“我要更会用 AI”，不如按三步给自己列一个清晰的提升计划（同样可以拉上 Claude 当思考伙伴一起定）：</p>
+  <ol>
+    <li><b>当前能力自评</b>：对照 4D 给自己打个挡位（新手 / 发展中 / 自信），并盘点自己在“自动化、增强、能动”三种模式里，哪一种最顺手、哪一种最生疏；</li>
+    <li><b>锁定 1–2 个优先项</b>：不用贪多，先选眼下对你的工作或学习杠杆最大的 1–2 个薄弱环节；</li>
+    <li><b>排进日程</b>：定好具体的练习动作、频率（比如每周两次 15 分钟复盘）以及衡量进步的标志。</li>
+  </ol>
+
+  <div class="card">
+    <h3>小工具：点一点做个快速 4D 自评</h3>
+    <div id="self-rate">
+      <div class="rate-row" data-k="delegation">
+        <div class="name">D1 · 委派</div>
+        <div class="rate-btns">
+          <button class="r-btn" data-v="1">新手</button>
+          <button class="r-btn active" data-v="2">发展中</button>
+          <button class="r-btn" data-v="3">自信</button>
+        </div>
+      </div>
+      <div class="rate-row" data-k="description">
+        <div class="name">D2 · 描述</div>
+        <div class="rate-btns">
+          <button class="r-btn" data-v="1">新手</button>
+          <button class="r-btn active" data-v="2">发展中</button>
+          <button class="r-btn" data-v="3">自信</button>
+        </div>
+      </div>
+      <div class="rate-row" data-k="discernment">
+        <div class="name">D3 · 甄别</div>
+        <div class="rate-btns">
+          <button class="r-btn" data-v="1">新手</button>
+          <button class="r-btn active" data-v="2">发展中</button>
+          <button class="r-btn" data-v="3">自信</button>
+        </div>
+      </div>
+      <div class="rate-row" data-k="diligence">
+        <div class="name">D4 · 尽责</div>
+        <div class="rate-btns">
+          <button class="r-btn" data-v="1">新手</button>
+          <button class="r-btn active" data-v="2">发展中</button>
+          <button class="r-btn" data-v="3">自信</button>
+        </div>
+      </div>
+    </div>
+    <div class="step-text" id="rate-advice"></div>
+  </div>
+</section>
+
+<!-- ============ 2 ============ -->
+<section class="ch" id="ch2">
+  <div class="ch-num">第 2 节</div>
+  <h2>活动二：建立个人提示与模式库</h2>
+  <p>好用的协作方式如果不记下来，下次遇到同类任务又得从头试错。可以花半小时给自己搭一个轻量的个人知识库（Markdown 笔记、Notion 或本地文件夹都行）：</p>
+  <ul>
+    <li><b>沉淀 5–10 个高频任务模板</b>：挑你最常让 AI 帮忙的事（写周报、审代码、整理会议纪要、读论文等），把每次跑出好效果的提示整理成带<code>[占位符]</code>的模板；</li>
+    <li><b>记下好用的“描述 + 甄别”策略</b>：注明哪种任务适合给示例、哪种需要拆步骤，以及这类任务最容易踩哪些坑（方便下次直接按清单验货）；</li>
+    <li><b>附带 1 个成功样本</b>：存下一次让你非常满意的真实输出样例，以后随时能拿出来做 Few-shot 参考，并定期迭代更新。</li>
+  </ul>
+  <p>一个小巧思：你甚至可以把过去几次最满意的对话记录发给 Claude，让它帮你反向提炼出“为什么这几次效果特别好”的共同模式。</p>
+</section>
+
+<!-- ============ 3 ============ -->
+<section class="ch" id="ch3">
+  <div class="ch-num">第 3 节</div>
+  <h2>活动三：游戏之夜！（用文字谜题练手感）</h2>
+  <p>为什么官方专门推荐和 AI 玩文字谜题？因为相比“起草一封感谢信”这类开放任务，谜题<b>规则极其严格、又故意设了思维陷阱</b>——只要玩上几局，你会以极低的成本练出敏锐的<b>精确描述</b>和<b>过程甄别</b>直觉。</p>
+
+  <div class="card">
+    <h3>玩法 1：交换谜语（引导思考，不直接剧透）</h3>
+    <p>自己编一个谜语，或者直接拿官方给的这道题考考 Claude，并<b>要求它把推理过程说出来</b>：</p>
+    <blockquote class="quote">
+      <b>“五十多个鼓点，我敲击以绘出一曲光之交响。我在做什么？”</b>
+      <span class="who">—— 官方练习示例谜语</span>
+    </blockquote>
+    <div class="q" style="padding:8px 0 0;border:none">
+      <button class="btn">偷看官方谜底</button>
+      <div class="ans"><b>我正在电脑键盘上打字</b>（标准键盘约 104 键，双手敲击像鼓点，屏幕上点亮像素绘出文字与画面）。</div>
+    </div>
+    <p style="margin-top:12px">重点不是看它一次猜没猜中，而是盯紧它的推理链——如果它走偏了，<b>不要直接亮谜底</b>，试着用温和的线索一步步把它引回正轨；猜完后互换角色，让它出题、你来猜。</p>
+  </div>
+
+  <div class="card">
+    <h3>玩法 2：合作解填字游戏</h3>
+    <p>挑几道隐晦式填字线索（Cryptic Crossword）和 Claude 一起解。水平高低不重要，重点是练习在实时对话里精准纠偏——比如：“记住，只有 5 个字母”“不对，开头必须是 B”“这里的 swallow 可能不是‘吞咽’，而是指‘燕子’”。你会惊讶地发现，这种微观纠偏技巧在真实复杂项目里极其好用。</p>
+  </div>
+
+  <div class="card">
+    <h3>玩法 3：词语联想（同时练齐三种甄别）</h3>
+    <p>找一个在线词语联想游戏（如 Connections 类），或者随手挑 12–20 个词和 Claude 一起分组找规律。过程中顺手练一遍全套三维甄别：</p>
+    <ul>
+      <li><b>成果甄别</b>：它凑出的这一组词真的合乎逻辑、契合同一主题吗？</li>
+      <li><b>过程甄别</b>：它是不是死盯住一种表面关联，漏掉了更巧妙的双关或备选分法？</li>
+      <li><b>表现甄别</b>：它表达思路清不清楚？有没有接住你的提示继续推演，而不是自说自话？</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============ 4 ============ -->
+<section class="ch" id="ch4">
+  <div class="ch-num">第 4 节</div>
+  <h2>更多可以随时开玩的延伸挑战</h2>
+  <div class="game-grid">
+    <div class="game">
+      <h4>二十个问题</h4>
+      <p>让 Claude 心里想一个物体、人物或概念，你只能提“是/否”问题在 20 问内猜出来，然后互换角色。观察双方怎么用最少问题缩小范围。</p>
+    </div>
+    <div class="game">
+      <h4>协作接龙讲故事</h4>
+      <p>你写第一句，Claude 接第二句，轮流往下推。体会双方如何在保持叙事连贯的同时，接住对方抛出的意外转折。</p>
+    </div>
+    <div class="game">
+      <h4>酒馆里的法师（文字 RPG）</h4>
+      <p>和模型玩一两局跑团游戏——既可以当玩家体验动态交互，也可以自己当主持人（GM）试着给 AI 设定角色与规则边界（模拟“能动/代理”）。</p>
+    </div>
+    <div class="game">
+      <h4>极限约束解释</h4>
+      <p>挑一个复杂概念加一条极苛刻的约束（比如“只能用做菜的比喻解释 HTTPS 加密”），先让 AI 试，再让它反过来给你出题对比解法。</p>
+    </div>
+  </div>
+  <div class="extra">
+    <span class="t">程序员专属加餐</span>
+    如果你会写代码，官方建议把文字谜题换成 <a href="https://projecteuler.net/" target="_blank" rel="noopener">Project Euler ↗</a> 上的数学与算法难题——不要直接让 AI 吐完整代码，而是用“增强模式”一步步一起推数学规律、审边界条件、核对算法复杂度，练手感极佳。
+  </div>
+
+  <div class="btns" style="margin-top:24px"><button class="btn primary" id="mark-read">读完了，打个卡</button></div>
+
+  <div class="pager">
+    <a href="13.html"><small>← 上一课</small>13 总结</a>
+    <a class="next" href="index.html"><small>全部学完 ↗</small>返回课程目录</a>
+  </div>
+
+  <div class="credit">
+    课程原作：AI Fluency: Framework &amp; Foundations 第 14 课 Additional Activities（© 2025 Rick Dakan, Joseph Feller, and Anthropic，CC BY-NC-SA 4.0）。<br>
+    正文据官方公开的中文讲义整理；4D 自评面板与排版由 AI 协助制作。本页以 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hans" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a> 协议发布。
+  </div>
+</section>
+
+</main>
+</div>
+
+<script src="../assets/cc.js"></script>
+<script>
+(function () {
+  const NAMES = { delegation: 'D1 委派', description: 'D2 描述', discernment: 'D3 甄别', diligence: 'D4 尽责' };
+  const TIPS = {
+    delegation: '本周找一件真实的多步骤任务，动笔前先花 5 分钟按“问题意识 → 平台意识 → 任务委派”列一张人机分工表。',
+    description: '下次给 AI 派活前，默念一遍 3P（成果、过程、表现），刻意补上一条你平时最常漏掉的约束或互动方式。',
+    discernment: '挑一个你最熟悉的专业话题，让 AI 一次给三个版本并挑刺；也可以玩两局“交换谜语 / 词语联想”练过程纠偏。',
+    diligence: '写一份 5 行以内的个人 AI 使用红线（数据隐私 + 核验标准 + 披露方式），并为下个交付物附上一句简明的尽责声明。',
+  };
+  const scores = { delegation: 2, description: 2, discernment: 2, diligence: 2 };
+
+  function update() {
+    const entries = Object.entries(scores).sort((a, b) => a[1] - b[1]);
+    const minVal = entries[0][1];
+    const focus = entries.filter(([, v]) => v === minVal).slice(0, 2);
+    if (minVal === 3) {
+      $('#rate-advice').innerHTML = '<b>四项均已自信：</b>可以开始沉淀你的「个人提示与模式库」，并尝试把 4D 扩展到多步骤代理（Agency）工作流里。';
+    } else {
+      $('#rate-advice').innerHTML = `<b>建议近期优先突破：${focus.map(([k]) => NAMES[k]).join('、')}</b><br>` +
+        focus.map(([k]) => `· <b>${NAMES[k]}：</b>${TIPS[k]}`).join('<br>');
+    }
+  }
+
+  $$('#self-rate .rate-row').forEach(row => {
+    const k = row.dataset.k;
+    $$('.r-btn', row).forEach(btn => {
+      btn.addEventListener('click', () => {
+        $$('.r-btn', row).forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        scores[k] = +btn.dataset.v;
+        update();
+      });
+    });
+  });
+  update();
+})();
+</script>
+</body>
+</html>

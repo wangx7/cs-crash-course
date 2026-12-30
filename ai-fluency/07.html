@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>07 项目规划与委派 · AI Fluency：框架与基础</title>
+<link rel="stylesheet" href="../assets/cc.css">
+<style>
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.tab-btn{font:inherit;font-size:14px;padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.tab-btn:hover{border-color:var(--accent);color:var(--accent)}
+.tab-btn.active{background:var(--on);border-color:var(--on);color:#fff;font-weight:600}
+.idea-list{margin:8px 0 14px;padding-left:20px;font-size:15px}
+.idea-list li{margin:4px 0}
+.plan-table{width:100%;border-collapse:collapse;font-size:14px;margin-top:10px}
+.plan-table th,.plan-table td{border:1px solid var(--line);padding:8px 10px;text-align:left}
+.plan-table th{background:var(--bg);font-weight:600}
+.badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+.b-human{background:var(--on-soft);color:var(--on)}
+.b-aug{background:var(--accent-soft);color:var(--accent)}
+.b-auto{background:var(--ok-soft);color:var(--ok)}
+</style>
+</head>
+<body data-ep="7" data-store="ai-fluency-read" data-unit="课">
+
+<div class="topbar">
+  <a href="index.html">← 课程目录</a>
+  <a href="https://academy.claude.com/zh-CN/courses/ai-fluency-framework-foundations/project-planning-and-delegation" target="_blank" rel="noopener">查看官方原课 ↗</a>
+</div>
+
+<header class="hero">
+  <div class="eyebrow">AI FLUENCY：框架与基础 · 第 7 课</div>
+  <h1>项目规划与委派</h1>
+  <p class="en">Project Planning and Delegation</p>
+  <p class="lead">这一课没有视频，是一次纯实战工作坊：选一个大约 1 小时能完成的真实多步骤小项目，和 AI 一起定好愿景、拆出任务清单、写下委派计划——后面的课程你会反复回到这个项目上练手。</p>
+  <div class="road">
+    <span>第 1 步：选项目</span><i>→</i><span>第 2 步：对齐愿景</span><i>→</i><span>第 3 步：拆任务与委派</span><i>→</i><span>保存计划</span>
+  </div>
+  <div class="legend">
+    <span class="l-src">正文：据官方中文讲义整理</span>
+    <span class="l-add">蓝色虚线框：课程之外的补充示例</span>
+  </div>
+</header>
+
+<div class="layout">
+<nav class="toc" aria-label="目录">
+  <ol>
+    <li><a href="#ch1">1 · 为什么先搭一个贯穿后半程的小项目</a></li>
+    <li><a href="#ch2">2 · 第 1 步：挑一个合适的项目（附参考示例）</a></li>
+    <li><a href="#ch3">3 · 第 2 步：让 AI 反向提问，把愿景聊清</a></li>
+    <li><a href="#ch4">4 · 第 3 步：任务分解与委派分析</a></li>
+    <li><a href="#ch5">5 · 课后反思与自测</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<!-- ============ 1 ============ -->
+<section class="ch" id="ch1">
+  <div class="ch-num">第 1 节</div>
+  <h2>为什么先搭一个贯穿后半程的小项目</h2>
+  <p>前面几课我们聊的都是零散的小练习。从第 7 课开始，课程把所有能力串到同一块画布上：先挑一个你真正想完成的中等规模多步骤项目，现在做完<b>委派计划</b>并存好；后面学完<b>描述、甄别、尽责</b>时，再回到同一个项目里把它真正做出来、打磨好并完成责任核查。</p>
+  <p>选项目时对照三条尺子，别贪大，也别太碎：</p>
+  <ul>
+    <li><b>足够充实</b>：包含几种不同性质的子任务（比如构思、资料整理、撰写、审校），才能练到不同类型的委派；</li>
+    <li><b>体量可控</b>：总工作量大约 <b>1 小时</b>左右能完成；</li>
+    <li><b>真的感兴趣</b>：是你本来就想做、做完真用得上的事，这样你在后面“甄别”时才会有真实的判断标准。</li>
+  </ul>
+</section>
+
+<!-- ============ 2 ============ -->
+<section class="ch" id="ch2">
+  <div class="ch-num">第 2 节</div>
+  <h2>第 1 步：从四类方向里选一个项目</h2>
+  <p>官方给出了四个方向的 16 个选题灵感。下面点开不同方向，可以同时看到一份<b>示范性的任务委派拆解</b>，帮你直观感受怎么把大目标切碎：</p>
+
+  <div class="card">
+    <h3>动手：切换项目方向，查看官方选题与委派示范</h3>
+    <div class="tabs" id="proj-tabs">
+      <button class="tab-btn active" data-p="comm">沟通类</button>
+      <button class="tab-btn" data-p="research">研究类</button>
+      <button class="tab-btn" data-p="creative">创意类</button>
+      <button class="tab-btn" data-p="learn">学习类</button>
+    </div>
+    <div id="proj-body"></div>
+    <p class="hint">示范委派表是补充参考，实际操作时请结合自己的项目与 AI 一起讨论得出</p>
+  </div>
+</section>
+
+<!-- ============ 3 ============ -->
+<section class="ch" id="ch3">
+  <div class="ch-num">第 3 节</div>
+  <h2>第 2 步：对齐项目愿景与成功标准</h2>
+  <p>选定主题后，打开 Claude 开始一段对话。这里有一个非常好用的小技巧：<b>不要一上来就让它直接动笔干活，而是把你的初步想法抛给它，请它先向你提问。</b></p>
+  <p>通过来回问答，把两件事聊透再往下走：</p>
+  <ol>
+    <li><b>成功长什么样？</b>（受众是谁、交付什么形态、达到什么标准算满意）</li>
+    <li><b>什么让这个项目对你特别有价值？</b>（避免 AI 按泛泛的模板方向跑偏）</li>
+  </ol>
+
+  <div class="extra">
+    <span class="t">可直接套用的开场话术</span>
+    “我想在大约 1 小时内完成一个小项目：【简述你的想法】。先别直接生成成品，请先问我 3–5 个关键问题，帮我把目标、受众和成功标准聊清楚，然后我们再一起拆任务。”
+  </div>
+</section>
+
+<!-- ============ 4 ============ -->
+<section class="ch" id="ch4">
+  <div class="ch-num">第 4 节</div>
+  <h2>第 3 步：任务分解与委派分析</h2>
+  <p>愿景对齐后，和 Claude 一起把项目拆成几项主要子任务，然后<b>逐项过一遍这四个问题</b>：</p>
+  <ul>
+    <li>这一步需要哪些具体技能、领域知识或 AI 能力？</li>
+    <li>哪些部分明显需要人类独有的判断、经验或创造力？</li>
+    <li>哪些部分交给 AI 处理能省下大量机械功夫？</li>
+    <li>哪些部分最适合人机来回讨论（增强），碰撞出更好的结果？</li>
+  </ul>
+  <p>课程特别叮嘱：<b>这一步要像真同事开会那样来回对话</b>，而不是单向发命令——大胆质疑 AI 的提议，追问它没说清的地方，也允许它指出你漏掉的环节。</p>
+  <p>聊完后，把最终定稿的<b>项目计划（主要任务 + 每项的委派方式）保存下来</b>，第 11 课做“描述—甄别循环”时会直接接着它往下推进。</p>
+</section>
+
+<!-- ============ 5 ============ -->
+<section class="ch" id="ch5">
+  <div class="ch-num">第 5 节</div>
+  <h2>课后反思与自测</h2>
+  <div class="callout">
+    <span class="t">写完计划后停 2 分钟想想</span>
+    <ol style="margin:6px 0 0;padding-left:20px">
+      <li>在和 AI 讨论规划的过程中，冒出了哪些你原本没想到的角度？</li>
+      <li>你预计这份委派计划在真正执行时，哪一步最容易卡壳？</li>
+      <li>还需要补什么资料或技能，才能让委派落得更稳？</li>
+    </ol>
+  </div>
+
+  <div class="card" style="margin-top:20px">
+    <div class="q">
+      <div class="qt">1. 为什么第 2 步要先让 AI 向你提问、把愿景聊清，而不是直接让它列出项目计划？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans">这是在用对话倒逼<b>问题意识</b>落地。很多时候我们对自己项目的边界、受众和成功标准本来就还模糊，让 AI 追问几轮能帮你把隐含前提摆到台面上，避免后面委派和执行全建立在模糊假设上。</div>
+    </div>
+    <div class="q">
+      <div class="qt">2. 为什么这门课刻意要求挑选“自己真正感兴趣且熟悉一点的 1 小时项目”？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans">体量太大容易烂尾，体量太小（如单句问答）练不到多步骤拆解；而选自己真正关心的话题，你在后续评估结果时才有真实的判断标准和投入感，能把 4D 全部跑通一遍。</div>
+    </div>
+  </div>
+
+  <div class="btns" style="margin-top:24px"><button class="btn primary" id="mark-read">读完了，打个卡</button></div>
+
+  <div class="pager">
+    <a href="06.html"><small>← 上一课</small>06 深入了解委派</a>
+    <a class="next" href="08.html"><small>下一课 →</small>08 深入了解描述</a>
+  </div>
+
+  <div class="credit">
+    课程原作：AI Fluency: Framework &amp; Foundations 第 7 课 Project Planning and Delegation（© 2025 Rick Dakan, Joseph Feller, and Anthropic，CC BY-NC-SA 4.0）。<br>
+    正文据官方公开的中文讲义整理；示范拆解与自测由 AI 协助制作。本页以 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hans" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a> 协议发布。
+  </div>
+</section>
+
+</main>
+</div>
+
+<script src="../assets/cc.js"></script>
+<script>
+(function () {
+  const DATA = {
+    comm: {
+      ideas: [
+        '就你熟悉的主题创建一份引人入胜的演示文稿',
+        '撰写一篇或一系列文章，向普通受众解释一个复杂的主题',
+        '为你想要推进的想法制定一份提案或推介方案',
+        '创建一份个人或职业简介及配套材料',
+      ],
+      sample: '例：写一篇向非技术人员解释某个专业概念的科普文章',
+      rows: [
+        ['确定核心观点、真实案例与读者痛点', 'b-human', '人类主导', '只有你最了解受众背景和真正想传递什么'],
+        ['头脑风暴类比方式与文章结构大纲', 'b-aug', '人机增强', '来回碰撞比独自苦想更容易找到好比喻'],
+        ['按定好的大纲与口吻生成初稿与小标题备选', 'b-auto', 'AI 自动化', '结构已清晰，交给 AI 快速产出草稿省时'],
+        ['逐句核对技术准确性、改写生硬表达并定稿', 'b-human', '人类把关', '事实准确与个人声音必须由人负最终责任'],
+      ],
+    },
+    research: {
+      ideas: [
+        '研究并总结某项新兴技术或趋势的现状',
+        '分析一个数据集以识别模式并提出建议',
+        '比较多种产品、服务或方法并提出建议',
+        '调查一个历史事件并以引人入胜的形式呈现你的发现',
+      ],
+      sample: '例：对比三款候选工具并给团队出一份选型建议',
+      rows: [
+        ['定义业务硬指标、预算与淘汰红线', 'b-human', '人类主导', '权重和取舍取决于团队真实约束'],
+        ['整理各产品公开文档要点、生成对比维度表', 'b-auto', 'AI 自动化', '跨文档抽取和格式整理是 AI 强项'],
+        ['针对边界场景追问风险与迁移成本', 'b-aug', '人机增强', '让 AI 扮演反方挑刺，补全盲区'],
+        ['核实关键参数与最新定价，拍板最终推荐', 'b-human', '人类把关', '防知识截止与幻觉，决策责任归人'],
+      ],
+    },
+    creative: {
+      ideas: [
+        '为一个短篇故事列出大纲，包含充分发展的人物和情节',
+        '设计一个简单的网站结构，并为关键页面撰写内容',
+        '为一款产品、服务或体验构思一个概念',
+      ],
+      sample: '例：打磨一个短篇故事的人物与情节大纲',
+      rows: [
+        ['定下故事核（主题、情感基调与核心冲突）', 'b-human', '人类主导', '作品的灵魂与审美取向来自创作者本人'],
+        ['围绕角色背景、对话张力与反转做多轮发散', 'b-aug', '人机增强', 'AI 当搭档抛不同走向，激发你的灵感'],
+        ['把敲定的设定整理成角色卡与时间线清单', 'b-auto', 'AI 自动化', '整理和一致性检查可快速自动完成'],
+        ['挑选保留的桥段，删掉套路化的“AI 味”设定', 'b-human', '人类把关', '审美辨别与原创性边界由你决定'],
+      ],
+    },
+    learn: {
+      ideas: [
+        '为你想要培养的技能制定一份结构化的学习计划',
+        '围绕你正在学习的主题建立一个资源合集',
+        '为你熟悉的某个流程开发一份教程或指南',
+        '为你想要精通的主题创建一套学习材料',
+      ],
+      sample: '例：为自己制定一份 4 周入门新技能的学习计划',
+      rows: [
+        ['盘点现有基础、每周可用时间与最终检验目标', 'b-human', '人类主导', '只有你自己知道时间精力与真实起点'],
+        ['把目标拆成每周里程碑并讨论练习项目设计', 'b-aug', '人机增强', '结合 AI 的知识图谱与你的节奏动态调整'],
+        ['为每周知识点生成自测题与闪卡草稿', 'b-auto', 'AI 自动化', '按固定格式批量出题效率极高'],
+        ['核验推荐资料是否真实存在并按实战反馈调整', 'b-human', '人类把关', '避免 AI 编造不存在的书名或链接'],
+      ],
+    },
+  };
+  const tabs = $$('#proj-tabs .tab-btn');
+  function show(k) {
+    tabs.forEach(t => t.classList.toggle('active', t.dataset.p === k));
+    const d = DATA[k];
+    $('#proj-body').innerHTML = `
+      <div><b>官方推荐选题：</b></div>
+      <ul class="idea-list">${d.ideas.map(x => `<li>${x}</li>`).join('')}</ul>
+      <div style="font-size:14px;color:var(--muted)"><b>补充示范 · </b>${d.sample}</div>
+      <div class="scroll-x"><table class="plan-table">
+        <thead><tr><th>子任务</th><th>委派方式</th><th>原因</th></tr></thead>
+        <tbody>${d.rows.map(([t, cls, label, why]) => `<tr><td>${t}</td><td><span class="badge ${cls}">${label}</span></td><td>${why}</td></tr>`).join('')}</tbody>
+      </table></div>`;
+  }
+  tabs.forEach(t => t.addEventListener('click', () => show(t.dataset.p)));
+  show('comm');
+})();
+</script>
+</body>
+</html>

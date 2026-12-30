@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>10 深入了解甄别 · AI Fluency：框架与基础</title>
+<link rel="stylesheet" href="../assets/cc.css">
+<style>
+.chk-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0}
+.chk{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}
+.chk .k{font-family:var(--mono);font-size:12px;font-weight:700;color:var(--on)}
+.chk h4{margin:2px 0 8px;font-size:16px}
+.chk ul{margin:0;padding-left:18px;font-size:14px;color:var(--muted);line-height:1.7}
+.step-cards{display:grid;gap:10px;margin:14px 0}
+.sc-item{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:14px}
+.sc-item b{color:var(--accent);margin-right:6px}
+@media (max-width:720px){.chk-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body data-ep="10" data-store="ai-fluency-read" data-unit="课">
+
+<div class="topbar">
+  <a href="index.html">← 课程目录</a>
+  <a href="https://academy.claude.com/zh-CN/courses/ai-fluency-framework-foundations/a-closer-look-at-discernment" target="_blank" rel="noopener">查看官方原课 ↗</a>
+</div>
+
+<header class="hero">
+  <div class="eyebrow">AI FLUENCY：框架与基础 · 第 10 课</div>
+  <h1>深入了解甄别</h1>
+  <p class="en">A Closer Look at Discernment</p>
+  <p class="lead">如果说“描述”是把你的需求说出去，“甄别”就是接住 AI 给回来的内容并做质量把关。这一课拆解甄别的三个维度——成果、过程、表现，讲清发现问题后该怎么给反馈。</p>
+  <div class="road">
+    <span>描述的另一半</span><i>→</i><span>3P 镜像对照</span><i>→</i><span>审查清单</span><i>→</i><span>发现问题后怎么办</span><i>→</i><span>专家甄别练习</span>
+  </div>
+  <div class="legend">
+    <span class="l-src">正文：据官方中文文字记录与讲义整理</span>
+    <span class="l-add">蓝色虚线框：课程之外的补充说明</span>
+  </div>
+</header>
+
+<div class="layout">
+<nav class="toc" aria-label="目录">
+  <ol>
+    <li><a href="#ch1">1 · 甄别是协作中的质量控制系统</a></li>
+    <li><a href="#ch2">2 · 与“描述”一一对应的三个维度</a></li>
+    <li><a href="#ch3">3 · 查出问题之后：反馈还是重新委派？</a></li>
+    <li><a href="#ch4">4 · 动手练习：用你的专长做“专家甄别”</a></li>
+    <li><a href="#ch5">5 · 本课小结与自测</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<!-- ============ 1 ============ -->
+<section class="ch" id="ch1">
+  <div class="ch-num">第 1 节</div>
+  <h2>甄别是人机协作的质量控制系统</h2>
+  <p>哪怕是目前最先进的模型，依然会犯推理错误、编造事实，或者在多轮对话里莫名跑偏。<b>甄别（Discernment）</b>就是你在整场协作里装上的质检关卡——批判性地评估 AI <b>产出了什么、怎么产出的、以及互动表现如何</b>。</p>
+  <p>要做好甄别，两条腿缺一不可：一条是你自己的<b>领域专业知识</b>（知道行业里什么是真、什么是好），另一条是对 <b>AI 常见短板的了解</b>（知道它爱在哪里出幻觉、漏细节或绕圈子）。</p>
+</section>
+
+<!-- ============ 2 ============ -->
+<section class="ch" id="ch2">
+  <div class="ch-num">第 2 节</div>
+  <h2>与“描述”镜像对应的三个维度</h2>
+  <p>你很快会发现一个很漂亮的对仗：第 8 课讲“描述”分成果、过程、表现三块，第 10 课讲“甄别”正好和它一一镜像对应：</p>
+
+  <div class="card">
+    <figure>
+      <svg class="diagram" viewBox="0 0 640 240" role="img" aria-label="描述与甄别的 3P 镜像对照">
+        <defs>
+          <marker id="arr10" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" style="fill:var(--on)"/>
+          </marker>
+        </defs>
+        <text x="155" y="24" class="t-main mid">D2 · 描述（发出指令）</text>
+        <text x="485" y="24" class="t-main mid">D3 · 甄别（审查把关）</text>
+
+        <!-- 行 1 -->
+        <rect x="30" y="40" width="250" height="50" rx="10" class="s-soft"/>
+        <text x="155" y="62" class="t-main mid">成果描述（Product）</text>
+        <text x="155" y="80" class="t-sub mid">交代目标、受众、格式与风格</text>
+        <path d="M286,60 H354" class="s-line" style="stroke:var(--on)" marker-end="url(#arr10)"/>
+        <path d="M354,70 H286" class="s-dash" marker-end="url(#arr10)"/>
+        <rect x="360" y="40" width="250" height="50" rx="10" class="s-on"/>
+        <text x="485" y="62" class="t-main mid">成果甄别</text>
+        <text x="485" y="80" class="t-sub mid">准不准？合不合用？真解决问题了吗？</text>
+
+        <!-- 行 2 -->
+        <rect x="30" y="106" width="250" height="50" rx="10" class="s-soft"/>
+        <text x="155" y="128" class="t-main mid">过程描述（Process）</text>
+        <text x="155" y="146" class="t-sub mid">交代步骤、数据、方法与示例</text>
+        <path d="M286,126 H354" class="s-line" style="stroke:var(--on)" marker-end="url(#arr10)"/>
+        <path d="M354,136 H286" class="s-dash" marker-end="url(#arr10)"/>
+        <rect x="360" y="106" width="250" height="50" rx="10" class="s-acc"/>
+        <text x="485" y="128" class="t-main mid">过程甄别</text>
+        <text x="485" y="146" class="t-sub mid">推理有没有漏洞？有没有绕回否决过的点？</text>
+
+        <!-- 行 3 -->
+        <rect x="30" y="172" width="250" height="50" rx="10" class="s-soft"/>
+        <text x="155" y="194" class="t-main mid">表现描述（Performance）</text>
+        <text x="155" y="212" class="t-sub mid">交代语气、详略与协作角色</text>
+        <path d="M286,192 H354" class="s-line" style="stroke:var(--on)" marker-end="url(#arr10)"/>
+        <path d="M354,202 H286" class="s-dash" marker-end="url(#arr10)"/>
+        <rect x="360" y="172" width="250" height="50" rx="10" class="s-panel"/>
+        <text x="485" y="194" class="t-main mid">表现甄别</text>
+        <text x="485" y="212" class="t-sub mid">沟通顺畅吗？听懂反馈了吗？太啰嗦还是太简略？</text>
+      </svg>
+      <figcaption>图 1　描述与甄别在三个维度上一一对应，共同组成持续打磨质量的反馈闭环。</figcaption>
+    </figure>
+  </div>
+
+  <div class="chk-grid">
+    <div class="chk">
+      <div class="k">1 · PRODUCT</div>
+      <h4>成果甄别</h4>
+      <ul>
+        <li>事实和数据准确吗？</li>
+        <li>适合我的受众和用途吗？</li>
+        <li>结构连贯、满足要求吗？</li>
+        <li>真的增加了价值、推进了任务吗？</li>
+      </ul>
+    </div>
+    <div class="chk">
+      <div class="k">2 · PROCESS</div>
+      <h4>过程甄别</h4>
+      <ul>
+        <li>推理链条有没有逻辑漏洞？</li>
+        <li>有没有漏看关键前提、步骤跳乱？</li>
+        <li>有没有死磕小细节或循环论证？</li>
+        <li>有没有偷偷塞回之前已经否决过的点子？</li>
+      </ul>
+    </div>
+    <div class="chk">
+      <div class="k">3 · PERFORMANCE</div>
+      <h4>表现甄别</h4>
+      <ul>
+        <li>沟通方式让协作更轻松，还是平添麻烦？</li>
+        <li>我要简明答案时，它是不是反问太多？</li>
+        <li>我要详尽信息时，它是不是敷衍太短？</li>
+        <li>它有没有真正吸收我上一轮的反馈？</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="extra">
+    <span class="t">怎么区分“过程甄别”和“表现甄别”？</span>
+    课程给了一句非常直白的区分：<b>过程是 AI 正在干的活本身</b>（怎么推理、按什么步骤得出结论），<b>表现是它干活时和你打交道的方式</b>（顺不顺手、听不听劝、表达清不清楚）。
+  </div>
+</section>
+
+<!-- ============ 3 ============ -->
+<section class="ch" id="ch3">
+  <div class="ch-num">第 3 节</div>
+  <h2>甄别出问题后，下一步做什么？</h2>
+  <p>光挑出毛病还不够，甄别的价值体现在后续动作。发现输出不对劲时，通常有两条路：</p>
+  <ol>
+    <li><b>回到“描述”给具体反馈（最常见）</b>：不要只说“不好，重写”。有效的反馈包含四件事——<b>明确指出错在哪 + 解释为什么这是问题 + 给出具体改进方向 + 修改原有指令或补示例</b>。</li>
+    <li><b>退回“委派”换打法</b>：如果你已经解释得很清楚、模型还是反复做不好，问题可能不在提示词，而是<b>选错了工具或分错了工</b>——也许该换一个更擅长推理/联网的模型，或者干脆把这一块收回来自己做。</li>
+  </ol>
+</section>
+
+<!-- ============ 4 ============ -->
+<section class="ch" id="ch4">
+  <div class="ch-num">第 4 节</div>
+  <h2>动手练习：专家甄别力（在你的专长领域验货）</h2>
+  <p>回到第 3 课你挑过的那个“自己精通且热爱”的领域，按原课的五步流程亲自练一遍三维度甄别：</p>
+  <div class="card">
+    <div class="step-cards">
+      <div class="sc-item"><b>第 1 步 · 选熟悉切口</b>挑你最熟领域里的一个具体知识点（比如摄影里的景深、烹饪里的发酵、某段历史事件）。</div>
+      <div class="sc-item"><b>第 2 步 · 一次要三个版本</b>新开对话，请 Claude 针对这个点给出<b>三种不同角度的解释或分析</b>。</div>
+      <div class="sc-item"><b>第 3 步 · 三维逐条审查</b>用你的专业眼光分别做<b>成果甄别</b>（有无硬伤）、<b>过程甄别</b>（逻辑是否通顺连贯）、<b>表现甄别</b>（术语和语气是否恰当）。</div>
+      <div class="sc-item"><b>第 4 步 · 具体反馈再合成</b>告诉它最好的一版好在哪、最差的一版差在哪，请它扬长避短合成一个更棒的改良版。</div>
+      <div class="sc-item"><b>第 5 步 · 复盘专业壁垒</b>想一想：如果换一个外行来看刚才最差的那一版，他能看出破绽吗？这正是在提醒我们面对陌生领域时为什么要格外谨慎。</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 5 ============ -->
+<section class="ch" id="ch5">
+  <div class="ch-num">第 5 节</div>
+  <h2>本课小结与自测</h2>
+  <div class="callout key">
+    <span class="t">一句话</span>
+    甄别从<b>成果、过程、表现</b>三个维度给 AI 当质检员；查出问题后，轻则给具体反馈回到“描述”迭代，重则退回“委派”换工具或亲自动手。
+  </div>
+
+  <h3 style="margin-top:24px">合上页面，试着回答</h3>
+  <div class="card">
+    <div class="q">
+      <div class="qt">1. 课程举了一个“多轮打磨文档大纲时，AI 偷偷把之前否决过的点子又塞回来”的例子，这属于哪一种甄别？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans">属于<b>过程甄别（Process Discernment）</b>——检查 AI 在多轮推进中有没有注意力疏漏、偏离约定路径或违背已经敲定的中间结论。</div>
+    </div>
+    <div class="q">
+      <div class="qt">2. 发现 AI 回答不满意时，有效的反馈应该包含哪几个要素？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans">① 明确指出问题在哪里；② 说明为什么这是个问题；③ 给出具体的改进建议；④ 必要时同步修改你的原始指令或示例。</div>
+    </div>
+    <div class="q">
+      <div class="qt">3. 什么时候甄别出问题后，不是改提示词，而是应该重新审视“委派”？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans">当你发现即便描述清晰、多次反馈，当前模型依然受限于知识边界、推理能力或缺少工具权限而无法胜任时，说明一开始选错了工具或把本该由人独立完成的工作委派给了 AI。</div>
+    </div>
+  </div>
+
+  <div class="btns" style="margin-top:24px"><button class="btn primary" id="mark-read">读完了，打个卡</button></div>
+
+  <div class="pager">
+    <a href="09.html"><small>← 上一课</small>09 有效的提示技巧</a>
+    <a class="next" href="11.html"><small>下一课 →</small>11 描述—甄别循环</a>
+  </div>
+
+  <div class="credit">
+    课程原作：AI Fluency: Framework &amp; Foundations 第 10 课 A Closer Look at Discernment（© 2025 Rick Dakan, Joseph Feller, and Anthropic，CC BY-NC-SA 4.0）。<br>
+    正文据官方公开的中文文字记录与讲义整理；镜像图解与自测由 AI 协助制作。本页以 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hans" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a> 协议发布。
+  </div>
+</section>
+
+</main>
+</div>
+
+<script src="../assets/cc.js"></script>
+</body>
+</html>

@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>06 深入了解委派 · AI Fluency：框架与基础</title>
+<link rel="stylesheet" href="../assets/cc.css">
+<style>
+.q4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:16px 0}
+.q4-box{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}
+.q4-box .tag-k{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;margin-bottom:6px}
+.q4-box h4{margin:0 0 4px;font-size:16px}
+.q4-box p{margin:0;font-size:14px;color:var(--muted);line-height:1.65}
+.prompt-box{background:var(--code);border-left:4px solid var(--on);border-radius:0 10px 10px 0;padding:12px 16px;font-size:15px;margin:14px 0}
+@media (max-width:600px){.q4{grid-template-columns:1fr}}
+</style>
+</head>
+<body data-ep="6" data-store="ai-fluency-read" data-unit="课">
+
+<div class="topbar">
+  <a href="index.html">← 课程目录</a>
+  <a href="https://academy.claude.com/zh-CN/courses/ai-fluency-framework-foundations/a-closer-look-at-delegation" target="_blank" rel="noopener">查看官方原课 ↗</a>
+</div>
+
+<header class="hero">
+  <div class="eyebrow">AI FLUENCY：框架与基础 · 第 6 课</div>
+  <h1>深入了解委派</h1>
+  <p class="en">A Closer Look at Delegation</p>
+  <p class="lead">委派不是把方向盘甩给 AI 就完事。恰恰相反，做好委派的第一步根本与 AI 无关——你得先想透自己的问题，再摸清不同平台的特长，最后才是有意识地在人机之间切分工作。</p>
+  <div class="road">
+    <span>问题意识</span><i>→</i><span>平台意识</span><i>→</i><span>任务委派</span><i>→</i><span>四种分工去向</span><i>→</i><span>动手演练</span>
+  </div>
+  <div class="legend">
+    <span class="l-src">正文：据官方中文文字记录与讲义整理</span>
+    <span class="l-add">蓝色虚线框：课程之外的补充说明</span>
+  </div>
+</header>
+
+<div class="layout">
+<nav class="toc" aria-label="目录">
+  <ol>
+    <li><a href="#ch1">1 · 委派解决的是“有效”与“高效”</a></li>
+    <li><a href="#ch2">2 · 委派的三个支柱</a></li>
+    <li><a href="#ch3">3 · 任务委派的四种去向</a></li>
+    <li><a href="#ch4">4 · 动手练习：和 AI 一起定分工</a></li>
+    <li><a href="#ch5">5 · 本课小结与自测</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<!-- ============ 1 ============ -->
+<section class="ch" id="ch1">
+  <div class="ch-num">第 1 节</div>
+  <h2>委派解决什么问题</h2>
+  <p>回顾 AI 流畅度的四个目标——有效、高效、合乎伦理、安全。<b>委派（Delegation）</b>主要攻克前两个：帮你既把事情做成（有效），又把力气花在刀刃上（高效）。</p>
+  <p>表面上看，委派就是“决定哪些活自己干、哪些活交给 AI”。听起来简单，做起来却很考验人：你必须把一件复杂的事拆成若干小块，再判断每一块分别该自己做、交给 AI 自动化、一起增强协作，还是交给代理去跑。</p>
+</section>
+
+<!-- ============ 2 ============ -->
+<section class="ch" id="ch2">
+  <div class="ch-num">第 2 节</div>
+  <h2>做好委派的三个核心支柱</h2>
+  <p>课程把委派拆成了层层递进的三个概念。先看全局结构图，再逐一拆解：</p>
+
+  <div class="card">
+    <figure>
+      <svg class="diagram" viewBox="0 0 640 240" role="img" aria-label="委派的三要素：问题意识、平台意识、任务委派">
+        <defs>
+          <marker id="arr6" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" style="fill:var(--muted)"/>
+          </marker>
+        </defs>
+        <!-- 左上：问题意识 -->
+        <rect x="20" y="20" width="270" height="86" rx="12" class="s-on"/>
+        <text x="155" y="46" class="t-mono mid t-on" style="font-size:12px">1 · PROBLEM AWARENESS</text>
+        <text x="155" y="68" class="t-main mid">问题意识（与 AI 无关）</text>
+        <text x="155" y="90" class="t-sub mid">我想达成什么？好结果长什么样？</text>
+
+        <!-- 右上：平台意识 -->
+        <rect x="350" y="20" width="270" height="86" rx="12" class="s-acc"/>
+        <text x="485" y="46" class="t-mono mid t-acc" style="font-size:12px">2 · PLATFORM AWARENESS</text>
+        <text x="485" y="68" class="t-main mid">平台意识（懂工具边界）</text>
+        <text x="485" y="90" class="t-sub mid">有哪些模型/工具？各自强在哪、弱在哪？</text>
+
+        <!-- 汇聚到下方 -->
+        <path d="M155,106 V126 H320 V142" class="s-line" marker-end="url(#arr6)"/>
+        <path d="M485,106 V126 H320" class="s-line"/>
+
+        <!-- 下方：任务委派 -->
+        <rect x="90" y="148" width="460" height="74" rx="12" class="s-panel"/>
+        <text x="320" y="174" class="t-mono mid" style="font-size:12px;fill:var(--ok)">3 · TASK DELEGATION</text>
+        <text x="320" y="196" class="t-main mid">任务委派：战略性地在人机之间分配每一块工作</text>
+        <text x="320" y="213" class="t-sub mid">目标不是把一切都自动化，而是让人类智能与人工智能各自出彩</text>
+      </svg>
+      <figcaption>图 1　问题意识 + 平台意识，共同撑起高质量的任务委派决策。</figcaption>
+    </figure>
+  </div>
+
+  <h3>支柱 1：问题意识（Problem Awareness）</h3>
+  <p>这可能是最反直觉的一点：<b>做好委派的基石，其实根本和 AI 无关，而取决于你对自己领域和目标的理解。</b></p>
+  <p>在打开对话框之前，先花几分钟问清楚自己：</p>
+  <ul>
+    <li>我究竟想创造或解决什么？成功的标准长什么样？</li>
+    <li>为了走到终点，中间包含哪些不同性质的工作？</li>
+    <li>哪些环节<b>简单但耗时</b>？哪些环节<b>不确定</b>，需要一个思考搭档？哪些环节<b>缺资料</b>？哪些环节需要<b>关键判断</b>？</li>
+  </ul>
+  <p>如果连自己要什么都没想明白，再先进的模型也带不到你想去的地方，你甚至没法判断它答得好不好。课程里有一句很扎实的金句：<b>“最有效的 AI 协作者，首先是自己领域的行家，其次才是 AI 委派者。”</b></p>
+
+  <h3>支柱 2：平台意识（Platform Awareness）</h3>
+  <p>弄清问题后，还要对眼下可用的 AI 工具有实际体感。不同模型和产品侧重点完全不同：有的追求响应快，有的擅长深度推理；有的偏严谨准确，有的更有创意；有的能直接读写代码仓库或查网页，有的则只能纯文本对话。</p>
+  <p>平台意识不是为了寻找一个“万能完美系统”，而是搞清楚手里不同选项的长板与短板。因为工具每天都在更新，建立平台意识最好的办法只有一个——<b>多亲手试，在真实任务里攒出自己的判断</b>。</p>
+
+  <h3>支柱 3：任务委派（Task Delegation）</h3>
+  <p>把“问题意识”和“平台意识”叠在一起，就到了真正做决定的环节：把大任务拆碎，有意识地决定每一块该交给谁。</p>
+</section>
+
+<!-- ============ 3 ============ -->
+<section class="ch" id="ch3">
+  <div class="ch-num">第 3 节</div>
+  <h2>任务委派的四种去向</h2>
+  <p>拆开一个项目后，每项子任务通常有四种合理的去向——注意，<b>“完全留给人自己做”</b>本身就是极重要的一种委派决策：</p>
+  <div class="q4">
+    <div class="q4-box">
+      <span class="tag-k" style="background:var(--on-soft);color:var(--on)">人类独立完成</span>
+      <h4>关键判断与担责环节</h4>
+      <p>涉及核心价值取舍、最终拍板、敏感人际沟通或不可外包的关键判断，坚决留给自己。</p>
+    </div>
+    <div class="q4-box">
+      <span class="tag-k" style="background:var(--accent-soft);color:var(--accent)">人机增强协作</span>
+      <h4>开放探索与创意攻坚</h4>
+      <p>思路不清、需要多角度碰撞的环节，把 AI 当成思考搭档来回切磋，比单干或全自动效果都好。</p>
+    </div>
+    <div class="q4-box">
+      <span class="tag-k" style="background:var(--ok-soft);color:var(--ok)">AI 自动化执行</span>
+      <h4>目标清晰但繁琐耗时</h4>
+      <p>整理格式、提炼摘要、生成初稿或样板数据等规则明确的活，直接定好要求交给 AI 提速。</p>
+    </div>
+    <div class="q4-box">
+      <span class="tag-k" style="background:var(--bg);color:var(--muted);border:1px solid var(--line)">AI 代理持续处理</span>
+      <h4>重复性日常流转</h4>
+      <p>按清晰规则持续发生的例行互动（如分类、初筛、定时汇总），设好边界让代理代表你处理。</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 4 ============ -->
+<section class="ch" id="ch4">
+  <div class="ch-num">第 4 节</div>
+  <h2>动手练习：拉上 AI 一起讨论分工</h2>
+  <p>有意思的是，制定“委派计划”本身就可以用<b>增强模式</b>和 AI 一起聊出来。按原课练习试一次：</p>
+  <div class="card">
+    <h3>练习：分析一项日常小任务</h3>
+    <p>从工作或生活里挑一件小事（比如起草重要邮件、搭一份 PPT 大纲、规划一次活动），打开 Claude，用下面这段话开场：</p>
+    <div class="prompt-box">
+      您好 Claude，我正在准备如何【填入你的任务】，想和您讨论一下委派计划可能是什么样子，以便弄清楚哪些部分我应该委派给像您这样的 AI，哪些不应该。您能帮我一起梳理吗？
+    </div>
+    <p>接着和它来回聊透三个问题（不要一次把答案全列出来，而是像真同事一样一问一答）：</p>
+    <ol>
+      <li>这项任务的总体愿景是什么？什么样才算“做好了”？</li>
+      <li>拆开来看，完成它包含哪几类不同的子工作？</li>
+      <li>其中哪些必须靠人的专业判断、创造力或个人经验，哪些适合交给 AI？</li>
+    </ol>
+  </div>
+
+  <div class="callout">
+    <span class="t">课后反思</span>
+    回想最近一次和 AI 合作的项目：如果当时先花 5 分钟走一遍“问题意识 → 平台意识 → 任务委派”，你的分工方式会有什么不同？
+  </div>
+</section>
+
+<!-- ============ 5 ============ -->
+<section class="ch" id="ch5">
+  <div class="ch-num">第 5 节</div>
+  <h2>本课小结与自测</h2>
+  <div class="callout key">
+    <span class="t">一句话</span>
+    好的委派 = <b>问题意识</b>（懂自己的目标）+ <b>平台意识</b>（懂不同 AI 的边界）+ <b>任务委派</b>（把合适的那一块交给合适的一方），而不是把所有事都扔给 AI 自动化。
+  </div>
+
+  <h3 style="margin-top:24px">合上页面，试着回答</h3>
+  <div class="card">
+    <div class="q">
+      <div class="qt">1. 为什么课程说“良好委派的基石其实根本与 AI 无关”？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans">因为委派的第一步是<b>问题意识</b>——你必须先清楚自己的目标、成功标准以及任务内部的专业结构。如果对自己的问题一头雾水，就算用上最强的 AI，也没法合理拆活、评估输出或知道何时该人工接管。</div>
+    </div>
+    <div class="q">
+      <div class="qt">2. 课程建议用什么办法来培养“平台意识”？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans">AI 工具几乎每天都在演进，光看介绍很快会过时。最可靠的办法是<b>亲自动手多尝试不同的 AI 系统</b>，在真实任务里体会各自在速度、深度、准确性和创造力上的取舍。</div>
+    </div>
+    <div class="q">
+      <div class="qt">3. 委派的目标是“尽可能把一切工作都自动化”吗？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans">不是。目标是搭建<b>最有效的人机协作关系</b>：把繁琐、模式化的部分自动化，把开放探索交给“增强”，把关键判断和核心责任坚决留给人类。</div>
+    </div>
+  </div>
+
+  <div class="btns" style="margin-top:24px"><button class="btn primary" id="mark-read">读完了，打个卡</button></div>
+
+  <div class="pager">
+    <a href="05.html"><small>← 上一课</small>05 能力与局限性</a>
+    <a class="next" href="07.html"><small>下一课 →</small>07 项目规划与委派</a>
+  </div>
+
+  <div class="credit">
+    课程原作：AI Fluency: Framework &amp; Foundations 第 6 课 A Closer Look at Delegation（© 2025 Rick Dakan, Joseph Feller, and Anthropic，CC BY-NC-SA 4.0）。<br>
+    正文据官方公开的中文文字记录与讲义整理；示意图与自测由 AI 协助制作。本页以 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hans" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a> 协议发布。
+  </div>
+</section>
+
+</main>
+</div>
+
+<script src="../assets/cc.js"></script>
+</body>
+</html>

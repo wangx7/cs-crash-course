@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>05 能力与局限性 · AI Fluency：框架与基础</title>
+<link rel="stylesheet" href="../assets/cc.css">
+<style>
+.cap-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0}
+.cap-box{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}
+.cap-box .t{font-size:15px;font-weight:700;margin-bottom:4px;color:var(--ok)}
+.cap-box p{font-size:14px;color:var(--muted);margin:0;line-height:1.65}
+.lim-tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.lim-btn{font:inherit;font-size:13px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.lim-btn:hover{border-color:var(--accent);color:var(--accent)}
+.lim-btn.active{background:var(--bad);border-color:var(--bad);color:#fff;font-weight:600}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.pair > div{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:14px}
+.pair small{display:block;font-size:12px;font-weight:700;margin-bottom:4px}
+@media (max-width:680px){.cap-grid,.pair{grid-template-columns:1fr}}
+</style>
+</head>
+<body data-ep="5" data-store="ai-fluency-read" data-unit="课">
+
+<div class="topbar">
+  <a href="index.html">← 课程目录</a>
+  <a href="https://academy.claude.com/zh-CN/courses/ai-fluency-framework-foundations/capabilities-limitations" target="_blank" rel="noopener">查看官方原课 ↗</a>
+</div>
+
+<header class="hero">
+  <div class="eyebrow">AI FLUENCY：框架与基础 · 第 5 课</div>
+  <h1>能力与局限性</h1>
+  <p class="en">Capabilities &amp; Limitations</p>
+  <p class="lead">和大模型协作，就像认识一位新同事：既要知道它有多能干，也要摸清它的盲区和脾气。这一课把 LLM 最突出的强项、六个绕不开的局限，以及人机互补的落点一次摊开讲清楚。</p>
+  <div class="road">
+    <span>擅长什么</span><i>→</i><span>六大现实局限</span><i>→</i><span>正在怎么进化</span><i>→</i><span>人机优势互补</span>
+  </div>
+  <div class="legend">
+    <span class="l-src">正文：据官方中文文字记录与讲义整理</span>
+    <span class="l-add">蓝色虚线框：课程之外的补充说明</span>
+  </div>
+</header>
+
+<div class="layout">
+<nav class="toc" aria-label="目录">
+  <ol>
+    <li><a href="#ch1">1 · 现代大语言模型最擅长什么</a></li>
+    <li><a href="#ch2">2 · 互动排查：绕不开的六个局限</a></li>
+    <li><a href="#ch3">3 · 技术正在如何弥补短板</a></li>
+    <li><a href="#ch4">4 · 核心结论：人机优势互补</a></li>
+    <li><a href="#ch5">5 · 本课小结与自测</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<!-- ============ 1 ============ -->
+<section class="ch" id="ch1">
+  <div class="ch-num">第 1 节</div>
+  <h2>现代大语言模型最擅长什么</h2>
+  <p>把像 Claude 这样的大语言模型当成一位新同事，你会先被它的三个强项打动：</p>
+  <div class="cap-grid">
+    <div class="cap-box">
+      <div class="t">跨任务多功能性</div>
+      <p>不用重新训练，同一套模型一会儿能按你的语气写邮件、浓缩长报告、跨语言翻译，下一秒又能解释量子计算、写诗或分析季度业务趋势。</p>
+    </div>
+    <div class="cap-box">
+      <div class="t">对话连贯性</div>
+      <p>它能记住你在当前对话里随口提过的背景（比如项目截止日期），后续再提时不用从头解释，可以顺着上下文自然往下聊。</p>
+    </div>
+    <div class="cap-box">
+      <div class="t">连接外部工具</div>
+      <p>现代 LLM 可以通过工具突破自身知识范围：联网搜索、读写文件、调用外部应用，把能帮上忙的边界大幅往外推。</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 2 ============ -->
+<section class="ch" id="ch2">
+  <div class="ch-num">第 2 节</div>
+  <h2>六大现实局限：知道哪里会踩坑</h2>
+  <p>强项很耀眼，但和任何技术一样，今天的大语言模型也有非常具体的短板。点下面六个标签，逐一看看“为什么会这样”以及“遇到时怎么应对”：</p>
+
+  <div class="card">
+    <h3>动手：逐条查看 LLM 的六个局限</h3>
+    <div class="lim-tabs" id="lim-tabs">
+      <button class="lim-btn active" data-k="cutoff">1 · 知识截止日期</button>
+      <button class="lim-btn" data-k="hallucination">2 · 幻觉（一本正经胡说）</button>
+      <button class="lim-btn" data-k="context">3 · 上下文窗口上限</button>
+      <button class="lim-btn" data-k="nondet">4 · 非确定性（随机性）</button>
+      <button class="lim-btn" data-k="reasoning">5 · 复杂多步推理</button>
+      <button class="lim-btn" data-k="access">6 · 缺少专用数据/工具</button>
+    </div>
+    <div id="lim-body"></div>
+    <p class="hint">这些局限正是后面做“委派”和“甄别”时的直接判断依据</p>
+  </div>
+
+  <div class="extra">
+    <span class="t">为什么模型会“极其自信地编造”？</span>
+    因为它在预训练时学到的目标是<b>“写出统计上最连贯、最像人类专家口吻的下一段话”</b>，而不是“查证数据库”。所以哪怕它记混了细节，生成的语气依然行云流水——就像一个记忆出错但口才极好的朋友。
+  </div>
+</section>
+
+<!-- ============ 3 ============ -->
+<section class="ch" id="ch3">
+  <div class="ch-num">第 3 节</div>
+  <h2>技术正在如何补短板</h2>
+  <p>生成式 AI 迭代极快，研究人员一直在用新方法缓解上面的局限：</p>
+  <ul>
+    <li><b>检索增强生成（RAG）</b>：把模型和外部知识库、文档库连起来，回答前先查资料再作答，大幅降低过时与幻觉问题；</li>
+    <li><b>扩展思考 / 推理模型</b>：专门训练模型把复杂数学或逻辑问题拆成一步步思考过程，显著提升多步推理的准确率；</li>
+    <li><b>更丰富的工具调用</b>：让模型能按需搜索网页、运行代码或对接业务系统。</li>
+  </ul>
+  <p>但课程也给了非常清醒的提醒：<b>即便今天的局限被逐个缓解，在可预见的未来，AI 系统仍然会有新的边界和局限。</b>与其赌它永远不出错，不如养成持续测试和核验的习惯。</p>
+</section>
+
+<!-- ============ 4 ============ -->
+<section class="ch" id="ch4">
+  <div class="ch-num">第 4 节</div>
+  <h2>核心结论：人机优势互补</h2>
+  <p>摸清 AI 的能力与局限，最终是为了回答一个最实际的问题：怎么把人和 AI 各自最拿手的部分拼在一起？</p>
+
+  <div class="card">
+    <figure>
+      <svg class="diagram" viewBox="0 0 640 220" role="img" aria-label="人类与 AI 的优势互补">
+        <rect x="20" y="24" width="265" height="172" rx="14" class="s-on"/>
+        <text x="152" y="54" class="t-main mid" style="font-size:17px">人类带来的优势</text>
+        <text x="152" y="84" class="t-main mid">批判性思维与专业判断</text>
+        <text x="152" y="110" class="t-main mid">真正的意图、价值与创造力</text>
+        <text x="152" y="136" class="t-main mid">伦理监督与最终责任担当</text>
+        <text x="152" y="168" class="t-sub mid">决定“做什么、对不对、值不值”</text>
+
+        <text x="320" y="118" class="t-on mid" style="font-size:28px">+</text>
+
+        <rect x="355" y="24" width="265" height="172" rx="14" class="s-acc"/>
+        <text x="487" y="54" class="t-main mid" style="font-size:17px">AI 带来的优势</text>
+        <text x="487" y="84" class="t-main mid">极高的速度与规模</text>
+        <text x="487" y="110" class="t-main mid">跨领域模式识别与联结</text>
+        <text x="487" y="136" class="t-main mid">快速吞吐并整理海量信息</text>
+        <text x="487" y="168" class="t-sub mid">放大“草拟、探索、整理”的杠杆</text>
+      </svg>
+      <figcaption>图 1　最好的 AI 应用不是用机器替代人，而是让两边的长板互相补位。</figcaption>
+    </figure>
+  </div>
+
+  <div class="callout">
+    <span class="t">课后反思</span>
+    <ol style="margin:6px 0 0;padding-left:20px">
+      <li>了解训练数据、预训练与微调之后，你对和 AI 协作的预期有没有变化？</li>
+      <li>知道模型可能产生幻觉、有知识截止日期且依赖训练数据后，你马上想到了哪些伦理或风控隐患？</li>
+    </ol>
+  </div>
+</section>
+
+<!-- ============ 5 ============ -->
+<section class="ch" id="ch5">
+  <div class="ch-num">第 5 节</div>
+  <h2>本课小结与自测</h2>
+  <div class="callout key">
+    <span class="t">一句话</span>
+    大模型胜在跨任务通用、速度与海量信息处理，短板在知识截止、幻觉、上下文上限、非确定性和私有数据隔离；认清边界，才能把人的判断力和 AI 的速度拼出最大价值。
+  </div>
+
+  <h3 style="margin-top:24px">合上页面，试着回答</h3>
+  <div class="card">
+    <div class="q">
+      <div class="qt">1. 为什么同样的问题问大模型两次，它可能给出略有不同的回答？这个特性一定是坏事吗？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans">因为 LLM 是按概率分布逐步生成文本的，天生具有<b>非确定性</b>（部分工具可通过“温度 temperature”参数调节随机程度）。它不一定坏：头脑风暴、找多样创意时随机性反而是优势；但需要高度一致或严谨准确时就要留意并加约束。</div>
+    </div>
+    <div class="q">
+      <div class="qt">2. 如果一段对话长得超出了上下文窗口，模型通常会怎么处理最早的内容？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans">通常会按<b>先进先出</b>的方式丢弃超出窗口上限的早期内容，导致 AI “忘记”对话开头提过的要求。所以长任务里需要适时总结阶段结论，或新开干净对话把核心上下文重新交代清楚。</div>
+    </div>
+    <div class="q">
+      <div class="qt">3. 为什么再聪明的模型也可能答不出你们公司内部一个很简单的问题？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans">因为模型默认无法访问你公司的内部数据库或专用工具——就像一位才华横溢但没开内网权限的新同事。必须通过把相关资料放进上下文、或者接入 RAG / 外部工具，它才能给出靠谱答案。</div>
+    </div>
+  </div>
+
+  <div class="btns" style="margin-top:24px"><button class="btn primary" id="mark-read">读完了，打个卡</button></div>
+
+  <div class="pager">
+    <a href="04.html"><small>← 上一课</small>04 生成式 AI 基础</a>
+    <a class="next" href="06.html"><small>下一课 →</small>06 深入了解委派</a>
+  </div>
+
+  <div class="credit">
+    课程原作：AI Fluency: Framework &amp; Foundations 第 5 课 Capabilities &amp; Limitations（© 2025 Rick Dakan, Joseph Feller, and Anthropic，CC BY-NC-SA 4.0）。<br>
+    正文据官方公开的中文文字记录与讲义整理；交互图解与自测由 AI 协助制作。本页以 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hans" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a> 协议发布。
+  </div>
+</section>
+
+</main>
+</div>
+
+<script src="../assets/cc.js"></script>
+<script>
+(function () {
+  const LIMS = {
+    cutoff: {
+      title: '1 · 知识截止日期（Knowledge Cutoff）',
+      why: '模型只学过训练截止日期之前的数据。就像一个人某天走进了断网的静修所，之后世界发生的新闻、发布的新版本，它内在并不知道。',
+      how: '涉及最新动态、新版本 API 或近期事件时，务必开启联网搜索，或直接把最新文档贴进对话。',
+    },
+    hallucination: {
+      title: '2 · 幻觉（Hallucination）',
+      why: '训练过程不会逐条核查事实，模型又是按统计模式拼接生成文本，因此可能以极度自信的语气说出听起来合理、但细节完全编造的内容。',
+      how: '关键数据、引用来源、法律/医疗/财务事实必须独立核验，切忌因为“写得很顺、很自信”就直接采信。',
+    },
+    context: {
+      title: '3 · 上下文窗口限制（Context Window）',
+      why: '单次对话能放进工作记忆的信息量有上限；一旦超限，早期内容会按“先进先出”被挤出去，模型就会忘记你最初的设定。',
+      how: '超长文档拆块处理；多轮长对话跑偏或变慢时，提炼当前共识后另起一个干净对话。',
+    },
+    nondet: {
+      title: '4 · 非确定性（Non-determinism）与温度',
+      why: '传统软件“同样输入必得同样输出”，但 LLM 是概率采样生成文本，所以同一句话问两次，措辞甚至思路都可能不同（可用温度参数调节随机程度）。',
+      how: '创意发散时欢迎这种多样性；需要稳定格式或严谨结论时，给出明确模板、示例，或要求它多角度自查。',
+    },
+    reasoning: {
+      title: '5 · 复杂多步推理挑战',
+      why: '历史上纯直接作答的 LLM 在多步数学、严密逻辑推导上容易中途算错。虽然新型推理/扩展思考模型已大幅改善，但复杂计算仍非万无一失。',
+      how: '让模型把推导步骤写出来供你核对，或配合代码执行/计算器工具来算精确数值。',
+    },
+    access: {
+      title: '6 · 缺乏私有数据与专用工具访问权',
+      why: '就像一位极聪明但没开通你们公司内网权限的新同事，拿不到内部文档、数据库或实时系统状态，自然无从下手。',
+      how: '在注意脱敏和安全合规的前提下，主动补充必要上下文，或使用授权连接器 / RAG 接入所需数据源。',
+    },
+  };
+  const btns = $$('#lim-tabs .lim-btn');
+  function show(k) {
+    btns.forEach(b => b.classList.toggle('active', b.dataset.k === k));
+    const d = LIMS[k];
+    $('#lim-body').innerHTML = `<div style="font-weight:700;font-size:16px">${d.title}</div>
+      <div class="pair">
+        <div><small style="color:var(--bad)">为什么会这样</small>${d.why}</div>
+        <div><small style="color:var(--ok)">协作时怎么应对</small>${d.how}</div>
+      </div>`;
+  }
+  btns.forEach(b => b.addEventListener('click', () => show(b.dataset.k)));
+  show('cutoff');
+})();
+</script>
+</body>
+</html>

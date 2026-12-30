@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>13 总结 · AI Fluency：框架与基础</title>
+<link rel="stylesheet" href="../assets/cc.css">
+<style>
+.take-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0}
+.take{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.take .k{font-family:var(--mono);font-size:12px;font-weight:700;color:var(--on)}
+.take h4{margin:2px 0 6px;font-size:16px}
+.take p{margin:0;font-size:14px;color:var(--muted);line-height:1.7}
+.pol-list{display:grid;gap:8px;margin:12px 0}
+.pol-item{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-size:14px}
+.pol-item b{color:var(--accent);margin-right:6px}
+@media (max-width:640px){.take-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body data-ep="13" data-store="ai-fluency-read" data-unit="课">
+
+<div class="topbar">
+  <a href="index.html">← 课程目录</a>
+  <a href="https://academy.claude.com/zh-CN/courses/ai-fluency-framework-foundations/conclusion" target="_blank" rel="noopener">查看官方原课 ↗</a>
+</div>
+
+<header class="hero">
+  <div class="eyebrow">AI FLUENCY：框架与基础 · 第 13 课</div>
+  <h1>总结：把 4D 框架带回日常</h1>
+  <p class="en">Conclusion</p>
+  <p class="lead">走到课程尾声，我们把 12 课的内容收回一张全景图：4 项核心能力、12 个子支柱、3 种互动模式。AI 不是万能灵药，它有多有用、多安全，最终取决于人怎么用它。</p>
+  <div class="road">
+    <span>全课一张图</span><i>→</i><span>四句长期心法</span><i>→</i><span>制定个人 AI 政策</span><i>→</i><span>全课综合自测</span>
+  </div>
+  <div class="legend">
+    <span class="l-src">正文：据官方中文文字记录与讲义整理</span>
+    <span class="l-add">蓝色虚线框：课程之外的补充说明</span>
+  </div>
+</header>
+
+<div class="layout">
+<nav class="toc" aria-label="目录">
+  <ol>
+    <li><a href="#ch1">1 · 全课一张图：4D × 12 子能力全景速查</a></li>
+    <li><a href="#ch2">2 · 带走这四句长期心法</a></li>
+    <li><a href="#ch3">3 · 结课行动：起草一份个人 AI 使用政策</a></li>
+    <li><a href="#ch4">4 · 全课综合自测（5 题）</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<!-- ============ 1 ============ -->
+<section class="ch" id="ch1">
+  <div class="ch-num">第 1 节</div>
+  <h2>全课一张图：4D × 12 子能力速查</h2>
+  <p>整门课的核心概念，全部收拢在下面这张架构图里——横跨<b>自动化、增强、能动（代理）</b>三种协作方式，底层支撑的是四个 D 及其各自展开的三根支柱：</p>
+
+  <div class="card">
+    <figure>
+      <svg class="diagram" viewBox="0 0 640 300" role="img" aria-label="AI Fluency 4D 框架完整速查图">
+        <!-- 顶层：目标 -->
+        <rect x="20" y="14" width="600" height="40" rx="10" class="s-on"/>
+        <text x="320" y="39" class="t-main mid">AI 流畅度：有效 · 高效 · 合乎伦理 · 安全地与 AI 协作</text>
+
+        <!-- 第二层：三种模式 -->
+        <rect x="20" y="66" width="190" height="34" rx="8" class="s-soft"/>
+        <text x="115" y="88" class="t-sub mid">模式 1 · 自动化（Automation）</text>
+        <rect x="225" y="66" width="190" height="34" rx="8" class="s-soft"/>
+        <text x="320" y="88" class="t-sub mid">模式 2 · 增强（Augmentation）</text>
+        <rect x="430" y="66" width="190" height="34" rx="8" class="s-soft"/>
+        <text x="525" y="88" class="t-sub mid">模式 3 · 能动 / 代理（Agency）</text>
+
+        <!-- 四个 D 柱 -->
+        <rect x="20" y="116" width="142" height="168" rx="12" class="s-panel"/>
+        <text x="91" y="140" class="t-mono mid t-on" style="font-size:11px">D1 · DELEGATION</text>
+        <text x="91" y="160" class="t-main mid">委派</text>
+        <line x1="36" y1="172" x2="146" y2="172" class="s-thin"/>
+        <text x="91" y="196" class="t-sub mid">问题意识</text>
+        <text x="91" y="220" class="t-sub mid">平台意识</text>
+        <text x="91" y="244" class="t-sub mid">任务委派</text>
+        <text x="91" y="272" class="t-sub mid" style="fill:var(--on)">有效 · 高效</text>
+
+        <rect x="172" y="116" width="142" height="168" rx="12" class="s-panel"/>
+        <text x="243" y="140" class="t-mono mid t-acc" style="font-size:11px">D2 · DESCRIPTION</text>
+        <text x="243" y="160" class="t-main mid">描述</text>
+        <line x1="188" y1="172" x2="298" y2="172" class="s-thin"/>
+        <text x="243" y="196" class="t-sub mid">成果描述</text>
+        <text x="243" y="220" class="t-sub mid">过程描述</text>
+        <text x="243" y="244" class="t-sub mid">表现描述</text>
+        <text x="243" y="272" class="t-sub mid" style="fill:var(--accent)">+ 6 大提示技巧</text>
+
+        <rect x="324" y="116" width="142" height="168" rx="12" class="s-panel"/>
+        <text x="395" y="140" class="t-mono mid t-on" style="font-size:11px">D3 · DISCERNMENT</text>
+        <text x="395" y="160" class="t-main mid">甄别</text>
+        <line x1="340" y1="172" x2="450" y2="172" class="s-thin"/>
+        <text x="395" y="196" class="t-sub mid">成果甄别</text>
+        <text x="395" y="220" class="t-sub mid">过程甄别</text>
+        <text x="395" y="244" class="t-sub mid">表现甄别</text>
+        <text x="395" y="272" class="t-sub mid" style="fill:var(--on)">描述—甄别循环</text>
+
+        <rect x="476" y="116" width="144" height="168" rx="12" class="s-panel"/>
+        <text x="548" y="140" class="t-mono mid" style="font-size:11px;fill:var(--ok)">D4 · DILIGENCE</text>
+        <text x="548" y="160" class="t-main mid">尽责</text>
+        <line x1="492" y1="172" x2="604" y2="172" class="s-thin"/>
+        <text x="548" y="196" class="t-sub mid">创作尽责</text>
+        <text x="548" y="220" class="t-sub mid">透明尽责</text>
+        <text x="548" y="244" class="t-sub mid">部署尽责</text>
+        <text x="548" y="272" class="t-sub mid" style="fill:var(--ok)">伦理 · 安全</text>
+      </svg>
+      <figcaption>图 1　AI Fluency 完整知识地图：4D 能力 × 12 项子能力，适用于所有三种互动模式。</figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- ============ 2 ============ -->
+<section class="ch" id="ch2">
+  <div class="ch-num">第 2 节</div>
+  <h2>带走这四句长期心法</h2>
+  <p>Rick Dakan 在结语里为每个 D 留下了一句最值得长期记住的提醒：</p>
+  <div class="take-grid">
+    <div class="take">
+      <div class="k">D1 · 委派</div>
+      <h4>投资你自己的专业判断</h4>
+      <p>你的领域专长与判断力依然是有效使用 AI 的地基。最强的成果往往诞生在人机通过迭代互相借力的时刻——创造出任何一方单独都做不出的东西。</p>
+    </div>
+    <div class="take">
+      <div class="k">D2 · 描述</div>
+      <h4>好对话胜过花哨咒语</h4>
+      <p>最管用的指令，往往不是雕琢得像代码一样的“神级提示词”，而是不断提供背景、例子与反馈的深思熟虑的对话。</p>
+    </div>
+    <div class="take">
+      <div class="k">D3 · 甄别</div>
+      <h4>批判评估不可妥协</h4>
+      <p>甄别不是可选项，而是守住质量、防住模型局限的硬底线。只要你把关到位，人机协作就能跨过 AI 自身的短板。</p>
+    </div>
+    <div class="take">
+      <div class="k">D4 · 尽责</div>
+      <h4>你始终为结果和影响负责</h4>
+      <p>AI 是强大的系统，但绝不是万能灵药。它的价值和安全性取决于人怎么用它；对 AI 参与保持坦诚，才能建立长久的信任。</p>
+    </div>
+  </div>
+  <p>最后记住一点：<b>流畅度不是听完课就自动拥有的，而是靠日常一次次有意识的练习长出来的。</b>目标不是追求每次互动都完美，而是保持清醒、投入和持续进化的习惯。</p>
+</section>
+
+<!-- ============ 3 ============ -->
+<section class="ch" id="ch3">
+  <div class="ch-num">第 3 节</div>
+  <h2>结课行动：制定你的个人 AI 政策</h2>
+  <p>学完这套框架后，官方建议趁热打铁做两件事：一是带着 <a href="https://ringling.libguides.com/ai/framework" target="_blank" rel="noopener">AI Fluency 框架原文 ↗</a> 和 Claude 聊一次复盘；二是花 15 分钟写一份属于你自己的<b>《个人 AI 使用准则》</b>，覆盖下面几个方面：</p>
+  <div class="card">
+    <div class="pol-list">
+      <div class="pol-item"><b>使用边界</b>在工作、学习、私人事务中，哪些场景用 AI、哪些场景坚持完全自己来？</div>
+      <div class="pol-item"><b>数据红线</b>哪些敏感或机密信息绝对不发给外部公共 AI 服务？</div>
+      <div class="pol-item"><b>质检流程</b>AI 辅助产出的代码、数据或文章，发布前必须经过哪几步核验？</div>
+      <div class="pol-item"><b>伦理考量</b>你所在行业最容易踩的偏见、版权或合规雷区是什么？遇到两难怎么拍板？</div>
+      <div class="pol-item"><b>透明披露</b>什么场合口头说明即可，什么场合必须附上正式的 AI 尽责声明模板？</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 4 ============ -->
+<section class="ch" id="ch4">
+  <div class="ch-num">第 4 节</div>
+  <h2>全课综合自测</h2>
+  <p>不翻前面的笔记，试试一口气答出下面 5 道综合题，检验一下 4D 框架是不是真的内化了：</p>
+  <div class="card">
+    <div class="q">
+      <div class="qt">1. 你手里有一个从没做过的复杂架构难题，连最终方案长什么样都没想透，最应该先启用哪种人机互动模式？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans"><b>增强（Augmentation）</b>模式。结果尚不明确时，不要硬用自动化让 AI 一步出最终方案，而应把 AI 当成思考伙伴，通过来回对话拆解假设、对比备选方案，等思路收敛后再对明确子任务用自动化。</div>
+    </div>
+    <div class="q">
+      <div class="qt">2. 一位同事说：“大模型把互联网都读完了，所以问它最新法规肯定比自己查准。”从第 4–5 课的技术原理出发，这句话错在哪两点？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans">第一，模型有<b>知识截止日期</b>，没有联网工具时根本不知道截止日期之后的新法规；第二，模型是按统计模式<b>边写边生成</b>而非查数据库，可能自信地编造看似合理的法条编号或细节（<b>幻觉</b>）。涉及法规必须用权威来源核验。</div>
+    </div>
+    <div class="q">
+      <div class="qt">3. “委派”的三要素、“描述”的三要素、“甄别”的三要素、“尽责”的三要素，分别是什么？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans">
+        <b>委派</b>：问题意识、平台意识、任务委派；<br>
+        <b>描述</b>：成果描述、过程描述、表现描述；<br>
+        <b>甄别</b>：成果甄别、过程甄别、表现甄别；<br>
+        <b>尽责</b>：创作尽责、透明尽责、部署尽责。
+      </div>
+    </div>
+    <div class="q">
+      <div class="qt">4. 你让 AI 写了一份市场调研摘要，读完发现结论没错，但它在你已经明确否决了某条旧数据后，第二轮又悄悄把旧数据引回来了。这属于哪种甄别？该怎么处理？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans">属于<b>过程甄别</b>（发现了注意力疏漏 / 违背已敲定约束）。处理方式：明确指出它重新引入了已否决的数据及原因，给出具体修正指令；如果对话已经太长且多次跑偏，干脆提炼当前确认的素材新开一段干净对话。</div>
+    </div>
+    <div class="q">
+      <div class="qt">5. 如果你想拿 Claude Academy 官方的课程完成徽章，还缺哪一步？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans">登录官方 <a href="https://academy.claude.com/zh-CN/courses/ai-fluency-framework-foundations/certificate-of-completion" target="_blank" rel="noopener">课程测验页面 ↗</a> 完成 10 道选择题（得分 ≥ 80% 即可通过并领取官方完成徽章）。</div>
+    </div>
+  </div>
+
+  <div class="btns" style="margin-top:24px"><button class="btn primary" id="mark-read">读完了，打个卡</button></div>
+
+  <div class="pager">
+    <a href="12.html"><small>← 上一课</small>12 深入了解尽责</a>
+    <a class="next" href="14.html"><small>下一课 →</small>14 额外活动</a>
+  </div>
+
+  <div class="credit">
+    课程原作：AI Fluency: Framework &amp; Foundations 第 13 课 Conclusion（© 2025 Rick Dakan, Joseph Feller, and Anthropic，CC BY-NC-SA 4.0）。<br>
+    正文据官方公开的中文文字记录与讲义整理；全课速查图与综合自测由 AI 协助制作。本页以 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hans" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a> 协议发布。
+  </div>
+</section>
+
+</main>
+</div>
+
+<script src="../assets/cc.js"></script>
+</body>
+</html>

@@ -1,0 +1,386 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>03 4D 框架全景 · AI Fluency：框架与基础</title>
+<link rel="stylesheet" href="../assets/cc.css">
+<style>
+.d-node{cursor:pointer;outline:none}
+.d-node rect{fill:var(--panel);stroke:var(--ink);stroke-width:2;transition:all .2s}
+.d-node:hover rect{stroke:var(--accent);stroke-width:2.5}
+.d-node.active rect{fill:var(--on-soft);stroke:var(--on);stroke-width:3}
+.d-node.active .d-code{fill:var(--on)}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.tab-btn{font:inherit;font-size:14px;padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.tab-btn:hover{border-color:var(--accent);color:var(--accent)}
+.tab-btn.active{background:var(--on);border-color:var(--on);color:#fff;font-weight:600}
+.sc-list{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:10px}
+.sc-list li{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-size:15px}
+.sc-list li b{color:var(--on);margin-right:6px}
+.mode-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0}
+.mode-card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}
+.mode-card .en{font-family:var(--mono);font-size:12px;color:var(--accent);font-weight:700}
+.mode-card .zh{font-size:16px;font-weight:700;margin:2px 0 6px}
+.mode-card p{font-size:14px;color:var(--muted);margin:0;line-height:1.65}
+@media (max-width:680px){.mode-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body data-ep="3" data-store="ai-fluency-read" data-unit="课">
+
+<div class="topbar">
+  <a href="index.html">← 课程目录</a>
+  <a href="https://academy.claude.com/zh-CN/courses/ai-fluency-framework-foundations/the-4d-framework" target="_blank" rel="noopener">查看官方原课 ↗</a>
+</div>
+
+<header class="hero">
+  <div class="eyebrow">AI FLUENCY：框架与基础 · 第 3 课</div>
+  <h1>4D 框架全景</h1>
+  <p class="en">The 4D Framework</p>
+  <p class="lead">不管你是让 AI 自动干活、一起头脑风暴，还是搭一个自主运行的代理，决定协作质量高低的，归根结底都是四项基础能力：委派、描述、甄别、尽责。</p>
+  <div class="road">
+    <span>三种互动方式</span><i>→</i><span>4D 交互全景</span><i>→</i><span>逐项拆解</span><i>→</i><span>三大场景演练</span><i>→</i><span>动手对话练习</span>
+  </div>
+  <div class="legend">
+    <span class="l-src">正文：据官方中文文字记录与讲义整理</span>
+    <span class="l-add">蓝色虚线框：课程之外的补充说明</span>
+  </div>
+</header>
+
+<div class="layout">
+<nav class="toc" aria-label="目录">
+  <ol>
+    <li><a href="#ch1">1 · 先回顾：三种互动方式</a></li>
+    <li><a href="#ch2">2 · 互动演示：4D 全景图</a></li>
+    <li><a href="#ch3">3 · 委派与描述：先定分工，再说清楚</a></li>
+    <li><a href="#ch4">4 · 甄别与尽责：把关结果，扛起责任</a></li>
+    <li><a href="#ch5">5 · 练习：把 4D 套进真实场景</a></li>
+    <li><a href="#ch6">6 · 动手对话：熟悉 vs 陌生话题</a></li>
+    <li><a href="#ch7">7 · 本课小结与自测</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<!-- ============ 1 ============ -->
+<section class="ch" id="ch1">
+  <div class="ch-num">第 1 节</div>
+  <h2>先回顾：与 AI 协作的三种方式</h2>
+  <p>在拆 4D 之前，先记住上节课的结论：人们和 AI 打交道，大体落在三种模式里。它们没有高低之分，甚至在同一个项目里经常混着用：</p>
+  <div class="mode-grid">
+    <div class="mode-card">
+      <div class="en">AUTOMATION</div>
+      <div class="zh">自动化</div>
+      <p>你定好明确目标和指令，AI 按要求直接执行（例如总结文档、起草邮件、排行程）。</p>
+    </div>
+    <div class="mode-card">
+      <div class="en">AUGMENTATION</div>
+      <div class="zh">增强</div>
+      <p>你和 AI 像搭档一样来回对话、碰撞思路（例如打磨角色、拆解架构、梳理研究问题）。</p>
+    </div>
+    <div class="mode-card">
+      <div class="en">AGENCY</div>
+      <div class="zh">能动（代理）</div>
+      <p>你设定规则、知识和行为边界，让 AI 在一定范围内代表你独立行动（像导演而非编剧）。</p>
+    </div>
+  </div>
+  <p>不管你此刻处在上面哪一种模式，真正拉开差距的，都是下面这四项基础能力——<b>4D 框架</b>。</p>
+</section>
+
+<!-- ============ 2 ============ -->
+<section class="ch" id="ch2">
+  <div class="ch-num">第 2 节</div>
+  <h2>互动演示：点一点，看懂 4D 怎么咬合</h2>
+  <p>四个 D 不是孤立的清单，而是一条协作链条——尤其是中间的<b>描述</b>和<b>甄别</b>，在实际对话里会形成一个不断打磨结果的小循环。</p>
+
+  <div class="card">
+    <h3>动手：点击四个维度查看拆解</h3>
+    <div class="scroll-x">
+      <svg class="diagram" id="four-d" viewBox="0 0 640 250" role="img" aria-label="可交互的 4D 框架全景图">
+        <defs>
+          <marker id="arrD" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" style="fill:var(--muted)"/>
+          </marker>
+          <marker id="arrLoop" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" style="fill:var(--on)"/>
+          </marker>
+        </defs>
+
+        <!-- 主线连接 -->
+        <path d="M148,105 H176" class="s-line" marker-end="url(#arrD)"/>
+        <path d="M306,105 H334" class="s-line" marker-end="url(#arrD)"/>
+        <path d="M464,105 H492" class="s-line" marker-end="url(#arrD)"/>
+
+        <!-- 描述 <-> 甄别 迭代循环弧线 -->
+        <path d="M398,150 C398,195 242,195 242,150" fill="none" stroke="var(--on)" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#arrLoop)"/>
+        <text x="320" y="206" class="t-on mid" style="font-size:13px">描述 — 甄别循环（多轮迭代完善）</text>
+
+        <!-- 顶部贯穿：尽责覆盖全程提示 -->
+        <path d="M84,56 V30 H556 V56" fill="none" stroke="var(--muted)" stroke-width="1.2" stroke-dasharray="4 4"/>
+        <text x="320" y="22" class="t-sub mid">尽责贯穿全程：真实性 · 隐私安全 · 透明度 · 问责</text>
+
+        <!-- 四个可点击节点 -->
+        <g class="d-node active" data-d="delegation" tabindex="0" role="button" aria-label="查看 D1 委派">
+          <rect x="20" y="60" width="126" height="88" rx="12"/>
+          <text x="83" y="86" class="t-mono mid d-code" style="font-size:12px">D1 · DELEGATION</text>
+          <text x="83" y="110" class="t-main mid" style="font-size:17px">委派</text>
+          <text x="83" y="132" class="t-sub mid">谁来做什么？</text>
+        </g>
+
+        <g class="d-node" data-d="description" tabindex="0" role="button" aria-label="查看 D2 描述">
+          <rect x="178" y="60" width="126" height="88" rx="12"/>
+          <text x="241" y="86" class="t-mono mid d-code" style="font-size:12px">D2 · DESCRIPTION</text>
+          <text x="241" y="110" class="t-main mid" style="font-size:17px">描述</text>
+          <text x="241" y="132" class="t-sub mid">怎么说清楚？</text>
+        </g>
+
+        <g class="d-node" data-d="discernment" tabindex="0" role="button" aria-label="查看 D3 甄别">
+          <rect x="336" y="60" width="126" height="88" rx="12"/>
+          <text x="399" y="86" class="t-mono mid d-code" style="font-size:12px">D3 · DISCERNMENT</text>
+          <text x="399" y="110" class="t-main mid" style="font-size:17px">甄别</text>
+          <text x="399" y="132" class="t-sub mid">结果行不行？</text>
+        </g>
+
+        <g class="d-node" data-d="diligence" tabindex="0" role="button" aria-label="查看 D4 尽责">
+          <rect x="494" y="60" width="126" height="88" rx="12"/>
+          <text x="557" y="86" class="t-mono mid d-code" style="font-size:12px">D4 · DILIGENCE</text>
+          <text x="557" y="110" class="t-main mid" style="font-size:17px">尽责</text>
+          <text x="557" y="132" class="t-sub mid">谁来扛后果？</text>
+        </g>
+      </svg>
+    </div>
+    <div class="step-text" id="d-detail"></div>
+    <div class="btns" id="d-btns">
+      <button class="btn primary" data-d="delegation">D1 委派</button>
+      <button class="btn" data-d="description">D2 描述</button>
+      <button class="btn" data-d="discernment">D3 甄别</button>
+      <button class="btn" data-d="diligence">D4 尽责</button>
+    </div>
+    <p class="hint">直接点图上的方框或下面的按钮切换查看</p>
+  </div>
+</section>
+
+<!-- ============ 3 ============ -->
+<section class="ch" id="ch3">
+  <div class="ch-num">第 3 节</div>
+  <h2>委派与描述：先定分工，再说清楚</h2>
+
+  <h3>D1 · 委派（Delegation）：看清大局，策略性分工</h3>
+  <p>委派不是“把活全甩给 AI”，而是先想清楚三个问题：<b>你要达成什么目标？涉及哪些类型的工作？哪些应该自己做、哪些交给 AI 更合适？</b></p>
+  <p>举个课程里的研究项目例子：面对一大堆冗长的文献和数据，你可以让 AI 帮你通读整理、提炼要点，再一起讨论这些发现意味着什么；但最关键的深度分析和最终结论，留给自己把关。</p>
+  <p>做好委派需要三件事同时到位：理解自己的问题、了解 AI 擅长和不擅长什么、然后有意识地在人机之间切分任务。这直接决定了协作是省力还是添乱。</p>
+
+  <h3>D2 · 描述（Description）：不是写一行命令，而是提供完整上下文</h3>
+  <p>对比两种说法：一种是随口扔一句<b>“给我做个标志”</b>；另一种是交代清楚公司的价值观、目标受众、偏好的配色和风格参考。两者得到的结果天差地别。</p>
+  <p>再比如把 AI 当学习导师时，你可以直接约定协作方式：<b>“不要直接告诉我答案，请一步步引导我自己想明白这个概念。”</b></p>
+  <p>所以，描述远不止“写一句提示词”。它包含四个层面的清晰沟通：</p>
+  <ul>
+    <li><b>成果与格式</b>：最终想要什么、长什么样；</li>
+    <li><b>处理过程</b>：希望 AI 按什么步骤或方法推进；</li>
+    <li><b>背景信息</b>：完成这件事所必需的上下文；</li>
+    <li><b>语气与风格</b>：对话应该像顾问、导师还是严格的审稿人。</li>
+  </ul>
+</section>
+
+<!-- ============ 4 ============ -->
+<section class="ch" id="ch4">
+  <div class="ch-num">第 4 节</div>
+  <h2>甄别与尽责：把关结果，扛起责任</h2>
+
+  <h3>D3 · 甄别（Discernment）：用你的专业判断去审查输出</h3>
+  <p>假设你让 AI 出了一份营销策略。拿到结果后，真正的工作才刚开始，你需要逐条追问：</p>
+  <ul>
+    <li>里面的事实和数据准确吗？</li>
+    <li>推理逻辑站得住脚吗？</li>
+    <li>建议符合我们的品牌定位和受众吗？</li>
+    <li>最关键的——这份输出<b>真的能帮我把事情往前推进一步吗？</b></li>
+  </ul>
+  <p>甄别依赖你在自己领域里的判断力：分清哪些有用、哪些是漂亮但空洞的废话，决定是微调、重写还是干脆弃用。现实中绝大多数高质量的 AI 协作，都发生在<b>“描述 → 甄别 → 修正描述 → 再甄别”</b>的小循环里。</p>
+
+  <h3>D4 · 尽责（Diligence）：工具可以帮忙，责任只能人扛</h3>
+  <p>如果你用 AI 帮着写岗位描述或筛选简历，怎么避免隐性偏见、守住公平？如果用 AI 辅助做重要决策，你核验过关键信息吗？发给 AI 的材料里有没有敏感数据？对外发布时，是否需要对 AI 的参与保持透明？</p>
+  <p><b>尽责意味着对 AI 辅助完成的工作保有所有权，并愿意为最终交付物承担全部责任。</b>这是安全和合乎伦理的协作底线。</p>
+
+  <div class="extra">
+    <span class="t">一句话串起 4D</span>
+    可以用一句大白话记住整套框架：<b>先想清楚谁干（委派），再说清楚要啥（描述），再看清楚行不行（甄别），最后扛清楚后果（尽责）。</b>
+  </div>
+</section>
+
+<!-- ============ 5 ============ -->
+<section class="ch" id="ch5">
+  <div class="ch-num">第 5 节</div>
+  <h2>练习：把 4D 套进三个真实场景</h2>
+  <p>原课准备了三个典型协作场景。选一个最贴近你日常工作的，点开看看 4D 分别应该问自己哪些问题：</p>
+
+  <div class="card">
+    <div class="tabs" id="sc-tabs">
+      <button class="tab-btn active" data-sc="comm">场景 1 · 沟通项目（营销邮件）</button>
+      <button class="tab-btn" data-sc="research">场景 2 · 研究项目（数据分析）</button>
+      <button class="tab-btn" data-sc="creative">场景 3 · 创意项目（故事角色）</button>
+    </div>
+    <div id="sc-body"></div>
+  </div>
+</section>
+
+<!-- ============ 6 ============ -->
+<section class="ch" id="ch6">
+  <div class="ch-num">第 6 节</div>
+  <h2>动手对话：对比“聊熟悉的事”和“学陌生的事”</h2>
+  <p>这一课还配了两段各 5–10 分钟的自由对话实验。它们设计得很巧——把两次体验放在一起对照，你马上就能感受到<b>专业知识对“甄别”有多重要</b>：</p>
+
+  <div class="card">
+    <h3>实验 A：聊一个你热爱且精通的话题（5–10 分钟）</h3>
+    <p>挑一个你非常熟的领域（爱好、专业方向、最喜欢的书单等），像跟同好聊天一样和 Claude 自然对话，边聊边留意三个瞬间：</p>
+    <ul>
+      <li>哪些瞬间，AI 确实启发或<b>增强</b>了你的思考？</li>
+      <li>哪些地方，你需要打断并<b>纠正</b>它的理解？</li>
+      <li>你自己的专业积累，是怎么帮你一眼看出它说得对不对的？</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h3>实验 B：请它教你一个你完全不熟的新话题（5–10 分钟）</h3>
+    <p>换一个陌生但感兴趣的主题，不用纠结提问姿势“对不对”，直接请 AI 讲基础概念。然后回头对比实验 A：</p>
+    <ul>
+      <li>它的解释和举例是否把抽象概念讲具体了？</li>
+      <li>你随时追问时，它跟得上节奏吗？</li>
+      <li>最关键的一点：<b>面对你不熟的领域，有哪些听起来头头是道、但你其实没法当场判断真假、需要另行核实的说法？</b></li>
+    </ul>
+  </div>
+
+  <div class="callout">
+    <span class="t">课后反思</span>
+    <ol style="margin:6px 0 0;padding-left:20px">
+      <li>4D（委派、描述、甄别、尽责）里，你目前哪一项最有把握？哪一项最薄弱？</li>
+      <li>回想最近一次和 AI 合作不太顺的经历，如果当时用了 4D 框架，哪一步本可以做得更好？</li>
+    </ol>
+  </div>
+</section>
+
+<!-- ============ 7 ============ -->
+<section class="ch" id="ch7">
+  <div class="ch-num">第 7 节</div>
+  <h2>本课小结与自测</h2>
+  <div class="callout key">
+    <span class="t">一句话</span>
+    三种协作方式（自动化、增强、能动）决定“怎么合作”，四个 D（委派、描述、甄别、尽责）决定“能不能合作好”。它们不绑定任何具体工具，是随技术演进依然有效的底层能力。
+  </div>
+
+  <h3 style="margin-top:24px">合上页面，试着回答</h3>
+  <div class="card">
+    <div class="q">
+      <div class="qt">1. 课程举了“给我做个标志”的例子，想说明“描述”不只是写一句提示词。完整的描述还应该交代哪些信息？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans">除了想要什么结果（成果与格式），还要说明背景上下文（价值观、受众）、希望 AI 如何推进（过程，例如“先别给答案，一步步引导我”），以及期望的语气和风格。</div>
+    </div>
+    <div class="q">
+      <div class="qt">2. 为什么课程安排你连续做“聊熟悉话题”和“学陌生话题”两个对比练习？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans">因为<b>甄别能力高度依赖人的领域知识</b>。聊熟悉的话题时，你很容易揪出 AI 的偏差；学陌生话题时，AI 的流畅表达很容易掩盖错误，这正是提醒我们在陌生领域要提高警惕、主动交叉核验（尽责）。</div>
+    </div>
+    <div class="q">
+      <div class="qt">3. 在实际使用中，哪两个 D 最常形成高频循环？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans"><b>描述（Description）与甄别（Discernment）</b>：先描述需求 → 甄别 AI 的输出 → 根据偏差补充或修正描述 → 再次甄别，直到结果达标。第 11 课会专门展开这个循环。</div>
+    </div>
+  </div>
+
+  <div class="btns" style="margin-top:24px"><button class="btn primary" id="mark-read">读完了，打个卡</button></div>
+
+  <div class="pager">
+    <a href="02.html"><small>← 上一课</small>02 为什么我们需要 AI 流畅度？</a>
+    <a class="next" href="04.html"><small>下一课 →</small>04 生成式 AI 基础</a>
+  </div>
+
+  <div class="credit">
+    课程原作：AI Fluency: Framework &amp; Foundations 第 3 课 The 4D Framework（© 2025 Rick Dakan, Joseph Feller, and Anthropic，CC BY-NC-SA 4.0）。<br>
+    正文据官方公开的中文文字记录与讲义整理；交互图解与自测由 AI 协助制作。本页以 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hans" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a> 协议发布。
+  </div>
+</section>
+
+</main>
+</div>
+
+<script src="../assets/cc.js"></script>
+<script>
+/* ---------- 互动 1：4D 全景图 ---------- */
+(function () {
+  const DATA = {
+    delegation: {
+      title: 'D1 · 委派（Delegation）—— 决定分工',
+      text: '先看清目标与全局，结合 AI 的强项和短板，有意识地切分“人做 / AI 做 / 人机合做”。例如：让 AI 梳理冗长文献与数据，把核心判断和最终结论留给自己。',
+    },
+    description: {
+      title: 'D2 · 描述（Description）—— 清晰沟通',
+      text: '不只是一句简单指令，而是提供完整上下文：明确产出目标与格式、希望的处理过程（如“一步步引导我而不是直接给答案”）、必要背景，以及语气风格。',
+    },
+    discernment: {
+      title: 'D3 · 甄别（Discernment）—— 批判把关',
+      text: '借助自己的专业判断审视输出：事实准不准？推理通不通？是否契合品牌/受众？能不能真正推进任务？发现不足就回到“描述”继续迭代，或直接舍弃。',
+    },
+    diligence: {
+      title: 'D4 · 尽责（Diligence）—— 承担后果',
+      text: '关注公平性与潜在偏见、核验关键信息、保护敏感数据、对 AI 参与保持适当透明，并愿意为最终交付的作品负全部责任。',
+    },
+  };
+  const nodes = $$('#four-d .d-node');
+  const btns = $$('#d-btns .btn');
+  function select(k) {
+    nodes.forEach(n => n.classList.toggle('active', n.dataset.d === k));
+    btns.forEach(b => b.classList.toggle('primary', b.dataset.d === k));
+    $('#d-detail').innerHTML = `<b>${DATA[k].title}</b><br>${DATA[k].text}`;
+  }
+  nodes.forEach(n => {
+    n.addEventListener('click', () => select(n.dataset.d));
+    n.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); select(n.dataset.d); } });
+  });
+  btns.forEach(b => b.addEventListener('click', () => select(b.dataset.d)));
+  select('delegation');
+})();
+
+/* ---------- 互动 2：三大场景切换 ---------- */
+(function () {
+  const SC = {
+    comm: {
+      desc: '你正在与 AI 助手合作，为一场营销活动起草一系列电子邮件。',
+      items: [
+        ['委派', '这个项目中哪些方面你会自己处理（如核心卖点与最终审批），哪些交给 AI 协作（如多版本初稿、标题备选）？'],
+        ['描述', '你会如何向 AI 传达活动的语气、目标受众、发送目的以及判断“写得好”的成功标准？'],
+        ['甄别', '你会用哪些具体标准来评估 AI 起草的邮件是否达标（如信息准确度、行动号召是否清晰、是否像机器人腔）？'],
+        ['尽责', '在客户隐私保护、承诺真实性以及对外透明度与责任归属上，有哪些关键考量？'],
+      ],
+    },
+    research: {
+      desc: '你正在使用 AI 帮助分析一份用于研究论文的大型数据集。',
+      items: [
+        ['委派', '你会如何在自己和 AI 之间划分分析工作（例如数据清洗/探索性统计 vs 理论解释与核心结论）？'],
+        ['描述', '为了让 AI 出色完成它负责的部分，它必须了解你研究问题、变量定义和研究假设的哪些背景信息？'],
+        ['甄别', '你会如何核实 AI 分析过程与结果的准确性（例如抽样复算、检查代码逻辑、交叉验证异常值）？'],
+        ['尽责', '在发表 AI 辅助完成的研究时，数据合规、可复现性以及学术署名/披露方面需要注意什么？'],
+      ],
+    },
+    creative: {
+      desc: '你正在与 AI 合作，为一个故事开发角色构思。',
+      items: [
+        ['委派', '哪些创意元素你希望和 AI 一起头脑风暴，哪些核心动机与转折你希望完全由自己独立创作？'],
+        ['描述', '你会如何交代故事的世界观、时代背景与基调，引导 AI 生成不违和的角色设定？'],
+        ['甄别', '面对 AI 给出的多组设定，你按什么直觉或标准决定保留、改写还是直接舍弃？'],
+        ['尽责', '在版权、原创性边界以及致谢方式上，你会如何看待并说明 AI 对你创意作品的贡献？'],
+      ],
+    },
+  };
+  const tabs = $$('#sc-tabs .tab-btn');
+  function show(k) {
+    tabs.forEach(t => t.classList.toggle('active', t.dataset.sc === k));
+    const s = SC[k];
+    $('#sc-body').innerHTML = `<p style="margin:0 0 8px"><b>场景背景：</b>${s.desc}</p><ul class="sc-list">${
+      s.items.map(([d, q]) => `<li><b>${d}</b>${q}</li>`).join('')
+    }</ul>`;
+  }
+  tabs.forEach(t => t.addEventListener('click', () => show(t.dataset.sc)));
+  show('comm');
+})();
+</script>
+</body>
+</html>

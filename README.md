@@ -10,6 +10,7 @@
 | --- | --- | --- |
 | `cs/` | 计算机科学速成课（Crash Course Computer Science） | 原课 40 集逐集整理 + 7 集原创续集（2017 年之后的新变化）；`cs/dijkstra/` 是 Dijkstra 算法专题 |
 | `java/` | Java 后端 · 图文课 | 原创课，没有对应视频。从一个请求讲起，走到语言、并发、数据库，再到 Spring 和微服务；计划约 86 篇，陆续更新中 |
+| `ai-fluency/` | AI Fluency：框架与基础 · 图文版 | Anthropic 官方 AI 流畅度课程 14 课逐课整理：围绕 4D 框架（委派、描述、甄别、尽责）系统建立人机协作能力 |
 
 ## 目录结构
 
@@ -19,6 +20,7 @@ index.html            首页：全部课程
 assets/cc.css, cc.js  所有课程共用的样式（含暗色模式）和交互辅助函数
 cs/                   计算机科学速成课
 java/                 Java 后端 · 图文课（原创）
+ai-fluency/           AI Fluency：框架与基础（Anthropic 官方课程图文版）
 transcripts/<课程>/   逐集字幕文本（目前是黑马 Java 上部和 JavaWeb，备用）
 docs/java-roadmap.md  Java 学习路线和课程清单
 docs/java-course-outline.md  Java 后端课的主线和取舍依据
@@ -31,5 +33,6 @@ tools/bili-transcripts/  B 站合集 → 字幕文本的工具（字幕下载 + 
 
 - **计算机科学速成课**：原作 Crash Course Computer Science（PBS Digital Studios），中英字幕来自 [1c7/Crash-Course-Computer-Science-Chinese](https://github.com/1c7/Crash-Course-Computer-Science-Chinese)。图文版以 [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hans) 协议发布，与原作一致，见 `LICENSE`。第 41–47 集续集是本项目的原创内容，不是 Crash Course 官方作品，同样以 CC BY-NC-SA 4.0 发布。
 - **Java 后端 · 图文课**：原创内容，随本仓库以 CC BY-NC-SA 4.0 发布。文中引用的 [SpringBlade](https://github.com/chillzhuang/SpringBlade) 代码版权归原作者所有，按 Apache License 2.0 引用。各篇写作者见篇末署名。
+- **AI Fluency：框架与基础**：原作 [AI Fluency: Framework & Foundations](https://academy.claude.com/zh-CN/courses/ai-fluency-framework-foundations)（© 2025 Rick Dakan, Joseph Feller, and Anthropic，CC BY-NC-SA 4.0）。图文版据官方公开中文文字记录与讲义整理，同样以 CC BY-NC-SA 4.0 发布。
 - **`transcripts/` 里的字幕文本**：来自黑马程序员在 B 站发布的视频（BV17F411T7Ao 等），视频和字幕版权归原作者所有，仅供个人学习。
 - 示意图、交互演示和“补充”内容的制作署名见各篇篇末。

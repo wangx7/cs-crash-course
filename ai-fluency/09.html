@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>09 有效的提示技巧 · AI Fluency：框架与基础</title>
+<link rel="stylesheet" href="../assets/cc.css">
+<style>
+.tk-tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.tk-btn{font:inherit;font-size:13px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.tk-btn:hover{border-color:var(--accent);color:var(--accent)}
+.tk-btn.active{background:var(--on);border-color:var(--on);color:#fff;font-weight:600}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}
+.cmp > div{border-radius:10px;padding:12px 14px;font-size:14px;line-height:1.7}
+.cmp .bad{background:var(--bad-soft);border:1px solid var(--bad)}
+.cmp .good{background:var(--ok-soft);border:1px solid var(--ok)}
+.cmp small{display:block;font-size:12px;font-weight:700;margin-bottom:4px}
+.fix-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0}
+.fix-box{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:14px}
+.fix-box b{display:block;margin-bottom:4px;color:var(--accent)}
+@media (max-width:680px){.cmp,.fix-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body data-ep="9" data-store="ai-fluency-read" data-unit="课">
+
+<div class="topbar">
+  <a href="index.html">← 课程目录</a>
+  <a href="https://academy.claude.com/zh-CN/courses/ai-fluency-framework-foundations/effective-prompting-techniques" target="_blank" rel="noopener">查看官方原课 ↗</a>
+</div>
+
+<header class="hero">
+  <div class="eyebrow">AI FLUENCY：框架与基础 · 第 9 课</div>
+  <h1>有效的提示技巧</h1>
+  <p class="en">Effective Prompting Techniques</p>
+  <p class="lead">提示工程听起来玄乎，本质上就是把上一课的“描述”能力落到实处。这一课系统拆解 6 个基础提示技巧、1 个“让 AI 帮你写提示”的秘密武器，以及回答不满意时的 5 招迭代排查法。</p>
+  <div class="road">
+    <span>提示工程的本质</span><i>→</i><span>6 大基础技巧对照</span><i>→</i><span>秘密武器</span><i>→</i><span>不满意怎么调</span><i>→</i><span>好模式 vs 踩坑</span>
+  </div>
+  <div class="legend">
+    <span class="l-src">正文：据官方中文文字记录与讲义整理</span>
+    <span class="l-add">蓝色虚线框：课程之外的补充说明</span>
+  </div>
+</header>
+
+<div class="layout">
+<nav class="toc" aria-label="目录">
+  <ol>
+    <li><a href="#ch1">1 · 提示工程其实不神秘</a></li>
+    <li><a href="#ch2">2 · 互动对照：6 大基础技巧 + 秘密武器</a></li>
+    <li><a href="#ch3">3 · 第一次不满意很正常：5 招迭代排查</a></li>
+    <li><a href="#ch4">4 · 速查表：高成功率模式 vs 常见错误</a></li>
+    <li><a href="#ch5">5 · 本课小结与自测</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<!-- ============ 1 ============ -->
+<section class="ch" id="ch1">
+  <div class="ch-num">第 1 节</div>
+  <h2>提示工程其实没那么神秘</h2>
+  <p>所谓<b>提示工程（Prompt Engineering）</b>，说白了就是为 AI 系统设计清晰指令的实践——也就是把 4D 里的“描述”用起来。</p>
+  <p>它融合了两类原则：一类是大家本来就会的<b>人类清晰沟通原则</b>（说清目的、给背景、举例子）；另一类是<b>AI 特有的考量</b>——比如，把人能顺理成章猜出来的隐含前提显式写出来、留意上下文窗口上限、必要时给出机器容易对齐的明确格式。</p>
+  <p>模型在进化，某些具体小技巧以后可能不再那么必需，但<b>清晰沟通的底层原则会一直管用</b>。</p>
+</section>
+
+<!-- ============ 2 ============ -->
+<section class="ch" id="ch2">
+  <div class="ch-num">第 2 节</div>
+  <h2>6 大基础提示技巧 + 1 个秘密武器</h2>
+  <p>课程把最核心的实操方法浓缩成了 6 个基础技巧和 1 个“元技巧”。下面点开每一项，直接看官方原课里的真实改写对照：</p>
+
+  <div class="card">
+    <h3>动手：逐项查看 6 大技巧与原课真实例子</h3>
+    <div class="tk-tabs" id="tk-tabs">
+      <button class="tk-btn active" data-k="t1">1 · 给足上下文</button>
+      <button class="tk-btn" data-k="t2">2 · 展示示例</button>
+      <button class="tk-btn" data-k="t3">3 · 明确约束</button>
+      <button class="tk-btn" data-k="t4">4 · 拆解步骤</button>
+      <button class="tk-btn" data-k="t5">5 · 先思考再答</button>
+      <button class="tk-btn" data-k="t6">6 · 定义角色语气</button>
+      <button class="tk-btn" data-k="t7">★ 秘密武器</button>
+    </div>
+    <div id="tk-body"></div>
+    <p class="hint">全部示例均来自本课官方视频案例，方便直接对比改动点</p>
+  </div>
+
+  <div class="extra">
+    <span class="t">关于“让 AI 先思考”的关键顺序</span>
+    课程里特意提醒了一个容易做反的细节：<b>要在 AI 执行任务之前留出思考空间，而不是等它答完了再问“你怎么想的”</b>。先思考再下结论，能真正提高回答质量；答完再事后解释，往往只是替已有结论找补。另外，使用现代带“扩展思考 / 推理”能力的模型时，它默认就会先想后答，你只需在需要定制思考维度时额外引导。
+  </div>
+</section>
+
+<!-- ============ 3 ============ -->
+<section class="ch" id="ch3">
+  <div class="ch-num">第 3 节</div>
+  <h2>第一次没得到完美结果？用这 5 招迭代</h2>
+  <p>很少有人靠一条提示词一次就拿到满分成品。把每一次不完美的输出当成反馈，用下面几招接着调：</p>
+  <div class="fix-grid">
+    <div class="fix-box">
+      <b>1 · 补信息或组合技巧</b>
+      哪里偏了，就针对性地补背景、加一个反例/正例，或把大任务拆成清晰步骤。
+    </div>
+    <div class="fix-box">
+      <b>2 · 要多个变体对比</b>
+      直接说：“能不能给我三个不同角度/风格的版本？”挑出最顺手的继续打磨。
+    </div>
+    <div class="fix-box">
+      <b>3 · 换一种呈现格式</b>
+      嫌纯文字难读？可以要求改成表格、清单，或在 Claude 里要求生成交互式 <code>Artifact</code>。
+    </div>
+    <div class="fix-box">
+      <b>4 · 追问置信度</b>
+      遇到事实性问题时，可以问一句：“你对这个答案有多大把握？哪些地方不确定？”（但仍需自行核验）。
+    </div>
+  </div>
+  <div class="callout">
+    <span class="t">第 5 招：果断重置对话</span>
+    如果一段对话已经聊偏了好几轮、怎么拉都拉不回来，<b>不要死磕</b>。提炼出你已经确认的要求，新开一个干净对话重新开始，效果往往比在跑偏的上下文里硬纠正强得多。
+  </div>
+</section>
+
+<!-- ============ 4 ============ -->
+<section class="ch" id="ch4">
+  <div class="ch-num">第 4 节</div>
+  <h2>速查表：高成功率模式 vs 常见踩坑</h2>
+  <div class="scroll-x">
+    <table class="tt" style="width:100%">
+      <thead>
+        <tr><th style="width:50%;color:var(--ok)">始终好用的模式</th><th style="width:50%;color:var(--bad)">尽量避开的常见错误</th></tr>
+      </thead>
+      <tbody>
+        <tr><td style="text-align:left">开头先给一句清晰的任务概述</td><td style="text-align:left">默认 AI 能读懂你的心思、猜中背景</td></tr>
+        <tr><td style="text-align:left">写明输出格式规范，必要时给示例</td><td style="text-align:left">在一个提示/对话里硬塞好几个毫不相干的任务</td></tr>
+        <tr><td style="text-align:left">设定明确的约束条件与成功标准</td><td style="text-align:left">对“什么算好结果”表述得模棱两可</td></tr>
+        <tr><td style="text-align:left">提供丰富且直接相关的背景信息</td><td style="text-align:left">对上一轮跑偏的结果不给具体反馈就直接重试</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="callout" style="margin-top:20px">
+    <span class="t">课后反思</span>
+    这 6 个技巧里，哪一个最能立刻改善你手头正在用的 AI 工作流？挑一次最近让你不太满意的对话，试着用上面 1–2 个技巧重写一遍提示看看差别。
+  </div>
+</section>
+
+<!-- ============ 5 ============ -->
+<section class="ch" id="ch5">
+  <div class="ch-num">第 5 节</div>
+  <h2>本课小结与自测</h2>
+  <div class="callout key">
+    <span class="t">一句话</span>
+    把“描述”落地的 6+1 工具箱：<b>给背景、给示例、定约束、拆步骤、先思考、定角色，加上“请 AI 帮你改提示”</b>；第一次没达标很正常，把输出当反馈迭代或干脆重开对话。
+  </div>
+
+  <h3 style="margin-top:24px">合上页面，试着回答</h3>
+  <div class="card">
+    <div class="q">
+      <div class="qt">1. 课程讲“展示示例（Few-shot）”时，给了一条什么实用建议来挑选示例？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans">一是<b>先不带示例试一次</b>，如果模型已经能做好就不用过度复杂；二是当确实需要给示例来定风格或格式时，尽量让示例<b>覆盖不同情形和多样性</b>，帮模型摸清完整规律而不是死套一种句式。</div>
+    </div>
+    <div class="q">
+      <div class="qt">2. 为什么说“在任务前让 AI 先思考”和“答完后再请它解释思路”效果完全不同？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans">因为大模型是顺着已有文本往下生成的。提前留出思考空间，让它先分析因素、约束和备选方案，后面的答案就会建立在更周全的上下文上；如果先给出草率结论再要求解释，它往往只会顺着已有结论自圆其说。</div>
+    </div>
+    <div class="q">
+      <div class="qt">3. 对话聊偏了好几轮、越改越乱的时候，最好的做法是什么？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans"><b>重置对话</b>：把前面跑偏的上下文扔掉，总结出你真正明确下来的要求，新开一段干净的对话重新提问。</div>
+    </div>
+  </div>
+
+  <div class="btns" style="margin-top:24px"><button class="btn primary" id="mark-read">读完了，打个卡</button></div>
+
+  <div class="pager">
+    <a href="08.html"><small>← 上一课</small>08 深入了解描述</a>
+    <a class="next" href="10.html"><small>下一课 →</small>10 深入了解甄别</a>
+  </div>
+
+  <div class="credit">
+    课程原作：AI Fluency: Framework &amp; Foundations 第 9 课 Effective Prompting Techniques（© 2025 Rick Dakan, Joseph Feller, and Anthropic，CC BY-NC-SA 4.0）。<br>
+    正文据官方公开的中文文字记录与讲义整理；互动案例对照与自测由 AI 协助制作。本页以 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hans" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a> 协议发布。
+  </div>
+</section>
+
+</main>
+</div>
+
+<script src="../assets/cc.js"></script>
+<script>
+(function () {
+  const T = {
+    t1: {
+      title: '1 · 给足上下文（说清要什么、为什么、你是谁）',
+      desc: '不仅说明你在找什么，还交代“为什么问、打算怎么用、你的背景水平”，这是人类聊天时会顺口补充、但面对 AI 经常漏掉的信息。',
+      bad: '告诉我关于气候变化的信息。',
+      good: '解释气候变化对热带地区农业的三个主要影响，并举出过去十年的例子。我正在准备印度尼西亚一家农业研究实验室的面试，我有生态学学位，但不熟悉气候变化具体议题。请写一份关键概念摘要，帮我在面试中言之有物。',
+    },
+    t2: {
+      title: '2 · 展示示例（Few-shot / 少样本提示）',
+      desc: '有些特定风格“说起来费劲，给两个例子一看就懂”。先试不带示例；若风格不贴合，给 2–3 个覆盖多样情形的样本让它模仿。',
+      bad: '请把这段技术手册改成通俗易懂的语言（未展示期望的通俗程度）。',
+      good: '这里有两个技术转通俗的示例：\n原文：该量子算法展现出二次方加速。→ 通俗：这种新方法解题速度大约是原来的两倍。\n原文：该界面利用了直观的设计范式。→ 通俗：这个设计易于理解和使用。\n现在请按同样风格转换下面这份技术手册：……',
+    },
+    t3: {
+      title: '3 · 明确输出约束（格式、长度、技术栈、样式）',
+      desc: '把必须满足的硬性规格提前列全，减少 AI 自由发挥带来的返工。',
+      bad: '帮我做一个艺术作品集网站。',
+      good: '创建一个简洁现代的单页艺术作品集网站。包含 6 个板块：主视觉区、关于我、技能、作品集与项目、经历、联系方式；移动端导航栏采用粘性响应式设计配汉堡菜单；使用日落色调色板，并在导航栏加深色/浅色模式切换开关。',
+    },
+    t4: {
+      title: '4 · 将复杂任务拆解为步骤（思维链引导）',
+      desc: '当任务越复杂、执行顺序越依赖你的领域经验时，把步骤列给它，确保它按你认可的分析路径走。',
+      bad: '分析这份季度销售数据。',
+      good: '我想分析这份季度销售数据，请按以下步骤进行：① 找出表现最好的产品；② 将本季度与上季度对比；③ 标出异常趋势或模式；④ 提出导致这些趋势的可能原因。',
+    },
+    t5: {
+      title: '5 · 让 AI 先思考再作答',
+      desc: '在给最终结论之前留出思考空间，既能提高质量，也能让你看清它的推理哪里出了偏差。',
+      bad: '直接告诉我最适合我们的技术架构方案。',
+      good: '在给出推荐之前，请先仔细思考这个问题：先列出涉及的关键因素、潜在限制条件以及几种可行方案各自的权衡，再据此推荐最佳方案。',
+    },
+    t6: {
+      title: '6 · 定义角色、视角与语气',
+      desc: '明确“我希望你站在谁的立场、对谁说话、用什么口吻”，既适合学习解释，也适合做专业评审。',
+      bad: '解释一下彩虹是怎么形成的。/ 帮我看看这个网站线框图。',
+      good: '① 请以一位经验丰富的科学老师视角，向一个聪明、喜欢科学的 10 岁孩子解释彩虹是怎么形成的。\n② 请作为一名 UX 设计专家审查这个网站线框图，提出三项聚焦导航与无障碍性的改进建议。',
+    },
+    t7: {
+      title: '★ 秘密武器：请 AI 帮你写或改提示',
+      desc: '不确定怎么措辞时，直接把目标和处境告诉 AI，让它替你起草高效提示词；不同模型在这件事上差异明显，值得多试对比。',
+      bad: '自己憋半天写不出满意的提示词，干脆随便发一句碰运气。',
+      good: '我正在尝试让你帮我完成【描述你的目标与背景】。我不确定怎么措辞才能得到最好的结果，你能先帮我起草一份清晰有效的提示词，并说明需要我补充哪些信息吗？',
+    },
+  };
+  const btns = $$('#tk-tabs .tk-btn');
+  function show(k) {
+    btns.forEach(b => b.classList.toggle('active', b.dataset.k === k));
+    const d = T[k];
+    $('#tk-body').innerHTML = `
+      <div style="font-weight:700;font-size:16px">${d.title}</div>
+      <p style="margin:6px 0 0;font-size:14px;color:var(--muted)">${d.desc}</p>
+      <div class="cmp">
+        <div class="bad"><small style="color:var(--bad)">改写前（模糊/容易偏）</small>${d.bad.replace(/\n/g, '<br>')}</div>
+        <div class="good"><small style="color:var(--ok)">改写后（清晰/落地）</small>${d.good.replace(/\n/g, '<br>')}</div>
+      </div>`;
+  }
+  btns.forEach(b => b.addEventListener('click', () => show(b.dataset.k)));
+  show('t1');
+})();
+</script>
+</body>
+</html>

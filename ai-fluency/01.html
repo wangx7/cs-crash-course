@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>01 AI 流畅度简介 · AI Fluency：框架与基础</title>
+<link rel="stylesheet" href="../assets/cc.css">
+<style>
+.pill-row{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.pill{font-size:13px;padding:4px 12px;border-radius:999px;background:var(--bg);border:1px solid var(--line);color:var(--ink)}
+.pill b{color:var(--on)}
+.d-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0}
+.d-box{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.d-box .k{font-family:var(--mono);font-size:12px;font-weight:700;color:var(--on);letter-spacing:.04em}
+.d-box .zh{font-size:16px;font-weight:700;margin:2px 0 4px}
+.d-box p{font-size:14px;color:var(--muted);margin:0}
+@media (max-width:600px){.d-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body data-ep="1" data-store="ai-fluency-read" data-unit="课">
+
+<div class="topbar">
+  <a href="index.html">← 课程目录</a>
+  <a href="https://academy.claude.com/zh-CN/courses/ai-fluency-framework-foundations/introduction-to-ai-fluency" target="_blank" rel="noopener">查看官方原课 ↗</a>
+</div>
+
+<header class="hero">
+  <div class="eyebrow">AI FLUENCY：框架与基础 · 第 1 课</div>
+  <h1>AI 流畅度简介</h1>
+  <p class="en">Introduction to AI Fluency</p>
+  <p class="lead">这门课的重点不是 AI 技术本身，而是人如何与 AI 系统一起思考和工作。在工具飞速更迭的时代，与其追逐下个月就过时的提示词套路，不如先搭一套能长期复用的协作框架。</p>
+  <div class="road">
+    <span>这门课讲什么</span><i>→</i><span>为什么需要框架</span><i>→</i><span>4D 核心能力</span><i>→</i><span>动手准备</span>
+  </div>
+  <div class="legend">
+    <span class="l-src">正文：据官方中文文字记录与讲义整理</span>
+    <span class="l-add">蓝色虚线框：课程之外的补充说明</span>
+  </div>
+</header>
+
+<div class="layout">
+<nav class="toc" aria-label="目录">
+  <ol>
+    <li><a href="#ch1">1 · 这门课关乎人，不只是技术</a></li>
+    <li><a href="#ch2">2 · 为什么不能只学提示词技巧</a></li>
+    <li><a href="#ch3">3 · AI 流畅度与 4D 概览</a></li>
+    <li><a href="#ch4">4 · 动手准备与课前反思</a></li>
+    <li><a href="#ch5">5 · 本课小结与自测</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<!-- ============ 1 ============ -->
+<section class="ch" id="ch1">
+  <div class="ch-num">第 1 节</div>
+  <h2>这门课关乎人，不只是技术</h2>
+  <p>这门课由四位讲师共同讲授：科克大学商学院教授 Joe Feller、林林艺术设计学院教授 Rick Dakan，以及来自 Anthropic 团队的 Drew Bent（教师、程序员、技术团队成员）和 Maggie Vo（教育研究团队）。</p>
+  <p>开篇先定一个基调：<b>这门课的重点并不在于 AI 这项技术本身，而在于人——我们自己，以及我们如何与 AI 系统互动和协作。</b></p>
+  <p>很多人第一次用 AI，会下意识把它当成一个“升级版的拼写检查器”或者更快的搜索引擎。但 AI 流畅度框架希望我们换一个视角：把它当成进行创造性和创新性问题解决的可信赖伙伴，并且有信心、有章法地驾驭这种协作。</p>
+  <p>过去几年里，AI 从少数专家使用的专门技术，变成了每天有数百万人在学校、职场和家里使用的交互式系统。变化来得很快，于是出现了一道越来越宽的鸿沟：一边是 AI <b>理论上能做到</b>的事，另一边是普通人用起来觉得<b>顺手、直观、有把握</b>的事。企业没有明确策略就仓促上线，个人对着不完全理解的系统反复碰壁，都是这道鸿沟的体现。这门课的目的，就是帮我们把这道鸿沟填上。</p>
+</section>
+
+<!-- ============ 2 ============ -->
+<section class="ch" id="ch2">
+  <div class="ch-num">第 2 节</div>
+  <h2>为什么不能只学“提示词技巧”</h2>
+  <p>市面上大多数 AI 培训只盯着战术性技能：背几个热门提示词模板、调哪几个参数、眼下该用哪款工具。这些东西当下有用，但保质期极短——模型换一代、界面改一版，很多“秘籍”下个月就失效了。</p>
+  <p>如果没有一个扎实的基础框架来托底，每当新一轮提示工程（prompt engineering）潮流冒出来，人就会陷入焦虑：不知道从哪下手，也不知道怎么跟上。</p>
+  <p>所以这门课走另一条路：<b>聚焦底层能力和深层理解</b>。不是教你“对今天的某个模型怎么说一句咒语”，而是改变我们对 AI 的思考方式，学会<b>如何与 AI 一起思考</b>。这样无论未来工具怎么变，这套能力都能跟着你走。</p>
+
+  <div class="card">
+    <figure>
+      <svg class="diagram" viewBox="0 0 640 240" role="img" aria-label="战术技巧与底层框架的对比">
+        <defs>
+          <marker id="arr1" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" style="fill:var(--muted)"/>
+          </marker>
+        </defs>
+        <!-- 左：战术技巧 -->
+        <rect x="20" y="20" width="275" height="200" rx="12" class="s-soft"/>
+        <text x="157" y="48" class="t-main mid">只学战术性技巧</text>
+        <text x="157" y="68" class="t-sub mid">依赖特定版本，容易过时</text>
+        <rect x="44" y="88" width="227" height="32" rx="8" class="s-panel"/>
+        <text x="157" y="109" class="t-sub mid">背本月流行的 10 条提示词模板</text>
+        <rect x="44" y="130" width="227" height="32" rx="8" class="s-panel"/>
+        <text x="157" y="151" class="t-sub mid">记某个工具的参数与菜单位置</text>
+        <text x="157" y="194" class="t-sub mid" style="fill:var(--bad)">模型一升级，技巧就失效</text>
+
+        <!-- 中间箭头 -->
+        <path d="M304,120 H336" class="s-line" marker-end="url(#arr1)"/>
+
+        <!-- 右：底层框架 -->
+        <rect x="345" y="20" width="275" height="200" rx="12" class="s-on"/>
+        <text x="482" y="48" class="t-main mid">建立 AI 流畅度框架</text>
+        <text x="482" y="68" class="t-sub mid">跨工具、跨版本长期有效</text>
+        <rect x="369" y="88" width="227" height="32" rx="8" class="s-panel"/>
+        <text x="482" y="109" class="t-main mid">理解 AI 的能力边界与工作方式</text>
+        <rect x="369" y="130" width="227" height="32" rx="8" class="s-panel"/>
+        <text x="482" y="151" class="t-main mid">掌握 4D 协作能力并反复练习</text>
+        <text x="482" y="194" class="t-sub mid" style="fill:var(--ok)">换任何新模型，依然知道怎么配合</text>
+      </svg>
+      <figcaption>图 1　课程的目标不是攒一堆“提示词咒语”，而是建立能随技术演进的底层协作能力。</figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- ============ 3 ============ -->
+<section class="ch" id="ch3">
+  <div class="ch-num">第 3 节</div>
+  <h2>什么是 AI 流畅度，以及整门课的路线</h2>
+  <p>先记下全课最核心的一句定义：</p>
+  <div class="callout key">
+    <span class="t">AI 流畅度（AI Fluency）</span>
+    以<b>有效（Effective）、高效（Efficient）、合乎伦理（Ethical）且安全（Safe）</b>的方式与 AI 系统互动的能力。
+  </div>
+  <p>为了把这句话落到日常操作里，整门课围绕四个核心能力展开——课程里把它们叫做<b>“4D”</b>：</p>
+
+  <div class="d-grid">
+    <div class="d-box">
+      <div class="k">D1 · DELEGATION</div>
+      <div class="zh">委派</div>
+      <p>决定何时应由人完成工作、何时交给 AI 完成，以及两者如何分工。</p>
+    </div>
+    <div class="d-box">
+      <div class="k">D2 · DESCRIPTION</div>
+      <div class="zh">描述</div>
+      <p>如何与 AI 系统清晰沟通，把目标、上下文和期望方式说透。</p>
+    </div>
+    <div class="d-box">
+      <div class="k">D3 · DISCERNMENT</div>
+      <div class="zh">甄别</div>
+      <p>如何批判性地评估 AI 给出的结果、过程和行为，辨别优劣与错漏。</p>
+    </div>
+    <div class="d-box">
+      <div class="k">D4 · DILIGENCE</div>
+      <div class="zh">尽责</div>
+      <p>如何确保与 AI 的互动负责任、透明且可问责，自己扛起最终结果。</p>
+    </div>
+  </div>
+
+  <div class="extra">
+    <span class="t">术语译法统一说明</span>
+    官方中文页面里，<code>Discernment</code> 有时译作“辨别/判断”，<code>Diligence</code> 有时译作“审慎/尽责”。为避免阅读跳戏，本图文版统一采用课程总览页的译法：<b>委派、描述、甄别、尽责</b>。
+  </div>
+
+  <p>接下来整门课的节奏很清楚：先建立全局框架（人机协作的三种方式 + 4D 全景），再插播两节技术深潜（生成式 AI 的原理与局限），然后把四个 D 逐一拆开深讲，中间穿插有效的提示技巧和“描述—甄别循环”，每部分都配动手练习。</p>
+
+  <div class="card">
+    <figure>
+      <svg class="diagram" viewBox="0 0 640 160" role="img" aria-label="整门课的学习路线">
+        <defs>
+          <marker id="arr2" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" style="fill:var(--muted)"/>
+          </marker>
+        </defs>
+        <rect x="14" y="34" width="110" height="66" rx="10" class="s-on"/>
+        <text x="69" y="62" class="t-main mid">01–03 课</text>
+        <text x="69" y="82" class="t-sub mid">框架与 4D 全景</text>
+        <path d="M124,67 H144" class="s-thin" marker-end="url(#arr2)"/>
+
+        <rect x="148" y="34" width="110" height="66" rx="10" class="s-acc"/>
+        <text x="203" y="62" class="t-main mid">04–05 课</text>
+        <text x="203" y="82" class="t-sub mid">生成式 AI 原理</text>
+        <path d="M258,67 H278" class="s-thin" marker-end="url(#arr2)"/>
+
+        <rect x="282" y="34" width="116" height="66" rx="10" class="s-panel"/>
+        <text x="340" y="62" class="t-main mid">06–09 课</text>
+        <text x="340" y="82" class="t-sub mid">委派 + 描述 + 提示</text>
+        <path d="M398,67 H418" class="s-thin" marker-end="url(#arr2)"/>
+
+        <rect x="422" y="34" width="110" height="66" rx="10" class="s-panel"/>
+        <text x="477" y="62" class="t-main mid">10–12 课</text>
+        <text x="477" y="82" class="t-sub mid">甄别 + 循环 + 尽责</text>
+        <path d="M532,67 H552" class="s-thin" marker-end="url(#arr2)"/>
+
+        <rect x="556" y="34" width="70" height="66" rx="10" class="s-soft"/>
+        <text x="591" y="62" class="t-main mid">13–14</text>
+        <text x="591" y="82" class="t-sub mid">总结实战</text>
+
+        <text x="320" y="136" class="t-sub mid">原则：听懂框架 → 摸清底细 → 逐项拆解 → 带着练习用起来</text>
+      </svg>
+      <figcaption>图 2　14 节课的整体编排：先立框架，再补原理，再拆四项核心能力。</figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- ============ 4 ============ -->
+<section class="ch" id="ch4">
+  <div class="ch-num">第 4 节</div>
+  <h2>动手准备与课前反思</h2>
+  <p>课程讲师特别强调一件事：<b>AI 流畅度不是看视频看出来的，是在真实对话里练出来的。</b>后面的练习虽然以 Claude 为例，但学到的原则适用于任何主流大语言模型。</p>
+
+  <div class="card">
+    <h3>课前准备（5–10 分钟）</h3>
+    <p style="margin-top:6px">确保手边有一个可以随时打开对话的语言模型：</p>
+    <ul>
+      <li><b>Claude</b>：访问 <a href="https://claude.ai" target="_blank" rel="noopener">claude.ai</a> 注册免费账号即可，完成本课全部练习不需要付费订阅。</li>
+      <li><b>其他模型</b>：你也可以用自己顺手的任何 AI 聊天助手；有条件的话，用不同模型做同一道练习，反而更能直观体会它们的差异。</li>
+    </ul>
+  </div>
+
+  <div class="callout">
+    <span class="t">花 2 分钟做个课前反思</span>
+    继续往后读之前，先回想一下自己过去用 AI 的真实经历：
+    <ol style="margin:6px 0 0;padding-left:20px">
+      <li>为了达成某个具体结果，你在和 AI 合作时卡在过哪些地方？</li>
+      <li>AI 协作的哪些可能性最让你兴奋？</li>
+      <li>学完这 14 节课，你最想解决自己的哪一个具体痛点？</li>
+    </ol>
+  </div>
+</section>
+
+<!-- ============ 5 ============ -->
+<section class="ch" id="ch5">
+  <div class="ch-num">第 5 节</div>
+  <h2>本课小结与自测</h2>
+  <div class="callout key">
+    <span class="t">一句话</span>
+    AI 流畅度不是背提示词，而是用 <b>4D 框架（委派、描述、甄别、尽责）</b>，以有效、高效、合乎伦理且安全的方式与 AI 一起思考。
+  </div>
+
+  <h3 style="margin-top:24px">合上页面，试着回答</h3>
+  <div class="card">
+    <div class="q">
+      <div class="qt">1. 课程反复强调“不要只学战术性提示词技巧”，背后的原因是什么？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans">战术性技巧（特定提示词模板、某个工具的设置项）强依赖当前版本，模型和界面迭代很快，往往几个月就会过时。底层协作能力（理解边界、清晰表达、批判审查、承担责任）则跨工具、跨版本长期有效。</div>
+    </div>
+    <div class="q">
+      <div class="qt">2. AI 流畅度的定义包含哪四个形容词？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans"><b>有效（Effective）、高效（Efficient）、合乎伦理（Ethical）、安全（Safe）</b>。前两个关乎“把事做成、少走弯路”，后两个关乎“不踩隐私、偏见与责任的坑”。</div>
+    </div>
+    <div class="q">
+      <div class="qt">3. 4D 分别是哪四个词？各自一句话怎么概括？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans"><b>委派</b>（谁来做什么）、<b>描述</b>（把需求说清楚）、<b>甄别</b>（判断结果行不行）、<b>尽责</b>（对最终结果和透明度负责）。</div>
+    </div>
+  </div>
+
+  <div class="btns" style="margin-top:24px"><button class="btn primary" id="mark-read">读完了，打个卡</button></div>
+
+  <div class="pager">
+    <a class="off" href="#"><small>← 上一课</small>没有了</a>
+    <a class="next" href="02.html"><small>下一课 →</small>02 为什么我们需要 AI 流畅度？</a>
+  </div>
+
+  <div class="credit">
+    课程原作：AI Fluency: Framework &amp; Foundations 第 1 课 Introduction to AI Fluency（© 2025 Rick Dakan, Joseph Feller, and Anthropic，CC BY-NC-SA 4.0）。<br>
+    正文据官方公开的中文文字记录与讲义整理；示意图与自测由 AI 协助制作。本页以 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hans" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a> 协议发布。
+  </div>
+</section>
+
+</main>
+</div>
+
+<script src="../assets/cc.js"></script>
+</body>
+</html>

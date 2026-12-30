@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>11 描述—甄别循环 · AI Fluency：框架与基础</title>
+<link rel="stylesheet" href="../assets/cc.css">
+<style>
+.loop-node rect{fill:var(--panel);stroke:var(--ink);stroke-width:2;transition:all .2s}
+.loop-node.active rect{fill:var(--on-soft);stroke:var(--on);stroke-width:3}
+.loop-node.active text.t-main{fill:var(--on)}
+.round-box{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-top:12px;font-size:14px;line-height:1.75}
+.round-box .tag-r{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;margin-right:6px}
+.r-desc{background:var(--accent-soft);color:var(--accent)}
+.r-disc{background:var(--on-soft);color:var(--on)}
+.r-human{background:var(--ok-soft);color:var(--ok)}
+</style>
+</head>
+<body data-ep="11" data-store="ai-fluency-read" data-unit="课">
+
+<div class="topbar">
+  <a href="index.html">← 课程目录</a>
+  <a href="https://academy.claude.com/zh-CN/courses/ai-fluency-framework-foundations/the-description-discernment-loop" target="_blank" rel="noopener">查看官方原课 ↗</a>
+</div>
+
+<header class="hero">
+  <div class="eyebrow">AI FLUENCY：框架与基础 · 第 11 课</div>
+  <h1>描述—甄别循环</h1>
+  <p class="en">The Description-Discernment Loop</p>
+  <p class="lead">这一课是一次纯动手实战：拿出你在第 7 课写好的项目计划，把前面学完的“描述 3P”和“甄别 3P”真正转起来——一轮轮描述、审查、优化、再融入你自己的专业判断，把项目做出来。</p>
+  <div class="road">
+    <span>回顾委派计划</span><i>→</i><span>准备描述方法</span><i>→</i><span>描述—甄别闭环</span><i>→</i><span>融入人类判断</span>
+  </div>
+  <div class="legend">
+    <span class="l-src">正文：据官方中文讲义整理</span>
+    <span class="l-add">蓝色虚线框：课程之外的补充演示</span>
+  </div>
+</header>
+
+<div class="layout">
+<nav class="toc" aria-label="目录">
+  <ol>
+    <li><a href="#ch1">1 · 互动演示：循环怎么一轮轮把结果磨好</a></li>
+    <li><a href="#ch2">2 · 步骤 1 与 2：拿出计划，定好描述预期</a></li>
+    <li><a href="#ch3">3 · 步骤 3：四步走完每一项任务</a></li>
+    <li><a href="#ch4">4 · 课后反思与自测</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<!-- ============ 1 ============ -->
+<section class="ch" id="ch1">
+  <div class="ch-num">第 1 节</div>
+  <h2>互动演示：循环怎么把一份粗糙草稿磨出成品</h2>
+  <p>好结果几乎从来不是“一锤子提示词”砸出来的，而是在<b>描述 → 甄别 → 优化 → 融入人类判断</b>这个闭环里转出来的。下面点按钮，看同一个任务走完三轮循环的变化：</p>
+
+  <div class="card">
+    <h3>动手：逐步查看三轮迭代如何收敛</h3>
+    <div class="scroll-x">
+      <svg class="diagram" id="loop-svg" viewBox="0 0 640 160" role="img" aria-label="描述-甄别循环四步图">
+        <defs>
+          <marker id="arr11" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" style="fill:var(--muted)"/>
+          </marker>
+          <marker id="arr11o" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" style="fill:var(--on)"/>
+          </marker>
+        </defs>
+        <g class="loop-node active" data-s="0">
+          <rect x="16" y="28" width="132" height="68" rx="10"/>
+          <text x="82" y="56" class="t-main mid">1 · 描述</text>
+          <text x="82" y="76" class="t-sub mid">交代 3P 需求</text>
+        </g>
+        <path d="M150,62 H174" class="s-line" marker-end="url(#arr11)"/>
+        <g class="loop-node" data-s="1">
+          <rect x="178" y="28" width="132" height="68" rx="10"/>
+          <text x="244" y="56" class="t-main mid">2 · 甄别</text>
+          <text x="244" y="76" class="t-sub mid">三维检查毛病</text>
+        </g>
+        <path d="M312,62 H336" class="s-line" marker-end="url(#arr11)"/>
+        <g class="loop-node" data-s="2">
+          <rect x="340" y="28" width="132" height="68" rx="10"/>
+          <text x="406" y="56" class="t-main mid">3 · 优化</text>
+          <text x="406" y="76" class="t-sub mid">给具体反馈再迭代</text>
+        </g>
+        <path d="M474,62 H498" class="s-line" marker-end="url(#arr11)"/>
+        <g class="loop-node" data-s="3">
+          <rect x="502" y="28" width="122" height="68" rx="10"/>
+          <text x="563" y="56" class="t-main mid">4 · 融入</text>
+          <text x="563" y="76" class="t-sub mid">注入人类判断定稿</text>
+        </g>
+        <!-- 循环回箭头 -->
+        <path d="M406,98 C406,138 82,138 82,98" fill="none" stroke="var(--on)" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#arr11o)"/>
+        <text x="244" y="146" class="t-on mid" style="font-size:12px">未达标 → 带着具体反馈回到下一轮描述</text>
+      </svg>
+    </div>
+    <div class="btns" id="loop-btns">
+      <button class="btn primary" data-s="0">① 首轮描述与初稿</button>
+      <button class="btn" data-s="1">② 甄别挑刺</button>
+      <button class="btn" data-s="2">③ 反馈优化迭代</button>
+      <button class="btn" data-s="3">④ 融入人类判断定稿</button>
+    </div>
+    <div class="round-box" id="loop-detail"></div>
+  </div>
+</section>
+
+<!-- ============ 2 ============ -->
+<section class="ch" id="ch2">
+  <div class="ch-num">第 2 节</div>
+  <h2>步骤 1 与 步骤 2：拿出项目计划，先对齐协作预期</h2>
+
+  <h3>步骤 1：回顾并微调你的项目计划</h3>
+  <p>调出你在第 7 课（《项目规划与委派》）里保存的项目计划。快速过一遍当初做的委派决定——学完第 8–10 课后，你可能对“哪些活 AI 做得好、哪些活该自己把关”有了新看法，放心按最新判断调整计划。</p>
+
+  <h3>步骤 2：开工前先约定好 3P 描述</h3>
+  <p>和 Claude 开一段新对话，先不要急着一条条派活，花两分钟把整场协作的 3P 预期对齐：</p>
+  <ul>
+    <li><b>成果描述（Product）</b>：每项子任务最终要产出什么？期望什么格式、风格、长度和详略程度？</li>
+    <li><b>过程描述（Process）</b>：Claude 应该按什么步骤或分析框架推进？每步完要不要先停下来等你确认？</li>
+    <li><b>表现描述（Performance）</b>：在这个项目里，你希望它偏简洁还是偏详尽？偏支持鼓励，还是主动指出盲区和漏洞？</li>
+  </ul>
+</section>
+
+<!-- ============ 3 ============ -->
+<section class="ch" id="ch3">
+  <div class="ch-num">第 3 节</div>
+  <h2>步骤 3：用描述—甄别循环逐项推进项目</h2>
+  <p>接下来按计划里的任务列表，每做完一项就走一遍完整的四步节奏：</p>
+  <ol>
+    <li><b>描述</b>：用 3P 把当前子任务说清楚（要什么、怎么干、怎么互动）。</li>
+    <li><b>甄别</b>：拿到结果后，分别检查<b>成果</b>（准不准、合不合用）、<b>过程</b>（推理顺不顺、有无漏掉约束）和<b>表现</b>（沟通顺不顺畅）。</li>
+    <li><b>优化</b>：告诉 AI 哪部分保留、哪部分有问题、为什么不行，调整描述或补示例，继续迭代直到达标。</li>
+    <li><b>融入</b>：这一步最容易被忽略，却决定成品有没有灵魂——<b>把你自己的独特视角、领域经验和真实案例加进去</b>，自己拍板保留、改写或删掉哪些内容，对最终产出真正负起责来。</li>
+  </ol>
+
+  <div class="extra">
+    <span class="t">什么时候该停下迭代？</span>
+    当 AI 已经帮你把结构、素材和初稿打磨到 80 分，剩下的 20 分属于你的个人经验、语气细节或真实数据核验时，<b>别再费劲让 AI 猜你心里那 20 分</b>——直接接手自己改，往往更快也更自然。
+  </div>
+</section>
+
+<!-- ============ 4 ============ -->
+<section class="ch" id="ch4">
+  <div class="ch-num">第 4 节</div>
+  <h2>课后反思与自测</h2>
+  <div class="callout">
+    <span class="t">做完项目后停下来复盘三件事</span>
+    <ol style="margin:6px 0 0;padding-left:20px">
+      <li>哪种类型的描述，让你最快拿到了满意的结果？有没有发现可复用的固定模式？</li>
+      <li>在“描述”和“甄别”两件事里，哪一件花掉了你更多精力？原因是什么？</li>
+      <li>实际执行完，和你第 7 课写的初始委派计划相比，中途临时调整了哪些地方？</li>
+    </ol>
+  </div>
+
+  <div class="card" style="margin-top:20px">
+    <div class="q">
+      <div class="qt">1. 在“描述—甄别循环”里，为什么除了描述、甄别、优化，课程还专门强调第四步“融入”？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans">如果只停留在“让 AI 改到看着顺眼”，最终作品往往仍带着泛泛的模板感。<b>融入</b>你自己的专业判断、真实经历与取舍决策，才能让产出真正体现人机互补的优势，同时也是为下一课“尽责”打基础。</div>
+    </div>
+    <div class="q">
+      <div class="qt">2. 开工前先花两分钟和 AI 对齐 3P 预期，和直接开始提第一条任务相比，有什么好处？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans">相当于给整场多步骤协作定了总规则（格式、节奏、沟通风格），后面每推进一项子任务时不用反复重复相同要求，也能大幅减少早期返工。</div>
+    </div>
+  </div>
+
+  <div class="btns" style="margin-top:24px"><button class="btn primary" id="mark-read">读完了，打个卡</button></div>
+
+  <div class="pager">
+    <a href="10.html"><small>← 上一课</small>10 深入了解甄别</a>
+    <a class="next" href="12.html"><small>下一课 →</small>12 深入了解尽责</a>
+  </div>
+
+  <div class="credit">
+    课程原作：AI Fluency: Framework &amp; Foundations 第 11 课 The Description-Discernment Loop（© 2025 Rick Dakan, Joseph Feller, and Anthropic，CC BY-NC-SA 4.0）。<br>
+    正文据官方公开的中文讲义整理；迭代循环演示与自测由 AI 协助制作。本页以 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hans" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a> 协议发布。
+  </div>
+</section>
+
+</main>
+</div>
+
+<script src="../assets/cc.js"></script>
+<script>
+(function () {
+  const STEPS = [
+    `<span class="tag-r r-desc">第 1 步 · 描述</span><b>例：为团队写一份“引入代码审查清单”的 1 页提案。</b><br>你给出了目标、受众（8 人研发团队）和结构要求，请 Claude 先起草一版大纲与痛点分析。<br><span class="muted">AI 初稿特点：结构整齐，但列出的痛点偏教科书（如“提高代码质量、减少 bug”），不够贴合你们团队真实问题。</span>`,
+    `<span class="tag-r r-disc">第 2 步 · 甄别</span><b>三维检查发现两个问题：</b><br>① <b>成果甄别</b>：痛点太泛，研发同事看了会觉得“又是空喊口号”；<br>② <b>表现甄别</b>：语气像管理层发通知，容易引起一线抵触。`,
+    `<span class="tag-r r-desc">第 3 步 · 优化反馈</span><b>把甄别结果转成具体新描述：</b><br>“保留你的三段结构，但把痛点换成我们上个月踩过的两个真实坑：接口字段命名不统一、漏写异常日志。语气改成同事间商量怎么省时间的口吻，把清单压到 5 条以内，每条不超过一句话。”<br><span class="muted">AI 二稿：立刻贴地气，且条理清晰、篇幅克制。</span>`,
+    `<span class="tag-r r-human">第 4 步 · 融入人类判断</span><b>人接手最后 20%：</b><br>你核对那两次线上事故的真实时间线，把第 4 条不太适合你们技术栈的建议删掉，换成团队熟悉的 CI 检查项，并用自己平时的说话方式润色开头。一份真正能落地的提案完成。`,
+  ];
+  const nodes = $$('#loop-svg .loop-node');
+  const btns = $$('#loop-btns .btn');
+  function go(i) {
+    nodes.forEach((n, idx) => n.classList.toggle('active', idx === i));
+    btns.forEach((b, idx) => b.classList.toggle('primary', idx === i));
+    $('#loop-detail').innerHTML = STEPS[i];
+  }
+  btns.forEach(b => b.addEventListener('click', () => go(+b.dataset.s)));
+  go(0);
+})();
+</script>
+</body>
+</html>

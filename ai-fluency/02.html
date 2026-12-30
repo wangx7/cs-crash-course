@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>02 为什么我们需要 AI 流畅度？ · AI Fluency：框架与基础</title>
+<link rel="stylesheet" href="../assets/cc.css">
+<style>
+.m-node{cursor:pointer;outline:none}
+.m-node rect{fill:var(--panel);stroke:var(--ink);stroke-width:2;transition:all .2s}
+.m-node:hover rect{stroke:var(--accent);stroke-width:2.5}
+.m-node.active rect{fill:var(--on-soft);stroke:var(--on);stroke-width:3}
+.m-node.active .m-en{fill:var(--on)}
+.meta-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.meta-box{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-size:14px}
+.meta-box small{display:block;font-size:12px;color:var(--muted);margin-bottom:2px}
+@media (max-width:600px){.meta-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body data-ep="2" data-store="ai-fluency-read" data-unit="课">
+
+<div class="topbar">
+  <a href="index.html">← 课程目录</a>
+  <a href="https://academy.claude.com/zh-CN/courses/ai-fluency-framework-foundations/why-do-we-need-ai-fluency" target="_blank" rel="noopener">查看官方原课 ↗</a>
+</div>
+
+<header class="hero">
+  <div class="eyebrow">AI FLUENCY：框架与基础 · 第 2 课</div>
+  <h1>为什么我们需要 AI 流畅度？</h1>
+  <p class="en">Why Do We Need AI Fluency?</p>
+  <p class="lead">手边有 AI 可用，不等于真的会用。这一课拆解人机互动的三种方式——自动化、增强与能动（代理），说明为什么我们和 AI 的关系已经从“用工具”变成了“和协作者配合”。</p>
+  <div class="road">
+    <span>“能用上”≠“用得顺”</span><i>→</i><span>什么是 AI 流畅度</span><i>→</i><span>三种互动模式</span><i>→</i><span>人机角色变化</span>
+  </div>
+  <div class="legend">
+    <span class="l-src">正文：据官方中文文字记录整理</span>
+    <span class="l-add">蓝色虚线框：课程之外的补充说明</span>
+  </div>
+</header>
+
+<div class="layout">
+<nav class="toc" aria-label="目录">
+  <ol>
+    <li><a href="#ch1">1 · “有 AI 可用”与“流畅协作”的差距</a></li>
+    <li><a href="#ch2">2 · 互动演示：三种与 AI 协作的方式</a></li>
+    <li><a href="#ch3">3 · 从“工具”到“协作者”的角色转变</a></li>
+    <li><a href="#ch4">4 · 本课小结与自测</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<!-- ============ 1 ============ -->
+<section class="ch" id="ch1">
+  <div class="ch-num">第 1 节</div>
+  <h2>“有 AI 可用”与“流畅协作”的差距</h2>
+  <p>现在很多人手边都有触手可及的多功能 AI 助手，能帮忙写稿、头脑风暴、做研究、辅助决策。但拥有强大工具，并不自动等于知道怎么把它的价值用出来，更不等于知道怎么安全、负责任地用它。</p>
+  <p>回想一下这三种很常见的卡壳瞬间：</p>
+  <ul>
+    <li>AI 突然给出一个出乎意料的回答，你不知道下一步该怎么接；</li>
+    <li>你费劲解释了半天自己要什么，结果它还是没懂，最后干脆自己重写；</li>
+    <li>把工作资料贴进对话框后，心里突然犯嘀咕：这些信息会不会泄露？</li>
+  </ul>
+  <p>这些瞬间，正好划出了<b>“仅仅拥有 AI 使用权”</b>与<b>“具备 AI 流畅度”</b>之间的分界线。</p>
+  <p>真正的 AI 流畅度，既不是变成算法工程师，也不是背下“本月热门任务的 10 条神级提示词”。它是一套彼此支撑、能跟着技术演进一起更新的<b>实用技能、知识、洞察力与价值观</b>——落到行动上，就是在和 AI 互动时做到四件事：<b>拿到真正有价值的结果（有效）、不浪费时间精力（高效）、诚实负责（合乎伦理）、保护自己与他人的隐私安全（安全）</b>。</p>
+</section>
+
+<!-- ============ 2 ============ -->
+<section class="ch" id="ch2">
+  <div class="ch-num">第 2 节</div>
+  <h2>与 AI 协作的三种方式</h2>
+  <p>在真实工作和学习里，人们与 AI 打交道的方式可以归成三类：<b>自动化（Automation）</b>、<b>增强（Augmentation）</b>和<b>能动 / 代理（Agency）</b>。理解这三种模式的区别，你就会明白为什么光靠背提示词远远不够。</p>
+
+  <div class="card">
+    <h3>动手：点击切换三种互动模式</h3>
+    <div class="scroll-x">
+      <svg class="diagram" id="modes-svg" viewBox="0 0 640 190" role="img" aria-label="人机协作的三种模式">
+        <defs>
+          <marker id="arrM2" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" style="fill:var(--muted)"/>
+          </marker>
+        </defs>
+
+        <!-- 模式 1：自动化 -->
+        <g class="m-node active" data-m="auto" tabindex="0" role="button" aria-label="查看自动化模式">
+          <rect x="16" y="16" width="192" height="156" rx="12"/>
+          <text x="112" y="42" class="t-mono mid m-en" style="font-size:12px">1 · AUTOMATION</text>
+          <text x="112" y="66" class="t-main mid" style="font-size:18px">自动化</text>
+          <text x="112" y="92" class="t-sub mid">人定指令 → AI 执行</text>
+          <rect x="38" y="110" width="56" height="28" rx="6" class="s-soft"/><text x="66" y="128" class="t-sub mid">人</text>
+          <path d="M98,124 H126" class="s-thin" marker-end="url(#arrM2)"/>
+          <rect x="130" y="110" width="56" height="28" rx="6" class="s-acc"/><text x="158" y="128" class="t-acc mid">AI</text>
+          <text x="112" y="158" class="t-sub mid">像派活给执行者</text>
+        </g>
+
+        <!-- 模式 2：增强 -->
+        <g class="m-node" data-m="aug" tabindex="0" role="button" aria-label="查看增强模式">
+          <rect x="224" y="16" width="192" height="156" rx="12"/>
+          <text x="320" y="42" class="t-mono mid m-en" style="font-size:12px">2 · AUGMENTATION</text>
+          <text x="320" y="66" class="t-main mid" style="font-size:18px">增强</text>
+          <text x="320" y="92" class="t-sub mid">人 ↔ AI 共同推进</text>
+          <rect x="246" y="110" width="56" height="28" rx="6" class="s-soft"/><text x="274" y="128" class="t-sub mid">人</text>
+          <path d="M306,119 H334" class="s-thin" marker-end="url(#arrM2)"/>
+          <path d="M334,129 H306" class="s-thin" marker-end="url(#arrM2)"/>
+          <rect x="338" y="110" width="56" height="28" rx="6" class="s-acc"/><text x="366" y="128" class="t-acc mid">AI</text>
+          <text x="320" y="158" class="t-sub mid">像和思考搭档切磋</text>
+        </g>
+
+        <!-- 模式 3：能动 / 代理 -->
+        <g class="m-node" data-m="agency" tabindex="0" role="button" aria-label="查看能动代理模式">
+          <rect x="432" y="16" width="192" height="156" rx="12"/>
+          <text x="528" y="42" class="t-mono mid m-en" style="font-size:12px">3 · AGENCY</text>
+          <text x="528" y="66" class="t-main mid" style="font-size:18px">能动（代理）</text>
+          <text x="528" y="92" class="t-sub mid">人设规则 → AI 自主运行</text>
+          <rect x="454" y="110" width="56" height="28" rx="6" class="s-soft"/><text x="482" y="128" class="t-sub mid">导演</text>
+          <path d="M514,124 H542" class="s-dash" marker-end="url(#arrM2)"/>
+          <rect x="546" y="110" width="56" height="28" rx="6" class="s-acc"/><text x="574" y="128" class="t-acc mid">代理</text>
+          <text x="528" y="158" class="t-sub mid">像定好愿景的导演</text>
+        </g>
+      </svg>
+    </div>
+    <div class="step-text" id="m-detail"></div>
+    <div class="btns" id="m-btns">
+      <button class="btn primary" data-m="auto">1 · 自动化</button>
+      <button class="btn" data-m="aug">2 · 增强</button>
+      <button class="btn" data-m="agency">3 · 能动（代理）</button>
+    </div>
+    <p class="hint">点击图中的卡片或下方按钮，对比三种模式的分工与适用场景</p>
+  </div>
+
+  <p>这三种方式<b>本身没有优劣之分</b>，它们各自适合不同的场合，而且在同一个项目里完全可以混着用：比如先用<b>增强</b>一起厘清思路，再用<b>自动化</b>批量生成初稿或整理表格，最后把重复性跟进交给<b>能动（代理）</b>去跑。</p>
+  <p>不过课程也点出了一个现象：大多数人习惯停留在第一种“自动化”上，把 AI 当单向干活的机器；而真正把现代 AI 独特能力发挥到极致的，往往是<b>增强</b>和<b>能动</b>——它们更容易撞出有创造力的解法。</p>
+</section>
+
+<!-- ============ 3 ============ -->
+<section class="ch" id="ch3">
+  <div class="ch-num">第 3 节</div>
+  <h2>从“工具”到“协作者”的角色转变</h2>
+  <p>看清这三种互动模式后，我们对 AI 的认知会发生一个很实在的变化：它不只是像锤子或计算器那样的单一工具。在不同的时刻，它可以是<b>工具、媒介、思考伙伴，甚至是共同创作者</b>，有时还会同时扮演好几种角色。</p>
+  <p>AI 的角色变了，<b>人自己的角色也必须跟着变</b>——你不能只想着“我按一个按钮，它吐出完美成品”，而要学会当好定方向的人、做沟通的人、把质量关的人、以及为最终结果签字负责的人。这四件事，恰好就是下一课要展开的 <b>4D 框架</b>。</p>
+
+  <div class="extra">
+    <span class="t">怎么判断自己该用哪种模式？</span>
+    看两件事：<b>目标清不清晰</b>，以及<b>要不要持续代表你行动</b>。结果已经想得很清楚、只需按要求产出 → 用<b>自动化</b>；方向还模糊、需要边聊边把想法磨透 → 用<b>增强</b>；需要按规则持续响应外部变化或替你处理流程 → 用<b>能动（代理）</b>。
+  </div>
+</section>
+
+<!-- ============ 4 ============ -->
+<section class="ch" id="ch4">
+  <div class="ch-num">第 4 节</div>
+  <h2>本课小结与自测</h2>
+  <div class="callout key">
+    <span class="t">一句话</span>
+    人机协作有三种基本模式——<b>自动化</b>（照指令做）、<b>增强</b>（一起想）、<b>能动/代理</b>（按规则代表你行动）。选对模式，才不会拿着协作者只当打字机用。
+  </div>
+
+  <h3 style="margin-top:24px">合上页面，试着回答</h3>
+  <div class="card">
+    <div class="q">
+      <div class="qt">1. “自动化”模式在什么情况下好用，什么情况下容易卡壳？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans">当你心里已经有<b>非常明确的预期结果</b>时（例如总结文档、按要点起草邮件），自动化效率很高；但当你自己还没想清楚究竟要什么、问题本身还在探索阶段时，硬用自动化往往会得到跑偏的结果，这时应该切换到“增强”模式。</div>
+    </div>
+    <div class="q">
+      <div class="qt">2. 课程用“编剧 vs 导演”来类比哪一种模式？为什么这么比喻？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans">用来类比<b>能动 / 代理（Agency）</b>模式。编剧会写死每一句台词和动作（类似自动化指令）；而导演设定的是整体愿景、角色性格、知识和行为边界，然后让演员（AI 代理）在动态情境里自主发挥。</div>
+    </div>
+    <div class="q">
+      <div class="qt">3. 同一个项目里可以同时用到三种模式吗？举个你身边的例子。</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans">完全可以。比如做一个新功能或写一份方案：前期和 AI 来回讨论拆解痛点（<b>增强</b>）；定好大纲后让它批量整理竞品信息或生成测试用例（<b>自动化</b>）；上线后配一个按规则自动归类用户反馈并起草回复草稿的工作流（<b>能动/代理</b>）。</div>
+    </div>
+  </div>
+
+  <div class="btns" style="margin-top:24px"><button class="btn primary" id="mark-read">读完了，打个卡</button></div>
+
+  <div class="pager">
+    <a href="01.html"><small>← 上一课</small>01 AI 流畅度简介</a>
+    <a class="next" href="03.html"><small>下一课 →</small>03 4D 框架全景</a>
+  </div>
+
+  <div class="credit">
+    课程原作：AI Fluency: Framework &amp; Foundations 第 2 课 Why Do We Need AI Fluency?（© 2025 Rick Dakan, Joseph Feller, and Anthropic，CC BY-NC-SA 4.0）。<br>
+    正文据官方公开的中文文字记录整理；交互图解与自测由 AI 协助制作。本页以 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hans" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a> 协议发布。
+  </div>
+</section>
+
+</main>
+</div>
+
+<script src="../assets/cc.js"></script>
+<script>
+(function () {
+  const MODES = {
+    auto: {
+      title: '自动化（Automation）：你定清楚要什么，AI 负责执行',
+      desc: '最常见的起步方式。你把任务边界和目标说清楚，AI 一步到位给出结果。',
+      fit: '预期结果明确、规则清晰的独立任务',
+      caveat: '如果你自己还没想清楚要什么，直接自动化很容易产出“看起来很齐整但不是你要的”东西',
+      ex: '总结长文档、起草常规邮件、生成配图、排一份旅行行程表',
+    },
+    aug: {
+      title: '增强（Augmentation）：你和 AI 作为伙伴来回协作',
+      desc: 'AI 不是替你干完活，而是通过来回对话激发你的思考、扩展你的创造力，帮你把工作做得更好。',
+      fit: '没有标准答案、需要探索和反复推敲的复杂或创意工作',
+      caveat: '需要人保持主导思考，而不是被动接受 AI 的第一个提议',
+      ex: '打磨故事角色与对话、推演软件架构难题、梳理复杂研究课题的思路',
+    },
+    agency: {
+      title: '能动 / 代理（Agency）：你设定愿景与边界，AI 代表你独立运行',
+      desc: '不再逐条下达死指令，而是塑造 AI 的知识背景与行为准则——你更像导演，而非写死每句台词的编剧。',
+      fit: '需要持续响应动态输入、跨步骤自主处理的场景',
+      caveat: '授权越多，前期的规则设计、安全边界与后续的尽责监督就越重要',
+      ex: '自动按主题和紧急程度分类邮件并起草紧急回复、驱动动态网站交互或游戏 NPC',
+    },
+  };
+  const nodes = $$('#modes-svg .m-node');
+  const btns = $$('#m-btns .btn');
+  function pick(k) {
+    nodes.forEach(n => n.classList.toggle('active', n.dataset.m === k));
+    btns.forEach(b => b.classList.toggle('primary', b.dataset.m === k));
+    const m = MODES[k];
+    $('#m-detail').innerHTML = `<b>${m.title}</b><div style="margin-top:4px">${m.desc}</div>
+      <div class="meta-grid">
+        <div class="meta-box"><small>最适合</small>${m.fit}</div>
+        <div class="meta-box"><small>典型例子</small>${m.ex}</div>
+      </div>
+      <div style="margin-top:8px;font-size:14px;color:var(--muted)"><b>注意：</b>${m.caveat}</div>`;
+  }
+  nodes.forEach(n => {
+    n.addEventListener('click', () => pick(n.dataset.m));
+    n.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(n.dataset.m); } });
+  });
+  btns.forEach(b => b.addEventListener('click', () => pick(b.dataset.m)));
+  pick('auto');
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Fluency：框架与基础 · 图文版</title>
+<link rel="stylesheet" href="../assets/cc.css">
+<style>
+.wrap{max-width:900px;margin:0 auto;padding:0 24px 80px}
+.bar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:0 0 8px;font-size:14px;color:var(--muted)}
+.prog{flex:1;min-width:140px;height:6px;background:var(--line);border-radius:3px;overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--ok);transition:width .3s}
+.part{margin:34px 0 0;scroll-margin-top:20px}
+.part h2{font-size:20px;margin:0}
+.part h2 small{font-family:var(--mono);font-size:12px;color:var(--on);font-weight:700;letter-spacing:.06em;display:block;margin-bottom:2px}
+.part .ask{color:var(--muted);font-size:14px;margin:4px 0 12px}
+.eps{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.ep{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:12px;padding:11px 16px;background:var(--panel);border:1px solid var(--line);border-radius:12px}
+.ep .n{font-family:var(--mono);font-size:16px;font-weight:700;color:var(--muted);text-align:center}
+.ep.read .n{color:var(--ok)}
+.ep .zh{font-weight:600}
+.ep .en{font-size:13px;color:var(--muted)}
+.ep a.title{color:var(--ink);text-decoration:none}
+.ep a.title:hover .zh{color:var(--accent)}
+.ep.wip{background:transparent;border-style:dashed}
+.ep.wip .zh{color:var(--muted)}
+.ep .side{display:flex;align-items:center;gap:8px;font-size:12px;white-space:nowrap}
+.ep .side a{color:var(--muted);text-decoration:none}
+.ep .side a:hover{color:var(--accent)}
+.tag{padding:2px 8px;border-radius:999px;font-weight:600}
+.tag.done{background:var(--ok-soft);color:var(--ok)}
+.tag.wip{color:var(--muted);font-weight:400}
+@media (max-width:600px){
+  .wrap{padding:0 16px 60px}
+  .ep{grid-template-columns:34px minmax(0,1fr);padding:10px 12px}
+  .ep .side{grid-column:2;flex-wrap:wrap}
+}
+</style>
+</head>
+<body>
+<div class="topbar" style="max-width:900px">
+  <a href="../index.html">← 全部课程</a>
+  <a href="https://academy.claude.com/zh-CN/courses/ai-fluency-framework-foundations" target="_blank" rel="noopener">官方原课页面 ↗</a>
+</div>
+<header class="hero" style="max-width:900px">
+  <div class="eyebrow">AI FLUENCY: FRAMEWORK &amp; FOUNDATIONS · 图文版</div>
+  <h1>AI Fluency：框架与基础</h1>
+  <p class="lead">Anthropic 联合两位大学教授（Rick Dakan 与 Joseph Feller）打造的 14 节 AI 协作基础课。不教转瞬即逝的提示词套路，而是围绕 <b>4D 框架（委派、描述、甄别、尽责）</b>，建立有效、高效、合乎道德且安全的人机协作能力。</p>
+  <p class="lead" style="font-size:15px;margin-top:10px">全 14 课已整理完毕：正文据官方中文字幕与讲义忠实整理，统一了术语译法，并配上 SVG 示意图和互动演示，每课末尾附小结、自测题与阅读打卡。</p>
+</header>
+<div class="wrap">
+  <div class="bar">
+    <div class="prog"><i id="prog"></i></div>
+    <span id="count"></span>
+  </div>
+  <div id="list"></div>
+  <div class="credit">
+    课程原作：<a href="https://academy.claude.com/zh-CN/courses/ai-fluency-framework-foundations" target="_blank" rel="noopener">AI Fluency: Framework &amp; Foundations</a>（© 2025 Rick Dakan, Joseph Feller, and Anthropic，<a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hans" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>）。<br>
+    本图文版据官方公开的中文文字记录与讲义整理改编，示意图与交互演示由 AI 协助制作。作为原课程的衍生作品，同样以 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hans" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a> 协议发布：可自由分享和改编，但需署名、不得商用、并以相同协议分享。
+  </div>
+</div>
+<script src="../assets/cc.js"></script>
+<script>
+const BASE = 'https://academy.claude.com/zh-CN/courses/ai-fluency-framework-foundations/';
+// [模块号, 模块名, 一句话说明, [[课号, 中文标题, 英文标题, 官方slug, 时长]]]
+const MODULES = [
+  [1, 'AI Fluency 简介', '什么是 AI 流畅度，以及这门课要解决什么问题。', [
+    [1, 'AI 流畅度简介', 'Introduction to AI Fluency', 'introduction-to-ai-fluency', '15 分钟'],
+  ]],
+  [2, 'AI Fluency 框架', '从“背技巧”转向一套长期有效的人机协作心智模型。', [
+    [2, '为什么我们需要 AI 流畅度？', 'Why Do We Need AI Fluency?', 'why-do-we-need-ai-fluency', '7 分钟'],
+    [3, '4D 框架全景', 'The 4D Framework', 'the-4d-framework', '45 分钟'],
+  ]],
+  [3, '深入探讨 1：什么是生成式 AI？', '理解大模型怎么工作，以及它擅长和不擅长什么。', [
+    [4, '生成式 AI 基础', 'Generative AI Fundamentals', 'generative-ai-fundamentals', '6 分钟'],
+    [5, '能力与局限性', 'Capabilities & Limitations', 'capabilities-limitations', '9 分钟'],
+  ]],
+  [4, '委派（Delegation）', '先想清楚：哪些事人来做，哪些事交给 AI，怎么配合。', [
+    [6, '深入了解委派', 'A Closer Look at Delegation', 'a-closer-look-at-delegation', '20 分钟'],
+    [7, '项目规划与委派', 'Project Planning and Delegation', 'project-planning-and-delegation', '3 分钟'],
+  ]],
+  [5, '描述（Description）', '怎么把意图说清楚，让 AI 真正理解你要什么。', [
+    [8, '深入了解描述', 'A Closer Look at Description', 'a-closer-look-at-description', '15 分钟'],
+  ]],
+  [6, '深入探讨 2：有效的提示技巧', '把“描述”落地为具体、可复用的提示词方法。', [
+    [9, '有效的提示技巧', 'Effective Prompting Techniques', 'effective-prompting-techniques', '15 分钟'],
+  ]],
+  [7, '甄别（Discernment）', '怎么判断 AI 给的结果靠不靠谱，哪里出了偏差。', [
+    [10, '深入了解甄别', 'A Closer Look at Discernment', 'a-closer-look-at-discernment', '20 分钟'],
+  ]],
+  [8, '描述—甄别循环', '高质量结果不是一次问出来的，而是多轮对话磨出来的。', [
+    [11, '描述—甄别循环', 'The Description-Discernment Loop', 'the-description-discernment-loop', '10 分钟'],
+  ]],
+  [9, '尽责（Diligence）', '使用 AI 辅助工作时，人如何对真实性、透明度与后果负责。', [
+    [12, '深入了解尽责', 'A Closer Look at Diligence', 'a-closer-look-at-diligence', '20 分钟'],
+  ]],
+  [10, '结语与实践', '串起完整闭环，把 4D 框架带回真实工作与学习。', [
+    [13, '总结', 'Conclusion', 'conclusion', '30 分钟'],
+    [14, '额外活动', 'Additional Activities', 'additional-activities', '5 分钟'],
+  ]],
+];
+
+// 已经写好的课号（全部 14 课已完成）
+const READY = new Set([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]);
+
+const pad = n => String(n).padStart(2, '0');
+const read = new Set(ccStore.get('ai-fluency-read', []));
+let total = 0, done = 0;
+
+$('#list').innerHTML = MODULES.map(([m, name, ask, eps]) => {
+  const rows = eps.map(([n, zh, en, slug, dur]) => {
+    const ready = READY.has(n), isRead = read.has(n);
+    total++; if (isRead) done++;
+    const title = `<div class="zh">${zh}</div><div class="en">${en} · 原课约 ${dur}</div>`;
+    return `<li class="ep${isRead ? ' read' : ''}${ready ? '' : ' wip'}">
+      <span class="n">${isRead ? '✓' : pad(n)}</span>
+      ${ready ? `<a class="title" href="${pad(n)}.html">${title}</a>` : `<div>${title}</div>`}
+      <span class="side">
+        ${isRead ? '<span class="tag done">已读</span>' : ready ? '' : '<span class="tag wip">撰写中</span>'}
+        <a href="${BASE}${slug}" target="_blank" rel="noopener">原课↗</a>
+      </span>
+    </li>`;
+  }).join('');
+  return `<section class="part" id="m${m}"><h2><small>模块 ${m}</small>${name}</h2><p class="ask">${ask}</p><ol class="eps">${rows}</ol></section>`;
+}).join('');
+
+$('#prog').style.width = (done / total * 100) + '%';
+$('#count').textContent = `已读 ${done} / ${total} 课，已写好 ${READY.size} 课`;
+</script>
+</body>
+</html>

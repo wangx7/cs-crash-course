@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>12 深入了解尽责 · AI Fluency：框架与基础</title>
+<link rel="stylesheet" href="../assets/cc.css">
+<style>
+.gen-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px 0}
+.gen-grid label{display:block;font-size:13px;color:var(--muted)}
+.gen-grid input,.gen-grid select{width:100%;margin-top:4px;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit;font-size:14px}
+.stmt-out{background:var(--bg);border-left:4px solid var(--ok);border-radius:0 10px 10px 0;padding:12px 16px;font-size:15px;line-height:1.8;margin-top:12px}
+@media (max-width:600px){.gen-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body data-ep="12" data-store="ai-fluency-read" data-unit="课">
+
+<div class="topbar">
+  <a href="index.html">← 课程目录</a>
+  <a href="https://academy.claude.com/zh-CN/courses/ai-fluency-framework-foundations/a-closer-look-at-diligence" target="_blank" rel="noopener">查看官方原课 ↗</a>
+</div>
+
+<header class="hero">
+  <div class="eyebrow">AI FLUENCY：框架与基础 · 第 12 课</div>
+  <h1>深入了解尽责</h1>
+  <p class="en">A Closer Look at Diligence</p>
+  <p class="lead">前三个 D 解决的是“把事做成、做得高效”，第四个 D——尽责，守的是“合乎伦理与安全”的底线。开车不只是从 A 点快点开到 B 点，还要守交规、顾及路上其他人的安全；用 AI 也一样。</p>
+  <div class="road">
+    <span>为什么需要尽责</span><i>→</i><span>创作尽责</span><i>→</i><span>透明尽责</span><i>→</i><span>部署尽责</span><i>→</i><span>起草尽责声明</span>
+  </div>
+  <div class="legend">
+    <span class="l-src">正文：据官方中文文字记录与讲义整理</span>
+    <span class="l-add">蓝色虚线框：课程之外的补充说明</span>
+  </div>
+</header>
+
+<div class="layout">
+<nav class="toc" aria-label="目录">
+  <ol>
+    <li><a href="#ch1">1 · 尽责：不只是把活干完，更要对影响负责</a></li>
+    <li><a href="#ch2">2 · 尽责的三个维度（全生命周期）</a></li>
+    <li><a href="#ch3">3 · 不同场景标准不同，怎么立自己的准则</a></li>
+    <li><a href="#ch4">4 · 动手工具：起草一份项目尽责声明</a></li>
+    <li><a href="#ch5">5 · 本课小结与自测</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<!-- ============ 1 ============ -->
+<section class="ch" id="ch1">
+  <div class="ch-num">第 1 节</div>
+  <h2>尽责：用 AI 不是在真空里操作</h2>
+  <p>如果说委派、描述、甄别主要帮你做到<b>有效和高效</b>，那么<b>尽责（Diligence）</b>专注的就是 AI 流畅度的另外两条腿——<b>合乎伦理与安全</b>。</p>
+  <p>课程打了一个特别准确的比方：<b>就像开车。</b>开车从来不只是“怎样最快从 A 点开到 B 点”，我们必须系安全带、守交规、留心盲区和路上其他行人与车辆。和 AI 协作也同样不是发生在真空里——你的每一次输入、采信和发布，都可能影响到同事、客户、受众或数据当事人。</p>
+</section>
+
+<!-- ============ 2 ============ -->
+<section class="ch" id="ch2">
+  <div class="ch-num">第 2 节</div>
+  <h2>尽责的三个维度：从开工前到发布后</h2>
+  <p>把一次完整的 AI 协作按时间摊开，尽责正好卡住前、中、后三个关键关口：</p>
+
+  <div class="card">
+    <figure>
+      <svg class="diagram" viewBox="0 0 640 220" role="img" aria-label="尽责的三个维度：创作、透明、部署">
+        <defs>
+          <marker id="arr12" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" style="fill:var(--muted)"/>
+          </marker>
+        </defs>
+        <rect x="16" y="24" width="186" height="170" rx="12" class="s-on"/>
+        <text x="109" y="50" class="t-mono mid t-on" style="font-size:12px">1 · CREATION</text>
+        <text x="109" y="72" class="t-main mid" style="font-size:16px">创作尽责</text>
+        <text x="109" y="96" class="t-sub mid">动手之前与选用工具时</text>
+        <text x="109" y="124" class="t-sub mid">选什么系统？怎么训练的？</text>
+        <text x="109" y="144" class="t-sub mid">输入的数据归谁？能传吗？</text>
+        <text x="109" y="164" class="t-sub mid">是否符合隐私与公司规定？</text>
+
+        <path d="M204,109 H224" class="s-line" marker-end="url(#arr12)"/>
+
+        <rect x="227" y="24" width="186" height="170" rx="12" class="s-acc"/>
+        <text x="320" y="50" class="t-mono mid t-acc" style="font-size:12px">2 · TRANSPARENCY</text>
+        <text x="320" y="72" class="t-main mid" style="font-size:16px">透明尽责</text>
+        <text x="320" y="96" class="t-sub mid">协作与交付沟通时</text>
+        <text x="320" y="124" class="t-sub mid">谁有权知道 AI 参与了？</text>
+        <text x="320" y="144" class="t-sub mid">何时说明？说明到多细？</text>
+        <text x="320" y="164" class="t-sub mid">以坦诚维系人与人的信任</text>
+
+        <path d="M415,109 H435" class="s-line" marker-end="url(#arr12)"/>
+
+        <rect x="438" y="24" width="186" height="170" rx="12" class="s-panel"/>
+        <text x="531" y="50" class="t-mono mid" style="font-size:12px;fill:var(--ok)">3 · DEPLOYMENT</text>
+        <text x="531" y="72" class="t-main mid" style="font-size:16px">部署尽责</text>
+        <text x="531" y="96" class="t-sub mid">正式使用与对外发布前</text>
+        <text x="531" y="124" class="t-sub mid">逐条核实事实与来源</text>
+        <text x="531" y="144" class="t-sub mid">检查偏见、版权与合规性</text>
+        <text x="531" y="164" class="t-sub mid">人来签字，为结果兜底</text>
+      </svg>
+      <figcaption>图 1　尽责覆盖整条链路：开工前管住数据与选型，沟通中保持透明，发布前核验并担责。</figcaption>
+    </figure>
+  </div>
+
+  <h3>1. 创作尽责（Creation Diligence）</h3>
+  <p>在把信息发给 AI 之前先想清楚：我为什么选这个系统？它背后的数据保护政策是什么？我粘贴进去的敏感资料（客户信息、未公开代码、个人隐私）一旦提交，谁能看到？我所在的公司或学校允许这么用吗？</p>
+
+  <h3>2. 透明尽责（Transparency Diligence）</h3>
+  <p>个人日常、学术论文、创意作品、职场汇报——不同场景对“要不要说明用了 AI、说到什么程度”的期待各不相同，但<b>弄清并尊重这些期待，是使用者自己的责任</b>。坦诚披露不只是为了应付规定，更是为了守住合作关系里的信任：比如用 AI 帮着起草团队方案时，如实告诉同事哪些部分借了 AI 的力，大家反而能更坦诚地一起打磨。</p>
+
+  <h3>3. 部署尽责（Deployment Diligence）</h3>
+  <p>AI 可能出错，但它不能替你坐牢、道歉或背锅。<b>当你把 AI 辅助生成的内容发出去的那一刻，最终对它的准确性和恰当性负责的是你，不是 AI。</b>就像用 AI 协助起草报道的记者，发稿前必须像自己手写一样核查每一个事实和信源，一分标准都不能降。</p>
+</section>
+
+<!-- ============ 3 ============ -->
+<section class="ch" id="ch3">
+  <div class="ch-num">第 3 节</div>
+  <h2>情境各异，怎么建立自己的尽责准则</h2>
+  <p>尽责并没有一套放之四海而皆准的死条款。课程建议从两处着手：</p>
+  <ul>
+    <li><b>对个人</b>：结合自身价值观，写一套简明的个人 AI 使用底线（什么数据绝不上传、什么内容必须双源核验、什么场合主动标注 AI 协助）；</li>
+    <li><b>对职场与学术</b>：主动了解所在组织、行业协会和期刊/学校的现行政策，并持续留意快速演进中的相关法律法规。</li>
+  </ul>
+  <p>官方甚至为这门课本身写了一份示范性的<a href="https://www-cdn.anthropic.com/0e37fa9da01fab7a5478a2194d352027794c1b89.pdf" target="_blank" rel="noopener">《课程 AI 尽责声明（PDF）》↗</a>，透明说明了创作过程中如何与 Claude 协作以及人工审核了哪些环节。</p>
+</section>
+
+<!-- ============ 4 ============ -->
+<section class="ch" id="ch4">
+  <div class="ch-num">第 4 节</div>
+  <h2>动手练习：为你的项目起草一份尽责声明</h2>
+  <p>在把第 7 课和第 11 课完成的项目正式收尾之前，按官方模板给它配一份简明真诚的<b>尽责声明</b>。你可以直接在下面填几项，即时生成一份草稿，再按自己的实际情况修改放到页脚或附录里：</p>
+
+  <div class="card">
+    <h3>小工具：快速拼出你的尽责声明草稿</h3>
+    <div class="gen-grid">
+      <label>项目类型 / 名称<input id="g-proj" type="text" value="这份项目提案"></label>
+      <label>协作的 AI 助手<input id="g-ai" type="text" value="Claude"></label>
+      <label>AI 参与的具体环节<input id="g-role" type="text" value="大纲构思、初稿起草与文字润色"></label>
+      <label>使用场景<select id="g-ctx">
+        <option value="职场团队协作">职场团队协作</option>
+        <option value="个人学习与分享">个人学习与分享</option>
+        <option value="学术研究 / 课程作业">学术研究 / 课程作业</option>
+        <option value="创意内容发布">创意内容发布</option>
+      </select></label>
+    </div>
+    <div class="stmt-out" id="g-out"></div>
+    <p class="hint">修改上面任意一项，下方声明草稿会实时更新；发给他人前请确认你确实已完成逐条审查</p>
+  </div>
+</section>
+
+<!-- ============ 5 ============ -->
+<section class="ch" id="ch5">
+  <div class="ch-num">第 5 节</div>
+  <h2>本课小结与自测</h2>
+  <div class="callout key">
+    <span class="t">一句话</span>
+    尽责守住的是伦理与安全底线：<b>创作尽责</b>（慎选工具、护好隐私）、<b>透明尽责</b>（按场景坦诚披露）、<b>部署尽责</b>（自己核验、自己担责）。
+  </div>
+
+  <h3 style="margin-top:24px">合上页面，试着回答</h3>
+  <div class="card">
+    <div class="q">
+      <div class="qt">1. 把公司未公开的财务明细贴进一个免费个人版 AI 网页前，应该先触发哪一种尽责思考？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans"><b>创作尽责（Creation Diligence）</b>：先核查该服务的数据隐私与训练使用条款，以及公司内部信息安全政策是否允许上传敏感资料。</div>
+    </div>
+    <div class="q">
+      <div class="qt">2. 课程用“记者使用 AI 起草文章”的例子，说明了什么原则？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans">说明了<b>部署尽责（Deployment Diligence）</b>：借助 AI 起草不能降低任何核验标准——记者发稿前必须逐条核查事实与信源，对最终发布的内容承担与完全手写时同等的全责。</div>
+    </div>
+    <div class="q">
+      <div class="qt">3. 一份完整的项目尽责声明，通常应包含哪四个核心要素？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans">① 使用了哪款 AI 系统；② AI 具体参与了哪些环节的贡献；③ 人类采取了哪些审查与核验流程；④ 明确由人类对最终产出的准确性和恰当性承担全部责任。</div>
+    </div>
+  </div>
+
+  <div class="btns" style="margin-top:24px"><button class="btn primary" id="mark-read">读完了，打个卡</button></div>
+
+  <div class="pager">
+    <a href="11.html"><small>← 上一课</small>11 描述—甄别循环</a>
+    <a class="next" href="13.html"><small>下一课 →</small>13 总结</a>
+  </div>
+
+  <div class="credit">
+    课程原作：AI Fluency: Framework &amp; Foundations 第 12 课 A Closer Look at Diligence（© 2025 Rick Dakan, Joseph Feller, and Anthropic，CC BY-NC-SA 4.0）。<br>
+    正文据官方公开的中文文字记录与讲义整理；示意图、声明草稿工具与自测由 AI 协助制作。本页以 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hans" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a> 协议发布。
+  </div>
+</section>
+
+</main>
+</div>
+
+<script src="../assets/cc.js"></script>
+<script>
+(function () {
+  const proj = $('#g-proj'), ai = $('#g-ai'), role = $('#g-role'), ctx = $('#g-ctx'), out = $('#g-out');
+  function render() {
+    const p = proj.value.trim() || '这份内容';
+    const a = ai.value.trim() || 'AI 助手';
+    const r = role.value.trim() || '起草与编辑';
+    const c = ctx.value;
+    out.textContent = `在完成${p}（应用场景：${c}）的过程中，我与 ${a} 进行了协作，借助它协助完成${r}。我确认所有由 AI 生成或共同创作的内容均经过了我本人的全面审查、事实核验与必要修改，最终成果准确反映了我的理解与意图。虽然 AI 在过程中提供了有益帮助，但我对最终内容的准确性、合规性及呈现方式承担全部责任。此声明本着透明原则作出，以如实说明 AI 在创作中的作用。`;
+  }
+  [proj, ai, role, ctx].forEach(e => e.addEventListener('input', render));
+  render();
+})();
+</script>
+</body>
+</html>
