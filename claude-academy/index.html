@@ -6,81 +6,93 @@
 <title>Claude 学院 · 图文版课程</title>
 <link rel="stylesheet" href="../assets/cc.css">
 <style>
-.topbar{max-width:920px}
-.hero{max-width:920px;padding-top:26px;padding-bottom:22px}
-.wrap{max-width:920px;margin:0 auto;padding:0 24px 80px}
+:root{
+  --tint-peach:#efd8cc; --tint-peach-ink:#9a4a24;
+  --tint-sage:#d4e2d9; --tint-sage-ink:#2f6849;
+  --tint-slate:#d8dbe9; --tint-slate-ink:#3f4d86;
+  --medallion:rgba(255,255,255,.78);
+}
+:root[data-theme="dark"]{
+  --tint-peach:#2e2420; --tint-peach-ink:#f2a679;
+  --tint-sage:#1e2923; --tint-sage-ink:#7fd1a3;
+  --tint-slate:#222633; --tint-slate-ink:#9fb2f2;
+  --medallion:rgba(255,255,255,.07);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --tint-peach:#2e2420; --tint-peach-ink:#f2a679;
+    --tint-sage:#1e2923; --tint-sage-ink:#7fd1a3;
+    --tint-slate:#222633; --tint-slate-ink:#9fb2f2;
+    --medallion:rgba(255,255,255,.07);
+  }
+}
 
-/* 筛选与总进度栏 */
-.toolbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 16px;margin-bottom:28px;padding:12px 16px;background:var(--panel);border:1px solid var(--line);border-radius:14px}
-.filters{display:flex;flex-wrap:wrap;gap:6px}
-.filter-btn{font:inherit;font-size:13px;border:1px solid var(--line);background:var(--bg);color:var(--muted);padding:5px 12px;border-radius:999px;cursor:pointer;transition:all .15s}
-.filter-btn:hover{border-color:var(--accent);color:var(--ink)}
+.topbar{max-width:1040px}
+.hero{max-width:1040px;padding-top:24px;padding-bottom:18px}
+.wrap{max-width:1040px;margin:0 auto;padding:0 24px 80px}
+
+/* 轻量分类筛选 */
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 36px}
+.filter-btn{font:inherit;font-size:13px;border:1px solid var(--line);background:var(--panel);color:var(--muted);padding:5px 14px;border-radius:999px;cursor:pointer;transition:all .15s}
+.filter-btn:hover{border-color:var(--ink);color:var(--ink)}
 .filter-btn.active{background:var(--ink);border-color:var(--ink);color:var(--bg);font-weight:600}
-.filter-btn .cnt{opacity:.72;margin-left:4px;font-family:var(--mono);font-size:12px}
-.total-stat{font-size:13px;color:var(--muted);display:flex;align-items:center;gap:10px;white-space:nowrap}
 
 /* 分类区块 */
-.track{margin-bottom:34px}
+.track{margin-bottom:46px}
 .track:last-of-type{margin-bottom:16px}
-.track-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 16px;margin:0 0 12px;padding-bottom:8px;border-bottom:1px solid var(--line)}
-.track-title{display:flex;align-items:baseline;gap:10px}
-.track-num{font-family:var(--mono);font-size:12px;font-weight:700;color:var(--on);letter-spacing:.06em}
-.track-title h2{font-size:19px;margin:0;line-height:1.35}
-.track-stat{font-size:12px;color:var(--muted);font-family:var(--mono);white-space:nowrap}
-.track-desc{font-size:13px;color:var(--muted);margin:3px 0 0;width:100%}
+.track-head{margin:0 0 18px}
+.track-head h2{font-size:24px;margin:0;line-height:1.3;font-weight:700}
+.track-head p{font-size:14px;color:var(--muted);margin:6px 0 0}
 
-/* 课程卡片 */
-.courses{list-style:none;margin:0;padding:0;display:grid;gap:12px}
-.course{display:grid;grid-template-columns:48px minmax(0,1fr);gap:14px;padding:16px 18px;background:var(--panel);border:1px solid var(--line);border-radius:14px;transition:border-color .15s}
-.course:hover{border-color:var(--wire)}
-.course .ic{width:48px;height:48px;border-radius:12px;display:grid;place-items:center;background:var(--bg);border:1px solid var(--line);color:var(--ink)}
-.course .ic svg{width:22px;height:22px;display:block}
-.course a.title{color:var(--ink);text-decoration:none;display:block}
-.course a.title:hover .zh{color:var(--accent)}
-.course .title-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
-.course .zh{font-size:17px;font-weight:700;line-height:1.4;transition:color .15s}
-.course .tag{font-size:12px;color:var(--muted);background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:1px 8px;line-height:1.6}
-.course .sub{font-size:14px;color:var(--muted);margin-top:4px;line-height:1.65}
-.course .meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin-top:10px;font-size:13px;color:var(--muted)}
-.course .meta a{color:var(--muted);text-decoration:none}
-.course .meta a:hover{color:var(--accent);text-decoration:underline}
-.prog{display:inline-block;width:108px;height:6px;background:var(--line);border-radius:3px;overflow:hidden;vertical-align:middle}
-.prog i{display:block;height:100%;width:0;background:var(--ok);transition:width .25s}
-.done-badge{color:var(--ok);font-weight:600}
+/* 三列卡片网格 */
+.cards{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3, minmax(0,1fr));gap:18px}
+.course-card{display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden;text-decoration:none;color:var(--ink);transition:border-color .18s, transform .18s}
+.course-card:hover{border-color:var(--wire);transform:translateY(-2px)}
+.course-card:hover .c-title{color:var(--accent)}
 
-@media (max-width:640px){
+/* 顶部柔和色块 + 居中几何徽章 */
+.c-cover{height:126px;display:grid;place-items:center}
+.c-cover.peach{background:var(--tint-peach);color:var(--tint-peach-ink)}
+.c-cover.sage{background:var(--tint-sage);color:var(--tint-sage-ink)}
+.c-cover.slate{background:var(--tint-slate);color:var(--tint-slate-ink)}
+.c-medal{width:76px;height:76px;border-radius:22px;background:var(--medallion);display:grid;place-items:center}
+.c-medal svg{width:32px;height:32px;display:block}
+
+/* 卡片正文：标题 + 一句话 + 极简元信息 */
+.c-body{padding:18px 20px 20px;display:flex;flex-direction:column;flex:1}
+.c-title{font-size:17px;font-weight:700;line-height:1.4;margin:0;transition:color .15s}
+.c-desc{font-size:14px;color:var(--muted);line-height:1.65;margin:8px 0 0;flex:1}
+.c-foot{font-size:13px;color:var(--muted);margin-top:16px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.c-done{color:var(--ok);font-weight:600}
+
+@media (max-width:900px){
+  .cards{grid-template-columns:repeat(2, minmax(0,1fr))}
+}
+@media (max-width:600px){
   .wrap{padding:0 16px 60px}
-  .toolbar{padding:10px 12px}
-  .total-stat{width:100%;justify-content:space-between;padding-top:6px;border-top:1px solid var(--line)}
-  .course{grid-template-columns:42px minmax(0,1fr);gap:12px;padding:13px 14px}
-  .course .ic{width:42px;height:42px;border-radius:10px}
-  .course .ic svg{width:20px;height:20px}
-  .course .zh{font-size:16px}
+  .cards{grid-template-columns:1fr}
+  .c-cover{height:108px}
+  .track-head h2{font-size:21px}
 }
 </style>
 </head>
 <body>
 <div class="topbar">
   <a href="../index.html">← 返回首页</a>
-  <a href="https://academy.claude.com/zh-CN/courses" target="_blank" rel="noopener">Claude Academy 官方课程库 ↗</a>
+  <a href="https://academy.claude.com/zh-CN/courses" target="_blank" rel="noopener">官方课程库 ↗</a>
 </div>
 
 <header class="hero">
-  <div class="eyebrow">CLAUDE ACADEMY · 图文版合集</div>
+  <div class="eyebrow">CLAUDE ACADEMY</div>
   <h1>Claude 学院</h1>
-  <p class="lead">精选 Anthropic 官方课程与提示工程指南，按学习路径分为基础认知、AI 编程与研发工程、MCP 与 API 上下文工程三大方向。保留官方原版正文，配图解、互动演示与课末自测。</p>
+  <p class="lead">Anthropic 官方课程与提示指南图文版，按方向分类阅读。</p>
 </header>
 
 <div class="wrap">
-  <div class="toolbar">
-    <div class="filters" id="filters" role="tablist" aria-label="课程分类筛选"></div>
-    <div class="total-stat" id="total-stat"></div>
-  </div>
-
+  <div class="filters" id="filters" role="tablist" aria-label="课程分类"></div>
   <div id="tracks"></div>
-
   <div class="credit">
-    本合集所涉课程原作版权归 Anthropic PBC 及相关合作作者所有，具体授权协议与官方链接见各门课目录页及每篇文末。配套示意图、互动演示与自测仅供个人学习交流。
+    原作版权归 Anthropic PBC 及合作作者所有，具体授权与官方链接见各课目录页及文末，仅供个人学习。
   </div>
 </div>
 
@@ -91,11 +103,9 @@ const ICONS = {
     <circle cx="12" cy="12" r="9"/>
     <polygon points="15.5,8.5 13.4,13.4 8.5,15.5 10.6,10.6"/>
   </svg>`,
-  sliders: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-    <path d="M4 7h16M4 12h16M4 17h16"/>
-    <circle cx="9" cy="7" r="2" fill="var(--panel)"/>
-    <circle cx="15" cy="12" r="2" fill="var(--panel)"/>
-    <circle cx="10" cy="17" r="2" fill="var(--panel)"/>
+  scale: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M12 4v16M7 20h10M4 8h16"/>
+    <path d="M6 8l-2.5 5.5a3 3 0 0 0 5 0L6 8zM18 8l-2.5 5.5a3 3 0 0 0 5 0L18 8z"/>
   </svg>`,
   doc: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
     <path d="M6 3.5h8.5L19 8v12.5a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-16a1 1 0 0 1 1-1z"/>
@@ -135,88 +145,70 @@ const ICONS = {
 const TRACKS = [
   {
     id: 'foundations',
-    num: '01',
-    name: '思维框架与提示工程',
-    desc: '建立人机协作心智模型，理解大语言模型的能力边界，并掌握可直接复用的中文提示工程范式。',
+    name: '培养 AI 素养',
+    desc: '即使模型不断演进依然适用的思维方式、能力边界与提示范式。',
+    tint: 'peach',
     courses: [
       {
-        href: '../ai-fluency/index.html', icon: ICONS.compass, key: 'ai-fluency-read', total: 14, tag: '14 课',
+        href: '../ai-fluency/index.html', icon: ICONS.compass, key: 'ai-fluency-read', total: 14, kind: '课程 · 14 节课',
         title: 'AI Fluency：框架与基础',
-        sub: 'Anthropic 官方 AI 流畅度课程：围绕 4D 框架（委派、描述、甄别、尽责），建立有效、高效、安全的人机协作能力。',
-        video: 'https://academy.claude.com/zh-CN/courses/ai-fluency-framework-foundations',
-        videoLabel: '官方原课 ↗',
+        desc: '用 4D 框架（委派、描述、甄别、尽责）高效、安全地与 AI 协作。',
       },
       {
-        href: '../ai-capabilities/index.html', icon: ICONS.sliders, key: 'ai-cap-read', total: 10, tag: '10 课',
+        href: '../ai-capabilities/index.html', icon: ICONS.scale, key: 'ai-cap-read', total: 10, kind: '课程 · 10 节课',
         title: 'AI 能力与局限',
-        sub: '《AI Fluency》官方姊妹篇：拆解两阶段训练与四大核心属性（下一令牌预测、知识、工作记忆、可操控性），附互动实验与故障诊断器。',
-        video: 'https://academy.claude.com/zh-CN/courses/ai-capabilities-and-limitations',
-        videoLabel: '官方原课 ↗',
+        desc: '建立准确的心智模型：下一词元预测、知识、工作记忆与可操控性。',
       },
       {
-        href: '../prompting/index.html', icon: ICONS.doc, key: 'prompting-bp-read', total: 1, tag: '单页速查',
-        title: 'Claude 提示最佳实践 · 纯中文提示词版',
-        sub: 'Anthropic 官方提示工程综合指南：保留完整结构与技术要点，将全部英文示例提示词与安全指令块改写为可直接复制的纯中文版。',
-        video: 'https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/claude-prompting-best-practices',
-        videoLabel: '官方原文 ↗',
+        href: '../prompting/index.html', icon: ICONS.doc, key: 'prompting-bp-read', total: 1, kind: '指南 · 纯中文提示词',
+        title: 'Claude 提示最佳实践',
+        desc: '官方提示工程综合指南，全部英文示例提示词均改写为纯中文。',
       },
     ],
   },
   {
     id: 'engineering',
-    num: '02',
-    name: 'AI 编程与 Agent 研发工程',
-    desc: '从个人终端编程、团队级 AI 原生研发流，到 Evals、Skills 与 Subagents 三大工程基石。',
+    name: 'AI 编程与研发工程',
+    desc: '把 Claude Code、评估、技能与子代理真正融入日常编码与团队研发流。',
+    tint: 'sage',
     courses: [
       {
-        href: '../claude-code/index.html', icon: ICONS.terminal, key: 'claude-code-action-read', total: 9, tag: '9 课',
+        href: '../claude-code/index.html', icon: ICONS.terminal, key: 'claude-code-action-read', total: 9, kind: '课程 · 9 节课',
         title: 'Claude Code 实战',
-        sub: 'Anthropic 官方高阶 AI 编程课：长会话引导、高遵循 CLAUDE.md、验证技能、权限模式、Hooks、定时任务与 Headless、GitHub Actions、无人值守验证与插件打包。',
-        video: 'https://academy.claude.com/zh-CN/courses/claude-code-in-action',
-        videoLabel: '官方原课 ↗',
+        desc: '掌握长会话引导、CLAUDE.md、技能、Hooks 与无头自动化。',
       },
       {
-        href: '../ai-sdlc/index.html', icon: ICONS.cycle, key: 'ai-sdlc-read', total: 14, tag: '14 课',
+        href: '../ai-sdlc/index.html', icon: ICONS.cycle, key: 'ai-sdlc-read', total: 14, kind: '课程 · 14 节课',
         title: 'AI 原生 SDLC 实践手册',
-        sub: 'Anthropic 官方团队级研发转型手册：贯穿规划、设计、构建、测试、部署与维护六阶段，含完整 intent.md、CI 评估、托管 Hooks 与隔离部署 MCP 模板。',
-        video: 'https://academy.claude.com/zh-CN/courses/ai-native-sdlc-playbook',
-        videoLabel: '官方原课 ↗',
+        desc: '贯穿规划、设计、构建、测试、部署与维护的团队级研发手册。',
       },
       {
-        href: '../agent-core/index.html', icon: ICONS.blocks, key: 'agent-core-read', total: 14, tag: '三课合集 · 14 课',
-        title: 'Agent 工程核心三件套（Evals × Skills × Subagents）',
-        sub: '三门原子级工程课合集：用 Evals 科学选型防漂移、用多文件 Skills 沉淀可复用流程、用 Subagents 隔离上下文并行攻坚。',
-        video: 'https://academy.claude.com/zh-CN/courses',
-        videoLabel: '官方课程库 ↗',
+        href: '../agent-core/index.html', icon: ICONS.blocks, key: 'agent-core-read', total: 14, kind: '合集 · 14 节课',
+        title: 'Agent 工程核心三件套',
+        desc: 'Evals 评估、Agent Skills 技能与 Subagents 子代理三门课合集。',
       },
     ],
   },
   {
     id: 'api-mcp',
-    num: '03',
-    name: 'MCP 协议、工具调用与上下文工程',
-    desc: '深入生产级 Agent 后端开发：用 MCP 连接外部生态、用 Messages API 打造高可靠工具链、用上下文工程压榨精度与成本。',
+    name: 'MCP 与 API 上下文工程',
+    desc: '面向生产级 Agent 后端：连接外部工具生态、可靠调用 API 并掌控上下文与成本。',
+    tint: 'slate',
     courses: [
       {
-        href: '../mcp/index.html', icon: ICONS.plug, key: 'mcp-course-read', total: 18, tag: '双部曲 · 18 课',
+        href: '../mcp/index.html', icon: ICONS.plug, key: 'mcp-course-read', total: 18, kind: '双部曲 · 18 节课',
         title: 'MCP 协议从入门到进阶',
-        sub: '合并官方 MCP 入门与高级主题：Python SDK 手写 Tools/Resources/Prompts 与客户端，深入 Sampling、Roots、STDIO 与 StreamableHTTP 双 SSE 及无状态部署。',
-        video: 'https://academy.claude.com/zh-CN/courses/introduction-to-model-context-protocol',
-        videoLabel: '官方原课 ↗',
+        desc: '从手写 Tools/Resources/Prompts 到 Sampling、Roots 与传输层进阶。',
       },
       {
-        href: '../tool-use/index.html', icon: ICONS.braces, key: 'tool-use-api-read', total: 9, tag: '9 课',
-        title: '使用 Messages API 进行工具使用',
-        sub: 'Anthropic 官方 API 工具调用生产实战课：工具描述与评测、Strict Tool Use、并行与流式调用、代码执行/搜索/Computer Use 与降本策略。',
-        video: 'https://academy.claude.com/zh-CN/courses/tool-use-with-the-messages-api',
-        videoLabel: '官方原课 ↗',
+        href: '../tool-use/index.html', icon: ICONS.braces, key: 'tool-use-api-read', total: 9, kind: '课程 · 9 节课',
+        title: 'Messages API 工具使用',
+        desc: '严格模式、并行与流式工具调用、内置工具及降本实战。',
       },
       {
-        href: '../context-engineering/index.html', icon: ICONS.context, key: 'ctx-eng-read', total: 11, tag: '英文课汉化 · 11 课',
-        title: '给 Claude 正确的上下文：上下文工程实战',
-        sub: '官方纯英文神课完整汉化：图片/PDF 与 Files API、Citations、RAG 搜索结果块、Prompt Caching、Batch API，以及 Agent Token 排查、Compaction 与 Memory Tool。',
-        video: 'https://academy.claude.com/courses/give-claude-the-right-context',
-        videoLabel: '英文原课 ↗',
+        href: '../context-engineering/index.html', icon: ICONS.context, key: 'ctx-eng-read', total: 11, kind: '英文课汉化 · 11 节课',
+        title: '给 Claude 正确的上下文',
+        desc: 'Files API、Citations、RAG、Prompt Caching、压缩与记忆工具。',
       },
     ],
   },
@@ -228,51 +220,39 @@ function getReadCount(key) {
   return new Set(ccStore.get(key, [])).size;
 }
 
-function renderCard(c) {
-  const read = getReadCount(c.key);
-  const pct = Math.min(100, Math.round(read / c.total * 100));
-  const doneHtml = read >= c.total ? ' <span class="done-badge">✓ 已完结</span>' : '';
-  return `<li class="course">
-    <div class="ic">${c.icon}</div>
-    <div>
-      <a class="title" href="${c.href}">
-        <div class="title-row"><span class="zh">${c.title}</span>${c.tag ? `<span class="tag">${c.tag}</span>` : ''}</div>
-        <div class="sub">${c.sub}</div>
-      </a>
-      <div class="meta">
-        <span><span class="prog"><i style="width:${pct}%"></i></span>　已读 ${read} / ${c.total} 篇${doneHtml}</span>
-        ${c.video ? `<a href="${c.video}" target="_blank" rel="noopener">${c.videoLabel || '官方原课 ↗'}</a>` : ''}
+function renderCard(c, tint) {
+  const read = Math.min(getReadCount(c.key), c.total);
+  const footRight = read >= c.total
+    ? '<span class="c-done">✓ 已读完</span>'
+    : (read > 0 ? `<span>已读 ${read}/${c.total}</span>` : '');
+  return `<li>
+    <a class="course-card" href="${c.href}">
+      <div class="c-cover ${tint}"><div class="c-medal">${c.icon}</div></div>
+      <div class="c-body">
+        <h3 class="c-title">${c.title}</h3>
+        <p class="c-desc">${c.desc}</p>
+        <div class="c-foot"><span>${c.kind}</span>${footRight}</div>
       </div>
-    </div>
+    </a>
   </li>`;
 }
 
 function render() {
-  const allCourses = TRACKS.flatMap(t => t.courses);
-  const totalRead = allCourses.reduce((s, c) => s + Math.min(getReadCount(c.key), c.total), 0);
-  const totalAll = allCourses.reduce((s, c) => s + c.total, 0);
-  const totalPct = Math.min(100, Math.round(totalRead / totalAll * 100));
-
   $('#filters').innerHTML = [
-    `<button class="filter-btn${activeTrack === 'all' ? ' active' : ''}" data-track="all" role="tab" aria-selected="${activeTrack === 'all'}">全部<span class="cnt">${allCourses.length}</span></button>`,
-    ...TRACKS.map(t => `<button class="filter-btn${activeTrack === t.id ? ' active' : ''}" data-track="${t.id}" role="tab" aria-selected="${activeTrack === t.id}">${t.name}<span class="cnt">${t.courses.length}</span></button>`)
+    `<button class="filter-btn${activeTrack === 'all' ? ' active' : ''}" data-track="all" role="tab" aria-selected="${activeTrack === 'all'}">全部</button>`,
+    ...TRACKS.map(t => `<button class="filter-btn${activeTrack === t.id ? ' active' : ''}" data-track="${t.id}" role="tab" aria-selected="${activeTrack === t.id}">${t.name}</button>`)
   ].join('');
 
-  $('#total-stat').innerHTML = `<span>已读 ${totalRead} / ${totalAll} 篇</span><span class="prog"><i style="width:${totalPct}%"></i></span>`;
-
   const visibleTracks = activeTrack === 'all' ? TRACKS : TRACKS.filter(t => t.id === activeTrack);
-  $('#tracks').innerHTML = visibleTracks.map(t => {
-    const tRead = t.courses.reduce((s, c) => s + Math.min(getReadCount(c.key), c.total), 0);
-    const tAll = t.courses.reduce((s, c) => s + c.total, 0);
-    return `<section class="track" id="track-${t.id}">
+  $('#tracks').innerHTML = visibleTracks.map(t => `
+    <section class="track" id="track-${t.id}">
       <div class="track-head">
-        <div class="track-title"><span class="track-num">${t.num}</span><h2>${t.name}</h2></div>
-        <div class="track-stat">${t.courses.length} 门 · 已读 ${tRead} / ${tAll} 篇</div>
-        <p class="track-desc">${t.desc}</p>
+        <h2>${t.name}</h2>
+        <p>${t.desc}</p>
       </div>
-      <ol class="courses">${t.courses.map(renderCard).join('')}</ol>
-    </section>`;
-  }).join('');
+      <ol class="cards">${t.courses.map(c => renderCard(c, t.tint)).join('')}</ol>
+    </section>
+  `).join('');
 }
 
 $('#filters').addEventListener('click', e => {

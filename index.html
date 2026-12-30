@@ -6,50 +6,46 @@
 <title>图文版课程</title>
 <link rel="stylesheet" href="assets/cc.css">
 <style>
-.wrap{max-width:860px;margin:0 auto;padding:0 24px 80px}
-.hero{max-width:860px;padding-bottom:28px}
+.wrap{max-width:840px;margin:0 auto;padding:0 24px 80px}
+.hero{max-width:840px;padding-bottom:24px}
 
-.portals{list-style:none;margin:0;padding:0;display:grid;gap:16px}
-.portal{display:grid;grid-template-columns:56px minmax(0,1fr) 24px;align-items:center;gap:18px;padding:22px 24px;background:var(--panel);border:1px solid var(--line);border-radius:16px;text-decoration:none;color:var(--ink);transition:border-color .18s, transform .18s}
+.portals{list-style:none;margin:0;padding:0;display:grid;gap:14px}
+.portal{display:grid;grid-template-columns:52px minmax(0,1fr) 20px;align-items:center;gap:16px;padding:20px 22px;background:var(--panel);border:1px solid var(--line);border-radius:16px;text-decoration:none;color:var(--ink);transition:border-color .18s, transform .18s}
 .portal:hover{border-color:var(--accent);transform:translateY(-1px)}
 .portal:hover .zh{color:var(--accent)}
 .portal:hover .arrow{color:var(--accent);transform:translateX(3px)}
 
-.portal .ic{width:56px;height:56px;border-radius:14px;display:grid;place-items:center;background:var(--bg);border:1px solid var(--line);color:var(--ink);flex-shrink:0}
-.portal.accent-warm .ic{background:var(--on-soft);border-color:rgba(234,138,12,.25);color:var(--on)}
-.portal .ic svg{width:26px;height:26px;display:block}
+.portal .ic{width:52px;height:52px;border-radius:13px;display:grid;place-items:center;background:var(--bg);border:1px solid var(--line);color:var(--ink)}
+.portal.warm .ic{background:var(--on-soft);border-color:rgba(234,138,12,.22);color:var(--on)}
+.portal .ic svg{width:24px;height:24px;display:block}
 
-.portal .head{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 10px}
-.portal .zh{font-size:20px;font-weight:700;line-height:1.35;transition:color .15s}
-.portal .badge{font-size:12px;color:var(--muted);background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:1px 9px;line-height:1.6}
-.portal .sub{font-size:14px;color:var(--muted);margin-top:5px;line-height:1.65}
-.portal .meta{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-top:12px;font-size:13px;color:var(--muted)}
-.prog{display:inline-block;width:116px;height:6px;background:var(--line);border-radius:3px;overflow:hidden;vertical-align:middle}
-.prog i{display:block;height:100%;width:0;background:var(--ok);transition:width .25s}
+.portal .zh{font-size:19px;font-weight:700;line-height:1.35;transition:color .15s}
+.portal .sub{font-size:14px;color:var(--muted);margin-top:4px;line-height:1.55}
+.portal .meta{font-size:13px;color:var(--muted);margin-top:8px}
 .portal .arrow{color:var(--muted);display:grid;place-items:center;transition:transform .15s, color .15s}
 .portal .arrow svg{width:18px;height:18px;display:block}
 
 @media (max-width:600px){
   .wrap{padding:0 16px 60px}
-  .portal{grid-template-columns:46px minmax(0,1fr);gap:14px;padding:16px 16px}
-  .portal .ic{width:46px;height:46px;border-radius:12px}
-  .portal .ic svg{width:22px;height:22px}
-  .portal .zh{font-size:18px}
+  .portal{grid-template-columns:44px minmax(0,1fr);gap:14px;padding:16px}
+  .portal .ic{width:44px;height:44px;border-radius:11px}
+  .portal .ic svg{width:20px;height:20px}
+  .portal .zh{font-size:17px}
   .portal .arrow{display:none}
 }
 </style>
 </head>
 <body>
 <header class="hero">
-  <div class="eyebrow">ILLUSTRATED COURSES · 图文版课程</div>
+  <div class="eyebrow">ILLUSTRATED COURSES</div>
   <h1>图文版课程</h1>
-  <p class="lead">把优质视频与官方课程整理成可以“读”的一课一页网页：保留原课脉络，关键处配示意图、交互演示与课末自测。不方便看视频的时候，读这个。</p>
+  <p class="lead">把优质课程整理成可以安静阅读的图文网页。</p>
 </header>
 
 <div class="wrap">
   <ol class="portals" id="portals"></ol>
   <div class="credit">
-    各门课的原作、字幕来源和授权协议，写在各自的目录页和每篇文章末尾。配套示意图、交互演示与自测仅供个人学习交流。
+    原作与授权协议见各门课目录页及文末，仅供个人学习。
   </div>
 </div>
 
@@ -80,25 +76,25 @@ const PORTALS = [
     href: 'cs/index.html',
     icon: ICONS.cpu,
     title: '计算机科学速成课',
-    badge: '47 集',
-    sub: 'Crash Course Computer Science：40 集原课逐集整理，外加 7 集原创续集讲 2017 年之后的新变化。',
+    sub: 'Crash Course 40 集原课整理 + 7 集新变化续集。',
+    meta: '47 集',
     items: [{ key: 'cc-read', total: 47 }],
   },
   {
     href: 'java/index.html',
     icon: ICONS.layers,
     title: 'Java 后端',
-    badge: '原创连载 · 86 篇',
-    sub: '写给已经会编程的人：从一个请求讲起，走到语言、并发、数据库的底层，再搭回 Spring 和微服务。',
+    sub: '从请求到并发、数据库底层，再到 Spring 与微服务。',
+    meta: '86 篇 · 连载中',
     items: [{ key: 'java-be-read', total: 86 }],
   },
   {
     href: 'claude-academy/index.html',
     icon: ICONS.claude,
-    accent: 'accent-warm',
+    warm: true,
     title: 'Claude 学院',
-    badge: '9 门专题 · 100 篇',
-    sub: 'Anthropic 官方课程与提示工程指南图文合集：按思维与提示、AI 编程与研发工程、MCP 与 API 上下文工程三大方向分类整理。',
+    sub: 'Anthropic 官方课程与提示工程指南，按三大方向分类整理。',
+    meta: '9 门课程 · 100 篇',
     items: [
       { key: 'ai-fluency-read', total: 14 },
       { key: 'ai-cap-read', total: 10 },
@@ -116,14 +112,14 @@ const PORTALS = [
 $('#portals').innerHTML = PORTALS.map(p => {
   const read = p.items.reduce((s, it) => s + Math.min(new Set(ccStore.get(it.key, [])).size, it.total), 0);
   const total = p.items.reduce((s, it) => s + it.total, 0);
-  const pct = Math.min(100, Math.round(read / total * 100));
+  const stat = read > 0 ? `${p.meta} · 已读 ${read}/${total}` : p.meta;
   return `<li>
-    <a class="portal${p.accent ? ' ' + p.accent : ''}" href="${p.href}">
+    <a class="portal${p.warm ? ' warm' : ''}" href="${p.href}">
       <div class="ic">${p.icon}</div>
       <div>
-        <div class="head"><span class="zh">${p.title}</span><span class="badge">${p.badge}</span></div>
+        <div class="zh">${p.title}</div>
         <div class="sub">${p.sub}</div>
-        <div class="meta"><span><span class="prog"><i style="width:${pct}%"></i></span>　已读 ${read} / ${total} 篇</span></div>
+        <div class="meta">${stat}</div>
       </div>
       <div class="arrow">${ICONS.chevron}</div>
     </a>
