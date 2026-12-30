@@ -14,6 +14,15 @@
 .r-desc{background:var(--accent-soft);color:var(--accent)}
 .r-disc{background:var(--on-soft);color:var(--on)}
 .r-human{background:var(--ok-soft);color:var(--ok)}
+.video-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;padding:10px 14px;margin:0 0 18px;border-radius:10px;background:var(--panel);border:1px solid var(--line);font-size:14px;color:var(--muted)}
+.video-bar b{color:var(--ink)}
+.video-bar a{text-decoration:none;font-weight:600}
+.verbatim-badge{display:inline-block;font-size:12px;font-weight:650;color:var(--ok);background:var(--ok-soft);padding:2px 10px;border-radius:999px;margin-bottom:12px}
+.verbatim p{margin:14px 0;text-align:justify}
+section.ch ul{padding-left:22px;margin:10px 0}
+section.ch li{margin:6px 0}
+section.ch h3{margin-top:22px}
+section.ch h4{font-size:16px;margin:16px 0 6px}
 </style>
 </head>
 <body data-ep="11" data-store="ai-fluency-read" data-unit="课">
@@ -32,29 +41,95 @@
     <span>回顾委派计划</span><i>→</i><span>准备描述方法</span><i>→</i><span>描述—甄别闭环</span><i>→</i><span>融入人类判断</span>
   </div>
   <div class="legend">
-    <span class="l-src">正文：据官方中文讲义整理</span>
-    <span class="l-add">蓝色虚线框：课程之外的补充演示</span>
+    <span class="l-src">正文：原版第一人称中文台词与讲义全文（一字未改）</span>
+    <span class="l-add">图解、互动演示与自测：辅助理解的补充内容</span>
   </div>
 </header>
 
 <div class="layout">
 <nav class="toc" aria-label="目录">
   <ol>
-    <li><a href="#ch1">1 · 互动演示：循环怎么一轮轮把结果磨好</a></li>
-    <li><a href="#ch2">2 · 步骤 1 与 2：拿出计划，定好描述预期</a></li>
-    <li><a href="#ch3">3 · 步骤 3：四步走完每一项任务</a></li>
-    <li><a href="#ch4">4 · 课后反思与自测</a></li>
+    <li><a href="#ch1">1 · 练习</a></li>
+    <li><a href="#ch2">2 · 接下来是什么</a></li>
+    <li><a href="#ch3">3 · 图解与互动演示</a></li>
+    <li><a href="#ch4">4 · 课末自测与打卡</a></li>
   </ol>
 </nav>
 
 <main>
 
-<!-- ============ 1 ============ -->
+<!-- ============ ch1 ============ -->
 <section class="ch" id="ch1">
   <div class="ch-num">第 1 节</div>
-  <h2>互动演示：循环怎么把一份粗糙草稿磨出成品</h2>
-  <p>好结果几乎从来不是“一锤子提示词”砸出来的，而是在<b>描述 → 甄别 → 优化 → 融入人类判断</b>这个闭环里转出来的。下面点按钮，看同一个任务走完三轮循环的变化：</p>
+  <h2>练习</h2>
+  <span class="verbatim-badge">原版官方讲义 · 一字未改</span>
+  <h3>练习：使用描述-辨别循环执行项目</h3>
+  <p>现在是时候将您所学到的一切付诸实践了：运用您一直在培养的描述和辨别技能，继续开展您在"项目规划与委派"课程中规划的项目。</p>
+  <h4>步骤 1：回顾您的项目计划</h4>
+  <ul>
+    <li>调出您在"项目规划与委派"课程中创建的项目计划</li>
+    <li>快速回顾您关于哪些任务受益于人类专业知识、AI 能力或协作的委派决策</li>
+    <li>根据您此后所学到的知识，随意调整您的计划</li>
+  </ul>
+  <h4>步骤 2：准备您的描述方法</h4>
+  <p>与 Claude 开始一段对话，说明您将共同开展的项目。在深入执行之前，请规划您将如何运用描述：</p>
+  <ul>
+    <li><strong>产品描述</strong>：您需要 Claude 为每项任务提供哪些具体产出？您期望的格式、风格、长度和详细程度是什么？</li>
+    <li><strong>过程描述</strong>：Claude 应该如何处理每项任务？您是否希望它遵循特定的方法、框架或步骤？</li>
+    <li><strong>表现描述</strong>：在这个项目中，您希望 Claude 表现出怎样的协作行为？它应该简洁还是详尽，富有挑战性还是支持性，侧重于想法还是分析？</li>
+  </ul>
+  <p>与 Claude 讨论这些问题，为您的协作建立明确的预期。</p>
+  <h4>步骤 3：使用描述-辨别循环执行您的项目</h4>
+  <p>现在，与 Claude 一起完成您规划好的项目任务。针对每项任务：</p>
+  <ul>
+    <li><strong>描述</strong>您需要的内容，力求清晰，运用您所学的描述技能：
+<ul>
+    <li>明确说明您想要什么（产品）</li>
+    <li>指导 Claude 应该如何处理或思考这项任务（过程）</li>
+    <li>说明您希望 Claude 在此过程中如何与您互动（表现）</li>
+  </ul></li>
+    <li><strong>辨别</strong>您所获得内容的质量：
+<ul>
+    <li>评估产出本身（产品辨别）</li>
+    <li>评估 Claude 是如何处理这项任务的（过程辨别）</li>
+    <li>考虑 Claude 的行为是否最有利于满足您的需求（表现辨别）</li>
+  </ul></li>
+    <li><strong>优化</strong>，根据您的辨别结果：
+<ul>
+    <li>就哪些方面有效、哪些方面无效提供反馈</li>
+    <li>根据需要澄清或调整您的描述</li>
+    <li>请求迭代，直到您对结果满意为止</li>
+  </ul></li>
+    <li><strong>融入</strong>您自己的专业知识和判断：
+<ul>
+    <li>加入您独特的视角、创造力或领域知识</li>
+    <li>对保留、修改或舍弃的内容做出最终决定</li>
+    <li>对最终产出负责</li>
+  </ul></li>
+  </ul>
+  <p>针对项目中的每项任务持续进行这个描述-辨别循环，直到完成。</p>
+  <h3>反思</h3>
+  <p>在继续之前，花点时间思考一下：</p>
+  <ul>
+    <li>在导致最佳结果的描述类型中，您注意到了哪些模式？</li>
+    <li>描述和辨别中，哪一项让您付出了更多的努力？您认为原因是什么？</li>
+    <li>您的实际项目执行情况与您在"项目规划与委派"课程中制定的初始计划相比如何？在此过程中您做出了哪些调整？</li>
+  </ul>
+</section>
 
+<!-- ============ ch2 ============ -->
+<section class="ch" id="ch2">
+  <div class="ch-num">第 2 节</div>
+  <h2>接下来是什么</h2>
+  <span class="verbatim-badge">原版官方讲义 · 一字未改</span>
+  <p>在下一课中，我们将探讨AI流畅度框架中的最后一项能力：审慎。虽然委派、描述和辨别主要关注有效性和效率，但审慎则涉及与AI协作的伦理和安全方面。您将学习如何确保您的AI协作是负责任的、透明的和可问责的。</p>
+</section>
+
+<!-- ============ ch3 ============ -->
+<section class="ch" id="ch3">
+  <div class="ch-num">第 3 节</div>
+  <h2>图解与互动演示</h2>
+  <p class="muted" style="margin-top:0">以下示意图与互动小演示为补充辅助内容，帮助你把上面的原版台词可视化、动手练一遍：</p>
   <div class="card">
     <h3>动手：逐步查看三轮迭代如何收敛</h3>
     <div class="scroll-x">
@@ -105,53 +180,11 @@
   </div>
 </section>
 
-<!-- ============ 2 ============ -->
-<section class="ch" id="ch2">
-  <div class="ch-num">第 2 节</div>
-  <h2>步骤 1 与 步骤 2：拿出项目计划，先对齐协作预期</h2>
-
-  <h3>步骤 1：回顾并微调你的项目计划</h3>
-  <p>调出你在第 7 课（《项目规划与委派》）里保存的项目计划。快速过一遍当初做的委派决定——学完第 8–10 课后，你可能对“哪些活 AI 做得好、哪些活该自己把关”有了新看法，放心按最新判断调整计划。</p>
-
-  <h3>步骤 2：开工前先约定好 3P 描述</h3>
-  <p>和 Claude 开一段新对话，先不要急着一条条派活，花两分钟把整场协作的 3P 预期对齐：</p>
-  <ul>
-    <li><b>成果描述（Product）</b>：每项子任务最终要产出什么？期望什么格式、风格、长度和详略程度？</li>
-    <li><b>过程描述（Process）</b>：Claude 应该按什么步骤或分析框架推进？每步完要不要先停下来等你确认？</li>
-    <li><b>表现描述（Performance）</b>：在这个项目里，你希望它偏简洁还是偏详尽？偏支持鼓励，还是主动指出盲区和漏洞？</li>
-  </ul>
-</section>
-
-<!-- ============ 3 ============ -->
-<section class="ch" id="ch3">
-  <div class="ch-num">第 3 节</div>
-  <h2>步骤 3：用描述—甄别循环逐项推进项目</h2>
-  <p>接下来按计划里的任务列表，每做完一项就走一遍完整的四步节奏：</p>
-  <ol>
-    <li><b>描述</b>：用 3P 把当前子任务说清楚（要什么、怎么干、怎么互动）。</li>
-    <li><b>甄别</b>：拿到结果后，分别检查<b>成果</b>（准不准、合不合用）、<b>过程</b>（推理顺不顺、有无漏掉约束）和<b>表现</b>（沟通顺不顺畅）。</li>
-    <li><b>优化</b>：告诉 AI 哪部分保留、哪部分有问题、为什么不行，调整描述或补示例，继续迭代直到达标。</li>
-    <li><b>融入</b>：这一步最容易被忽略，却决定成品有没有灵魂——<b>把你自己的独特视角、领域经验和真实案例加进去</b>，自己拍板保留、改写或删掉哪些内容，对最终产出真正负起责来。</li>
-  </ol>
-
-  <div class="extra">
-    <span class="t">什么时候该停下迭代？</span>
-    当 AI 已经帮你把结构、素材和初稿打磨到 80 分，剩下的 20 分属于你的个人经验、语气细节或真实数据核验时，<b>别再费劲让 AI 猜你心里那 20 分</b>——直接接手自己改，往往更快也更自然。
-  </div>
-</section>
-
-<!-- ============ 4 ============ -->
+<!-- ============ ch4 ============ -->
 <section class="ch" id="ch4">
   <div class="ch-num">第 4 节</div>
-  <h2>课后反思与自测</h2>
-  <div class="callout">
-    <span class="t">做完项目后停下来复盘三件事</span>
-    <ol style="margin:6px 0 0;padding-left:20px">
-      <li>哪种类型的描述，让你最快拿到了满意的结果？有没有发现可复用的固定模式？</li>
-      <li>在“描述”和“甄别”两件事里，哪一件花掉了你更多精力？原因是什么？</li>
-      <li>实际执行完，和你第 7 课写的初始委派计划相比，中途临时调整了哪些地方？</li>
-    </ol>
-  </div>
+  <h2>课末自测与打卡</h2>
+  <h3 style="margin-top:8px">合上页面，试着回答</h3>
 
   <div class="card" style="margin-top:20px">
     <div class="q">
@@ -175,7 +208,7 @@
 
   <div class="credit">
     课程原作：AI Fluency: Framework &amp; Foundations 第 11 课 The Description-Discernment Loop（© 2025 Rick Dakan, Joseph Feller, and Anthropic，CC BY-NC-SA 4.0）。<br>
-    正文据官方公开的中文讲义整理；迭代循环演示与自测由 AI 协助制作。本页以 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hans" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a> 协议发布。
+    正文一字不差保留官方公开的中文文字记录与讲义；迭代循环演示与自测由 AI 协助制作。本页以 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hans" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a> 协议发布。
   </div>
 </section>
 

@@ -15,6 +15,15 @@
 .d-box .zh{font-size:16px;font-weight:700;margin:2px 0 4px}
 .d-box p{font-size:14px;color:var(--muted);margin:0}
 @media (max-width:600px){.d-grid{grid-template-columns:1fr}}
+.video-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;padding:10px 14px;margin:0 0 18px;border-radius:10px;background:var(--panel);border:1px solid var(--line);font-size:14px;color:var(--muted)}
+.video-bar b{color:var(--ink)}
+.video-bar a{text-decoration:none;font-weight:600}
+.verbatim-badge{display:inline-block;font-size:12px;font-weight:650;color:var(--ok);background:var(--ok-soft);padding:2px 10px;border-radius:999px;margin-bottom:12px}
+.verbatim p{margin:14px 0;text-align:justify}
+section.ch ul{padding-left:22px;margin:10px 0}
+section.ch li{margin:6px 0}
+section.ch h3{margin-top:22px}
+section.ch h4{font-size:16px;margin:16px 0 6px}
 </style>
 </head>
 <body data-ep="1" data-store="ai-fluency-read" data-unit="课">
@@ -33,42 +42,93 @@
     <span>这门课讲什么</span><i>→</i><span>为什么需要框架</span><i>→</i><span>4D 核心能力</span><i>→</i><span>动手准备</span>
   </div>
   <div class="legend">
-    <span class="l-src">正文：据官方中文文字记录与讲义整理</span>
-    <span class="l-add">蓝色虚线框：课程之外的补充说明</span>
+    <span class="l-src">正文：原版第一人称中文台词与讲义全文（一字未改）</span>
+    <span class="l-add">图解、互动演示与自测：辅助理解的补充内容</span>
   </div>
 </header>
 
 <div class="layout">
 <nav class="toc" aria-label="目录">
   <ol>
-    <li><a href="#ch1">1 · 这门课关乎人，不只是技术</a></li>
-    <li><a href="#ch2">2 · 为什么不能只学提示词技巧</a></li>
-    <li><a href="#ch3">3 · AI 流畅度与 4D 概览</a></li>
-    <li><a href="#ch4">4 · 动手准备与课前反思</a></li>
-    <li><a href="#ch5">5 · 本课小结与自测</a></li>
+    <li><a href="#ch1">1 · 官方原版台词全文</a></li>
+    <li><a href="#ch2">2 · 关键要点</a></li>
+    <li><a href="#ch3">3 · 练习</a></li>
+    <li><a href="#ch4">4 · 接下来是什么</a></li>
+    <li><a href="#ch5">5 · 图解与互动演示</a></li>
+    <li><a href="#ch6">6 · 课末自测与打卡</a></li>
   </ol>
 </nav>
 
 <main>
 
-<!-- ============ 1 ============ -->
+<!-- ============ ch1 ============ -->
 <section class="ch" id="ch1">
   <div class="ch-num">第 1 节</div>
-  <h2>这门课关乎人，不只是技术</h2>
-  <p>这门课由四位讲师共同讲授：科克大学商学院教授 Joe Feller、林林艺术设计学院教授 Rick Dakan，以及来自 Anthropic 团队的 Drew Bent（教师、程序员、技术团队成员）和 Maggie Vo（教育研究团队）。</p>
-  <p>开篇先定一个基调：<b>这门课的重点并不在于 AI 这项技术本身，而在于人——我们自己，以及我们如何与 AI 系统互动和协作。</b></p>
-  <p>很多人第一次用 AI，会下意识把它当成一个“升级版的拼写检查器”或者更快的搜索引擎。但 AI 流畅度框架希望我们换一个视角：把它当成进行创造性和创新性问题解决的可信赖伙伴，并且有信心、有章法地驾驭这种协作。</p>
-  <p>过去几年里，AI 从少数专家使用的专门技术，变成了每天有数百万人在学校、职场和家里使用的交互式系统。变化来得很快，于是出现了一道越来越宽的鸿沟：一边是 AI <b>理论上能做到</b>的事，另一边是普通人用起来觉得<b>顺手、直观、有把握</b>的事。企业没有明确策略就仓促上线，个人对着不完全理解的系统反复碰壁，都是这道鸿沟的体现。这门课的目的，就是帮我们把这道鸿沟填上。</p>
+  <h2>官方原版台词全文</h2>
+  <div class="video-bar"><span>🎬 <b>原版视频：</b>AI 流畅度简介（4 min）</span><a href="https://www.youtube.com/watch?v=JpGtOfSgR-c" target="_blank" rel="noopener">观看原视频（YouTube） ↗</a></div>
+  <span class="verbatim-badge">原版第一人称中文文字记录 · 一字未改</span>
+  <div class="verbatim">
+  <p>我是 Joe Feller。我是科克大学商学院的教授。我叫 Drew Bent，是一名教师、程序员，也是 Anthropic 的技术团队成员。我是来自林林艺术设计学院（Ringling College of Art and Design）的 Rick Dakan。我是 Maggie Vo，在 Anthropic 的教育研究团队工作。</p>
+  <p>让我们开始探索 AI 流畅度框架（AI Fluency Framework）。本课程的重点其实并不在于 AI 这项技术本身。相反，它主要关乎我们——人类自身，以及我们如何与 AI 系统互动和协作。它关乎想象各种可能性，不把 AI 当作某种升级版的拼写检查器，而是将其视为进行创造性和创新性问题解决工作的可信赖伙伴。它还关乎以自信和有能力的方式去接近这些可能性。</p>
+  <p>让我们面对现实吧。AI 世界发展极其迅速，如果没有一个扎实的基础框架来指引您、帮助您跨越下一个提示工程（prompt engineering）的潮流，就很难知道从何入手，或者如何跟上步伐。这正是我们发布本课程的原因。</p>
+  <p>在本课程中，我们将探讨 AI 流畅度——即我们以有效、高效、合乎伦理且安全的方式与 AI 系统互动的能力。您将学到大量实用技能，但这不仅仅是又一堆技术定义或可能下个月就过时的提示技巧的集合。本课程关乎从根本上转变我们对待 AI 的方式。我们希望改变我们对 AI 的思考方式，从而学会如何与 AI 一起思考。</p>
+  <p>在过去几年里，AI 已经从专门化的技术转变为每天有数百万人在学校、工作和家中使用的交互式系统。这种转变既带来了机遇，也带来了不确定性。我们看到各组织在没有明确策略的情况下采用 AI。我们看到人们对自己并不完全理解的系统感到沮丧。我们都在经历一种日益扩大的差距——在可能实现的事情与让人感到舒适、直观的事情之间的差距。本课程的存在，正是为了帮助我们共同弥合这一差距。</p>
+  <p>以下是我们将在本课程中经历的旅程。首先，我们将概述 AI 流畅度框架——一个我们发现既有用又强大的人类与 AI 互动模型。我们将讨论我们与 AI 系统互动的方式，以及四项核心能力——我们称之为"四个 D"——它们将这些互动转变为更丰富、更有价值的体验。然后，我们将更深入地审视每一项能力。简而言之，它们分别是：委派（delegation），探讨的是何时应由人类完成工作、何时应由 AI 完成；描述（description），探讨的是我们如何与 AI 系统清晰沟通；辨别（discernment），探讨的是我们如何评估 AI 给出的结果；以及审慎（diligence），探讨的是我们如何确保与 AI 的互动是负责任、透明且可问责的。每个部分都包含配有练习和材料的专题视频，以帮助建立实际的理解。我们希望您能在本课程中花大量时间去实践所学的内容。</p>
+  <p>您还将直接听到我们几位 Anthropic 同事的分享，内容涉及当今 AI 与以往技术的不同之处、这些系统的真实能力与局限，以及应用"四个 D"的实用技巧。大多数 AI 培训只专注于战术性技能，比如具体的提示、需要调整哪些设置，或使用哪些系统。这些技能虽然有用，但很快就可能过时。我们采取了不同的方法，专注于核心能力和深层理解，这样您不仅能应对今天的 AI，也能为未来的变化做好准备。</p>
+  <p>在我们共同度过这段时间结束之时，您将拥有一个框架来指导自己与 AI 的互动，拥有决定何时以及如何有效地与 AI 互动的信心，拥有更深思熟虑、更流畅的人类与 AI 协作的实用技能，以及评估这些协作成果并为之负责的能力。感谢您加入我们。</p>
+  </div>
 </section>
 
-<!-- ============ 2 ============ -->
+<!-- ============ ch2 ============ -->
 <section class="ch" id="ch2">
   <div class="ch-num">第 2 节</div>
-  <h2>为什么不能只学“提示词技巧”</h2>
-  <p>市面上大多数 AI 培训只盯着战术性技能：背几个热门提示词模板、调哪几个参数、眼下该用哪款工具。这些东西当下有用，但保质期极短——模型换一代、界面改一版，很多“秘籍”下个月就失效了。</p>
-  <p>如果没有一个扎实的基础框架来托底，每当新一轮提示工程（prompt engineering）潮流冒出来，人就会陷入焦虑：不知道从哪下手，也不知道怎么跟上。</p>
-  <p>所以这门课走另一条路：<b>聚焦底层能力和深层理解</b>。不是教你“对今天的某个模型怎么说一句咒语”，而是改变我们对 AI 的思考方式，学会<b>如何与 AI 一起思考</b>。这样无论未来工具怎么变，这套能力都能跟着你走。</p>
+  <h2>关键要点</h2>
+  <span class="verbatim-badge">原版官方讲义 · 一字未改</span>
+  <ul>
+    <li>本课程侧重于人机协作，而不仅仅是将AI理解为一种技术</li>
+    <li>AI流畅度意味着以有效、高效、符合伦理且安全的方式与AI系统互动</li>
+    <li>AI流畅度框架以"4D"能力为核心：委派（Delegation）、描述（Description）、辨别（Discernment）和审慎（Diligence）</li>
+    <li>目标是培养持久的技能，使其在AI技术不断发展的过程中始终保持相关性</li>
+    <li>有效的AI协作既需要实践技能，也需要我们在思考如何与AI协作方面的根本转变</li>
+  </ul>
+</section>
 
+<!-- ============ ch3 ============ -->
+<section class="ch" id="ch3">
+  <div class="ch-num">第 3 节</div>
+  <h2>练习</h2>
+  <span class="verbatim-badge">原版官方讲义 · 一字未改</span>
+  <h3>练习：将所学付诸实践 — 您需要访问一个语言模型（5-10分钟）</h3>
+  <p>在本课程中，您将通过直接使用语言模型来练习所学内容。虽然我们的示例以Claude（Anthropic的AI助手）为特色，但您也可以使用您喜欢的任何语言模型。我们将探讨的原则和技能适用于不同的AI系统。</p>
+  <p>开始使用既简单又免费：</p>
+  <ul>
+    <li>Claude：访问<a href="https://claude.ai" target="_blank" rel="noopener">claude.ai</a>创建免费账户</li>
+    <li>完成课程活动无需付费订阅</li>
+    <li>您也可以根据自己的喜好使用其他AI聊天机器人</li>
+  </ul>
+  <p>对Claude不熟悉？不用担心！我们将在每个练习中提供清晰的指导，帮助您入门。</p>
+  <h3>反思</h3>
+  <p>在继续之前，请花点时间思考一下您自己与AI打交道的经历：</p>
+  <ul>
+    <li>在与AI合作以实现特定成果时，您遇到过哪些挑战？</li>
+    <li>AI协作的哪些可能性最让您感到兴奋？</li>
+    <li>您希望从本课程中获得什么？</li>
+  </ul>
+</section>
+
+<!-- ============ ch4 ============ -->
+<section class="ch" id="ch4">
+  <div class="ch-num">第 4 节</div>
+  <h2>接下来是什么</h2>
+  <span class="verbatim-badge">原版官方讲义 · 一字未改</span>
+  <p>在下一课中，我们将探讨为什么AI流畅度在当今快速发展的技术环境中如此重要。我们将介绍人们与AI协作的三种关键方式（自动化、增强和自主），以及AI流畅度框架的核心能力："4D"：委派（Delegation）、描述（Description）、辨别（Discernment）和审慎（Diligence）。</p>
+</section>
+
+<!-- ============ ch5 ============ -->
+<section class="ch" id="ch5">
+  <div class="ch-num">第 5 节</div>
+  <h2>图解与互动演示</h2>
+  <p class="muted" style="margin-top:0">以下示意图与互动小演示为补充辅助内容，帮助你把上面的原版台词可视化、动手练一遍：</p>
   <div class="card">
     <figure>
       <svg class="diagram" viewBox="0 0 640 240" role="img" aria-label="战术技巧与底层框架的对比">
@@ -103,48 +163,6 @@
       <figcaption>图 1　课程的目标不是攒一堆“提示词咒语”，而是建立能随技术演进的底层协作能力。</figcaption>
     </figure>
   </div>
-</section>
-
-<!-- ============ 3 ============ -->
-<section class="ch" id="ch3">
-  <div class="ch-num">第 3 节</div>
-  <h2>什么是 AI 流畅度，以及整门课的路线</h2>
-  <p>先记下全课最核心的一句定义：</p>
-  <div class="callout key">
-    <span class="t">AI 流畅度（AI Fluency）</span>
-    以<b>有效（Effective）、高效（Efficient）、合乎伦理（Ethical）且安全（Safe）</b>的方式与 AI 系统互动的能力。
-  </div>
-  <p>为了把这句话落到日常操作里，整门课围绕四个核心能力展开——课程里把它们叫做<b>“4D”</b>：</p>
-
-  <div class="d-grid">
-    <div class="d-box">
-      <div class="k">D1 · DELEGATION</div>
-      <div class="zh">委派</div>
-      <p>决定何时应由人完成工作、何时交给 AI 完成，以及两者如何分工。</p>
-    </div>
-    <div class="d-box">
-      <div class="k">D2 · DESCRIPTION</div>
-      <div class="zh">描述</div>
-      <p>如何与 AI 系统清晰沟通，把目标、上下文和期望方式说透。</p>
-    </div>
-    <div class="d-box">
-      <div class="k">D3 · DISCERNMENT</div>
-      <div class="zh">甄别</div>
-      <p>如何批判性地评估 AI 给出的结果、过程和行为，辨别优劣与错漏。</p>
-    </div>
-    <div class="d-box">
-      <div class="k">D4 · DILIGENCE</div>
-      <div class="zh">尽责</div>
-      <p>如何确保与 AI 的互动负责任、透明且可问责，自己扛起最终结果。</p>
-    </div>
-  </div>
-
-  <div class="extra">
-    <span class="t">术语译法统一说明</span>
-    官方中文页面里，<code>Discernment</code> 有时译作“辨别/判断”，<code>Diligence</code> 有时译作“审慎/尽责”。为避免阅读跳戏，本图文版统一采用课程总览页的译法：<b>委派、描述、甄别、尽责</b>。
-  </div>
-
-  <p>接下来整门课的节奏很清楚：先建立全局框架（人机协作的三种方式 + 4D 全景），再插播两节技术深潜（生成式 AI 的原理与局限），然后把四个 D 逐一拆开深讲，中间穿插有效的提示技巧和“描述—甄别循环”，每部分都配动手练习。</p>
 
   <div class="card">
     <figure>
@@ -185,42 +203,12 @@
   </div>
 </section>
 
-<!-- ============ 4 ============ -->
-<section class="ch" id="ch4">
-  <div class="ch-num">第 4 节</div>
-  <h2>动手准备与课前反思</h2>
-  <p>课程讲师特别强调一件事：<b>AI 流畅度不是看视频看出来的，是在真实对话里练出来的。</b>后面的练习虽然以 Claude 为例，但学到的原则适用于任何主流大语言模型。</p>
+<!-- ============ ch6 ============ -->
+<section class="ch" id="ch6">
+  <div class="ch-num">第 6 节</div>
+  <h2>课末自测与打卡</h2>
+  <h3 style="margin-top:8px">合上页面，试着回答</h3>
 
-  <div class="card">
-    <h3>课前准备（5–10 分钟）</h3>
-    <p style="margin-top:6px">确保手边有一个可以随时打开对话的语言模型：</p>
-    <ul>
-      <li><b>Claude</b>：访问 <a href="https://claude.ai" target="_blank" rel="noopener">claude.ai</a> 注册免费账号即可，完成本课全部练习不需要付费订阅。</li>
-      <li><b>其他模型</b>：你也可以用自己顺手的任何 AI 聊天助手；有条件的话，用不同模型做同一道练习，反而更能直观体会它们的差异。</li>
-    </ul>
-  </div>
-
-  <div class="callout">
-    <span class="t">花 2 分钟做个课前反思</span>
-    继续往后读之前，先回想一下自己过去用 AI 的真实经历：
-    <ol style="margin:6px 0 0;padding-left:20px">
-      <li>为了达成某个具体结果，你在和 AI 合作时卡在过哪些地方？</li>
-      <li>AI 协作的哪些可能性最让你兴奋？</li>
-      <li>学完这 14 节课，你最想解决自己的哪一个具体痛点？</li>
-    </ol>
-  </div>
-</section>
-
-<!-- ============ 5 ============ -->
-<section class="ch" id="ch5">
-  <div class="ch-num">第 5 节</div>
-  <h2>本课小结与自测</h2>
-  <div class="callout key">
-    <span class="t">一句话</span>
-    AI 流畅度不是背提示词，而是用 <b>4D 框架（委派、描述、甄别、尽责）</b>，以有效、高效、合乎伦理且安全的方式与 AI 一起思考。
-  </div>
-
-  <h3 style="margin-top:24px">合上页面，试着回答</h3>
   <div class="card">
     <div class="q">
       <div class="qt">1. 课程反复强调“不要只学战术性提示词技巧”，背后的原因是什么？</div>
@@ -248,7 +236,7 @@
 
   <div class="credit">
     课程原作：AI Fluency: Framework &amp; Foundations 第 1 课 Introduction to AI Fluency（© 2025 Rick Dakan, Joseph Feller, and Anthropic，CC BY-NC-SA 4.0）。<br>
-    正文据官方公开的中文文字记录与讲义整理；示意图与自测由 AI 协助制作。本页以 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hans" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a> 协议发布。
+    正文一字不差保留官方公开的中文文字记录与讲义；示意图与自测由 AI 协助制作。本页以 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hans" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a> 协议发布。
   </div>
 </section>
 

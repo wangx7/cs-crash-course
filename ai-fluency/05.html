@@ -18,6 +18,15 @@
 .pair > div{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:14px}
 .pair small{display:block;font-size:12px;font-weight:700;margin-bottom:4px}
 @media (max-width:680px){.cap-grid,.pair{grid-template-columns:1fr}}
+.video-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;padding:10px 14px;margin:0 0 18px;border-radius:10px;background:var(--panel);border:1px solid var(--line);font-size:14px;color:var(--muted)}
+.video-bar b{color:var(--ink)}
+.video-bar a{text-decoration:none;font-weight:600}
+.verbatim-badge{display:inline-block;font-size:12px;font-weight:650;color:var(--ok);background:var(--ok-soft);padding:2px 10px;border-radius:999px;margin-bottom:12px}
+.verbatim p{margin:14px 0;text-align:justify}
+section.ch ul{padding-left:22px;margin:10px 0}
+section.ch li{margin:6px 0}
+section.ch h3{margin-top:22px}
+section.ch h4{font-size:16px;margin:16px 0 6px}
 </style>
 </head>
 <body data-ep="5" data-store="ai-fluency-read" data-unit="课">
@@ -36,51 +45,88 @@
     <span>擅长什么</span><i>→</i><span>六大现实局限</span><i>→</i><span>正在怎么进化</span><i>→</i><span>人机优势互补</span>
   </div>
   <div class="legend">
-    <span class="l-src">正文：据官方中文文字记录与讲义整理</span>
-    <span class="l-add">蓝色虚线框：课程之外的补充说明</span>
+    <span class="l-src">正文：原版第一人称中文台词与讲义全文（一字未改）</span>
+    <span class="l-add">图解、互动演示与自测：辅助理解的补充内容</span>
   </div>
 </header>
 
 <div class="layout">
 <nav class="toc" aria-label="目录">
   <ol>
-    <li><a href="#ch1">1 · 现代大语言模型最擅长什么</a></li>
-    <li><a href="#ch2">2 · 互动排查：绕不开的六个局限</a></li>
-    <li><a href="#ch3">3 · 技术正在如何弥补短板</a></li>
-    <li><a href="#ch4">4 · 核心结论：人机优势互补</a></li>
-    <li><a href="#ch5">5 · 本课小结与自测</a></li>
+    <li><a href="#ch1">1 · 官方原版台词全文</a></li>
+    <li><a href="#ch2">2 · 关键要点</a></li>
+    <li><a href="#ch3">3 · 反思</a></li>
+    <li><a href="#ch4">4 · 接下来</a></li>
+    <li><a href="#ch5">5 · 图解与互动演示</a></li>
+    <li><a href="#ch6">6 · 课末自测与打卡</a></li>
   </ol>
 </nav>
 
 <main>
 
-<!-- ============ 1 ============ -->
+<!-- ============ ch1 ============ -->
 <section class="ch" id="ch1">
   <div class="ch-num">第 1 节</div>
-  <h2>现代大语言模型最擅长什么</h2>
-  <p>把像 Claude 这样的大语言模型当成一位新同事，你会先被它的三个强项打动：</p>
-  <div class="cap-grid">
-    <div class="cap-box">
-      <div class="t">跨任务多功能性</div>
-      <p>不用重新训练，同一套模型一会儿能按你的语气写邮件、浓缩长报告、跨语言翻译，下一秒又能解释量子计算、写诗或分析季度业务趋势。</p>
-    </div>
-    <div class="cap-box">
-      <div class="t">对话连贯性</div>
-      <p>它能记住你在当前对话里随口提过的背景（比如项目截止日期），后续再提时不用从头解释，可以顺着上下文自然往下聊。</p>
-    </div>
-    <div class="cap-box">
-      <div class="t">连接外部工具</div>
-      <p>现代 LLM 可以通过工具突破自身知识范围：联网搜索、读写文件、调用外部应用，把能帮上忙的边界大幅往外推。</p>
-    </div>
+  <h2>官方原版台词全文</h2>
+  <div class="video-bar"><span>🎬 <b>原版视频：</b>能力与局限性（7 分钟）</span><a href="https://www.youtube.com/watch?v=W5cga7xipRI" target="_blank" rel="noopener">观看原视频（YouTube） ↗</a></div>
+  <span class="verbatim-badge">原版第一人称中文文字记录 · 一字未改</span>
+  <div class="verbatim">
+  <p>现在让我们来审视生成式AI能做什么、不能做什么，重点关注像Claude这样的LLM。可以把这想象成认识一位新同事：了解他们的优势和局限有助于您更有效地协作。</p>
+  <p>首先，我们将关注这些系统擅长的方面。您可能会惊讶于现代语言模型的多功能性。它们在语言方面的技能达到了几年前看似不可能的程度：撰写能捕捉您语气的邮件、将冗长的报告浓缩为清晰的摘要、在不同语言之间进行翻译，以及解释从微生物学到营销策略等无数领域的复杂主题。特别值得注意的是，这些模型可以在不同任务之间切换，而无需额外的训练。同一个帮您写诗或为生日派对构思创意的系统，也能转而帮您理解量子计算的概念或分析季度业务趋势，这一切都通过简单的对话完成。这些模型还能保持对话的连贯性，记住您之前讨论的内容，并在此基础上继续展开。例如，如果您在对话中顺带提到了项目截止日期，并在之后的对话中再次提及，AI通常能理解您在说什么，就像人类对话伙伴一样。许多现代LLM现在还能通过连接外部工具和信息源来超越自身的知识范围，使它们能够搜索网络、处理文件，甚至使用其他应用程序来增强其能力。这极大地扩展了它们能够提供帮助的范围。</p>
+  <p>然而，就像任何技术一样，当今的LLM也存在一定的局限性。首先，AI模型受限于其训练数据。LLM有一个基于其训练时间的知识截止日期，在此日期之后，它们对世界没有任何内在的了解。例如，一个知识截止日期为2024年11月的模型，意味着它没有接受过2024年11月之后任何数据的训练。想象一个在特定日期进入一个没有互联网接入的静修所的人。他们不会知道离开后发生的事情。模型需要像网络搜索这样的工具来了解最新的发展动态。此外，训练过程并不会核实训练数据中的每一个事实。这意味着模型有时会学习并重现训练数据中存在的不准确之处。它们在试图拼凑所学到的信息时也可能出错。这就导致了通常所说的"幻觉"：AI自信地陈述一些听起来合理但实际上不正确的内容。与仅仅检索现有文档的搜索引擎不同，LLM是基于统计模式生成响应的，这有时会产生幻觉。想象一个朋友以绝对自信的语气讲述一个故事，结果细节却完全错误。AI有时就会是这样。</p>
+  <p>另一个重要的限制是我们之前提到的上下文窗口。提醒一下，这是指AI一次能够处理的信息量。每个LLM在单次交互中能够考虑的信息量都有一个最大限制。如果超过这个限制，AI将无法记住超出窗口范围的信息，通常是按照先进先出的方式处理。根据模型的大小，这可能会限制其处理大型文档或记住整个对话的能力。</p>
+  <p>此外，与在相同输入下产生相同输出的传统软件不同，LLM在默认情况下具有一定的不可预测性，这也被称为非确定性。同样的问题问两次，您每次得到的回答可能会略有不同。这种可变性源于这些模型生成文本的方式。它们是根据训练数据中的模式以及开发者可以调整的某些设置，对接下来应该出现什么文本做出概率性的决策。这种创造性的可变性对于头脑风暴和产生多样化的想法来说可能是很好的，但在一致性或准确性至关重要时则需要加以注意。一些LLM界面也提供了在需要时控制这种随机性的设置。这个设置通常被称为"温度"（temperature）。</p>
+  <p>此外，尽管这些模型正在迅速改进，但它们在历史上在复杂推理任务方面表现出局限性，尤其是在需要多个步骤的数学或逻辑问题上。好消息是，专门设计用于逐步思考的新型推理模型或扩展思考模型，在这些领域正展现出强劲的进步。最后，尽管像Claude这样的模型现在可以访问外部工具，但它们可能仍然缺乏访问某些任务所需的特定数据源或专用工具的能力。这就像拥有一位才华横溢的同事，却无法访问您公司的内部数据库。无论他们多么聪明，其提供帮助的能力都将受到限制。如果一个模型无法访问回答某个问题所需的数据或工具，那么它无法帮助回答该问题也就不足为奇了。</p>
+  <p>生成式AI领域正在迅速发展。研究人员正在努力通过诸如检索增强生成（retrieval-augmented generation）等技术来解决当前的局限性，这种技术将模型与外部知识和数据源连接起来，同时也在扩展模型使用工具的能力并改进其推理能力。尽管如此，在可预见的未来，一些局限性可能仍将存在，即使我们尚不确切知道这些局限性会是什么。</p>
+  <p>理解AI能做什么、不能做什么对于AI素养至关重要，它能帮助您确定何时以及如何最好地将这些系统有效地融入您的工作和日常生活中。最有效的应用将充分利用人类与AI的互补优势。我们带来了AI可能难以复制的批判性思维、判断力、创造力和道德监督，而AI则提供了速度、规模、模式识别以及处理海量信息的能力。随着技术的发展，这些互补优势也将不断演变。这正是持续学习和实验如此宝贵的原因。它们能帮助您跟上这些变化的步伐，并发现新的可能性。在本课程的这些练习中，您将有机会通过与Claude的对话亲身探索这些概念。这种直接的体验将帮助您培养出对生成式AI能做什么、不能做什么以及如何最好地与之协作的直觉。</p>
   </div>
 </section>
 
-<!-- ============ 2 ============ -->
+<!-- ============ ch2 ============ -->
 <section class="ch" id="ch2">
   <div class="ch-num">第 2 节</div>
-  <h2>六大现实局限：知道哪里会踩坑</h2>
-  <p>强项很耀眼，但和任何技术一样，今天的大语言模型也有非常具体的短板。点下面六个标签，逐一看看“为什么会这样”以及“遇到时怎么应对”：</p>
+  <h2>关键要点</h2>
+  <span class="verbatim-badge">原版官方讲义 · 一字未改</span>
+  <ul>
+    <li>生成式AI创造新内容（文本、图像、代码），而不仅仅是分析现有数据</li>
+    <li>像LLM这样的现代系统之所以成为可能，得益于三项关键发展：
+<ul>
+    <li>算法和架构上的突破（尤其是transformer架构）</li>
+    <li>海量的数字训练数据</li>
+    <li>计算能力的大幅提升</li>
+  </ul></li>
+    <li>生成式AI通过两个阶段进行学习：预训练（分析数十亿个示例中的模式）和微调（学习遵循指令并提供有帮助的回应）</li>
+    <li>当前的能力包括跨任务的多功能性、对话感知能力，以及与外部工具连接的能力</li>
+    <li>当前的局限性包括知识截止日期、产生幻觉的可能性、上下文窗口限制，以及复杂推理方面的挑战</li>
+    <li>最有效的应用将人类与AI的优势结合起来，由人类提供批判性思维、判断力、创造力和伦理监督</li>
+  </ul>
+</section>
 
+<!-- ============ ch3 ============ -->
+<section class="ch" id="ch3">
+  <div class="ch-num">第 3 节</div>
+  <h2>反思</h2>
+  <span class="verbatim-badge">原版官方讲义 · 一字未改</span>
+  <p>在继续之前，请花点时间思考：</p>
+  <ul>
+    <li>了解生成式AI的技术基础（如训练数据和预训练/微调）如何改变了您对与这些系统协作的看法？</li>
+    <li>在了解这些系统的工作原理及其当前局限性之后，您想到了哪些伦理方面的考虑？</li>
+  </ul>
+</section>
+
+<!-- ============ ch4 ============ -->
+<section class="ch" id="ch4">
+  <div class="ch-num">第 4 节</div>
+  <h2>接下来</h2>
+  <span class="verbatim-badge">原版官方讲义 · 一字未改</span>
+  <p>在下一课中，我们将深入了解4D能力中的第一项：委派（Delegation）。您将学习如何基于对自身目标和AI能力的理解，在自己与AI之间做出战略性的工作分配决策。这一基础将帮助您深思熟虑地确定何时以及如何将AI引入您的创造和解决问题的过程中。</p>
+</section>
+
+<!-- ============ ch5 ============ -->
+<section class="ch" id="ch5">
+  <div class="ch-num">第 5 节</div>
+  <h2>图解与互动演示</h2>
+  <p class="muted" style="margin-top:0">以下示意图与互动小演示为补充辅助内容，帮助你把上面的原版台词可视化、动手练一遍：</p>
   <div class="card">
     <h3>动手：逐条查看 LLM 的六个局限</h3>
     <div class="lim-tabs" id="lim-tabs">
@@ -94,31 +140,6 @@
     <div id="lim-body"></div>
     <p class="hint">这些局限正是后面做“委派”和“甄别”时的直接判断依据</p>
   </div>
-
-  <div class="extra">
-    <span class="t">为什么模型会“极其自信地编造”？</span>
-    因为它在预训练时学到的目标是<b>“写出统计上最连贯、最像人类专家口吻的下一段话”</b>，而不是“查证数据库”。所以哪怕它记混了细节，生成的语气依然行云流水——就像一个记忆出错但口才极好的朋友。
-  </div>
-</section>
-
-<!-- ============ 3 ============ -->
-<section class="ch" id="ch3">
-  <div class="ch-num">第 3 节</div>
-  <h2>技术正在如何补短板</h2>
-  <p>生成式 AI 迭代极快，研究人员一直在用新方法缓解上面的局限：</p>
-  <ul>
-    <li><b>检索增强生成（RAG）</b>：把模型和外部知识库、文档库连起来，回答前先查资料再作答，大幅降低过时与幻觉问题；</li>
-    <li><b>扩展思考 / 推理模型</b>：专门训练模型把复杂数学或逻辑问题拆成一步步思考过程，显著提升多步推理的准确率；</li>
-    <li><b>更丰富的工具调用</b>：让模型能按需搜索网页、运行代码或对接业务系统。</li>
-  </ul>
-  <p>但课程也给了非常清醒的提醒：<b>即便今天的局限被逐个缓解，在可预见的未来，AI 系统仍然会有新的边界和局限。</b>与其赌它永远不出错，不如养成持续测试和核验的习惯。</p>
-</section>
-
-<!-- ============ 4 ============ -->
-<section class="ch" id="ch4">
-  <div class="ch-num">第 4 节</div>
-  <h2>核心结论：人机优势互补</h2>
-  <p>摸清 AI 的能力与局限，最终是为了回答一个最实际的问题：怎么把人和 AI 各自最拿手的部分拼在一起？</p>
 
   <div class="card">
     <figure>
@@ -142,26 +163,14 @@
       <figcaption>图 1　最好的 AI 应用不是用机器替代人，而是让两边的长板互相补位。</figcaption>
     </figure>
   </div>
-
-  <div class="callout">
-    <span class="t">课后反思</span>
-    <ol style="margin:6px 0 0;padding-left:20px">
-      <li>了解训练数据、预训练与微调之后，你对和 AI 协作的预期有没有变化？</li>
-      <li>知道模型可能产生幻觉、有知识截止日期且依赖训练数据后，你马上想到了哪些伦理或风控隐患？</li>
-    </ol>
-  </div>
 </section>
 
-<!-- ============ 5 ============ -->
-<section class="ch" id="ch5">
-  <div class="ch-num">第 5 节</div>
-  <h2>本课小结与自测</h2>
-  <div class="callout key">
-    <span class="t">一句话</span>
-    大模型胜在跨任务通用、速度与海量信息处理，短板在知识截止、幻觉、上下文上限、非确定性和私有数据隔离；认清边界，才能把人的判断力和 AI 的速度拼出最大价值。
-  </div>
+<!-- ============ ch6 ============ -->
+<section class="ch" id="ch6">
+  <div class="ch-num">第 6 节</div>
+  <h2>课末自测与打卡</h2>
+  <h3 style="margin-top:8px">合上页面，试着回答</h3>
 
-  <h3 style="margin-top:24px">合上页面，试着回答</h3>
   <div class="card">
     <div class="q">
       <div class="qt">1. 为什么同样的问题问大模型两次，它可能给出略有不同的回答？这个特性一定是坏事吗？</div>
@@ -189,7 +198,7 @@
 
   <div class="credit">
     课程原作：AI Fluency: Framework &amp; Foundations 第 5 课 Capabilities &amp; Limitations（© 2025 Rick Dakan, Joseph Feller, and Anthropic，CC BY-NC-SA 4.0）。<br>
-    正文据官方公开的中文文字记录与讲义整理；交互图解与自测由 AI 协助制作。本页以 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hans" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a> 协议发布。
+    正文一字不差保留官方公开的中文文字记录与讲义；交互图解与自测由 AI 协助制作。本页以 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hans" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a> 协议发布。
   </div>
 </section>
 

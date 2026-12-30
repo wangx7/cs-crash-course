@@ -13,6 +13,15 @@
 .legend-p{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;color:var(--muted);margin-top:10px}
 .legend-p span{display:inline-flex;align-items:center;gap:6px}
 .legend-p i{display:inline-block;width:12px;height:12px;border-radius:3px}
+.video-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;padding:10px 14px;margin:0 0 18px;border-radius:10px;background:var(--panel);border:1px solid var(--line);font-size:14px;color:var(--muted)}
+.video-bar b{color:var(--ink)}
+.video-bar a{text-decoration:none;font-weight:600}
+.verbatim-badge{display:inline-block;font-size:12px;font-weight:650;color:var(--ok);background:var(--ok-soft);padding:2px 10px;border-radius:999px;margin-bottom:12px}
+.verbatim p{margin:14px 0;text-align:justify}
+section.ch ul{padding-left:22px;margin:10px 0}
+section.ch li{margin:6px 0}
+section.ch h3{margin-top:22px}
+section.ch h4{font-size:16px;margin:16px 0 6px}
 </style>
 </head>
 <body data-ep="8" data-store="ai-fluency-read" data-unit="课">
@@ -31,37 +40,101 @@
     <span>架起沟通的桥</span><i>→</i><span>成果描述</span><i>→</i><span>过程描述</span><i>→</i><span>表现描述</span><i>→</i><span>糟糕提示改造</span>
   </div>
   <div class="legend">
-    <span class="l-src">正文：据官方中文文字记录与讲义整理</span>
-    <span class="l-add">蓝色虚线框：课程之外的补充说明</span>
+    <span class="l-src">正文：原版第一人称中文台词与讲义全文（一字未改）</span>
+    <span class="l-add">图解、互动演示与自测：辅助理解的补充内容</span>
   </div>
 </header>
 
 <div class="layout">
 <nav class="toc" aria-label="目录">
   <ol>
-    <li><a href="#ch1">1 · 描述是在意图和能力之间架桥</a></li>
-    <li><a href="#ch2">2 · 描述的三个支柱（3P）</a></li>
-    <li><a href="#ch3">3 · 互动演示：逐层改造一条糟糕提示</a></li>
-    <li><a href="#ch4">4 · 动手练习：与 AI 互换角色改提示</a></li>
-    <li><a href="#ch5">5 · 本课小结与自测</a></li>
+    <li><a href="#ch1">1 · 官方原版台词全文</a></li>
+    <li><a href="#ch2">2 · 关键要点</a></li>
+    <li><a href="#ch3">3 · 练习</a></li>
+    <li><a href="#ch4">4 · 接下来是什么</a></li>
+    <li><a href="#ch5">5 · 图解与互动演示</a></li>
+    <li><a href="#ch6">6 · 课末自测与打卡</a></li>
   </ol>
 </nav>
 
 <main>
 
-<!-- ============ 1 ============ -->
+<!-- ============ ch1 ============ -->
 <section class="ch" id="ch1">
   <div class="ch-num">第 1 节</div>
-  <h2>描述是在你的意图与 AI 能力之间架桥</h2>
-  <p><b>描述（Description）</b>是绝大多数人机互动的核心。它远远不只是“写出一句巧妙的提示词”，而是贯穿整场对话的沟通能力：交代任务、提出问题、补充背景、引导推理逻辑，以及在对话跑偏时把它拉回正轨。</p>
-  <p>一句话说透它的本质：<b>AI 不会读心术。</b>输出质量的高低，很大程度上就取决于你能不能把需求、方法和期望的协作方式说清楚。</p>
+  <h2>官方原版台词全文</h2>
+  <div class="video-bar"><span>🎬 <b>原版视频：</b>深入了解Description（4 min）</span><a href="https://www.youtube.com/watch?v=DmgujoZ1mmk" target="_blank" rel="noopener">观看原视频（YouTube） ↗</a></div>
+  <span class="verbatim-badge">原版第一人称中文文字记录 · 一字未改</span>
+  <div class="verbatim">
+  <p>在本视频中，我们将深入探讨AI流畅度（AI fluency）中"描述"这一能力。AI流畅度意味着有效、高效、合乎道德且安全地与AI协作。描述是关于与AI沟通，这是大多数人类与AI互动的核心。</p>
+  <p>描述远不止于写出巧妙的提示。它关乎与AI沟通以解释任务、提出问题、提供背景信息，以及以其他方式引导互动。它关乎能够在对话出现偏差时将其引导回正轨。它关乎引导AI的思维过程或逻辑推理。它还关乎构建一种思维环境，让您和AI都能各自发挥最佳水平。可以把它想象成在您的意图与AI的能力之间架起一座桥梁。</p>
+  <p>AI输出的质量往往取决于您描述所需内容的清晰程度。这就像让某人做晚餐与提供一份包含食材和烹饪步骤的详细食谱之间的区别。AI无法读懂您的心思。您不应假设AI知道您在寻找什么，而是需要解释每一个相关细节。这项工作的背景是什么？您究竟希望AI做什么？输出应该采用什么格式？受众是谁，什么样的风格是合适的？不要让AI猜测您在想什么。设定明确的要求，并向AI提供它所需的信息，以交付您真正想要的结果。</p>
+  <p>我们将这第一个概念称为"产品描述"（product description），即清晰定义您希望AI创建或提供什么内容的能力。</p>
+  <p>有时，指定AI应如何完成一项工作，与指定最终目标同样重要，甚至更为重要。正如您可能希望同事用您的特定方法来解决问题一样，您也可以引导AI如何处理您的请求。您可以而且应该为AI提供有用的指导，帮助它实现您想要的目标。实现这一点有不同的方式。您可以提供像手册一样的总体指导，像食谱一样的分步说明，甚至通过示例进行演示。比如"我是这样做的"。</p>
+  <p>可以这样理解：AI已经接受了广泛的训练，但您正在提供针对您独特情况的额外背景信息。是否有您希望AI参考的特定数据？是否有它应该处理的特定问题，或者是否需要按特定顺序处理？您是否需要某种特定的分析风格，或者某种特定的工作流程或技巧？花时间解释这些要素会带来巨大的差异。</p>
+  <p>我们将这第二个概念称为"过程描述"（process description），即引导AI助手如何处理您请求的能力。</p>
+  <p>如果您从本课程中只能记住一件事，那应该是这个：AI工具不是数据库或自动售货机。它们是交互式系统，在不同情境下可能表现出不同的行为，就像人一样。您需要说明您希望AI如何表现，才能获得最佳结果。</p>
+  <p>当您下次与AI坐下来交流时，首先想一想：此刻您需要什么样的思维伙伴？您是在缩小范围以得出一个具体答案，还是在尝试探索多种可能性？您希望AI挑战您的假设，还是仅仅跟随您的引导？是提供详尽的细节，还是保持简洁？是解释它为何以某种方式作答，还是直接给出答案？</p>
+  <p>我们将这第三个概念称为"表现描述"（performance description），即定义AI互动中行为层面的能力。</p>
+  <p>现在您应该更好地理解了产品描述、过程描述和表现描述是如何结合起来构成"描述"这一能力的。当您培养自己的描述能力时，您就能将AI从泛泛的协助转变为能够真正满足您需求的精细调校的思维伙伴。</p>
+  <p>我们还强调，AI无法读懂您的心思，您的结果质量往往取决于您如何清晰地表达您的需求、偏好的方法以及期望的互动方式。</p>
+  </div>
 </section>
 
-<!-- ============ 2 ============ -->
+<!-- ============ ch2 ============ -->
 <section class="ch" id="ch2">
   <div class="ch-num">第 2 节</div>
-  <h2>描述的三个支柱（Product / Process / Performance）</h2>
+  <h2>关键要点</h2>
+  <span class="verbatim-badge">原版官方讲义 · 一字未改</span>
+  <ul>
+    <li>Description是指以能够创造高效协作环境的方式与AI沟通</li>
+    <li>Product Description涉及清晰地定义您在输出、格式、受众和风格方面想要的内容</li>
+    <li>Process Description指导AI如何处理您的请求，这可能与指定最终目标同样重要</li>
+    <li>Performance Description定义行为方面的内容，例如AI应该简洁还是详细、具有挑战性还是支持性</li>
+    <li>AI系统是互动的合作伙伴，而不是数据库或自动售货机</li>
+    <li>事先清晰的沟通可以节省时间并带来更好的结果</li>
+  </ul>
+</section>
 
+<!-- ============ ch3 ============ -->
+<section class="ch" id="ch3">
+  <div class="ch-num">第 3 节</div>
+  <h2>练习</h2>
+  <span class="verbatim-badge">原版官方讲义 · 一字未改</span>
+  <h3>练习：糟糕提示改造</h3>
+  <p><strong>说明：</strong></p>
+  <ul>
+    <li>请Claude向您提出一些写得不好的提示，供您改进。</li>
+    <li>运用您的Description思维来改进每一个，考虑：
+<ul>
+    <li>清晰的产品描述（您究竟想要什么）</li>
+    <li>过程指导（您希望Claude如何处理它）</li>
+    <li>表现规范（您希望Claude在协作过程中如何表现）</li>
+  </ul></li>
+    <li>与Claude聊聊改进前后的版本，并询问您改进后的描述将如何帮助它提供更好的回应的反馈。</li>
+    <li>大约5分钟后，互换角色，由您提供糟糕的提示让Claude修复。注意Claude倾向于添加哪些信息以及它如何组织这些信息。</li>
+  </ul>
+  <h3>反思</h3>
+  <p>在继续之前，请花一点时间思考：</p>
+  <ul>
+    <li>您认为在当前的AI互动中，您可能忽略了Description的哪个组成部分（产品、过程或表现）？</li>
+    <li>回想一次未能完全达到您预期的AI互动。更好的描述技巧可能如何改善结果？</li>
+  </ul>
+</section>
+
+<!-- ============ ch4 ============ -->
+<section class="ch" id="ch4">
+  <div class="ch-num">第 4 节</div>
+  <h2>接下来是什么</h2>
+  <span class="verbatim-badge">原版官方讲义 · 一字未改</span>
+  <p>在下一课中，我们将更深入地探讨有效的提示技巧。您将学习什么是提示工程以及它为何重要，应用六种基础技巧以从AI获得更好的结果，并在回应不符合您需求时练习排查和完善提示。</p>
+</section>
+
+<!-- ============ ch5 ============ -->
+<section class="ch" id="ch5">
+  <div class="ch-num">第 5 节</div>
+  <h2>图解与互动演示</h2>
+  <p class="muted" style="margin-top:0">以下示意图与互动小演示为补充辅助内容，帮助你把上面的原版台词可视化、动手练一遍：</p>
   <div class="card">
     <figure>
       <svg class="diagram" viewBox="0 0 640 220" role="img" aria-label="描述的三要素：成果、过程、表现">
@@ -93,29 +166,6 @@
     </figure>
   </div>
 
-  <h3>1. 成果描述（Product Description）：别让 AI 猜你要什么</h3>
-  <p>随口说一句“帮我做顿晚饭”，和给出一份写明食材、口味忌口与成品标准的菜单，结果完全不同。不要默认 AI 知道你在想什么，把关键要素说在前面：背景是什么、具体产出什么、什么格式、给谁看、什么风格合适。</p>
-
-  <h3>2. 过程描述（Process Description）：交代你偏好的做法</h3>
-  <p>很多时候，告诉 AI <b>“按什么路径去做”</b>和“最终要什么”一样重要。就像带一位新同事，你可以给他总原则（像手册）、分步骤（像食谱），或者直接给个样本说“我是这样做的”。</p>
-  <p>比如：有没有指定要参考的数据？必须先回答哪几个问题再给结论？有没有偏好的分析方法或工作流？把这些你独有的经验写出来，模型就能把通用能力精准对齐到你的具体场景上。</p>
-
-  <h3>3. 表现描述（Performance Description）：塑造互动方式</h3>
-  <p>讲师在这儿特别放了一句很重的话：<b>“如果整门课你只记住一件事，记住这句——AI 工具不是数据库，也不是自动售货机。”</b>它们是交互式系统，在不同情境下可以表现出截然不同的沟通风格。</p>
-  <p>动笔前先想一想，此刻你需要一个什么样的思维伙伴：</p>
-  <ul>
-    <li>是在发散探索多种可能，还是在收敛定唯一方案？</li>
-    <li>是希望它<b>主动挑战你的假设、挑毛病</b>，还是顺着你的思路往下扩写？</li>
-    <li>要言简意赅直接给结论，还是展开讲清每一步推理？</li>
-  </ul>
-</section>
-
-<!-- ============ 3 ============ -->
-<section class="ch" id="ch3">
-  <div class="ch-num">第 3 节</div>
-  <h2>互动演示：逐层给一条糟糕提示加上 3P</h2>
-  <p>下面有一条很常见、但几乎注定翻车的模糊提示。依次点开三个按钮，看看把<b>成果、过程、表现</b>逐层补上去后，同一件事的沟通精度发生了什么变化：</p>
-
   <div class="card">
     <h3>动手：逐步补齐描述三要素</h3>
     <div class="btns" id="p-btns" style="margin-top:0">
@@ -134,35 +184,12 @@
   </div>
 </section>
 
-<!-- ============ 4 ============ -->
-<section class="ch" id="ch4">
-  <div class="ch-num">第 4 节</div>
-  <h2>动手练习：糟糕提示改造（互换角色）</h2>
-  <p>原课设计了一个特别练手感的 10 分钟双阶段练习：</p>
-  <div class="card">
-    <h3>练习：先当“医生”，再当“考官”</h3>
-    <ol>
-      <li><b>前 5 分钟（你改 Claude 的烂提示）</b>：让 Claude 给你出 2–3 条写得很糟糕的提示，你试着用<b>成果 + 过程 + 表现</b>三要素逐条改写，然后请它点评：改完后的信息具体是怎么帮它做出更好回答的。</li>
-      <li><b>后 5 分钟（互换角色）</b>：换成你随手给 Claude 一条模糊的烂提示，让它帮你重写。重点观察它习惯补进哪些你平时容易漏掉的信息，以及它是怎么组织结构的。</li>
-    </ol>
-  </div>
+<!-- ============ ch6 ============ -->
+<section class="ch" id="ch6">
+  <div class="ch-num">第 6 节</div>
+  <h2>课末自测与打卡</h2>
+  <h3 style="margin-top:8px">合上页面，试着回答</h3>
 
-  <div class="callout">
-    <span class="t">课后反思</span>
-    成果、过程、表现这三项里，你平时和 AI 聊天时最常漏掉哪一项？回想最近一次不太满意的回答，补上那一项会不会完全不一样？
-  </div>
-</section>
-
-<!-- ============ 5 ============ -->
-<section class="ch" id="ch5">
-  <div class="ch-num">第 5 节</div>
-  <h2>本课小结与自测</h2>
-  <div class="callout key">
-    <span class="t">一句话</span>
-    好的描述 = <b>成果描述</b>（要什么）+ <b>过程描述</b>（怎么做）+ <b>表现描述</b>（怎么互动）。把 AI 当需要沟通的伙伴而不是自动售货机，事先花一分钟说清楚，能省下后面十分钟返工。
-  </div>
-
-  <h3 style="margin-top:24px">合上页面，试着回答</h3>
   <div class="card">
     <div class="q">
       <div class="qt">1. “过程描述”和“表现描述”很容易混，怎么一句话区分它们？</div>
@@ -185,7 +212,7 @@
 
   <div class="credit">
     课程原作：AI Fluency: Framework &amp; Foundations 第 8 课 A Closer Look at Description（© 2025 Rick Dakan, Joseph Feller, and Anthropic，CC BY-NC-SA 4.0）。<br>
-    正文据官方公开的中文文字记录与讲义整理；互动改造演示与自测由 AI 协助制作。本页以 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hans" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a> 协议发布。
+    正文一字不差保留官方公开的中文文字记录与讲义；互动改造演示与自测由 AI 协助制作。本页以 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hans" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a> 协议发布。
   </div>
 </section>
 

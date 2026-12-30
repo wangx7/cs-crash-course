@@ -19,6 +19,15 @@
 .b-human{background:var(--on-soft);color:var(--on)}
 .b-aug{background:var(--accent-soft);color:var(--accent)}
 .b-auto{background:var(--ok-soft);color:var(--ok)}
+.video-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;padding:10px 14px;margin:0 0 18px;border-radius:10px;background:var(--panel);border:1px solid var(--line);font-size:14px;color:var(--muted)}
+.video-bar b{color:var(--ink)}
+.video-bar a{text-decoration:none;font-weight:600}
+.verbatim-badge{display:inline-block;font-size:12px;font-weight:650;color:var(--ok);background:var(--ok-soft);padding:2px 10px;border-radius:999px;margin-bottom:12px}
+.verbatim p{margin:14px 0;text-align:justify}
+section.ch ul{padding-left:22px;margin:10px 0}
+section.ch li{margin:6px 0}
+section.ch h3{margin-top:22px}
+section.ch h4{font-size:16px;margin:16px 0 6px}
 </style>
 </head>
 <body data-ep="7" data-store="ai-fluency-read" data-unit="课">
@@ -37,43 +46,113 @@
     <span>第 1 步：选项目</span><i>→</i><span>第 2 步：对齐愿景</span><i>→</i><span>第 3 步：拆任务与委派</span><i>→</i><span>保存计划</span>
   </div>
   <div class="legend">
-    <span class="l-src">正文：据官方中文讲义整理</span>
-    <span class="l-add">蓝色虚线框：课程之外的补充示例</span>
+    <span class="l-src">正文：原版第一人称中文台词与讲义全文（一字未改）</span>
+    <span class="l-add">图解、互动演示与自测：辅助理解的补充内容</span>
   </div>
 </header>
 
 <div class="layout">
 <nav class="toc" aria-label="目录">
   <ol>
-    <li><a href="#ch1">1 · 为什么先搭一个贯穿后半程的小项目</a></li>
-    <li><a href="#ch2">2 · 第 1 步：挑一个合适的项目（附参考示例）</a></li>
-    <li><a href="#ch3">3 · 第 2 步：让 AI 反向提问，把愿景聊清</a></li>
-    <li><a href="#ch4">4 · 第 3 步：任务分解与委派分析</a></li>
-    <li><a href="#ch5">5 · 课后反思与自测</a></li>
+    <li><a href="#ch1">1 · 项目规划与委派</a></li>
+    <li><a href="#ch2">2 · 反思</a></li>
+    <li><a href="#ch3">3 · 接下来</a></li>
+    <li><a href="#ch4">4 · 图解与互动演示</a></li>
+    <li><a href="#ch5">5 · 课末自测与打卡</a></li>
   </ol>
 </nav>
 
 <main>
 
-<!-- ============ 1 ============ -->
+<!-- ============ ch1 ============ -->
 <section class="ch" id="ch1">
   <div class="ch-num">第 1 节</div>
-  <h2>为什么先搭一个贯穿后半程的小项目</h2>
-  <p>前面几课我们聊的都是零散的小练习。从第 7 课开始，课程把所有能力串到同一块画布上：先挑一个你真正想完成的中等规模多步骤项目，现在做完<b>委派计划</b>并存好；后面学完<b>描述、甄别、尽责</b>时，再回到同一个项目里把它真正做出来、打磨好并完成责任核查。</p>
-  <p>选项目时对照三条尺子，别贪大，也别太碎：</p>
+  <h2>项目规划与委派</h2>
+  <span class="verbatim-badge">原版官方讲义 · 一字未改</span>
+  <h3>第1步：选择您的项目</h3>
+  <p>选择一个中等规模、多步骤的项目，您可以在本课程的剩余部分持续开展这个项目。您的项目应该：</p>
   <ul>
-    <li><b>足够充实</b>：包含几种不同性质的子任务（比如构思、资料整理、撰写、审校），才能练到不同类型的委派；</li>
-    <li><b>体量可控</b>：总工作量大约 <b>1 小时</b>左右能完成；</li>
-    <li><b>真的感兴趣</b>：是你本来就想做、做完真用得上的事，这样你在后面“甄别”时才会有真实的判断标准。</li>
+    <li>足够充实，涉及多种类型的任务</li>
+    <li>足够可控，能在大约1小时的工作时间内完成</li>
+    <li>是您真正感兴趣创作或完成的事情</li>
+  </ul>
+  <p>以下是一些可供考虑的建议：</p>
+  <p><strong>沟通类项目：</strong></p>
+  <ul>
+    <li>就您熟悉的主题创建一份引人入胜的演示文稿</li>
+    <li>撰写一篇或一系列文章，向普通受众解释一个复杂的主题</li>
+    <li>为您想要推进的想法制定一份提案或推介方案</li>
+    <li>创建一份个人或职业简介及配套材料</li>
+  </ul>
+  <p><strong>研究类项目：</strong></p>
+  <ul>
+    <li>研究并总结某项新兴技术或趋势的现状</li>
+    <li>分析一个数据集以识别模式并提出建议</li>
+    <li>比较多种产品、服务或方法并提出建议</li>
+    <li>调查一个历史事件并以引人入胜的形式呈现您的发现</li>
+  </ul>
+  <p><strong>创意类项目：</strong></p>
+  <ul>
+    <li>为一个短篇故事列出大纲，包含充分发展的人物和情节</li>
+    <li>设计一个简单的网站结构，并为关键页面撰写内容</li>
+    <li>为一款产品、服务或体验构思一个概念</li>
+  </ul>
+  <p><strong>学习类项目：</strong></p>
+  <ul>
+    <li>为您想要培养的技能制定一份结构化的学习计划</li>
+    <li>围绕您正在学习的主题建立一个资源合集</li>
+    <li>为您熟悉的某个流程开发一份教程或指南</li>
+    <li>为您想要精通的主题创建一套学习材料</li>
+  </ul>
+  <h3>第2步：项目愿景与目标</h3>
+  <p>与Claude开始一段对话。分享您的项目想法，并邀请Claude向您提出一些问题，直到您对最终成果有了清晰的愿景。共同努力，直到您对以下内容有了清晰的认识：</p>
+  <ul>
+    <li>您的项目成功的样子是什么</li>
+    <li>什么会让这个项目对您特别有价值或有意义</li>
+  </ul>
+  <h3>第3步：任务分解与委派分析</h3>
+  <p>与您在上一课中所做的类似，与Claude一起通过委派的视角来探索您的项目：</p>
+  <ul>
+    <li>共同确定完成项目所需的主要任务。</li>
+    <li>针对每个任务，逐一讨论：
+<ul>
+    <li>需要哪些具体的技能、知识或AI能力？</li>
+    <li>哪些部分会从人类独有的优势中受益？</li>
+    <li>哪些部分可以很好地利用AI能力？</li>
+    <li>协作在哪里能产生最大的影响？</li>
+    <li><em>注意：同样，请就这些问题进行真诚的对话，而不仅仅是交换陈述。挑战假设，寻求澄清，并对讨论中出现的意外见解保持开放态度。</em></li>
+  </ul></li>
+    <li>制定一份项目计划，包括您的主要任务和委派决策。</li>
+    <li>保存您的项目计划——您将在课程后续部分回到这个项目，以练习您的描述、判断力和尽责技能。</li>
   </ul>
 </section>
 
-<!-- ============ 2 ============ -->
+<!-- ============ ch2 ============ -->
 <section class="ch" id="ch2">
   <div class="ch-num">第 2 节</div>
-  <h2>第 1 步：从四类方向里选一个项目</h2>
-  <p>官方给出了四个方向的 16 个选题灵感。下面点开不同方向，可以同时看到一份<b>示范性的任务委派拆解</b>，帮你直观感受怎么把大目标切碎：</p>
+  <h2>反思</h2>
+  <span class="verbatim-badge">原版官方讲义 · 一字未改</span>
+  <p>在继续之前，请花点时间思考：</p>
+  <ul>
+    <li>您与Claude的规划对话中出现了哪些见解？</li>
+    <li>您预计委派计划中最具挑战性的方面会是什么？</li>
+    <li>哪些额外的信息或技能可能有助于您更有效地向AI委派任务？</li>
+  </ul>
+</section>
 
+<!-- ============ ch3 ============ -->
+<section class="ch" id="ch3">
+  <div class="ch-num">第 3 节</div>
+  <h2>接下来</h2>
+  <span class="verbatim-badge">原版官方讲义 · 一字未改</span>
+  <p>在下一课中，我们将探讨第二项核心能力：描述。您将学习与AI系统有效沟通的方法，这将帮助您实施刚刚制定的计划。这包括定义您想要什么、引导AI如何处理任务，以及明确您希望AI在整个过程中如何与您互动的技巧。</p>
+</section>
+
+<!-- ============ ch4 ============ -->
+<section class="ch" id="ch4">
+  <div class="ch-num">第 4 节</div>
+  <h2>图解与互动演示</h2>
+  <p class="muted" style="margin-top:0">以下示意图与互动小演示为补充辅助内容，帮助你把上面的原版台词可视化、动手练一遍：</p>
   <div class="card">
     <h3>动手：切换项目方向，查看官方选题与委派示范</h3>
     <div class="tabs" id="proj-tabs">
@@ -87,50 +166,11 @@
   </div>
 </section>
 
-<!-- ============ 3 ============ -->
-<section class="ch" id="ch3">
-  <div class="ch-num">第 3 节</div>
-  <h2>第 2 步：对齐项目愿景与成功标准</h2>
-  <p>选定主题后，打开 Claude 开始一段对话。这里有一个非常好用的小技巧：<b>不要一上来就让它直接动笔干活，而是把你的初步想法抛给它，请它先向你提问。</b></p>
-  <p>通过来回问答，把两件事聊透再往下走：</p>
-  <ol>
-    <li><b>成功长什么样？</b>（受众是谁、交付什么形态、达到什么标准算满意）</li>
-    <li><b>什么让这个项目对你特别有价值？</b>（避免 AI 按泛泛的模板方向跑偏）</li>
-  </ol>
-
-  <div class="extra">
-    <span class="t">可直接套用的开场话术</span>
-    “我想在大约 1 小时内完成一个小项目：【简述你的想法】。先别直接生成成品，请先问我 3–5 个关键问题，帮我把目标、受众和成功标准聊清楚，然后我们再一起拆任务。”
-  </div>
-</section>
-
-<!-- ============ 4 ============ -->
-<section class="ch" id="ch4">
-  <div class="ch-num">第 4 节</div>
-  <h2>第 3 步：任务分解与委派分析</h2>
-  <p>愿景对齐后，和 Claude 一起把项目拆成几项主要子任务，然后<b>逐项过一遍这四个问题</b>：</p>
-  <ul>
-    <li>这一步需要哪些具体技能、领域知识或 AI 能力？</li>
-    <li>哪些部分明显需要人类独有的判断、经验或创造力？</li>
-    <li>哪些部分交给 AI 处理能省下大量机械功夫？</li>
-    <li>哪些部分最适合人机来回讨论（增强），碰撞出更好的结果？</li>
-  </ul>
-  <p>课程特别叮嘱：<b>这一步要像真同事开会那样来回对话</b>，而不是单向发命令——大胆质疑 AI 的提议，追问它没说清的地方，也允许它指出你漏掉的环节。</p>
-  <p>聊完后，把最终定稿的<b>项目计划（主要任务 + 每项的委派方式）保存下来</b>，第 11 课做“描述—甄别循环”时会直接接着它往下推进。</p>
-</section>
-
-<!-- ============ 5 ============ -->
+<!-- ============ ch5 ============ -->
 <section class="ch" id="ch5">
   <div class="ch-num">第 5 节</div>
-  <h2>课后反思与自测</h2>
-  <div class="callout">
-    <span class="t">写完计划后停 2 分钟想想</span>
-    <ol style="margin:6px 0 0;padding-left:20px">
-      <li>在和 AI 讨论规划的过程中，冒出了哪些你原本没想到的角度？</li>
-      <li>你预计这份委派计划在真正执行时，哪一步最容易卡壳？</li>
-      <li>还需要补什么资料或技能，才能让委派落得更稳？</li>
-    </ol>
-  </div>
+  <h2>课末自测与打卡</h2>
+  <h3 style="margin-top:8px">合上页面，试着回答</h3>
 
   <div class="card" style="margin-top:20px">
     <div class="q">
@@ -154,7 +194,7 @@
 
   <div class="credit">
     课程原作：AI Fluency: Framework &amp; Foundations 第 7 课 Project Planning and Delegation（© 2025 Rick Dakan, Joseph Feller, and Anthropic，CC BY-NC-SA 4.0）。<br>
-    正文据官方公开的中文讲义整理；示范拆解与自测由 AI 协助制作。本页以 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hans" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a> 协议发布。
+    正文一字不差保留官方公开的中文文字记录与讲义；示范拆解与自测由 AI 协助制作。本页以 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hans" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a> 协议发布。
   </div>
 </section>
 
