@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>给 Claude 正确的上下文：上下文工程实战 · 中文汉化版</title>
+<link rel="stylesheet" href="../assets/cc.css">
+<style>
+.wrap{max-width:900px;margin:0 auto;padding:0 24px 80px}
+.bar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:0 0 8px;font-size:14px;color:var(--muted)}
+.prog{flex:1;min-width:140px;height:6px;background:var(--line);border-radius:3px;overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--ok);transition:width .3s}
+.part{margin:34px 0 0;scroll-margin-top:20px}
+.part h2{font-size:20px;margin:0}
+.part h2 small{font-family:var(--mono);font-size:12px;color:var(--on);font-weight:700;letter-spacing:.06em;display:block;margin-bottom:2px}
+.part .ask{color:var(--muted);font-size:14px;margin:4px 0 12px}
+.eps{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.ep{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:12px;padding:11px 16px;background:var(--panel);border:1px solid var(--line);border-radius:12px}
+.ep .n{font-family:var(--mono);font-size:16px;font-weight:700;color:var(--muted);text-align:center}
+.ep.read .n{color:var(--ok)}
+.ep .zh{font-weight:600}
+.ep .en{font-size:13px;color:var(--muted)}
+.ep a.title{color:var(--ink);text-decoration:none}
+.ep a.title:hover .zh{color:var(--accent)}
+.ep .side{display:flex;align-items:center;gap:8px;font-size:12px;white-space:nowrap}
+.ep .side a{color:var(--muted);text-decoration:none}
+.ep .side a:hover{color:var(--accent)}
+.tag{padding:2px 8px;border-radius:999px;font-weight:600}
+.tag.done{background:var(--ok-soft);color:var(--ok)}
+@media (max-width:600px){
+  .wrap{padding:0 16px 60px}
+  .ep{grid-template-columns:34px minmax(0,1fr);padding:10px 12px}
+  .ep .side{grid-column:2;flex-wrap:wrap}
+}
+</style>
+</head>
+<body>
+<div class="topbar" style="max-width:900px">
+  <a href="../index.html">← 全部课程</a>
+  <a href="https://academy.claude.com/courses/give-claude-the-right-context" target="_blank" rel="noopener">官方英文原课 ↗</a>
+</div>
+<header class="hero" style="max-width:900px">
+  <div class="eyebrow">GIVE CLAUDE THE RIGHT CONTEXT · 独家中文汉化版（11 课）</div>
+  <h1>给 Claude 正确的上下文：上下文工程实战</h1>
+  <p class="lead">Claude Academy 官网目前仅提供英文版的上下文工程神课（11 课，原课约 2 小时）：系统覆盖 <b>图片/PDF 与 Files API、原生 Citations 引用溯源、RAG 搜索结果块、精准计 Token、Prompt Caching（静态前缀 + 长对话）、Batch API 五折批处理</b>，以及压轴三课——<b>排查 Agent Token 账单、服务器端 Compaction 压缩、持久化 Memory Tool</b>。</p>
+  <p class="lead" style="font-size:15px;margin-top:10px">全 11 课由官方英文原课逐段完整汉化，保留全部代码与对照表（支持一键复制），并配套架构图解、互动速查与课末自测。</p>
+</header>
+<div class="wrap">
+  <div class="bar">
+    <div class="prog"><i id="prog"></i></div>
+    <span id="count"></span>
+  </div>
+  <div id="list"></div>
+  <div class="credit">
+    课程原作：<a href="https://academy.claude.com/courses/give-claude-the-right-context" target="_blank" rel="noopener">Give Claude the right context</a>（© 2026 Anthropic PBC）。<br>
+    正文由官方英文原课逐段完整汉化，示意图、互动演示与自测为辅助学习内容，仅供个人学习交流。
+  </div>
+</div>
+<script src="../assets/cc.js"></script>
+<script>
+const BASE = 'https://academy.claude.com/courses/give-claude-the-right-context/';
+const MODULES = [
+  [1, '文档输入、复用与引用溯源（4 课）', '正确传图片与 PDF、用 Files API 避免重复上传、用 Citations 与 search_result 块根治文档幻觉。', [
+    [1, '向 Claude 发送图片或 PDF', 'Send Claude an image or a PDF', 'send-an-image-or-a-pdf', '10 分钟'],
+    [2, '使用 Files API 按 ID 复用文件', 'Reuse a file with the Files API', 'reuse-a-file-by-its-id', '10 分钟'],
+    [3, '开启引用溯源：展示回答的文档依据', 'Turn on citations', 'turn-on-citations', '12 分钟'],
+    [4, '以搜索结果块传入检索文档（RAG）', 'Pass retrieved passages as search results', 'pass-retrieved-passages-as-search-results', '12 分钟'],
+  ]],
+  [2, 'Token 精确预估、缓存与批处理降本（4 课）', '发前先算 Token，用 Prompt Caching 把共享前缀和长对话成本打下来，用 Batch API 享受五折离线处理。', [
+    [5, '发送前先精确计算 Token 与成本', 'Count tokens before you send', 'count-tokens-before-you-send', '10 分钟'],
+    [6, '用 Prompt Caching 缓存共享前缀与文档', 'Cache the part every request shares', 'cache-the-part-every-request-shares', '12 分钟'],
+    [7, '缓存多轮长对话（自动缓存与排错）', 'Cache a long conversation', 'cache-a-long-conversation', '12 分钟'],
+    [8, '用 Batch API 一次发送数百条批量请求', 'Send many requests in one batch', 'send-many-requests-in-one-batch', '12 分钟'],
+  ]],
+  [3, '长周期 Agent 上下文工程王炸三连（3 课）', '揪出 Agent 的 Token 账单黑洞，用服务器端 Compaction 跑通超长任务，用 Memory Tool 沉淀跨会话记忆。', [
+    [9, '定位 Agent 的 Token 去向并高效分配', 'Find where an agent’s tokens go', 'find-where-an-agents-tokens-go', '12 分钟'],
+    [10, '为长周期 Agent 加入服务器端压缩（Compaction）', 'Add compaction to a long-running agent', 'add-compaction-to-a-long-running-agent', '12 分钟'],
+    [11, '为长周期 Agent 加入记忆工具（Memory Tool）', 'Add the memory tool to a long-running agent', 'add-the-memory-tool-to-a-long-running-agent', '12 分钟'],
+  ]],
+];
+
+const pad = n => String(n).padStart(2, '0');
+const read = new Set(ccStore.get('ctx-eng-read', []));
+let total = 0, done = 0;
+
+$('#list').innerHTML = MODULES.map(([m, name, ask, eps]) => {
+  const rows = eps.map(([n, zh, en, slug, dur]) => {
+    const isRead = read.has(n);
+    total++; if (isRead) done++;
+    const title = `<div class="zh">${zh}</div><div class="en">${en} · 原课约 ${dur}</div>`;
+    return `<li class="ep${isRead ? ' read' : ''}">
+      <span class="n">${isRead ? '✓' : pad(n)}</span>
+      <a class="title" href="${pad(n)}.html">${title}</a>
+      <span class="side">
+        ${isRead ? '<span class="tag done">已读</span>' : ''}
+        <a href="${BASE}${slug}" target="_blank" rel="noopener">英文原课↗</a>
+      </span>
+    </li>`;
+  }).join('');
+  return `<section class="part" id="m${m}"><h2><small>模块 ${m}</small>${name}</h2><p class="ask">${ask}</p><ol class="eps">${rows}</ol></section>`;
+}).join('');
+
+$('#prog').style.width = (done / total * 100) + '%';
+$('#count').textContent = `已读 ${done} / ${total} 课`;
+</script>
+</body>
+</html>

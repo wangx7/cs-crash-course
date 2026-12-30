@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>02 使用 Files API 按 ID 复用文件 · 上下文工程实战</title>
+<link rel="stylesheet" href="../assets/cc.css">
+<style>
+
+.table-wrap{overflow-x:auto;margin:16px 0;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+table.doc-table{width:100%;border-collapse:collapse;font-size:14px;line-height:1.65}
+table.doc-table th,table.doc-table td{border-bottom:1px solid var(--line);padding:9px 13px;text-align:left;vertical-align:top}
+table.doc-table tr:last-child td{border-bottom:none}
+table.doc-table th{background:var(--bg);font-weight:650;white-space:nowrap}
+.code-box{margin:14px 0 18px;border:1px solid var(--line);border-radius:12px;background:var(--panel);overflow:hidden}
+.code-head{display:flex;align-items:center;justify-content:space-between;padding:6px 14px;background:var(--bg);border-bottom:1px solid var(--line);font-size:12.5px;color:var(--muted)}
+.copy-btn{font:inherit;font-size:12px;padding:2px 10px;border-radius:7px;border:1px solid var(--line);background:var(--panel);color:var(--muted);cursor:pointer}
+.copy-btn:hover{border-color:var(--accent);color:var(--accent)}
+.copy-btn.copied{border-color:var(--ok);color:var(--ok);background:var(--ok-soft)}
+.code-box pre{margin:0;padding:13px 16px;font-family:var(--mono);font-size:13.5px;line-height:1.65;overflow-x:auto;white-space:pre;color:var(--ink)}
+section.ch ul{padding-left:22px;margin:10px 0}
+section.ch li{margin:6px 0}
+section.ch h3{margin-top:22px}
+section.ch h4{font-size:16px;margin:16px 0 6px}
+</style>
+</head>
+<body data-ep="2" data-store="ctx-eng-read" data-unit="课">
+
+<div class="topbar">
+  <a href="index.html">← 课程目录</a>
+  <a href="https://academy.claude.com/courses/give-claude-the-right-context/reuse-a-file-by-its-id" target="_blank" rel="noopener">查看官方英文原课 ↗</a>
+</div>
+
+<header class="hero">
+  <div class="eyebrow">给 CLAUDE 正确的上下文 · 模块 1 · 文档输入与溯源 · 第 2 课</div>
+  <h1>使用 Files API 按 ID 复用文件</h1>
+  <p class="en">Reuse a file with the Files API</p>
+  <p class="lead">别在 100 次请求里重复上传同一份 20MB 员工手册。先用 Files API 上传一次换取 `file_id`，后续直接按 ID 引用，并在文档更新时安全切换到新 ID。</p>
+  <div class="road"><span>一次上传换 file_id</span><i>→</i><span>请求中直接引用 ID</span><i>→</i><span>文档更新时无缝切换</span></div>
+  <div class="legend">
+    <span class="l-src">正文：官方英文原课完整忠实汉化（含可运行代码）</span>
+    <span class="l-add">图解、互动演示与自测：辅助理解的补充内容</span>
+  </div>
+</header>
+
+<div class="layout">
+<nav class="toc" aria-label="目录">
+  <ol>
+    <li><a href="#ch1">1 · 概述</a></li>
+    <li><a href="#ch2">2 · 将文件上传到 Files API</a></li>
+    <li><a href="#ch3">3 · 发送文件 ID 以代替文件本身</a></li>
+    <li><a href="#ch4">4 · 当手册更新时切换到新的文件 ID</a></li>
+    <li><a href="#ch5">5 · 图解与互动演示</a></li>
+    <li><a href="#ch6">6 · 核心要点</a></li>
+    <li><a href="#ch7">7 · 课末自测与打卡</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<!-- ============ ch1 ============ -->
+<section class="ch" id="ch1">
+  <div class="ch-num">第 1 节</div>
+  <h2>概述</h2>
+  <p>一家公司的应用用于回答员工关于员工手册的问题。每当员工提问（例如“我有多少天年假？”）时，应用都会将整本手册发送给 Claude。这本手册是一份很长的 PDF，每次请求中内容都完全相同，变化的只有问题本身。</p>
+  <p>Files API 是 Claude API 中用于存储文件的组件。<strong>借助 Files API，该公司的应用只需上传一次员工手册，之后的每次请求只需发送一个简短的文件 ID 来代替整本手册。</strong> 体积更小的请求到达 API 的速度更快，也更容易控制在 API 的请求大小限制之内。</p>
+</section>
+
+<!-- ============ ch2 ============ -->
+<section class="ch" id="ch2">
+  <div class="ch-num">第 2 节</div>
+  <h2>将文件上传到 Files API</h2>
+  <p>使用 <code>client.files.upload()</code> 上传手册。Anthropic 会存储该手册并返回一个文件 ID：</p>
+  <div class="code-box"><div class="code-head"><span>PYTHON</span><button class="copy-btn" type="button">复制</button></div><pre>import anthropic
+
+client = anthropic.Anthropic()
+
+with open("handbook.pdf", "rb") as f:
+    uploaded = client.files.upload(
+        file=("handbook.pdf", f, "application/pdf"),  # 文件名、文件对象、格式
+    )
+
+file_id = uploaded.id
+print(file_id)  # file_011CNha8iCJcU1wXNR6q4V8w</pre></div>
+  <p>你的应用会在之后每一次与手册相关的请求中发送这个文件 ID，因此请将它保存在你的服务器上。</p>
+  <div class="callout"><strong>提示</strong><br>Files API 并不知道是你应用中的哪位用户上传了某个文件。因此，如果你的应用允许用户上传各自的文件，请在你的服务器上将每个文件 ID 与上传它的用户关联保存。切勿直接发送用户传入的文件 ID，因为它可能指向另一位用户的文件。Files API 文档详细说明了<a href="https://platform.claude.com/docs/en/build-with-claude/files#workspace-scoped-access" target="_blank" rel="noopener">如何隔离不同用户的文件</a>。</div>
+  <div class="callout"><strong>提示</strong><br>Files API 适用于 Claude API、Claude Platform on AWS 以及 Claude Models on Google Cloud（Anthropic 托管），但不适用于 Amazon Bedrock 或 Claude Models on Google Cloud（Google 托管）。在 Microsoft Foundry 上，使用 Files API 需要托管在 Anthropic 上的部署。<br><br>如果你的组织与 Anthropic 签有<a href="https://platform.claude.com/docs/en/manage-claude/api-and-data-retention#feature-eligibility" target="_blank" rel="noopener">零数据保留协议</a>，该协议不涵盖 Files API，因为 Anthropic 会存储你上传的文件。</div>
+</section>
+
+<!-- ============ ch3 ============ -->
+<section class="ch" id="ch3">
+  <div class="ch-num">第 3 节</div>
+  <h2>发送文件 ID 以代替文件本身</h2>
+  <p>要在请求中使用这份手册，请将手册的文件 ID 放在文档块中发送。文档块是将 <code>type</code> 设为 <code>"document"</code> 的内容块。在文档块的 <code>source</code> 中，将 <code>type</code> 设为 <code>"file"</code>，并将 <code>file_id</code> 设为手册的文件 ID。下面的 <code>ask()</code> 函数可以将任意问题连同手册的文件 ID 一起发送：</p>
+  <div class="code-box"><div class="code-head"><span>PYTHON</span><button class="copy-btn" type="button">复制</button></div><pre>def ask(question):
+    content = [
+        {
+            "type": "document",
+            "source": {"type": "file", "file_id": file_id},  # 手册的文件 ID
+        },
+        {"type": "text", "text": question},
+    ]
+    return client.messages.create(
+        model="claude-opus-5-5",
+        max_tokens=4096,
+        messages=[{"role": "user", "content": content}],
+    )
+
+# 两次提问，只需一次上传
+leave = ask("员工可以享受几周的育儿假？")
+vacation = ask("未使用的年假可以结转到下一年吗？")</pre></div>
+  <p><strong>文件 ID 能让每次请求体积更小，但不会让费用更低。</strong> 你的应用虽然用简短的 ID 代替了 PDF，但 API 仍然会在每次提问时把整本手册提供给 Claude。因此，手册在每次请求中依然会计入输入 token，这与不使用文件 ID 时是一样的。</p>
+</section>
+
+<!-- ============ ch4 ============ -->
+<section class="ch" id="ch4">
+  <div class="ch-num">第 4 节</div>
+  <h2>当手册更新时切换到新的文件 ID</h2>
+  <p>已上传的文件会一直保留，直到你调用 <code>client.files.delete(file_id)</code> 将其删除。文件一旦删除便无法恢复。</p>
+  <p>你也无法直接编辑已上传的文件。因此，当手册内容发生变化时，请按以下顺序替换文件：</p>
+  <ul>
+    <li>上传新版手册，并保存新的文件 ID。</li>
+    <li>将你的请求切换到新的文件 ID。</li>
+    <li>删除旧文件。</li>
+  </ul>
+  <p>请务必最后再删除旧文件，因为旧文件一旦删除，任何仍在使用旧文件 ID 的请求都会因 404 错误而失败。</p>
+  <div class="callout"><strong>提示</strong><br>如果你只需要临时保留某个文件，可以在上传时设置 <a href="https://platform.claude.com/docs/en/build-with-claude/files#file-expiration" target="_blank" rel="noopener"><code>expires_in_seconds</code></a>。文件会在你设定的时间（1 小时至 90 天）后自动过期。上传完成后，无法再修改该过期时间。</div>
+  <p>在下方上传新版手册、切换文件 ID 或删除文件，然后再次发送问题试试看。</p>
+</section>
+
+<!-- ============ ch5 ============ -->
+<section class="ch" id="ch5">
+  <div class="ch-num">第 5 节</div>
+  <h2>图解与互动演示</h2>
+<div class="card">
+  <h3>图示：Files API 复用生命周期</h3>
+  <div class="step-text" style="margin-top:0">
+    上传手册 PDF → 拿到 <code>file_01...</code> 并存入配置 → 后续 N 次请求只传 <code>source: {"type": "file", "file_id": "..."}</code> → 手册更新时上传新版拿到新 ID，切换引用后再清理旧文件。
+  </div>
+</div>
+</section>
+
+<!-- ============ ch6 ============ -->
+<section class="ch" id="ch6">
+  <div class="ch-num">第 6 节</div>
+  <h2>核心要点</h2>
+  <ul>
+    <li>对于需要在多次请求中重复发送的文件，只需上传一次并改用文件 ID 发送，因为简短的 ID 可以让每次请求保持小巧。</li>
+    <li>文件 ID 会减小请求体积，但不会降低费用，因为该文件在每次请求中仍会计入输入 token。</li>
+    <li>在删除旧文件之前，先将请求切换到新上传的文件，因为引用已删除文件的请求将会失败。</li>
+  </ul>
+</section>
+
+<!-- ============ ch7 ============ -->
+<section class="ch" id="ch7">
+  <div class="ch-num">第 7 节</div>
+  <h2>课末自测与打卡</h2>
+  <h3 style="margin-top:8px">合上页面，试着回答</h3>
+  <div class="card">
+    <div class="q">
+      <div class="qt">1. 当你的员工手册 PDF 更新了，使用 Files API 的正确更新流程是什么？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans">先上传新版 PDF 获取新的 `file_id`，把业务引用切换到新 ID 并确认正常，再删除旧的 `file_id`——不要覆盖，避免线上请求短暂断档。</div>
+    </div>
+  </div>
+  <div class="btns" style="margin-top:24px"><button class="btn primary" id="mark-read">读完了，打个卡</button></div>
+  <div class="pager">
+    <a href="01.html"><small>← 上一课</small>01 向 Claude 发送图片或 PDF</a>
+    <a class="next" href="03.html"><small>下一课 →</small>03 开启引用溯源：展示回答的文档依据</a>
+  </div>
+  <div class="credit">
+    课程原作：Give Claude the right context 第 2 课 Reuse a file with the Files API（© 2026 Anthropic PBC，<a href="https://academy.claude.com/courses/give-claude-the-right-context/reuse-a-file-by-its-id" target="_blank" rel="noopener">官方英文原课 ↗</a>）。<br>
+    正文由官方英文原课逐段忠实汉化（保留全部代码示例与技术细节），示意图、互动演示与自测为辅助学习内容，仅供个人学习交流。
+  </div>
+</section>
+
+</main>
+</div>
+
+<script src="../assets/cc.js"></script>
+<script>
+$$('.code-box .copy-btn').forEach(btn => {
+  btn.addEventListener('click', async () => {
+    const text = btn.closest('.code-box').querySelector('pre').textContent;
+    try { await navigator.clipboard.writeText(text); } catch {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+    }
+    btn.textContent = '✓ 已复制';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = '复制'; btn.classList.remove('copied'); }, 1500);
+  });
+});
+</script>
+</body>
+</html>

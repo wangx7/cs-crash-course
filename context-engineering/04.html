@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>04 以搜索结果块传入检索文档（RAG） · 上下文工程实战</title>
+<link rel="stylesheet" href="../assets/cc.css">
+<style>
+
+.table-wrap{overflow-x:auto;margin:16px 0;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+table.doc-table{width:100%;border-collapse:collapse;font-size:14px;line-height:1.65}
+table.doc-table th,table.doc-table td{border-bottom:1px solid var(--line);padding:9px 13px;text-align:left;vertical-align:top}
+table.doc-table tr:last-child td{border-bottom:none}
+table.doc-table th{background:var(--bg);font-weight:650;white-space:nowrap}
+.code-box{margin:14px 0 18px;border:1px solid var(--line);border-radius:12px;background:var(--panel);overflow:hidden}
+.code-head{display:flex;align-items:center;justify-content:space-between;padding:6px 14px;background:var(--bg);border-bottom:1px solid var(--line);font-size:12.5px;color:var(--muted)}
+.copy-btn{font:inherit;font-size:12px;padding:2px 10px;border-radius:7px;border:1px solid var(--line);background:var(--panel);color:var(--muted);cursor:pointer}
+.copy-btn:hover{border-color:var(--accent);color:var(--accent)}
+.copy-btn.copied{border-color:var(--ok);color:var(--ok);background:var(--ok-soft)}
+.code-box pre{margin:0;padding:13px 16px;font-family:var(--mono);font-size:13.5px;line-height:1.65;overflow-x:auto;white-space:pre;color:var(--ink)}
+section.ch ul{padding-left:22px;margin:10px 0}
+section.ch li{margin:6px 0}
+section.ch h3{margin-top:22px}
+section.ch h4{font-size:16px;margin:16px 0 6px}
+</style>
+</head>
+<body data-ep="4" data-store="ctx-eng-read" data-unit="课">
+
+<div class="topbar">
+  <a href="index.html">← 课程目录</a>
+  <a href="https://academy.claude.com/courses/give-claude-the-right-context/pass-retrieved-passages-as-search-results" target="_blank" rel="noopener">查看官方英文原课 ↗</a>
+</div>
+
+<header class="hero">
+  <div class="eyebrow">给 CLAUDE 正确的上下文 · 模块 1 · 文档输入与溯源 · 第 4 课</div>
+  <h1>以搜索结果块传入检索文档（RAG）</h1>
+  <p class="en">Send Claude only matching search results</p>
+  <p class="lead">别把 100 篇文档硬塞进窗口。先检索出最相关的片段，用原生 `search_result` 内容块附上标题和来源传给 Claude，既省 Token 又自动自带精准引用溯源。</p>
+  <div class="road"><span>search_result 块结构</span><i>→</i><span>携带 title 与 source</span><i>→</i><span>前置检索 vs 工具按需检索</span></div>
+  <div class="legend">
+    <span class="l-src">正文：官方英文原课完整忠实汉化（含可运行代码）</span>
+    <span class="l-add">图解、互动演示与自测：辅助理解的补充内容</span>
+  </div>
+</header>
+
+<div class="layout">
+<nav class="toc" aria-label="目录">
+  <ol>
+    <li><a href="#ch1">1 · 概述</a></li>
+    <li><a href="#ch2">2 · 将每篇文档连同标题和来源一起发送</a></li>
+    <li><a href="#ch3">3 · 来自搜索结果的引用包含哪些内容</a></li>
+    <li><a href="#ch4">4 · 先搜索再调用，还是让 Claude 通过工具自行搜索</a></li>
+    <li><a href="#ch5">5 · 图解与互动演示</a></li>
+    <li><a href="#ch6">6 · 核心要点</a></li>
+    <li><a href="#ch7">7 · 课末自测与打卡</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<!-- ============ ch1 ============ -->
+<section class="ch" id="ch1">
+  <div class="ch-num">第 1 节</div>
+  <h2>概述</h2>
+  <p>一家网店销售搅拌机等厨房电器。网店的帮助中心有数千篇文章，同时还有一个应用使用 Claude 来回答顾客的问题。如果每次顾客提问时都把所有文章全部发送过去，每次请求都会既慢又贵。因此，当顾客问“我该如何退货？”时，应用会先在帮助中心搜索与退货相关的文章，然后只把找到的那几篇文章连同顾客的问题一起发送给 Claude。这种先检索与顾客问题匹配的文章、再让 Claude 基于这些文章作答的方法，称为检索增强生成（Retrieval-Augmented Generation，简称 RAG）。</p>
+  <p>顾客还希望看到回答来自哪些文章，以便进一步阅读或核实。<strong>开启引用后，Claude 的回答会附带它所使用每篇文章的标题和来源（source）。</strong> 在这家网店的应用中，来源就是文章的网址。因此，在“您可以在订单页面发起退货”旁边，应用就可以展示指向文章《如何退回商品》的链接。</p>
+</section>
+
+<!-- ============ ch2 ============ -->
+<section class="ch" id="ch2">
+  <div class="ch-num">第 2 节</div>
+  <h2>将每篇文档连同标题和来源一起发送</h2>
+  <p>网店应用在帮助中心搜索“我该如何退货？”，找到了两篇文章：</p>
+  <ul>
+    <li><strong>如何退回商品</strong>，位于 <code>help.example.com/returns</code>：“在订单页面发起退货。退货免运费。”</li>
+    <li><strong>何时收到退款</strong>，位于 <code>help.example.com/refunds</code>：“退款将在 5 个工作日内到账。”</li>
+  </ul>
+  <p>网店应用将每篇文章放在一个搜索结果块（search result block）中，连同文章标题和网址一起发送给 Claude。文章《如何退回商品》对应的搜索结果块如下所示：</p>
+  <div class="code-box"><div class="code-head"><span>PYTHON</span><button class="copy-btn" type="button">复制</button></div><pre>{
+    "type": "search_result",
+    "source": "help.example.com/returns",  # 文章网址
+    "title": "如何退回商品",  # 文章标题
+    "content": [  # 文章正文
+        {"type": "text", "text": "在订单页面发起退货。退货免运费。"}
+    ],
+    "citations": {"enabled": True},  # 启用引用功能
+}</pre></div>
+  <div class="callout"><strong>提示</strong><br>搜索结果块的 <code>source</code> 不必是网址，任何保持不变的文本都可以，例如像 <code>kb://article-1234</code> 这样的 ID。搜索结果块只能承载文本，不能承载图像。</div>
+  <p><strong>只有为搜索结果启用了引用，Claude 才会引用它，因此每个搜索结果都需要设置 <code>"citations": {"enabled": True}</code>。</strong> 如果部分搜索结果启用了引用而其他没有，API 会返回错误。</p>
+  <p>网店应用在一条用户消息中，把顾客的问题和每篇找到的文章对应的搜索结果块一并发送给 Claude。问题中不需要额外加上“请注明来源”之类的提示词，Claude 会在回答用到某个搜索结果的地方自动添加引用。</p>
+  <div class="callout"><strong>提示</strong><br>本课不涉及如何为你的文档构建搜索系统。<a href="https://platform.claude.com/docs/en/build-with-claude/embeddings" target="_blank" rel="noopener">嵌入（embeddings）指南</a>介绍了其中一种实现方法。</div>
+</section>
+
+<!-- ============ ch3 ============ -->
+<section class="ch" id="ch3">
+  <div class="ch-num">第 3 节</div>
+  <h2>来自搜索结果的引用包含哪些内容</h2>
+  <p>API 返回的 Claude 回答会被拆分成多个文本块。使用了搜索结果的文本块还会带有一个 <code>citations</code> 列表。对于问题“我该如何退货？”，其中一个文本块如下所示：</p>
+  <div class="code-box"><div class="code-head"><span>PYTHON</span><button class="copy-btn" type="button">复制</button></div><pre>{
+    "type": "text",
+    "text": "您可以在订单页面发起退货。",  # Claude 的表述
+    "citations": [
+        {
+            "type": "search_result_location",
+            "source": "help.example.com/returns",  # 链接目标地址
+            "title": "如何退回商品",  # 链接显示文本
+            "cited_text": "在订单页面发起退货。退货免运费。",  # 原文引文
+            # ……以及用于定位该引文在搜索结果中位置的几个字段
+        }
+    ],
+}</pre></div>
+  <p>网店应用使用 <code>source</code> 链接到对应文章，并使用 <code>title</code> 作为链接文字。例如，应用可以向顾客展示如下回答：</p>
+  <div class="callout">您可以在订单页面发起退货（如何退回商品）。您的退款将在 5 个工作日内到账（何时收到退款）。</div>
+  <div class="callout"><strong>提示</strong><br>尽管 Claude 的回答里没有提到费用，引用的 <code>cited_text</code> 中仍然包含了“退货免运费。”。这是因为在搜索结果的 <code>content</code> 中，Claude 引用时的最小粒度是一个完整的文本块。将每篇文章的正文拆分成多个更小的文本块，就可以得到更简短的引文。</div>
+</section>
+
+<!-- ============ ch4 ============ -->
+<section class="ch" id="ch4">
+  <div class="ch-num">第 4 节</div>
+  <h2>先搜索再调用，还是让 Claude 通过工具自行搜索</h2>
+  <p>有些顾客的问题需要不止一次搜索。例如，“我的搅拌机坏了。我能退货吗，还是在保修范围内？”既需要关于退货的文章，也需要关于保修的文章。如果网店应用只在调用 Claude 之前搜索一次帮助中心，这一次搜索可能无法同时找到这两类文章。</p>
+  <p>除了先搜索之外，网店应用还可以给 Claude 提供一个用于搜索帮助中心的工具。有了这个工具，Claude 可以自主决定何时搜索以及编写搜索词，再由应用负责执行每次搜索。</p>
+  <p>当 Claude 请求搜索时，网店应用会返回一个 <code>tool_result</code>，其中包含每次搜索找到的各篇文章对应的搜索结果块。该 <code>tool_result</code> 中不能包含文本等其他任何内容。</p>
+  <p>应用无法提前预知每位顾客会问什么。因此，针对不同的功能场景，应用通常会根据该功能收到的问题类型，在“先搜索”和“让 Claude 搜索”之间做出选择：</p>
+  <ul>
+    <li><strong>先搜索</strong>适合问题都围绕单一主题的功能，例如网店退货页面上专门解答退货问题的帮助框。对于“我该如何退货？”这类问题，搜一次退货就能找到正确文章。网店应用只需向 Claude 发送一次请求，顾客很快就能得到回答。</li>
+    <li><strong>让 Claude 搜索</strong>适合可以回答任何问题的功能，例如网店的客服聊天窗口。对于“我的搅拌机坏了。我能退货吗，还是在保修范围内？”这类问题，Claude 可以先搜索退货相关内容，再搜索保修相关内容。但每当 Claude 请求搜索一次，网店应用就必须把搜索结果作为新请求再发给 Claude 一次。因此哪怕只搜索一次，也需要两次请求而不是一次，顾客的等待时间会更长。</li>
+  </ul>
+  <p><strong>归根结底，选择取决于一个问题：一次搜索能否找全该功能下用户问题所需的全部内容？</strong> 如果答案是肯定的，先搜索速度更快，因为它只需要一次请求。如果答案是否定的，让 Claude 搜索能给出覆盖完整问题的回答。</p>
+  <div class="callout"><strong>提示</strong><br>在网店的客服聊天功能中，应用既可以在调用 Claude 之前先搜索一次帮助中心，同时也可以给 Claude 提供搜索帮助中心的工具。这样，Claude 可以直接根据应用发来的文章作答，或者在现有文章不够时调用工具再次搜索。如此一来，简单问题能快速得到回答，涉及多个方面的问题也依然能找全所需的全部文章。</div>
+</section>
+
+<!-- ============ ch5 ============ -->
+<section class="ch" id="ch5">
+  <div class="ch-num">第 5 节</div>
+  <h2>图解与互动演示</h2>
+<div class="card">
+  <h3>动手：RAG 两种架构对比——前置检索 vs 让 Claude 调工具检索</h3>
+  <div class="btns" id="ce4-btns">
+    <button class="btn primary" data-k="pre">前置检索（Search First）</button>
+    <button class="btn" data-k="tool">工具检索（Agentic RAG）</button>
+  </div>
+  <div class="step-text" id="ce4-out"></div>
+</div>
+</section>
+
+<!-- ============ ch6 ============ -->
+<section class="ch" id="ch6">
+  <div class="ch-num">第 6 节</div>
+  <h2>核心要点</h2>
+  <ul>
+    <li>只向 Claude 发送与问题匹配的文档，因为在每次提问时发送所有文档会让请求变得又慢又贵。</li>
+    <li>将每篇文档作为启用了引用的搜索结果块发送，这样每条引用都会返回文档的来源和标题，便于你的应用生成链接。</li>
+    <li>仅当某项功能的问题经常需要多次搜索时，才为 Claude 提供文档搜索工具，因为先搜索虽然只需一次请求，但可能会漏掉回答所需的文章。</li>
+  </ul>
+</section>
+
+<!-- ============ ch7 ============ -->
+<section class="ch" id="ch7">
+  <div class="ch-num">第 7 节</div>
+  <h2>课末自测与打卡</h2>
+  <h3 style="margin-top:8px">合上页面，试着回答</h3>
+  <div class="card">
+    <div class="q">
+      <div class="qt">1. 把 RAG 检索片段包装成原生 `search_result` 块（带 `title` 与 `source`），相比直接拼成普通文本有什么好处？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans">Claude 能清晰区分每条检索来源并原生输出带 `source` URL/标识的结构化引用，大幅降低跨文档张冠李戴和幻觉。</div>
+    </div>
+  </div>
+  <div class="btns" style="margin-top:24px"><button class="btn primary" id="mark-read">读完了，打个卡</button></div>
+  <div class="pager">
+    <a href="03.html"><small>← 上一课</small>03 开启引用溯源：展示回答的文档依据</a>
+    <a class="next" href="05.html"><small>下一课 →</small>05 发送前先精确计算 Token 与成本</a>
+  </div>
+  <div class="credit">
+    课程原作：Give Claude the right context 第 4 课 Send Claude only matching search results（© 2026 Anthropic PBC，<a href="https://academy.claude.com/courses/give-claude-the-right-context/pass-retrieved-passages-as-search-results" target="_blank" rel="noopener">官方英文原课 ↗</a>）。<br>
+    正文由官方英文原课逐段忠实汉化（保留全部代码示例与技术细节），示意图、互动演示与自测为辅助学习内容，仅供个人学习交流。
+  </div>
+</section>
+
+</main>
+</div>
+
+<script src="../assets/cc.js"></script>
+<script>
+$$('.code-box .copy-btn').forEach(btn => {
+  btn.addEventListener('click', async () => {
+    const text = btn.closest('.code-box').querySelector('pre').textContent;
+    try { await navigator.clipboard.writeText(text); } catch {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+    }
+    btn.textContent = '✓ 已复制';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = '复制'; btn.classList.remove('copied'); }, 1500);
+  });
+});
+
+(function(){
+  const R = {
+    pre: '<b>前置检索（Search First）：</b>你的后端先拿用户问题去查向量库/BM25，把 Top-K 片段包装成 <code>search_result</code> 块一次发给 Claude。优点：只需 1 次 LLM 调用，延迟最低、成本可控。',
+    tool: '<b>工具检索（Let Claude Search）：</b>把检索包装成工具交给 Claude，由它自行改写查询词、按需多轮追查。优点：面对复杂多跳问题召回率高得多，且工具返回同样支持 <code>search_result</code> 原生引用！'
+  };
+  const btns = $$('#ce4-btns .btn');
+  function pick(k){ btns.forEach(b => b.classList.toggle('primary', b.dataset.k === k)); $('#ce4-out').innerHTML = R[k]; }
+  btns.forEach(b => b.addEventListener('click', () => pick(b.dataset.k)));
+  pick('pre');
+})();
+</script>
+</body>
+</html>

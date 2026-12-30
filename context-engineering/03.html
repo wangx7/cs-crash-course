@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>03 开启引用溯源：展示回答的文档依据 · 上下文工程实战</title>
+<link rel="stylesheet" href="../assets/cc.css">
+<style>
+
+.table-wrap{overflow-x:auto;margin:16px 0;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+table.doc-table{width:100%;border-collapse:collapse;font-size:14px;line-height:1.65}
+table.doc-table th,table.doc-table td{border-bottom:1px solid var(--line);padding:9px 13px;text-align:left;vertical-align:top}
+table.doc-table tr:last-child td{border-bottom:none}
+table.doc-table th{background:var(--bg);font-weight:650;white-space:nowrap}
+.code-box{margin:14px 0 18px;border:1px solid var(--line);border-radius:12px;background:var(--panel);overflow:hidden}
+.code-head{display:flex;align-items:center;justify-content:space-between;padding:6px 14px;background:var(--bg);border-bottom:1px solid var(--line);font-size:12.5px;color:var(--muted)}
+.copy-btn{font:inherit;font-size:12px;padding:2px 10px;border-radius:7px;border:1px solid var(--line);background:var(--panel);color:var(--muted);cursor:pointer}
+.copy-btn:hover{border-color:var(--accent);color:var(--accent)}
+.copy-btn.copied{border-color:var(--ok);color:var(--ok);background:var(--ok-soft)}
+.code-box pre{margin:0;padding:13px 16px;font-family:var(--mono);font-size:13.5px;line-height:1.65;overflow-x:auto;white-space:pre;color:var(--ink)}
+section.ch ul{padding-left:22px;margin:10px 0}
+section.ch li{margin:6px 0}
+section.ch h3{margin-top:22px}
+section.ch h4{font-size:16px;margin:16px 0 6px}
+</style>
+</head>
+<body data-ep="3" data-store="ctx-eng-read" data-unit="课">
+
+<div class="topbar">
+  <a href="index.html">← 课程目录</a>
+  <a href="https://academy.claude.com/courses/give-claude-the-right-context/turn-on-citations" target="_blank" rel="noopener">查看官方英文原课 ↗</a>
+</div>
+
+<header class="hero">
+  <div class="eyebrow">给 CLAUDE 正确的上下文 · 模块 1 · 文档输入与溯源 · 第 3 课</div>
+  <h1>开启引用溯源：展示回答的文档依据</h1>
+  <p class="en">Show where Claude’s answers come from</p>
+  <p class="lead">在文档块里加上 `citations: {"enabled": true}`，让 Claude 的每句关键回答都附带精确到页码或字符偏移的原文引文——用户一眼就能验真，不再盲信。</p>
+  <div class="road"><span>启用 citations: enabled</span><i>→</i><span>解析页码/位置引文</span><i>→</i><span>核验回答真实性</span><i>→</i><span>可引用与不可引用边界</span></div>
+  <div class="legend">
+    <span class="l-src">正文：官方英文原课完整忠实汉化（含可运行代码）</span>
+    <span class="l-add">图解、互动演示与自测：辅助理解的补充内容</span>
+  </div>
+</header>
+
+<div class="layout">
+<nav class="toc" aria-label="目录">
+  <ol>
+    <li><a href="#ch1">1 · 概述</a></li>
+    <li><a href="#ch2">2 · 为文档获取引用</a></li>
+    <li><a href="#ch3">3 · 查找每条引文及其在文档中的位置</a></li>
+    <li><a href="#ch4">4 · 用引文核查 Claude 对文档的表述</a></li>
+    <li><a href="#ch5">5 · Claude 在文档中能引用什么、不能引用什么</a></li>
+    <li><a href="#ch6">6 · 图解与互动演示</a></li>
+    <li><a href="#ch7">7 · 核心要点</a></li>
+    <li><a href="#ch8">8 · 课末自测与打卡</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<!-- ============ ch1 ============ -->
+<section class="ch" id="ch1">
+  <div class="ch-num">第 1 节</div>
+  <h2>概述</h2>
+  <p>一家网店销售搅拌机等厨房电器。该网店有一个应用，使用 Claude 来回答顾客关于退货的问题。每收到一个问题，应用都会把退货政策发送给 Claude。当 Claude 告诉顾客已拆封的搅拌机可以在 15 天内退货时，顾客希望看到退货政策中具体哪一处提到了这一点，以便复核并确认回答无误。网店也希望核实政策里确实写着 15 天。</p>
+  <p><strong>开启引用（citations）后，Claude 给顾客的回答会附带来自退货政策的原文引文，以及每条引文在政策中的具体位置。</strong> 在“您可以在 15 天内退回已拆封的搅拌机”旁边，回答会附上政策中的原句：“已拆封的搅拌机可在 15 天内退货。”</p>
+</section>
+
+<!-- ============ ch2 ============ -->
+<section class="ch" id="ch2">
+  <div class="ch-num">第 2 节</div>
+  <h2>为文档获取引用</h2>
+  <p>你的应用向 Claude 发送一条由内容块列表组成的消息。顾客的问题放在承载纯文本的文本块中；退货政策则放在承载 PDF 或纯文本等文档的文档块中。<strong>要获取引用，请在文档块中添加 <code>"citations": {"enabled": True}</code>。</strong> API 没有针对整次请求的全局开关，因此如果你的请求包含多个文档块，必须为每个文档块都加上这个字段。如果部分块启用了引用而其他块没有，API 会返回错误。</p>
+  <p>下面的代码展示了以纯文本形式发送退货政策的文档块：</p>
+  <div class="code-box"><div class="code-head"><span>PYTHON</span><button class="copy-btn" type="button">复制</button></div><pre>{
+    "type": "document",
+    "source": {
+        "type": "text",
+        "media_type": "text/plain",
+        "data": returns_policy,  # 字符串形式的政策文本
+    },
+    "title": "退货政策",  # 会出现在每条引用中
+    "citations": {"enabled": True},  # 启用引用功能
+}</pre></div>
+  <p>引用功能同样适用于 PDF 和通过 Files API 上传的文件，也适用于承载应用搜索结果的搜索结果块。</p>
+  <div class="callout"><strong>提示</strong><br>引用功能不能与<a href="https://platform.claude.com/docs/en/build-with-claude/structured-outputs" target="_blank" rel="noopener">结构化输出（structured outputs）</a>同时使用，后者会让 Claude 按照你指定的 JSON 结构回复。如果一次请求同时启用了引用并设置了 <code>output_config.format</code>，API 会返回 400 错误。因此，当你需要引用时，请不要设置 <code>output_config.format</code>。</div>
+</section>
+
+<!-- ============ ch3 ============ -->
+<section class="ch" id="ch3">
+  <div class="ch-num">第 3 节</div>
+  <h2>查找每条引文及其在文档中的位置</h2>
+  <p>当你的应用发送顾客的问题后，API 返回的 Claude 回答会被拆分成多个文本块，每个文本块包含一部分回答内容。开启引用后，使用了退货政策的文本块还会带有一个 <code>citations</code> 列表。对于问题“我已经拆封的搅拌机还能退货吗？”，Claude 的回答如下所示：</p>
+  <div class="code-box"><div class="code-head"><span>PYTHON</span><button class="copy-btn" type="button">复制</button></div><pre>[
+    {"type": "text", "text": "可以。"},
+    {
+        "type": "text",
+        "text": "您可以在 15 天内退回已拆封的搅拌机",
+        "citations": [
+            {
+                "type": "char_location",
+                "cited_text": "已拆封的搅拌机可在 15 天内退货。",  # 原文引文
+                "document_index": 0,  # 所属文档：你发送的第一个文档
+                "document_title": "退货政策",
+                "start_char_index": 47,  # 引文起始位置
+                "end_char_index": 95,  # 引文结束后的第一个字符位置
+            }
+        ],
+    },
+    {"type": "text", "text": "。"},
+]</pre></div>
+  <p><code>start_char_index</code> 和 <code>end_char_index</code> 从退货政策的开头（从 0 开始）按字符计数。如果你发送的是 PDF，引用会通过 <code>start_page_number</code> 和 <code>end_page_number</code> 提供页码。页码从 1 开始计数。与 <code>end_char_index</code> 一样，<code>end_page_number</code> 指向结束位置的下一页，因此仅位于第 3 页的引文，其 <code>end_page_number</code> 为 4。</p>
+  <p>向顾客展示回答来源的一种常见做法，是在 Claude 的表述旁放置一个小链接。文档引用本身不包含网址，因此由你的应用决定点击链接后打开什么。例如，链接可以打开退货政策并定位到被引用的句子，而起始和结束编号就能告诉你的应用该句子的具体位置。</p>
+</section>
+
+<!-- ============ ch4 ============ -->
+<section class="ch" id="ch4">
+  <div class="ch-num">第 4 节</div>
+  <h2>用引文核查 Claude 对文档的表述</h2>
+  <p>API 会直接从你的文档中复制 <code>cited_text</code>，因此引用中的内容一定是文档里的真实原文。但引文旁边 Claude 自己总结的话，仍然有可能曲解政策。<strong>原文引文让任何阅读回答的人都能对照政策原文来核查 Claude 的表述。</strong></p>
+  <p>如果你向 Claude 发送了多个文档，<code>document_index</code> 会告诉你某条引文来自哪个文档。你发送的第一个文档编号为 0，第二个为 1。</p>
+  <p>例如，顾客问：“我拆封的搅拌机用了一个月就坏了。还能退货吗，还是在保修范围内？”应用先发送退货政策，再发送保修条款。Claude 的回答包含两部分内容，每部分都附带来自对应文档的引文：</p>
+  <ul>
+    <li>退货政策，<code>document_index</code> 为 0：
+<ul>
+    <li>Claude 说：“您只能在 15 天内退回已拆封的搅拌机。”</li>
+    <li>引文：“已拆封的搅拌机可在 15 天内退货。”</li>
+  </ul></li>
+    <li>保修条款，<code>document_index</code> 为 1：
+<ul>
+    <li>Claude 说：“搅拌机电机享有两年保修。”</li>
+    <li>引文：“电机保修两年。”</li>
+  </ul></li>
+  </ul>
+  <p>每条引文都与 Claude 的表述一致，因此在核查时这个回答完全站得住脚。</p>
+  <div class="callout"><strong>提示</strong><br><code>document_index</code> 的编号不会随着每条新消息重新从 0 开始。例如，顾客问完损坏的搅拌机后，又接着问如何清洗它，应用在这第二个问题中发送了用户手册。来自用户手册的引文，其 <code>document_index</code> 会是 2，因为第一条消息中的退货政策和保修条款排在它前面。</div>
+  <p>在下方移动文档顺序，观察每条引用的 <code>document_index</code> 如何变化。</p>
+</section>
+
+<!-- ============ ch5 ============ -->
+<section class="ch" id="ch5">
+  <div class="ch-num">第 5 节</div>
+  <h2>Claude 在文档中能引用什么、不能引用什么</h2>
+  <p>Claude 只能引用文档 <code>source</code> 中的文本，因此它无法引用以下任何内容：</p>
+  <ul>
+    <li><code>title</code> 字段，尽管 Claude 会读取它</li>
+    <li>图像，包括 PDF 内部的图像</li>
+    <li>不包含文本层的扫描版 PDF</li>
+  </ul>
+  <p>例如，Claude 仍然可以回答关于扫描版保修单的问题，但无法引用这份保修单，因此回答中不会附带可供核查的引文。</p>
+</section>
+
+<!-- ============ ch6 ============ -->
+<section class="ch" id="ch6">
+  <div class="ch-num">第 6 节</div>
+  <h2>图解与互动演示</h2>
+<div class="card">
+  <h3>图示：原生 Citations 如何把回答锚定回原文位置</h3>
+  <div class="step-text" style="margin-top:0">
+    给文档块设置 <code>"citations": {"enabled": true}</code> → 响应文本块会自动携带 <code>citations[]</code> 数组，精准给出 <b><code>cited_text</code>（原句）</b> + <b>PDF 页码范围或字符起止下标</b>，前端可直接高亮原文跳转！
+  </div>
+</div>
+</section>
+
+<!-- ============ ch7 ============ -->
+<section class="ch" id="ch7">
+  <div class="ch-num">第 7 节</div>
+  <h2>核心要点</h2>
+  <ul>
+    <li>当用户需要知道 Claude 对文档的回答源自何处时，请开启引用功能，因为每条引用都会提供原文引文以及它在文档中的位置。</li>
+    <li>引用中的引文是来自你文档的真实原文，用户可以用它来核查 Claude 的表述是否准确。</li>
+    <li>Claude 只能引用文本，因此它可以回答关于图像和扫描文档的问题，但无法对其进行引用。</li>
+  </ul>
+</section>
+
+<!-- ============ ch8 ============ -->
+<section class="ch" id="ch8">
+  <div class="ch-num">第 8 节</div>
+  <h2>课末自测与打卡</h2>
+  <h3 style="margin-top:8px">合上页面，试着回答</h3>
+  <div class="card">
+    <div class="q">
+      <div class="qt">1. 开启原生 `citations` 比自己写 Prompt 让 Claude“请附上引用”强在哪？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans">原生 Citations 由 API 结构化返回精确的 `cited_text` 与页码/字符位置，不会像自由文本那样编造假页码或改动原句，前端能直接做原文高亮和点击溯源。</div>
+    </div>
+  </div>
+  <div class="btns" style="margin-top:24px"><button class="btn primary" id="mark-read">读完了，打个卡</button></div>
+  <div class="pager">
+    <a href="02.html"><small>← 上一课</small>02 使用 Files API 按 ID 复用文件</a>
+    <a class="next" href="04.html"><small>下一课 →</small>04 以搜索结果块传入检索文档（RAG）</a>
+  </div>
+  <div class="credit">
+    课程原作：Give Claude the right context 第 3 课 Show where Claude’s answers come from（© 2026 Anthropic PBC，<a href="https://academy.claude.com/courses/give-claude-the-right-context/turn-on-citations" target="_blank" rel="noopener">官方英文原课 ↗</a>）。<br>
+    正文由官方英文原课逐段忠实汉化（保留全部代码示例与技术细节），示意图、互动演示与自测为辅助学习内容，仅供个人学习交流。
+  </div>
+</section>
+
+</main>
+</div>
+
+<script src="../assets/cc.js"></script>
+<script>
+$$('.code-box .copy-btn').forEach(btn => {
+  btn.addEventListener('click', async () => {
+    const text = btn.closest('.code-box').querySelector('pre').textContent;
+    try { await navigator.clipboard.writeText(text); } catch {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+    }
+    btn.textContent = '✓ 已复制';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = '复制'; btn.classList.remove('copied'); }, 1500);
+  });
+});
+</script>
+</body>
+</html>

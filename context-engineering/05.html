@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>05 发送前先精确计算 Token 与成本 · 上下文工程实战</title>
+<link rel="stylesheet" href="../assets/cc.css">
+<style>
+
+.table-wrap{overflow-x:auto;margin:16px 0;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+table.doc-table{width:100%;border-collapse:collapse;font-size:14px;line-height:1.65}
+table.doc-table th,table.doc-table td{border-bottom:1px solid var(--line);padding:9px 13px;text-align:left;vertical-align:top}
+table.doc-table tr:last-child td{border-bottom:none}
+table.doc-table th{background:var(--bg);font-weight:650;white-space:nowrap}
+.code-box{margin:14px 0 18px;border:1px solid var(--line);border-radius:12px;background:var(--panel);overflow:hidden}
+.code-head{display:flex;align-items:center;justify-content:space-between;padding:6px 14px;background:var(--bg);border-bottom:1px solid var(--line);font-size:12.5px;color:var(--muted)}
+.copy-btn{font:inherit;font-size:12px;padding:2px 10px;border-radius:7px;border:1px solid var(--line);background:var(--panel);color:var(--muted);cursor:pointer}
+.copy-btn:hover{border-color:var(--accent);color:var(--accent)}
+.copy-btn.copied{border-color:var(--ok);color:var(--ok);background:var(--ok-soft)}
+.code-box pre{margin:0;padding:13px 16px;font-family:var(--mono);font-size:13.5px;line-height:1.65;overflow-x:auto;white-space:pre;color:var(--ink)}
+section.ch ul{padding-left:22px;margin:10px 0}
+section.ch li{margin:6px 0}
+section.ch h3{margin-top:22px}
+section.ch h4{font-size:16px;margin:16px 0 6px}
+</style>
+</head>
+<body data-ep="5" data-store="ctx-eng-read" data-unit="课">
+
+<div class="topbar">
+  <a href="index.html">← 课程目录</a>
+  <a href="https://academy.claude.com/courses/give-claude-the-right-context/count-tokens-before-you-send" target="_blank" rel="noopener">查看官方英文原课 ↗</a>
+</div>
+
+<header class="hero">
+  <div class="eyebrow">给 CLAUDE 正确的上下文 · 模块 2 · Token 计费、缓存与批处理 · 第 5 课</div>
+  <h1>发送前先精确计算 Token 与成本</h1>
+  <p class="en">Check a request’s size and cost before sending</p>
+  <p class="lead">发请求前先调免费的 `messages.count_tokens` 端点，把系统提示、工具定义、图片 PDF 和历史消息一起算准——超限前提前拦截，换模型时记得重新计数。</p>
+  <div class="road"><span>count_tokens 免费预估</span><i>→</i><span>设上限防超窗报错</span><i>→</i><span>不同模型需重新计数</span></div>
+  <div class="legend">
+    <span class="l-src">正文：官方英文原课完整忠实汉化（含可运行代码）</span>
+    <span class="l-add">图解、互动演示与自测：辅助理解的补充内容</span>
+  </div>
+</header>
+
+<div class="layout">
+<nav class="toc" aria-label="目录">
+  <ol>
+    <li><a href="#ch1">1 · 概述</a></li>
+    <li><a href="#ch2">2 · 统计你计划发送的精确请求</a></li>
+    <li><a href="#ch3">3 · 无法进行 token 计数的情况</a></li>
+    <li><a href="#ch4">4 · 仅发送低于你设定 token 上限的请求</a></li>
+    <li><a href="#ch5">5 · 为什么切换模型后需要重新计数</a></li>
+    <li><a href="#ch6">6 · 图解与互动演示</a></li>
+    <li><a href="#ch7">7 · 核心要点</a></li>
+    <li><a href="#ch8">8 · 课末自测与打卡</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<!-- ============ ch1 ============ -->
+<section class="ch" id="ch1">
+  <div class="ch-num">第 1 节</div>
+  <h2>概述</h2>
+  <p>一家公司开发了一款用于总结 PDF 的应用。用户可以上传任意 PDF，应用会将该 PDF 连同总结请求一起发送给 Claude。有人上传两页备忘录，下一个人可能就上传一份 500 页的手册。因此，应用无法提前预知每个请求会有多长。超出模型承载上限的请求会失败；而且请求越长，费用越高，所以公司希望限制单次总结的最高成本。</p>
+  <p><strong>API 可以在这款 PDF 总结应用发送请求之前统计该请求的 token 数量，从而让应用拦截超出模型限制或单次总结成本过高的请求。</strong></p>
+</section>
+
+<!-- ============ ch2 ============ -->
+<section class="ch" id="ch2">
+  <div class="ch-num">第 2 节</div>
+  <h2>统计你计划发送的精确请求</h2>
+  <p>Token 计数只需一次 API 调用：<code>client.messages.count_tokens()</code>。该调用接收与你计划发送的请求相同的模型和消息，并返回该请求中的输入 token 数量。</p>
+  <p>例如，这款 PDF 总结应用会统计用户的 PDF 加上“请总结这份文档。”这一行文本的 token 数。应用在计数时使用的模型，与实际撰写总结的模型相同。之所以模型很重要，是因为不同模型将文本切分为 token 的方式并不相同。同一份 PDF 在不同模型上可能对应不同的 token 数量。</p>
+  <p><code>count_tokens()</code> 返回的输入 token 数量涵盖请求中的所有内容：系统提示词、包含文件的消息，以及所有工具。</p>
+  <p>Token 计数是免费的。而且 token 计数与发送消息拥有各自独立的速率限制，因此计数不会消耗你发送消息的配额。</p>
+  <div class="callout"><strong>提示</strong><br><code>count_tokens()</code> 返回的 token 数量是一个估算值。实际发送请求时消耗的输入 token 数量可能会略有差异。</div>
+</section>
+
+<!-- ============ ch3 ============ -->
+<section class="ch" id="ch3">
+  <div class="ch-num">第 3 节</div>
+  <h2>无法进行 token 计数的情况</h2>
+  <p>Token 计数无法统计通过 URL 或文件 ID 发送的文件。因此，请改用 base64 形式将文件传给 <code>count_tokens()</code>。而在发送真实请求时，你仍然可以通过 URL 或文件 ID 发送该文件。</p>
+  <div class="callout"><strong>提示</strong><br>Token 计数无法统计使用了网页搜索（web search）、代码执行（code execution）或大多数其他由 Anthropic 运行的工具的请求。对于这类请求，实际响应中会显示消耗了多少 token。</div>
+</section>
+
+<!-- ============ ch4 ============ -->
+<section class="ch" id="ch4">
+  <div class="ch-num">第 4 节</div>
+  <h2>仅发送低于你设定 token 上限的请求</h2>
+  <p>如果不做 token 计数，这款 PDF 总结应用只有在请求失败时，才会知道某份 PDF 过长。而且只要 PDF 没超出模型上限，无论总结成本多高，应用都会照单发送。</p>
+  <p>启用 token 计数后，应用会在发送每个请求前调用 <code>count_tokens()</code>。<strong>只有当 <code>count_tokens()</code> 返回的 token 数量低于你设定的上限时，应用才会发送该请求。</strong> 否则，应用会提示用户上传更短的文件。下面的代码展示了这一检查逻辑：</p>
+  <div class="code-box"><div class="code-head"><span>PYTHON</span><button class="copy-btn" type="button">复制</button></div><pre>MAX_INPUT_TOKENS = 200_000  # 你的上限
+
+# messages 是用于总结用户 PDF 的请求
+count = client.messages.count_tokens(model="claude-opus-5-5", messages=messages)
+
+if count.input_tokens &gt; MAX_INPUT_TOKENS:
+    print("此文件过长，请尝试上传更短的文件。")
+else:
+    response = client.messages.create(
+        model="claude-opus-5-5", max_tokens=4096, messages=messages
+    )</pre></div>
+  <p>你可以参考<a href="https://platform.claude.com/docs/en/models/overview" target="_blank" rel="noopener">模型概览</a>页面为每个模型提供的两项数值来设定上限：</p>
+  <ul>
+    <li><strong>上下文窗口（Context window）：</strong> 模型在单次请求中能接收的最大 token 数（包括 Claude 的回复）。Claude Opus 5.5 的上下文窗口为 100 万个 token。你的上限必须低于上下文窗口，并为 Claude 的回复留出足够空间。</li>
+    <li><strong>价格（Price）：</strong> 每百万输入 token 的费用。如果将上限设为 200,000 个 token，那么发送给 Claude Opus 5.5 的单次请求输入费用最多约为该价格的五分之一。</li>
+  </ul>
+</section>
+
+<!-- ============ ch5 ============ -->
+<section class="ch" id="ch5">
+  <div class="ch-num">第 5 节</div>
+  <h2>为什么切换模型后需要重新计数</h2>
+  <p>每次这款 PDF 总结应用调用 <code>count_tokens()</code> 时，都会在调用中指定模型，例如 <code>model="claude-opus-5-5"</code>。返回的 token 数量仅对该模型准确，因为不同模型将文本切分为 token 的方式并不相同。例如，Claude Opus 4.7 及后续模型将同一段文本切分出的 token 数，可能比早期模型多出最多约 35%。</p>
+  <p><strong>因此，当这款 PDF 总结应用切换到另一个模型时，需要使用新模型重新对每个请求进行计数。</strong> 在旧模型上未超过应用 token 上限的 PDF，在新模型上可能会超过该上限。</p>
+</section>
+
+<!-- ============ ch6 ============ -->
+<section class="ch" id="ch6">
+  <div class="ch-num">第 6 节</div>
+  <h2>图解与互动演示</h2>
+<div class="card">
+  <h3>发送前预检的 3 个工程用途</h3>
+  <div class="step-text" style="margin-top:0">
+    1. <b>防 400 超窗报错：</b>超过预设预算时提前裁剪历史或触发摘要；<br>
+    2. <b>成本预警：</b>给大文档/批量任务在真正扣费前算清账单；<br>
+    3. <b>判断是否达到缓存门槛：</b>确认静态前缀 Token 数是否超过对应模型的 Prompt Caching 最小缓存阈值。
+  </div>
+</div>
+</section>
+
+<!-- ============ ch7 ============ -->
+<section class="ch" id="ch7">
+  <div class="ch-num">第 7 节</div>
+  <h2>核心要点</h2>
+  <ul>
+    <li>当你无法预测请求会有多长时，先统计其 token 数量，仅在低于你设定的 token 上限时才发送，这能避免请求失败或成本过高。</li>
+    <li>即使真实请求通过 URL 或文件 ID 发送文件，也应以 base64 形式将文件传给 <code>count_tokens()</code>，因为 token 计数无法统计通过 URL 或文件 ID 发送的文件。</li>
+    <li>始终使用将要回答该请求的同一模型进行计数，并在切换模型时重新计数，因为不同模型将文本切分为 token 的方式并不相同。</li>
+  </ul>
+</section>
+
+<!-- ============ ch8 ============ -->
+<section class="ch" id="ch8">
+  <div class="ch-num">第 8 节</div>
+  <h2>课末自测与打卡</h2>
+  <h3 style="margin-top:8px">合上页面，试着回答</h3>
+  <div class="card">
+    <div class="q">
+      <div class="qt">1. 为什么切换了不同版本的 Claude 模型后，应该重新调用 `count_tokens` 而不是沿用旧数字？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans">不同模型家族或版本可能存在分词器或特殊块（如工具/文档）计费细节差异，传目标 `model` 重新计数才能保证精确。</div>
+    </div>
+  </div>
+  <div class="btns" style="margin-top:24px"><button class="btn primary" id="mark-read">读完了，打个卡</button></div>
+  <div class="pager">
+    <a href="04.html"><small>← 上一课</small>04 以搜索结果块传入检索文档（RAG）</a>
+    <a class="next" href="06.html"><small>下一课 →</small>06 用 Prompt Caching 缓存共享前缀与文档</a>
+  </div>
+  <div class="credit">
+    课程原作：Give Claude the right context 第 5 课 Check a request’s size and cost before sending（© 2026 Anthropic PBC，<a href="https://academy.claude.com/courses/give-claude-the-right-context/count-tokens-before-you-send" target="_blank" rel="noopener">官方英文原课 ↗</a>）。<br>
+    正文由官方英文原课逐段忠实汉化（保留全部代码示例与技术细节），示意图、互动演示与自测为辅助学习内容，仅供个人学习交流。
+  </div>
+</section>
+
+</main>
+</div>
+
+<script src="../assets/cc.js"></script>
+<script>
+$$('.code-box .copy-btn').forEach(btn => {
+  btn.addEventListener('click', async () => {
+    const text = btn.closest('.code-box').querySelector('pre').textContent;
+    try { await navigator.clipboard.writeText(text); } catch {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+    }
+    btn.textContent = '✓ 已复制';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = '复制'; btn.classList.remove('copied'); }, 1500);
+  });
+});
+</script>
+</body>
+</html>

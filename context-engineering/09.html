@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>09 定位 Agent 的 Token 去向并高效分配 · 上下文工程实战</title>
+<link rel="stylesheet" href="../assets/cc.css">
+<style>
+
+.table-wrap{overflow-x:auto;margin:16px 0;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+table.doc-table{width:100%;border-collapse:collapse;font-size:14px;line-height:1.65}
+table.doc-table th,table.doc-table td{border-bottom:1px solid var(--line);padding:9px 13px;text-align:left;vertical-align:top}
+table.doc-table tr:last-child td{border-bottom:none}
+table.doc-table th{background:var(--bg);font-weight:650;white-space:nowrap}
+.code-box{margin:14px 0 18px;border:1px solid var(--line);border-radius:12px;background:var(--panel);overflow:hidden}
+.code-head{display:flex;align-items:center;justify-content:space-between;padding:6px 14px;background:var(--bg);border-bottom:1px solid var(--line);font-size:12.5px;color:var(--muted)}
+.copy-btn{font:inherit;font-size:12px;padding:2px 10px;border-radius:7px;border:1px solid var(--line);background:var(--panel);color:var(--muted);cursor:pointer}
+.copy-btn:hover{border-color:var(--accent);color:var(--accent)}
+.copy-btn.copied{border-color:var(--ok);color:var(--ok);background:var(--ok-soft)}
+.code-box pre{margin:0;padding:13px 16px;font-family:var(--mono);font-size:13.5px;line-height:1.65;overflow-x:auto;white-space:pre;color:var(--ink)}
+section.ch ul{padding-left:22px;margin:10px 0}
+section.ch li{margin:6px 0}
+section.ch h3{margin-top:22px}
+section.ch h4{font-size:16px;margin:16px 0 6px}
+</style>
+</head>
+<body data-ep="9" data-store="ctx-eng-read" data-unit="课">
+
+<div class="topbar">
+  <a href="index.html">← 课程目录</a>
+  <a href="https://academy.claude.com/courses/give-claude-the-right-context/find-where-an-agents-tokens-go" target="_blank" rel="noopener">查看官方英文原课 ↗</a>
+</div>
+
+<header class="hero">
+  <div class="eyebrow">给 CLAUDE 正确的上下文 · 模块 3 · 长周期 Agent 上下文工程（王炸） · 第 9 课</div>
+  <h1>定位 Agent 的 Token 去向并高效分配</h1>
+  <p class="en">Use tokens efficiently for long agent tasks</p>
+  <p class="lead">跑着跑着长周期 Agent 突然账单爆炸或撞窗失败？先拆清一个 Agent 每轮的 Token 到底烧在系统提示、工具定义、历史工具返回还是对话正文里，再对症组合缓存、工具结果清理、压缩与记忆。</p>
+  <div class="road"><span>拆解 Agent Token 账单</span><i>→</i><span>按瓶颈挑对应特性</span><i>→</i><span>多特性组合协同</span></div>
+  <div class="legend">
+    <span class="l-src">正文：官方英文原课完整忠实汉化（含可运行代码）</span>
+    <span class="l-add">图解、互动演示与自测：辅助理解的补充内容</span>
+  </div>
+</header>
+
+<div class="layout">
+<nav class="toc" aria-label="目录">
+  <ol>
+    <li><a href="#ch1">1 · 概述</a></li>
+    <li><a href="#ch2">2 · 选择适合你智能体的功能</a></li>
+    <li><a href="#ch3">3 · 组合使用多项功能</a></li>
+    <li><a href="#ch4">4 · 图解与互动演示</a></li>
+    <li><a href="#ch5">5 · 核心要点</a></li>
+    <li><a href="#ch6">6 · 课末自测与打卡</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<!-- ============ ch1 ============ -->
+<section class="ch" id="ch1">
+  <div class="ch-num">第 1 节</div>
+  <h2>概述</h2>
+  <p>每当 Claude 使用一次工具，你的 AI 智能体就会向 Claude 发送一次新请求。像“排查在线商店支付失败率上升的原因”这样的长任务，往往需要大量的工具调用。每一次请求都会包含之前所有的工具调用及其结果，导致请求一次比一次庞大。因此，为了确保智能体能够顺利完成长任务，你必须将每次请求的大小控制在 Claude 的上下文窗口以内。</p>
+  <p>有三项功能可以缩小智能体的请求体积：工具搜索（tool search）、上下文编辑（context editing）以及编程式工具调用（programmatic tool calling）。你应该先用哪一项？每项功能从 Claude 需要阅读的内容中削减的部分各不相同：分别是向 Claude 说明各工具用途的工具定义、Claude 不再需要的工具结果，以及 Claude 从一开始就不需要阅读的工具结果。</p>
+  <p>因此，请先根据你的智能体 Token 主要消耗在哪里，选择对应的功能，随后如果其他功能也适用，再一并加入。</p>
+</section>
+
+<!-- ============ ch2 ============ -->
+<section class="ch" id="ch2">
+  <div class="ch-num">第 2 节</div>
+  <h2>选择适合你智能体的功能</h2>
+  <p>找到符合你智能体情况的那一行：</p>
+  <div class="table-wrap"><table class="doc-table"><thead><tr><th>如果你的智能体</th><th>使用</th><th>该功能的作用</th></tr></thead><tbody><tr><td>拥有 10 个或更多工具，且大多数工具并非每次请求都需要</td><td><a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-search-tool" target="_blank" rel="noopener">工具搜索</a></td><td>在 Claude 主动查找某个工具之前，不将该工具的定义放入 Claude 的阅读内容中</td></tr><tr><td>执行长任务，请求中堆满了不再需要的工具结果</td><td><a href="https://platform.claude.com/docs/en/build-with-claude/context-editing" target="_blank" rel="noopener">上下文编辑</a>（测试版）</td><td>当请求超过你设定的 Token 数量时，用占位文本替换最早的工具结果</td></tr><tr><td>需要多次调用工具，且可以用一条简单规则决定保留哪些结果</td><td><a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/programmatic-tool-calling" target="_blank" rel="noopener">编程式工具调用</a></td><td>让 Claude 编写调用工具的代码，这样只有代码的最终结果会传给 Claude</td></tr></tbody></table></div>
+  <p>下面来看看这三项功能是如何帮助一个 AI 智能体排查“在线商店支付失败率上升”问题的。该商店运行在 30 个被称为“服务”的小程序上，例如一个负责搜索，一个负责支付。该智能体拥有 60 个工具，包括用于 GitHub 和 Slack 的工具。</p>
+  <h3>工具搜索</h3>
+  <p>在没有工具搜索的情况下，每次请求都会携带全部 60 个工具的定义。但大多数请求只需要用到其中 2 到 3 个工具。启用工具搜索后，Claude 只在需要为该 Bug 创建 Issue 时，才会去查找 GitHub 工具。此时，只有这些工具的定义才会被添加到 Claude 需要阅读的内容中。</p>
+  <p>要开启工具搜索，请向你的 <code>tools</code> 列表额外添加一个工具：Anthropic 提供的 <code>tool_search_tool_bm25_20251119</code> 工具。Claude 会使用这个工具来查找你的其他工具。接着，在每个需要 Claude 按需查找的工具定义中，添加 <code>"defer_loading": True</code>：</p>
+  <div class="code-box"><div class="code-head"><span>PYTHON</span><button class="copy-btn" type="button">复制</button></div><pre>tools = [
+    {"type": "tool_search_tool_bm25_20251119", "name": "tool_search_tool_bm25"},
+    {
+        "name": "create_github_issue",
+        "description": "在 GitHub 仓库中创建一个 Issue",
+        "input_schema": {
+            "type": "object",
+            "properties": {"title": {"type": "string"}},
+        },
+        "defer_loading": True,
+    },
+]</pre></div>
+  <p>工具搜索会牺牲一点速度来换取更少的 Token 消耗，因为 Claude 必须先查找工具，然后才能使用它。因此，不要给 Claude 几乎每次请求都会用到的工具添加 <code>defer_loading</code>。<a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-search-tool" target="_blank" rel="noopener">工具搜索文档</a>建议让最常用的 3 到 5 个工具保持常驻加载。任何未设置 <code>defer_loading</code> 的工具在每次请求中都会被 Claude 读取，因此你不需要显式将其设为 <code>False</code>。</p>
+  <h3>上下文编辑</h3>
+  <p>在排查过程中，智能体会逐个读取日志文件。Claude 读取一份日志，判断它是否能解释支付失败的原因，然后再继续看下一份日志。而每一次新请求都会重新发送 Claude 已经读过的每一份日志的完整文本。因此，读到第 20 份日志时，每次请求都会携带 Claude 不再需要的 19 份日志的文本。</p>
+  <p>上下文编辑会清理掉旧的工具结果——在这个场景中就是那些日志。你可以自行指定一个 Token 数量阈值，或者使用默认的 100,000。当请求增长并超过该阈值时，API 会将最早的工具结果替换为一条简短的说明，表示该结果已被移除，同时按原样保留最近的几条结果。</p>
+  <div class="callout"><strong>提示</strong><br>API 是在你的智能体发出每次请求之后才清理结果的，因此上下文编辑只会改变 Claude 实际读取的内容。Claude 仍然能看到自己曾经调用过哪些工具。你的智能体自身维护的消息列表中，也依然完整保留着每一条结果。</div>
+  <h3>编程式工具调用</h3>
+  <p>出现故障的可能不只是支付服务。为了确认情况，Claude 会针对每个服务发起一次工具调用，查明这 30 个服务各自的失败频率。在没有编程式工具调用的情况下，你的智能体会像处理其他工具结果一样，把每一次结果都添加到下一次请求中。于是，之后的每一次请求都会带上全部 30 条结果。而使用编程式工具调用时，Claude 会编写几行代码来发起这 30 次调用；代码会对结果排序，并只保留排名前 3 的服务。最终，Claude 只会读取这 3 条结果。</p>
+  <p>Claude 是在任何工具真正运行之前编写这些代码的。因此，要判断编程式工具调用是否适用，只需问自己一个问题：你能在看到结果之前，就为这些结果写好筛选规则吗？如果可以，编程式工具调用就很适合。“保留失败次数最多的 3 个服务”就属于这类规则。如果不行，编程式工具调用的契合度就较低，因为 Claude 必须先阅读每条结果，才能决定下一步该怎么做。读取日志就属于这种情况，因为每份日志都会告诉 Claude 接下来该去查哪一份日志。</p>
+  <div class="callout"><strong>提示</strong><br>编程式工具调用支持以下平台：Claude API、Claude Platform on AWS、Claude Models on Google Cloud（Anthropic 托管）以及托管在 Anthropic 上的 Microsoft Foundry。它不支持 <a href="https://platform.claude.com/docs/en/build-with-claude/claude-in-amazon-bedrock#features-not-supported" target="_blank" rel="noopener">Amazon Bedrock</a>、<a href="https://platform.claude.com/docs/en/build-with-claude/claude-models-on-google-cloud/google-managed#features-not-supported" target="_blank" rel="noopener">Claude Models on Google Cloud（Google 托管）</a> 或 <a href="https://platform.claude.com/docs/en/build-with-claude/claude-in-microsoft-foundry#additional-features-not-supported-when-hosted-on-azure" target="_blank" rel="noopener">托管在 Azure 上的 Microsoft Foundry</a>。<br><br>如果你的组织与 Anthropic 签署了<a href="https://platform.claude.com/docs/en/manage-claude/api-and-data-retention#feature-eligibility" target="_blank" rel="noopener">零数据保留协议</a>，该协议不涵盖编程式工具调用，因为 Anthropic 会运行 Claude 编写的代码，并存储代码运行过程中产生的数据（包括运行结果）。</div>
+</section>
+
+<!-- ============ ch3 ============ -->
+<section class="ch" id="ch3">
+  <div class="ch-num">第 3 节</div>
+  <h2>组合使用多项功能</h2>
+  <p>工具搜索、上下文编辑和编程式工具调用可以协同工作，因为它们各自削减的内容互不重叠。上面提到的支付排查智能体完全可以同时使用这三项功能：工具搜索将 60 个工具定义中的大部分排除在 Claude 的阅读内容之外；上下文编辑清理掉 Claude 不再需要的日志；编程式工具调用则只把失败最频繁的 3 个服务传给 Claude。</p>
+</section>
+
+<!-- ============ ch4 ============ -->
+<section class="ch" id="ch4">
+  <div class="ch-num">第 4 节</div>
+  <h2>图解与互动演示</h2>
+<div class="card">
+  <h3>动手：Agent 的 Token 烧在哪了？对症挑优化特性</h3>
+  <div class="btns" id="ce9-btns">
+    <button class="btn primary" data-k="sys">系统提示 + 几十个工具定义</button>
+    <button class="btn" data-k="tool">历史工具返回动辄几万字</button>
+    <button class="btn" data-k="turn">跑了 50 轮对话逼近上限</button>
+    <button class="btn" data-k="cross">跨会话反复重讲项目背景</button>
+  </div>
+  <div class="step-text" id="ce9-out"></div>
+</div>
+</section>
+
+<!-- ============ ch5 ============ -->
+<section class="ch" id="ch5">
+  <div class="ch-num">第 5 节</div>
+  <h2>核心要点</h2>
+  <ul>
+    <li>每一次工具调用都会累积到后续的每次请求中，因此长任务很容易超出 Claude 的上下文窗口。</li>
+    <li>工具搜索、上下文编辑和编程式工具调用各自从 Claude 需要阅读的内容中削减不同的部分。</li>
+    <li>当你的智能体拥有大量工具，但每次请求只用到其中少数几个时，请使用工具搜索。</li>
+    <li>当长任务让每次请求都塞满 Claude 不再需要的工具结果时，请使用上下文编辑。</li>
+    <li>当你可以在看到工具结果之前就为其写好处理规则时，请使用编程式工具调用。</li>
+    <li>你可以同时组合使用这三项功能。</li>
+  </ul>
+</section>
+
+<!-- ============ ch6 ============ -->
+<section class="ch" id="ch6">
+  <div class="ch-num">第 6 节</div>
+  <h2>课末自测与打卡</h2>
+  <h3 style="margin-top:8px">合上页面，试着回答</h3>
+  <div class="card">
+    <div class="q">
+      <div class="qt">1. 为什么说处理长周期 Agent 的上下文问题不能只靠某一个功能，而要“先诊断再组合”？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans">不同瓶颈成因完全不同：重复前缀靠 Prompt Caching、过期大工具输出靠清理、单会话超窗靠 Compaction、跨会话留存靠 Memory Tool——先看清 Token 花在哪，组合使用才能既省钱又不丢关键信息。</div>
+    </div>
+  </div>
+  <div class="btns" style="margin-top:24px"><button class="btn primary" id="mark-read">读完了，打个卡</button></div>
+  <div class="pager">
+    <a href="08.html"><small>← 上一课</small>08 用 Batch API 一次发送数百条批量请求</a>
+    <a class="next" href="10.html"><small>下一课 →</small>10 为长周期 Agent 加入服务器端压缩（Compaction）</a>
+  </div>
+  <div class="credit">
+    课程原作：Give Claude the right context 第 9 课 Use tokens efficiently for long agent tasks（© 2026 Anthropic PBC，<a href="https://academy.claude.com/courses/give-claude-the-right-context/find-where-an-agents-tokens-go" target="_blank" rel="noopener">官方英文原课 ↗</a>）。<br>
+    正文由官方英文原课逐段忠实汉化（保留全部代码示例与技术细节），示意图、互动演示与自测为辅助学习内容，仅供个人学习交流。
+  </div>
+</section>
+
+</main>
+</div>
+
+<script src="../assets/cc.js"></script>
+<script>
+$$('.code-box .copy-btn').forEach(btn => {
+  btn.addEventListener('click', async () => {
+    const text = btn.closest('.code-box').querySelector('pre').textContent;
+    try { await navigator.clipboard.writeText(text); } catch {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+    }
+    btn.textContent = '✓ 已复制';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = '复制'; btn.classList.remove('copied'); }, 1500);
+  });
+});
+
+(function(){
+  const D = {
+    sys: '<b>对症特性：Prompt Caching（前缀缓存）</b><div style="margin-top:4px">不变的系统提示、文档与工具定义全走 0.1x 缓存读取，直接砍掉每轮固定底噪成本。</div>',
+    tool: '<b>对症特性：工具结果清理（Tool Result Clearing）+ 返回瘦身</b><div style="margin-top:4px">旧轮次里庞大的网页源码、长日志和文件全文用完就清掉，只保留摘要或关键字段，别让它们在后面 30 轮里反复计费。</div>',
+    turn: '<b>对症特性：服务器端上下文压缩（Compaction · 第 10 课）</b><div style="margin-top:4px">当上下文跨过阈值时自动总结前情并释放窗口，让长任务无缝跑完全程不撞窗。</div>',
+    cross: '<b>对症特性：记忆工具（Memory Tool · 第 11 课）</b><div style="margin-top:4px">把需要跨会话留存的关键事实与偏好持久化到外部笔记文件，下次按需读取而非塞满整个上下文。</div>'
+  };
+  const btns = $$('#ce9-btns .btn');
+  function pick(k){ btns.forEach(b => b.classList.toggle('primary', b.dataset.k === k)); $('#ce9-out').innerHTML = D[k]; }
+  btns.forEach(b => b.addEventListener('click', () => pick(b.dataset.k)));
+  pick('sys');
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>01 向 Claude 发送图片或 PDF · 上下文工程实战</title>
+<link rel="stylesheet" href="../assets/cc.css">
+<style>
+
+.table-wrap{overflow-x:auto;margin:16px 0;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+table.doc-table{width:100%;border-collapse:collapse;font-size:14px;line-height:1.65}
+table.doc-table th,table.doc-table td{border-bottom:1px solid var(--line);padding:9px 13px;text-align:left;vertical-align:top}
+table.doc-table tr:last-child td{border-bottom:none}
+table.doc-table th{background:var(--bg);font-weight:650;white-space:nowrap}
+.code-box{margin:14px 0 18px;border:1px solid var(--line);border-radius:12px;background:var(--panel);overflow:hidden}
+.code-head{display:flex;align-items:center;justify-content:space-between;padding:6px 14px;background:var(--bg);border-bottom:1px solid var(--line);font-size:12.5px;color:var(--muted)}
+.copy-btn{font:inherit;font-size:12px;padding:2px 10px;border-radius:7px;border:1px solid var(--line);background:var(--panel);color:var(--muted);cursor:pointer}
+.copy-btn:hover{border-color:var(--accent);color:var(--accent)}
+.copy-btn.copied{border-color:var(--ok);color:var(--ok);background:var(--ok-soft)}
+.code-box pre{margin:0;padding:13px 16px;font-family:var(--mono);font-size:13.5px;line-height:1.65;overflow-x:auto;white-space:pre;color:var(--ink)}
+section.ch ul{padding-left:22px;margin:10px 0}
+section.ch li{margin:6px 0}
+section.ch h3{margin-top:22px}
+section.ch h4{font-size:16px;margin:16px 0 6px}
+</style>
+</head>
+<body data-ep="1" data-store="ctx-eng-read" data-unit="课">
+
+<div class="topbar">
+  <a href="index.html">← 课程目录</a>
+  <a href="https://academy.claude.com/courses/give-claude-the-right-context/send-an-image-or-a-pdf" target="_blank" rel="noopener">查看官方英文原课 ↗</a>
+</div>
+
+<header class="hero">
+  <div class="eyebrow">给 CLAUDE 正确的上下文 · 模块 1 · 文档输入与溯源 · 第 1 课</div>
+  <h1>向 Claude 发送图片或 PDF</h1>
+  <p class="en">Send Claude an image or a PDF</p>
+  <p class="lead">把图片、PDF 与问题放进同一条消息：按场景在 base64、URL 和 Files API `file_id` 三种传入方式之间做出最优选择。</p>
+  <div class="road"><span>图文与 PDF 合并传</span><i>→</i><span>image vs document 块</span><i>→</i><span>base64 / URL / file_id 选型</span></div>
+  <div class="legend">
+    <span class="l-src">正文：官方英文原课完整忠实汉化（含可运行代码）</span>
+    <span class="l-add">图解、互动演示与自测：辅助理解的补充内容</span>
+  </div>
+</header>
+
+<div class="layout">
+<nav class="toc" aria-label="目录">
+  <ol>
+    <li><a href="#ch1">1 · 概述</a></li>
+    <li><a href="#ch2">2 · 将图像或 PDF 与文本放在同一条消息中</a></li>
+    <li><a href="#ch3">3 · 无论你有本地文件、URL 还是文件 ID，都可以发送图像</a></li>
+    <li><a href="#ch4">4 · 在文档块中发送 PDF</a></li>
+    <li><a href="#ch5">5 · 在 base64、URL 和文件 ID 之间做出选择</a></li>
+    <li><a href="#ch6">6 · 图解与互动演示</a></li>
+    <li><a href="#ch7">7 · 核心要点</a></li>
+    <li><a href="#ch8">8 · 课末自测与打卡</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<!-- ============ ch1 ============ -->
+<section class="ch" id="ch1">
+  <div class="ch-num">第 1 节</div>
+  <h2>概述</h2>
+  <p>Claude 可以回答关于图像和 PDF 的问题。例如，Claude 可以告诉你某张图表中销售额最高的月份，或者某份合同中的退款截止日期。</p>
+  <p><strong>要针对某个文件提问，请在同一次请求中将文件和你的问题一起发送。</strong></p>
+</section>
+
+<!-- ============ ch2 ============ -->
+<section class="ch" id="ch2">
+  <div class="ch-num">第 2 节</div>
+  <h2>将图像或 PDF 与文本放在同一条消息中</h2>
+  <p>一条消息的 <code>content</code> 可以是单个字符串，也可以是内容块（content block）列表。如果 <code>content</code> 是单个字符串，API 会将该字符串作为文本读取。要添加图像或 PDF，需要将 <code>content</code> 设为包含两个块的列表：一个用于图像或 PDF，另一个用于文本。每个块的 <code>type</code> 字段会告诉 API 该块包含的内容类型：</p>
+  <div class="table-wrap"><table class="doc-table"><thead><tr><th>要发送的内容</th><th>将 <code>type</code> 设为</th><th>该块称为</th></tr></thead><tbody><tr><td>文本</td><td><code>"text"</code></td><td>文本块</td></tr><tr><td>图像（JPEG、PNG、GIF 或 WebP）</td><td><code>"image"</code></td><td>图像块</td></tr><tr><td>PDF</td><td><code>"document"</code></td><td>文档块</td></tr></tbody></table></div>
+  <p>请将图像块或 PDF 块放在文本块之前，因为文件在前时，Claude 往往能给出更好的回答。</p>
+  <p>图像块或 PDF 块还需要一个 <code>source</code> 字段，用于告诉 API 该图像或 PDF 的来源。<code>source</code> 可以是以下三种形式之一：</p>
+  <ul>
+    <li>图像或 PDF 本身，以文本形式直接写在你的请求中</li>
+    <li>图像或 PDF 的公开 URL</li>
+    <li>你之前上传该图像或 PDF 时，Files API 返回的文件 ID</li>
+  </ul>
+</section>
+
+<!-- ============ ch3 ============ -->
+<section class="ch" id="ch3">
+  <div class="ch-num">第 3 节</div>
+  <h2>无论你有本地文件、URL 还是文件 ID，都可以发送图像</h2>
+  <p>以下每个示例都会发送插画 <code>vision-example.jpg</code> 并提问“这幅图里有多少只鸟？”。唯一变化的是图像块的 <code>source</code> 字段。</p>
+  <p><em><code>vision-example.jpg</code></em></p>
+  <h3>将图像文件本身编码为 base64 发送</h3>
+  <p>如果图像没有公开 URL，API 就无处获取该图像。此时，你需要将图像本身直接放入请求中。请求格式是 JSON，也就是文本，而 Base64 是一种将任意文件表示为文本的方式。因此，你可以将图像转换为 base64，并将这段文本放入图像块的 <code>data</code> 字段中：</p>
+  <div class="code-box"><div class="code-head"><span>PYTHON</span><button class="copy-btn" type="button">复制</button></div><pre>import base64
+
+with open("vision-example.jpg", "rb") as f:
+    image_data = base64.standard_b64encode(f.read()).decode("utf-8")
+
+content = [
+    {
+        "type": "image",
+        "source": {
+            "type": "base64",
+            "media_type": "image/jpeg",  # 图像的格式
+            "data": image_data,  # 编码为 base64 文本的图像
+        },
+    },
+    {"type": "text", "text": "这幅图里有多少只鸟？"},
+]</pre></div>
+  <p>将这段 <code>content</code> 放在消息中发送后，Claude 会回复：</p>
+  <div class="callout">这幅图里有 <strong>3 只鸟</strong>，正飞在天空的左上方。</div>
+  <h3>通过公开 URL 发送图像</h3>
+  <p>如果图像已有公开 URL，API 会直接从该 URL 获取图像。该 URL 必须以 <code>https://</code> 开头，否则 API 会返回 400 错误。将 URL 放入图像块的 <code>source</code> 中：</p>
+  <div class="code-box"><div class="code-head"><span>PYTHON</span><button class="copy-btn" type="button">复制</button></div><pre>{
+    "type": "image",
+    "source": {
+        "type": "url",
+        "url": "https://platform.claude.com/docs/images/vision-example.jpg",
+    },
+}</pre></div>
+  <h3>通过文件 ID 发送之前上传的图像</h3>
+  <p>如果图像体积较大，或者需要在多次请求中重复使用，可以使用 Files API 将其上传一次。Files API 会存储该图像并返回一个文件 ID——一个用于指代该已存图像的简短字符串：</p>
+  <div class="code-box"><div class="code-head"><span>PYTHON</span><button class="copy-btn" type="button">复制</button></div><pre>with open("vision-example.jpg", "rb") as f:
+    uploaded = client.files.upload(
+        file=("vision-example.jpg", f, "image/jpeg"),
+    )</pre></div>
+  <p>随后，使用 <code>uploaded.id</code> 代替图像本身，并将 <code>source</code> 中的 <code>type</code> 设为 <code>"file"</code>：</p>
+  <div class="code-box"><div class="code-head"><span>PYTHON</span><button class="copy-btn" type="button">复制</button></div><pre>{
+    "type": "image",
+    "source": {"type": "file", "file_id": uploaded.id},
+}</pre></div>
+</section>
+
+<!-- ============ ch4 ============ -->
+<section class="ch" id="ch4">
+  <div class="ch-num">第 4 节</div>
+  <h2>在文档块中发送 PDF</h2>
+  <p>PDF 需要放在文档块中，也就是将 <code>type</code> 设为 <code>"document"</code> 的块。如果以 base64 形式发送 PDF 本身，还需要将 <code>media_type</code> 设为 <code>application/pdf</code>：</p>
+  <div class="code-box"><div class="code-head"><span>PYTHON</span><button class="copy-btn" type="button">复制</button></div><pre>with open("model-card.pdf", "rb") as f:
+    pdf_data = base64.standard_b64encode(f.read()).decode("utf-8")
+
+content = [
+    {
+        "type": "document",
+        "source": {
+            "type": "base64",
+            "media_type": "application/pdf",
+            "data": pdf_data,
+        },
+    },
+    {"type": "text", "text": "这份文档的核心结论是什么？"},
+]</pre></div>
+  <p>你也可以在 <code>document</code> 块的 <code>source</code> 中通过 URL 或文件 ID 来发送 PDF。</p>
+  <p>对于 PDF 的每一页，API 会向 Claude 提供两样东西：该页的图像以及该页的文本字符串。因此，Claude 不仅能回答关于 PDF 文字的问题，也能回答关于其中图表和示意图的问题。</p>
+  <div class="callout"><strong>提示</strong><br><strong>请将图像放在图像块中，将 PDF 放在文档块中。</strong> 如果你在文档块中发送图像的文件 ID，API 会返回 400 错误，而不是 Claude 的回答。此外，PDF 也不能带有密码保护或加密。</div>
+  <p>在下方选择一个文件和一种发送方式，看看你的请求会如何变化。</p>
+</section>
+
+<!-- ============ ch5 ============ -->
+<section class="ch" id="ch5">
+  <div class="ch-num">第 5 节</div>
+  <h2>在 base64、URL 和文件 ID 之间做出选择</h2>
+  <p>在 Claude API 中，你可以通过 base64、URL 或文件 ID 发送图像或 PDF。最佳方式取决于文件的位置、大小以及有多少次请求会包含该文件。请按以下顺序判断：</p>
+  <ul>
+    <li>文件是否有公开 URL？如果有，请通过 URL 发送文件。</li>
+    <li>如果没有，文件是否较大，或者会在多次请求中重复使用？如果是，请上传文件一次并发送文件 ID。</li>
+    <li>否则，请以 base64 形式发送文件。</li>
+  </ul>
+  <div class="callout"><strong>提示</strong><br>Claude Platform on AWS 和 Claude Models on Google Cloud（Anthropic 托管）同样支持以上全部三种方式。部分云平台则不支持：Amazon Bedrock 和 Claude Models on Google Cloud（Google 托管）仅接受 base64。在 Microsoft Foundry 上，文件 ID 仅适用于托管在 Anthropic 上的部署。<br><br>你的组织管理员可以在 Claude Console 中<a href="https://platform.claude.com/docs/en/build-with-claude/vision#turn-off-images-and-pdfs-by-url" target="_blank" rel="noopener">关闭通过 URL 发送图像和 PDF 的功能</a>。如果通过 URL 发送已被关闭，请改用 base64 或文件 ID 发送文件。<br><br>如果你的组织与 Anthropic 签有<a href="https://platform.claude.com/docs/en/manage-claude/api-and-data-retention#feature-eligibility" target="_blank" rel="noopener">零数据保留协议</a>，该协议不涵盖 Files API，因为 Anthropic 会存储你上传的文件。</div>
+</section>
+
+<!-- ============ ch6 ============ -->
+<section class="ch" id="ch6">
+  <div class="ch-num">第 6 节</div>
+  <h2>图解与互动演示</h2>
+<div class="card">
+  <h3>动手：base64、URL、file_id 三种文件传入方式怎么选？</h3>
+  <div class="btns" id="ce1-btns">
+    <button class="btn primary" data-k="b64">Base64（单次小文件）</button>
+    <button class="btn" data-k="url">公开 URL（已在云端）</button>
+    <button class="btn" data-k="fid">file_id（多次复用）</button>
+  </div>
+  <div class="step-text" id="ce1-out"></div>
+</div>
+</section>
+
+<!-- ============ ch7 ============ -->
+<section class="ch" id="ch7">
+  <div class="ch-num">第 7 节</div>
+  <h2>核心要点</h2>
+  <ul>
+    <li>在消息中将图像块或 PDF 块放在文本块之前，因为文件在前时，Claude 往往能给出最佳回答。</li>
+    <li>你无需把图表从 PDF 中单独提取出来，因为 Claude 会同时收到每一页的图像和该页的文本。</li>
+    <li>对于没有公开 URL 且体积较大或需重复使用的文件，请先上传再发送文件 ID，因为 base64 会在每次请求中附带整个文件。</li>
+  </ul>
+</section>
+
+<!-- ============ ch8 ============ -->
+<section class="ch" id="ch8">
+  <div class="ch-num">第 8 节</div>
+  <h2>课末自测与打卡</h2>
+  <h3 style="margin-top:8px">合上页面，试着回答</h3>
+  <div class="card">
+    <div class="q">
+      <div class="qt">1. 向 Claude 发送图片和发送 PDF 时，消息块里的 `type` 字段分别是什么？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans">图片使用 `type: "image"`，PDF 使用 `type: "document"`（两者都可与 `type: "text"` 问题块放在同一条 `user` 消息的 `content` 数组里）。</div>
+    </div>
+  </div>
+  <div class="btns" style="margin-top:24px"><button class="btn primary" id="mark-read">读完了，打个卡</button></div>
+  <div class="pager">
+    <a class="off" href="#"><small>← 上一课</small>已是第 1 课</a>
+    <a class="next" href="02.html"><small>下一课 →</small>02 使用 Files API 按 ID 复用文件</a>
+  </div>
+  <div class="credit">
+    课程原作：Give Claude the right context 第 1 课 Send Claude an image or a PDF（© 2026 Anthropic PBC，<a href="https://academy.claude.com/courses/give-claude-the-right-context/send-an-image-or-a-pdf" target="_blank" rel="noopener">官方英文原课 ↗</a>）。<br>
+    正文由官方英文原课逐段忠实汉化（保留全部代码示例与技术细节），示意图、互动演示与自测为辅助学习内容，仅供个人学习交流。
+  </div>
+</section>
+
+</main>
+</div>
+
+<script src="../assets/cc.js"></script>
+<script>
+$$('.code-box .copy-btn').forEach(btn => {
+  btn.addEventListener('click', async () => {
+    const text = btn.closest('.code-box').querySelector('pre').textContent;
+    try { await navigator.clipboard.writeText(text); } catch {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+    }
+    btn.textContent = '✓ 已复制';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = '复制'; btn.classList.remove('copied'); }, 1500);
+  });
+});
+
+(function(){
+  const M = {
+    b64: '<b>Base64 内联编码：</b>最简单，无需先上传，适合只问一次的本地小图片或小 PDF；缺点是体积膨胀约 33%，每次请求都要重传。',
+    url: '<b>URL 链接：</b>文件本就托管在公开可访问的 HTTPS 地址上时最省流量，由服务端拉取；不适合需要鉴权的私有内部文档。',
+    fid: '<b>Files API <code>file_id</code>：</b>同一份 PDF/图片会被反复提问多次时首选！只上传一次，后续每次请求只传一个轻量 ID，省带宽又省延迟。'
+  };
+  const btns = $$('#ce1-btns .btn');
+  function pick(k){ btns.forEach(b => b.classList.toggle('primary', b.dataset.k === k)); $('#ce1-out').innerHTML = M[k]; }
+  btns.forEach(b => b.addEventListener('click', () => pick(b.dataset.k)));
+  pick('b64');
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>07 缓存多轮长对话（自动缓存与排错） · 上下文工程实战</title>
+<link rel="stylesheet" href="../assets/cc.css">
+<style>
+
+.table-wrap{overflow-x:auto;margin:16px 0;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+table.doc-table{width:100%;border-collapse:collapse;font-size:14px;line-height:1.65}
+table.doc-table th,table.doc-table td{border-bottom:1px solid var(--line);padding:9px 13px;text-align:left;vertical-align:top}
+table.doc-table tr:last-child td{border-bottom:none}
+table.doc-table th{background:var(--bg);font-weight:650;white-space:nowrap}
+.code-box{margin:14px 0 18px;border:1px solid var(--line);border-radius:12px;background:var(--panel);overflow:hidden}
+.code-head{display:flex;align-items:center;justify-content:space-between;padding:6px 14px;background:var(--bg);border-bottom:1px solid var(--line);font-size:12.5px;color:var(--muted)}
+.copy-btn{font:inherit;font-size:12px;padding:2px 10px;border-radius:7px;border:1px solid var(--line);background:var(--panel);color:var(--muted);cursor:pointer}
+.copy-btn:hover{border-color:var(--accent);color:var(--accent)}
+.copy-btn.copied{border-color:var(--ok);color:var(--ok);background:var(--ok-soft)}
+.code-box pre{margin:0;padding:13px 16px;font-family:var(--mono);font-size:13.5px;line-height:1.65;overflow-x:auto;white-space:pre;color:var(--ink)}
+section.ch ul{padding-left:22px;margin:10px 0}
+section.ch li{margin:6px 0}
+section.ch h3{margin-top:22px}
+section.ch h4{font-size:16px;margin:16px 0 6px}
+</style>
+</head>
+<body data-ep="7" data-store="ctx-eng-read" data-unit="课">
+
+<div class="topbar">
+  <a href="index.html">← 课程目录</a>
+  <a href="https://academy.claude.com/courses/give-claude-the-right-context/cache-a-long-conversation" target="_blank" rel="noopener">查看官方英文原课 ↗</a>
+</div>
+
+<header class="hero">
+  <div class="eyebrow">给 CLAUDE 正确的上下文 · 模块 2 · Token 计费、缓存与批处理 · 第 7 课</div>
+  <h1>缓存多轮长对话（自动缓存与排错）</h1>
+  <p class="en">Cache a conversation that has many turns</p>
+  <p class="lead">多轮聊天每一轮都在重发完整历史。开启自动缓存（顶层 `cache_control`）让断点自动随对话推进，并学会盯紧 `cache_read_input_tokens` 排查缓存失效原因。</p>
+  <div class="road"><span>多轮重发成本真相</span><i>→</i><span>开启顶层自动缓存</span><i>→</i><span>看 usage 验命中率</span><i>→</i><span>排查缓存突然失效</span></div>
+  <div class="legend">
+    <span class="l-src">正文：官方英文原课完整忠实汉化（含可运行代码）</span>
+    <span class="l-add">图解、互动演示与自测：辅助理解的补充内容</span>
+  </div>
+</header>
+
+<div class="layout">
+<nav class="toc" aria-label="目录">
+  <ol>
+    <li><a href="#ch1">1 · 概述</a></li>
+    <li><a href="#ch2">2 · 每次请求都会重发整段对话</a></li>
+    <li><a href="#ch3">3 · 开启自动缓存</a></li>
+    <li><a href="#ch4">4 · 检查缓存是否生效</a></li>
+    <li><a href="#ch5">5 · 排查并修复缓存失效问题</a></li>
+    <li><a href="#ch6">6 · 图解与互动演示</a></li>
+    <li><a href="#ch7">7 · 核心要点</a></li>
+    <li><a href="#ch8">8 · 课末自测与打卡</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<!-- ============ ch1 ============ -->
+<section class="ch" id="ch1">
+  <div class="ch-num">第 1 节</div>
+  <h2>概述</h2>
+  <p>当你的应用向 Messages API 发送对话时，每一次新请求都会把整段对话重新发送一遍：包括用户发过的每一条消息，以及 Claude 到目前为止给出的每一条回复。用户发一条消息加上 Claude 对其的回复，构成对话的一轮（turn）。经过十轮对话后，每次请求中的绝大部分内容都是 Claude 在前面几轮已经读过的文本。使用提示词缓存后，Claude 不必每次都从头重新阅读这些文本，因此每一轮对话都会更快、更省钱。</p>
+  <p><strong>要缓存一段对话，只需在请求中添加一项设置，而 Claude 的每次回复都会显示缓存是否生效。</strong></p>
+</section>
+
+<!-- ============ ch2 ============ -->
+<section class="ch" id="ch2">
+  <div class="ch-num">第 2 节</div>
+  <h2>每次请求都会重发整段对话</h2>
+  <p>在这个例子中，一位名叫 Alex 的用户正在向 Claude 咨询一篇研究论文。当 Alex 发送第三条消息时，你的应用会向 Messages API 发送以下消息列表（为便于页面展示，Claude 的回复已做精简）：</p>
+  <div class="code-box"><div class="code-head"><span>PYTHON</span><button class="copy-btn" type="button">复制</button></div><pre>messages = [
+    {"role": "user", "content": "我是 Alex。这是一篇论文：\n\n" + paper},
+    {"role": "assistant", "content": "很高兴认识你，Alex！"},
+    {"role": "user", "content": "主要结论是什么？"},
+    {"role": "assistant", "content": "一个小模型的表现与大模型相当。"},
+    {"role": "user", "content": "他们是怎么衡量这一点的？"},
+]</pre></div>
+  <p>前四条消息来自上一轮：应用之前发送的三条消息，加上 Claude 的回复。只有最后一条消息——Alex 的新问题——是新增的。因此，值得缓存的是迄今为止的整段对话，而且对话每一轮都会变长。缓存文本的原理是标记出缓存结束的位置，API 会缓存从请求开头直到该标记的所有内容。如果你手动把标记放在某一条消息上，下一轮会在该消息之后追加新消息，最新的消息就无法被缓存。</p>
+</section>
+
+<!-- ============ ch3 ============ -->
+<section class="ch" id="ch3">
+  <div class="ch-num">第 3 节</div>
+  <h2>开启自动缓存</h2>
+  <p>为了让 Alex 对话中最新的消息也能保持被缓存，可以使用自动缓存（automatic caching）。你不必把 <code>cache_control</code> 放在某一条消息里，而是直接将它与 <code>model</code> 和 <code>messages</code> 并列传给 <code>messages.create()</code>，使其作用于整个请求。这样，API 会自动把标记放在每次请求的末尾，随着对话不断增长，标记也会自动向前移动。由于 API 不会记住之前请求的设置，因此必须在每一次请求中都带上该字段，而不只是第一轮：</p>
+  <div class="code-box"><div class="code-head"><span>PYTHON</span><button class="copy-btn" type="button">复制</button></div><pre>import anthropic
+
+client = anthropic.Anthropic()
+
+response = client.messages.create(
+    model="claude-opus-5-5",
+    max_tokens=4096,
+    cache_control={"type": "ephemeral"},  # 开启自动缓存
+    system="你是一个乐于助人的助手，会记住我们的对话内容。",
+    messages=messages,
+)
+print(response.usage)</pre></div>
+  <p>每当你的应用发送新请求时，API 都会把标记放在请求末尾。在 Alex 的对话中，也就是 Alex 最新一条消息的末尾，因此 API 会缓存截至该消息（含该消息本身）的所有内容。<strong>每次请求都会从缓存读取前面的轮次，只将新增的内容写入缓存。</strong></p>
+  <p>如果你的系统提示词从不改变，也可以单独为它加上一个标记，其余的对话部分交由自动缓存处理。</p>
+  <p>有一个平台的行为有所不同：在 Amazon Bedrock（<code>bedrock-runtime</code>）上，对于不支持自动缓存的模型，传入顶层 <code>cache_control</code> 字段会返回 400 错误。遇到这种情况时，你需要在每一轮手动将标记添加到最新的消息上。具体做法取决于你调用的是<a href="https://docs.aws.amazon.com/bedrock/latest/userguide/prompt-caching.html" target="_blank" rel="noopener">哪个 Bedrock API</a>：</p>
+  <ul>
+    <li><strong>InvokeModel：</strong> 在最新一条消息的末尾添加 <code>cache_control</code>。</li>
+    <li><strong>Converse：</strong> 在最新一条消息的末尾之后添加一个 <code>cachePoint</code>。</li>
+  </ul>
+</section>
+
+<!-- ============ ch4 ============ -->
+<section class="ch" id="ch4">
+  <div class="ch-num">第 4 节</div>
+  <h2>检查缓存是否生效</h2>
+  <p>对于每一次请求，API 返回的响应中除了 Claude 的回复外，还包含一个 <code>usage</code> 字段。<code>usage</code> 字段提供了三个 token 计数，三者相加等于应用在本次请求中发送的全部文本：</p>
+  <ul>
+    <li><strong>从缓存读取：</strong> <code>cache_read_input_tokens</code></li>
+    <li><strong>写入缓存：</strong> <code>cache_creation_input_tokens</code></li>
+    <li><strong>未缓存：</strong> <code>input_tokens</code></li>
+  </ul>
+  <p><strong>只要 <code>cache_read_input_tokens</code> 大于 0，就说明这一轮读取了缓存。</strong> 以下是 Alex 对话前三轮的示例数据：</p>
+  <div class="table-wrap"><table class="doc-table"><thead><tr><th>轮次</th><th>读取（Read）</th><th>写入（Written）</th><th>未缓存（Not cached）</th></tr></thead><tbody><tr><td>1</td><td>0</td><td>14,050</td><td>4</td></tr><tr><td>2</td><td>14,050</td><td>680</td><td>4</td></tr><tr><td>3</td><td>14,730</td><td>300</td><td>4</td></tr></tbody></table></div>
+  <p>当缓存正常工作时，读取计数每轮都会增长，而写入计数则保持在较小数值。</p>
+  <p>较短的请求不会被缓存。在 Claude Opus 5.5 上，请求（含系统提示词）至少需要 512 个 token。在对话达到该长度之前，两个缓存计数字段都会显示为 0。</p>
+</section>
+
+<!-- ============ ch5 ============ -->
+<section class="ch" id="ch5">
+  <div class="ch-num">第 5 节</div>
+  <h2>排查并修复缓存失效问题</h2>
+  <p>如果某轮的 <code>cache_read_input_tokens</code> 比上一轮低，通常是因为发生了以下三种情况之一：</p>
+  <ul>
+    <li><strong>之前的某条消息被修改了。</strong> 只有当之前的消息与上次完全一致时，API 才会读取缓存。请严格按最初发送时的原样重发历史消息。</li>
+    <li><strong>两次请求之间间隔超过了五分钟。</strong> 缓存会在最近一次使用该缓存的请求开始五分钟后过期。因此，如果 Claude 花了四分钟才回复，用户就只剩下一分钟时间发送下一条消息。如果你的用户经常需要更长的思考时间，可以在 <code>cache_control</code> 中加入 <code>"ttl": "1h"</code>，启用一小时缓存。写入一小时缓存的费用是普通输入的两倍，因此至少需要有两次后续请求读取到缓存文本，才能开始省钱。</li>
+    <li><strong>单次请求新增了 20 个或更多内容块（content blocks）。</strong> API 只会在请求末尾的最后 20 个内容块中查找缓存文本，而每份文档都算作一个内容块，Claude 的上一条回复和用户的新问题也会计入这 20 个块中。如果 Alex 在一条消息里附带了 25 份文档，上一轮的缓存文本就会被挤得太靠前，导致 API 重新缓存全部内容。要解决这个问题，可以同时在 Claude 的上一条回复上添加 <code>cache_control</code>，让 API 也从那里开始检查。如果 Claude 的上一条回复本身就包含 20 个或更多内容块（例如带有大量引用的回复），则改为在用户的上一条消息上添加 <code>cache_control</code>。如果你使用的是 1 小时缓存，也要在该 <code>cache_control</code> 中加上 <code>"ttl": "1h"</code>，因为 1 小时缓存标记必须排在任何 5 分钟缓存标记之前。</li>
+  </ul>
+  <p>在下面的交互演示中，试着修改 Alex 对话中的一项内容，看看还有哪些部分会从缓存中读取。</p>
+  <p>如果你仍然无法确定为什么 <code>cache_read_input_tokens</code> 下降了，可以在 Claude API 上使用<a href="https://platform.claude.com/docs/en/build-with-claude/cache-diagnostics" target="_blank" rel="noopener">缓存诊断（cache diagnostics）</a>。在每次请求中添加一个 <code>diagnostics</code> 字段，填入上一次响应的 <code>id</code>（第一轮则填 <code>null</code>）：</p>
+  <div class="code-box"><div class="code-head"><span>代码</span><button class="copy-btn" type="button">复制</button></div><pre>`diagnostics={"previous_message_id": previous_response.id}`</pre></div>
+  <p>随后响应会告诉你自上一次请求以来具体发生了什么变化：是模型、系统提示词、工具还是消息发生了变动。</p>
+</section>
+
+<!-- ============ ch6 ============ -->
+<section class="ch" id="ch6">
+  <div class="ch-num">第 6 节</div>
+  <h2>图解与互动演示</h2>
+<div class="card">
+  <h3>动手：看懂 API 返回的 <code>usage</code> 三个缓存字段</h3>
+  <div class="btns" id="ce7-btns">
+    <button class="btn primary" data-k="w">cache_creation_input_tokens</button>
+    <button class="btn" data-k="r">cache_read_input_tokens</button>
+    <button class="btn" data-k="i">input_tokens（未缓存）</button>
+  </div>
+  <div class="step-text" id="ce7-out"></div>
+</div>
+</section>
+
+<!-- ============ ch7 ============ -->
+<section class="ch" id="ch7">
+  <div class="ch-num">第 7 节</div>
+  <h2>核心要点</h2>
+  <ul>
+    <li>在每次请求中都向 <code>messages.create()</code> 传入 <code>cache_control</code>，让最新消息持续保持被缓存。</li>
+    <li>检查每次响应中的 <code>cache_read_input_tokens</code>，了解有多少内容是从缓存中读取的。</li>
+    <li>严格按最初发送时的原样重发历史消息。</li>
+    <li>如果缓存在用户的两次消息之间经常过期，请使用更长有效期的缓存。</li>
+    <li>单次请求新增 20 个或更多内容块可能会导致缓存失效；在较早的消息上添加第二个 <code>cache_control</code> 即可解决。</li>
+  </ul>
+</section>
+
+<!-- ============ ch8 ============ -->
+<section class="ch" id="ch8">
+  <div class="ch-num">第 8 节</div>
+  <h2>课末自测与打卡</h2>
+  <h3 style="margin-top:8px">合上页面，试着回答</h3>
+  <div class="card">
+    <div class="q">
+      <div class="qt">1. 怎么通过 API 响应判断多轮对话的 Prompt Caching 是不是真的生效了？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans">看第 2 轮及之后响应里的 `usage.cache_read_input_tokens` 是否显著大于 0；如果一直为 0，常见原因包括：前缀未达最小缓存令牌门槛、超过 TTL 过期、或中途修改了早期历史/系统提示/工具列表。</div>
+    </div>
+  </div>
+  <div class="btns" style="margin-top:24px"><button class="btn primary" id="mark-read">读完了，打个卡</button></div>
+  <div class="pager">
+    <a href="06.html"><small>← 上一课</small>06 用 Prompt Caching 缓存共享前缀与文档</a>
+    <a class="next" href="08.html"><small>下一课 →</small>08 用 Batch API 一次发送数百条批量请求</a>
+  </div>
+  <div class="credit">
+    课程原作：Give Claude the right context 第 7 课 Cache a conversation that has many turns（© 2026 Anthropic PBC，<a href="https://academy.claude.com/courses/give-claude-the-right-context/cache-a-long-conversation" target="_blank" rel="noopener">官方英文原课 ↗</a>）。<br>
+    正文由官方英文原课逐段忠实汉化（保留全部代码示例与技术细节），示意图、互动演示与自测为辅助学习内容，仅供个人学习交流。
+  </div>
+</section>
+
+</main>
+</div>
+
+<script src="../assets/cc.js"></script>
+<script>
+$$('.code-box .copy-btn').forEach(btn => {
+  btn.addEventListener('click', async () => {
+    const text = btn.closest('.code-box').querySelector('pre').textContent;
+    try { await navigator.clipboard.writeText(text); } catch {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+    }
+    btn.textContent = '✓ 已复制';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = '复制'; btn.classList.remove('copied'); }, 1500);
+  });
+});
+
+(function(){
+  const U = {
+    w: '<b>首次写入缓存的令牌数：</b>第 1 轮出现数值正常；如果第 2、3、4 轮这一项依然很大而 <code>cache_read</code> 为 0，说明你的前缀中途被改动了导致缓存不停重建！',
+    r: '<b>命中缓存读取的令牌数（省钱核心！）：</b>第 2 轮起这里应该稳步增长，说明历史对话全部走 0.1x 缓存价读取，速度更快、账单大降。',
+    i: '<b>未进缓存的增量令牌数：</b>通常只包含用户刚刚新发的那一轮消息（位于缓存断点之后），应保持在很小的值。'
+  };
+  const btns = $$('#ce7-btns .btn');
+  function pick(k){ btns.forEach(b => b.classList.toggle('primary', b.dataset.k === k)); $('#ce7-out').innerHTML = U[k]; }
+  btns.forEach(b => b.addEventListener('click', () => pick(b.dataset.k)));
+  pick('w');
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>10 为长周期 Agent 加入服务器端压缩（Compaction） · 上下文工程实战</title>
+<link rel="stylesheet" href="../assets/cc.css">
+<style>
+
+.table-wrap{overflow-x:auto;margin:16px 0;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+table.doc-table{width:100%;border-collapse:collapse;font-size:14px;line-height:1.65}
+table.doc-table th,table.doc-table td{border-bottom:1px solid var(--line);padding:9px 13px;text-align:left;vertical-align:top}
+table.doc-table tr:last-child td{border-bottom:none}
+table.doc-table th{background:var(--bg);font-weight:650;white-space:nowrap}
+.code-box{margin:14px 0 18px;border:1px solid var(--line);border-radius:12px;background:var(--panel);overflow:hidden}
+.code-head{display:flex;align-items:center;justify-content:space-between;padding:6px 14px;background:var(--bg);border-bottom:1px solid var(--line);font-size:12.5px;color:var(--muted)}
+.copy-btn{font:inherit;font-size:12px;padding:2px 10px;border-radius:7px;border:1px solid var(--line);background:var(--panel);color:var(--muted);cursor:pointer}
+.copy-btn:hover{border-color:var(--accent);color:var(--accent)}
+.copy-btn.copied{border-color:var(--ok);color:var(--ok);background:var(--ok-soft)}
+.code-box pre{margin:0;padding:13px 16px;font-family:var(--mono);font-size:13.5px;line-height:1.65;overflow-x:auto;white-space:pre;color:var(--ink)}
+section.ch ul{padding-left:22px;margin:10px 0}
+section.ch li{margin:6px 0}
+section.ch h3{margin-top:22px}
+section.ch h4{font-size:16px;margin:16px 0 6px}
+</style>
+</head>
+<body data-ep="10" data-store="ctx-eng-read" data-unit="课">
+
+<div class="topbar">
+  <a href="index.html">← 课程目录</a>
+  <a href="https://academy.claude.com/courses/give-claude-the-right-context/add-compaction-to-a-long-running-agent" target="_blank" rel="noopener">查看官方英文原课 ↗</a>
+</div>
+
+<header class="hero">
+  <div class="eyebrow">给 CLAUDE 正确的上下文 · 模块 3 · 长周期 Agent 上下文工程（王炸） · 第 10 课</div>
+  <h1>为长周期 Agent 加入服务器端压缩（Compaction）</h1>
+  <p class="en">Use server-side compaction for long tasks</p>
+  <p class="lead">不必自己手写脆弱的截断和摘要脚本。通过 `context_management` 开启服务器端 Compaction，设好触发阈值与自定义摘要指令，让超长任务平滑跨过窗口上限继续推进。</p>
+  <div class="road"><span>监测窗口膨胀阈值</span><i>→</i><span>开启服务器端 Compaction</span><i>→</i><span>原样回传 compaction 块续跑</span></div>
+  <div class="legend">
+    <span class="l-src">正文：官方英文原课完整忠实汉化（含可运行代码）</span>
+    <span class="l-add">图解、互动演示与自测：辅助理解的补充内容</span>
+  </div>
+</header>
+
+<div class="layout">
+<nav class="toc" aria-label="目录">
+  <ol>
+    <li><a href="#ch1">1 · 概述</a></li>
+    <li><a href="#ch2">2 · 检查对话是否变得过大</a></li>
+    <li><a href="#ch3">3 · 让 Claude 总结对话</a></li>
+    <li><a href="#ch4">4 · 基于摘要继续对话</a></li>
+    <li><a href="#ch5">5 · 图解与互动演示</a></li>
+    <li><a href="#ch6">6 · 核心要点</a></li>
+    <li><a href="#ch7">7 · 课末自测与打卡</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<!-- ============ ch1 ============ -->
+<section class="ch" id="ch1">
+  <div class="ch-num">第 1 节</div>
+  <h2>概述</h2>
+  <p>撰写一份研究报告可能需要你的 AI 智能体执行数百次工具调用。每一次工具调用及其结果都会不断累加到智能体的对话中，而整个对话必须能够装进 Claude 的上下文窗口。因此，智能体需要一种在推进过程中不断缩短对话长度的方法。</p>
+  <p><strong>服务端压缩（server-side compaction）会将较早的消息替换为一段由 Claude 撰写的摘要。</strong> 这段摘要比原来的消息短得多，从而让智能体可以继续工作。</p>
+  <p>使用服务端压缩时，你需要在每次收到响应后检查对话的大小。当对话接近上下文窗口上限时，就让 Claude 生成一份摘要，并用这份摘要替换掉旧消息。</p>
+  <div class="callout"><strong>提示</strong><br>服务端压缩目前处于测试版（beta），且<a href="https://platform.claude.com/docs/en/build-with-claude/compaction-on-demand#availability-feature-support" target="_blank" rel="noopener">并非所有模型都支持该功能</a>。</div>
+</section>
+
+<!-- ============ ch2 ============ -->
+<section class="ch" id="ch2">
+  <div class="ch-num">第 2 节</div>
+  <h2>检查对话是否变得过大</h2>
+  <p>每次收到响应后，将响应的 <code>usage</code> 字段中的 <code>input_tokens</code> 和 <code>output_tokens</code> 相加。由于下一次请求会重复上一次请求的内容并加上 Claude 的回复，这个总和大致就是下一次请求的大小。</p>
+  <p>当该总和超过你设定的上限时，就请求生成摘要。请将上限设定在远低于上下文窗口的位置，因为 Claude 必须先阅读完整对话才能为其撰写摘要。</p>
+  <div class="callout"><strong>提示</strong><br>如果你使用了提示词缓存（prompt caching），<code>input_tokens</code> 不会包含已缓存的 Token。因此，请一并将 <code>cache_read_input_tokens</code> 和 <code>cache_creation_input_tokens</code> 也计入总和。<br><br>如果你使用了上下文编辑（context editing），<code>input_tokens</code> 不会包含已被 API 清理的工具结果。但 Claude 在撰写摘要时仍然需要读取这些结果。因此，请一并将 <code>cleared_input_tokens</code> 计入总和。你可以在响应的 <code>context_management.applied_edits</code> 下找到 <code>cleared_input_tokens</code>。</div>
+</section>
+
+<!-- ============ ch3 ============ -->
+<section class="ch" id="ch3">
+  <div class="ch-num">第 3 节</div>
+  <h2>让 Claude 总结对话</h2>
+  <p>要请求生成摘要，请附带 <code>compaction</code> 参数额外发送一次请求。将完整对话以及与其他请求相同的系统提示词和工具一并传给它，这样 Claude 就能清楚智能体正在处理什么任务。同时，添加测试版请求头 <code>compact-2026-09-04</code> 以开启该测试功能。</p>
+  <div class="code-box"><div class="code-head"><span>PYTHON</span><button class="copy-btn" type="button">复制</button></div><pre>summary = client.beta.messages.create(
+    model="claude-opus-5-5",
+    max_tokens=16000,
+    betas=["compact-2026-09-04"],
+    system=system,  # 相同的系统提示词
+    tools=tools,  # 相同的工具列表
+    messages=history,  # 完整的对话记录
+    compaction={"type": "summarize"},
+)</pre></div>
+  <div class="callout"><strong>提示</strong><br>在请求生成摘要之前，请先检查 Claude 的上一次响应。如果该响应请求调用了工具，务必先将工具结果添加到对话中，否则 API 会拒绝这次摘要请求。</div>
+  <p>API 对该请求的响应不是普通回复，而是一个 <code>compaction</code> 块。该块中包含纯文本格式的摘要。</p>
+  <p>不过，摘要并不一定会成功返回。因此，在使用该块之前，请先检查 <code>stop_reason</code>：</p>
+  <div class="table-wrap"><table class="doc-table"><thead><tr><th>如果 <code>stop_reason</code> 为</th><th>采取以下操作</th></tr></thead><tbody><tr><td><code>"compaction"</code></td><td>使用该块。</td></tr><tr><td><code>"max_tokens"</code></td><td>摘要被截断了。请使用更大的 <code>max_tokens</code> 重新发送摘要请求。</td></tr><tr><td>其他任何值</td><td>保持对话原样不变，并在下一次响应后再重新请求。</td></tr></tbody></table></div>
+  <p>如果再次返回了相同的停止原因，<a href="https://platform.claude.com/docs/en/build-with-claude/compaction-on-demand#when-no-summary-comes-back" target="_blank" rel="noopener">官方文档列出了针对每种情况的处理方式</a>。</p>
+</section>
+
+<!-- ============ ch4 ============ -->
+<section class="ch" id="ch4">
+  <div class="ch-num">第 4 节</div>
+  <h2>基于摘要继续对话</h2>
+  <p>拿到摘要后，用两条消息替换 <code>history</code> 中的全部内容：第一条是包含 <code>compaction</code> 块的 assistant 消息，第二条是发给 Claude 的下一条用户消息。</p>
+  <div class="code-box"><div class="code-head"><span>PYTHON</span><button class="copy-btn" type="button">复制</button></div><pre>history = [
+    {"role": "assistant", "content": summary.content},  # 按原样传回该块
+    {"role": "user", "content": "继续完成这项任务。"},
+]</pre></div>
+  <p>请原封不动地将 <code>compaction</code> 块传回。该块包含签名，如果你修改了其中的内容，API 会拒绝它。后续的每一次请求也都必须带上该测试版请求头，因为这些请求中都携带着这个 <code>compaction</code> 块。</p>
+  <p><strong>一旦摘要替换了旧消息，Claude 对旧消息的认知就仅限于摘要中写到的内容。</strong> 如果摘要漏掉了某个细节，Claude 就无法再找回它。由于摘要是纯文本，旧消息中的图片和文档不会保留下来。如果后续请求还需要压缩之前的某份 PDF，请重新发送该 PDF。</p>
+</section>
+
+<!-- ============ ch5 ============ -->
+<section class="ch" id="ch5">
+  <div class="ch-num">第 5 节</div>
+  <h2>图解与互动演示</h2>
+<div class="card">
+  <h3>图示：服务器端 Compaction 自动接力流程</h3>
+  <div class="scroll-x">
+    <svg class="diagram" viewBox="0 0 640 124" role="img" aria-label="服务器端 Compaction 流程">
+      <defs><marker id="arrCE10" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--muted)"/></marker></defs>
+      <rect x="14" y="24" width="142" height="72" rx="10" class="s-soft"/><text x="85" y="53" class="t-main mid">对话跨过阈值</text><text x="85" y="75" class="t-sub mid">trigger token 触发</text>
+      <path d="M160,60 H184" class="s-thin" marker-end="url(#arrCE10)"/>
+      <rect x="188" y="24" width="148" height="72" rx="10" class="s-acc"/><text x="262" y="53" class="t-acc mid">服务端自动摘要</text><text x="262" y="75" class="t-sub mid">返回 compaction 块</text>
+      <path d="M340,60 H364" class="s-thin" marker-end="url(#arrCE10)"/>
+      <rect x="368" y="24" width="134" height="72" rx="10" class="s-panel"/><text x="435" y="53" class="t-main mid">原样回传历史</text><text x="435" y="75" class="t-sub mid">API 自动忽略旧消息</text>
+      <path d="M506,60 H530" class="s-thin" marker-end="url(#arrCE10)"/>
+      <rect x="534" y="24" width="92" height="72" rx="10" class="s-soft"/><text x="580" y="53" class="t-main mid" style="fill:var(--ok)">无缝续跑</text><text x="580" y="75" class="t-sub mid">不丢任务状态</text>
+    </svg>
+  </div>
+</div>
+</section>
+
+<!-- ============ ch6 ============ -->
+<section class="ch" id="ch6">
+  <div class="ch-num">第 6 节</div>
+  <h2>核心要点</h2>
+  <ul>
+    <li>服务端压缩会将你的 AI 智能体较早的消息替换为一段简短摘要，使智能体能够持续推进长任务。</li>
+    <li>请在上下文窗口还有充足余量时请求生成摘要，因为 Claude 必须先阅读完整对话才能写出摘要。</li>
+    <li>Claude 只知道摘要中记录的内容，因此如果智能体仍然需要旧消息中的某些内容（例如某份 PDF），请重新发送。</li>
+  </ul>
+</section>
+
+<!-- ============ ch7 ============ -->
+<section class="ch" id="ch7">
+  <div class="ch-num">第 7 节</div>
+  <h2>课末自测与打卡</h2>
+  <h3 style="margin-top:8px">合上页面，试着回答</h3>
+  <div class="card">
+    <div class="q">
+      <div class="qt">1. 启用服务器端 Compaction 后，客户端在后续轮次中应该怎么处理响应里返回的 `compaction` 内容块？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans">只需像常规消息一样把包含 `compaction` 块的助手响应<b>原样追加回对话历史</b>即可；后续请求发送时 API 会自动从该压缩摘要块处起算，忽略它之前的旧消息。</div>
+    </div>
+  </div>
+  <div class="btns" style="margin-top:24px"><button class="btn primary" id="mark-read">读完了，打个卡</button></div>
+  <div class="pager">
+    <a href="09.html"><small>← 上一课</small>09 定位 Agent 的 Token 去向并高效分配</a>
+    <a class="next" href="11.html"><small>下一课 →</small>11 为长周期 Agent 加入记忆工具（Memory Tool）</a>
+  </div>
+  <div class="credit">
+    课程原作：Give Claude the right context 第 10 课 Use server-side compaction for long tasks（© 2026 Anthropic PBC，<a href="https://academy.claude.com/courses/give-claude-the-right-context/add-compaction-to-a-long-running-agent" target="_blank" rel="noopener">官方英文原课 ↗</a>）。<br>
+    正文由官方英文原课逐段忠实汉化（保留全部代码示例与技术细节），示意图、互动演示与自测为辅助学习内容，仅供个人学习交流。
+  </div>
+</section>
+
+</main>
+</div>
+
+<script src="../assets/cc.js"></script>
+<script>
+$$('.code-box .copy-btn').forEach(btn => {
+  btn.addEventListener('click', async () => {
+    const text = btn.closest('.code-box').querySelector('pre').textContent;
+    try { await navigator.clipboard.writeText(text); } catch {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+    }
+    btn.textContent = '✓ 已复制';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = '复制'; btn.classList.remove('copied'); }, 1500);
+  });
+});
+</script>
+</body>
+</html>

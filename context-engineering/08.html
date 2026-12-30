@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>08 用 Batch API 一次发送数百条批量请求 · 上下文工程实战</title>
+<link rel="stylesheet" href="../assets/cc.css">
+<style>
+
+.table-wrap{overflow-x:auto;margin:16px 0;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+table.doc-table{width:100%;border-collapse:collapse;font-size:14px;line-height:1.65}
+table.doc-table th,table.doc-table td{border-bottom:1px solid var(--line);padding:9px 13px;text-align:left;vertical-align:top}
+table.doc-table tr:last-child td{border-bottom:none}
+table.doc-table th{background:var(--bg);font-weight:650;white-space:nowrap}
+.code-box{margin:14px 0 18px;border:1px solid var(--line);border-radius:12px;background:var(--panel);overflow:hidden}
+.code-head{display:flex;align-items:center;justify-content:space-between;padding:6px 14px;background:var(--bg);border-bottom:1px solid var(--line);font-size:12.5px;color:var(--muted)}
+.copy-btn{font:inherit;font-size:12px;padding:2px 10px;border-radius:7px;border:1px solid var(--line);background:var(--panel);color:var(--muted);cursor:pointer}
+.copy-btn:hover{border-color:var(--accent);color:var(--accent)}
+.copy-btn.copied{border-color:var(--ok);color:var(--ok);background:var(--ok-soft)}
+.code-box pre{margin:0;padding:13px 16px;font-family:var(--mono);font-size:13.5px;line-height:1.65;overflow-x:auto;white-space:pre;color:var(--ink)}
+section.ch ul{padding-left:22px;margin:10px 0}
+section.ch li{margin:6px 0}
+section.ch h3{margin-top:22px}
+section.ch h4{font-size:16px;margin:16px 0 6px}
+</style>
+</head>
+<body data-ep="8" data-store="ctx-eng-read" data-unit="课">
+
+<div class="topbar">
+  <a href="index.html">← 课程目录</a>
+  <a href="https://academy.claude.com/courses/give-claude-the-right-context/send-many-requests-in-one-batch" target="_blank" rel="noopener">查看官方英文原课 ↗</a>
+</div>
+
+<header class="hero">
+  <div class="eyebrow">给 CLAUDE 正确的上下文 · 模块 2 · Token 计费、缓存与批处理 · 第 8 课</div>
+  <h1>用 Batch API 一次发送数百条批量请求</h1>
+  <p class="en">Send Claude hundreds of requests in one batch</p>
+  <p class="lead">不需要实时秒回的离线任务（文档批量抽取、夜间评测、数据打标），用 Message Batches API 打包提交，价格直接打五折，再按 `custom_id` 精准核对每条成败。</p>
+  <div class="road"><span>实时 vs 批处理选型</span><i>→</i><span>custom_id 打包提交</span><i>→</i><span>轮询拉取 JSONL 结果</span><i>→</i><span>逐条核查成败与重试</span></div>
+  <div class="legend">
+    <span class="l-src">正文：官方英文原课完整忠实汉化（含可运行代码）</span>
+    <span class="l-add">图解、互动演示与自测：辅助理解的补充内容</span>
+  </div>
+</header>
+
+<div class="layout">
+<nav class="toc" aria-label="目录">
+  <ol>
+    <li><a href="#ch1">1 · 概述</a></li>
+    <li><a href="#ch2">2 · 在批处理与标准请求之间做选择</a></li>
+    <li><a href="#ch3">3 · 通过一次调用发送所有请求</a></li>
+    <li><a href="#ch4">4 · 等待 Claude 完成后获取结果</a></li>
+    <li><a href="#ch5">5 · 检查哪些请求成功或失败</a></li>
+    <li><a href="#ch6">6 · 图解与互动演示</a></li>
+    <li><a href="#ch7">7 · 核心要点</a></li>
+    <li><a href="#ch8">8 · 课末自测与打卡</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<!-- ============ ch1 ============ -->
+<section class="ch" id="ch1">
+  <div class="ch-num">第 1 节</div>
+  <h2>概述</h2>
+  <p>如果你的应用需要向 Claude 发送数百个请求，而且不需要立刻拿到回复，可以把它们合并为一个 Message Batch 一次性发送给 API。批次中的每个请求都比标准请求便宜 50%（参见<a href="https://platform.claude.com/docs/en/build-with-claude/batch-processing#pricing" target="_blank" rel="noopener">批处理定价</a>）。批处理非常适合总结大量文档、数据标注，或用数百个样本测试提示词这类任务。作为更低价格的交换条件，回复最多可能需要 24 小时才能返回，而且返回顺序是不固定的。</p>
+  <p>使用批处理包含三个步骤：</p>
+  <ul>
+    <li>通过一次调用发送所有请求。</li>
+    <li>等待 Claude 全部处理完成后获取结果。</li>
+    <li>检查哪些请求成功、哪些请求失败，并重新发送失败的请求。</li>
+  </ul>
+</section>
+
+<!-- ============ ch2 ============ -->
+<section class="ch" id="ch2">
+  <div class="ch-num">第 2 节</div>
+  <h2>在批处理与标准请求之间做选择</h2>
+  <p>当你的应用可以等待 Claude 的回复时，使用 Message Batch。大多数批次会在一小时内完成，但最长可能需要 24 小时。如果有真实用户在等待回复（例如聊天窗口里的客户），则应改用标准请求。</p>
+  <p>Message Batches API 可用于 Claude API、AWS 上的 Claude Platform，以及 Google Cloud 上的 Claude Models（Anthropic 托管版）。它不适用于 Amazon Bedrock、Microsoft Foundry，以及 Google Cloud 上的 Claude Models（Google 托管版）。Amazon Bedrock 和 Google Cloud 各自提供独立的批处理请求方式。</p>
+  <div class="callout"><strong>提示</strong><br>如果你的组织与 Anthropic 签有<a href="https://platform.claude.com/docs/en/manage-claude/api-and-data-retention#feature-eligibility" target="_blank" rel="noopener">零数据保留协议（zero data retention agreement）</a>，该协议不涵盖 Message Batches API，因为 Anthropic 需要存储每个批次中的请求和结果。</div>
+</section>
+
+<!-- ============ ch3 ============ -->
+<section class="ch" id="ch3">
+  <div class="ch-num">第 3 节</div>
+  <h2>通过一次调用发送所有请求</h2>
+  <p>在这个例子中，你的应用需要总结 400 张客服工单，因此批次中为每张工单各包含一个请求。批次中的每个请求都必须包含两个部分：</p>
+  <ul>
+    <li><strong><code>custom_id</code>：</strong> 你为该请求指定的 ID。每条结果都会附带这个 ID 返回，方便你对应每条总结分别属于哪张工单。</li>
+    <li><strong><code>params</code>：</strong> 请求本身，包含与传入 <code>client.messages.create()</code> 相同的字段，例如 <code>model</code>、<code>max_tokens</code> 和 <code>messages</code>。</li>
+  </ul>
+  <p>只要在当前批次内唯一、长度为 1 到 64 个字符，且仅由字母、数字、连字符和下划线组成，任何 ID 都可以使用。直接使用工单自身的 ID（如 <code>tkt-20931</code>）是最省心的选择，因为这样每条结果都能直接对应到相应的工单。</p>
+  <p>下面的代码为每张工单构建一个请求，然后通过一次 <code>client.messages.batches.create()</code> 调用将它们全部发出：</p>
+  <div class="code-box"><div class="code-head"><span>PYTHON</span><button class="copy-btn" type="button">复制</button></div><pre>import anthropic
+from anthropic.types.message_create_params import (
+    MessageCreateParamsNonStreaming,
+)
+from anthropic.types.messages.batch_create_params import Request
+
+client = anthropic.Anthropic()
+
+# tickets 将每个工单 ID 映射到其文本内容
+requests = []
+for ticket_id, text in tickets.items():
+    prompt = f"用一句话总结这张客服工单：\n\n{text}"
+    requests.append(
+        Request(
+            custom_id=ticket_id,  # 此请求的 ID
+            params=MessageCreateParamsNonStreaming(  # 发送给 Claude 的内容
+                model="claude-opus-5-5",
+                max_tokens=4096,
+                messages=[{"role": "user", "content": prompt}],
+            ),
+        )
+    )
+
+batch = client.messages.batches.create(requests=requests)
+# 后续步骤将使用 batch.id 来检查批处理状态并获取结果</pre></div>
+</section>
+
+<!-- ============ ch4 ============ -->
+<section class="ch" id="ch4">
+  <div class="ch-num">第 4 节</div>
+  <h2>等待 Claude 完成后获取结果</h2>
+  <p><code>batches.create()</code> 会在 Claude 尚未回答任何请求之前就立刻返回，Claude 会在后台稍后逐一处理。批次的 <code>processing_status</code> 初始状态为 <code>in_progress</code>，当所有请求都处理完毕后会变为 <code>ended</code>。要检查状态，请带上批次 ID 调用 <code>client.messages.batches.retrieve()</code>。下面的代码每分钟轮询一次，待状态变为 <code>ended</code> 后调用 <code>client.messages.batches.results()</code> 拉取结果：</p>
+  <div class="code-box"><div class="code-head"><span>PYTHON</span><button class="copy-btn" type="button">复制</button></div><pre>import time
+
+# 每分钟检查一次，直到批处理结束
+while True:
+    batch = client.messages.batches.retrieve(batch.id)
+    if batch.processing_status == "ended":
+        break
+    time.sleep(60)
+
+# 按工单 ID 存储每条结果
+results = {}
+for result in client.messages.batches.results(batch.id):
+    results[result.custom_id] = result.result</pre></div>
+  <p>上述代码按 <code>custom_id</code> 存储每条结果，这样你就可以通过工单 ID 直接查找对应工单的处理结果。批处理结果在创建批次后的 29 天内可供获取。</p>
+  <p><em>示例工单 ID，结果按虚构顺序排列。</em></p>
+  <div class="callout"><strong>提示</strong><br>如需<a href="https://platform.claude.com/docs/en/build-with-claude/batch-processing#canceling-a-message-batch" target="_blank" rel="noopener">取消批处理</a>（针对仍在进行中的批次），请带上批次 ID 调用 <code>client.messages.batches.cancel()</code>。</div>
+</section>
+
+<!-- ============ ch5 ============ -->
+<section class="ch" id="ch5">
+  <div class="ch-num">第 5 节</div>
+  <h2>检查哪些请求成功或失败</h2>
+  <p>批处理会为每一个请求返回一条结果，包括失败的请求。每条结果的 <code>type</code> 字段说明了处理情况：</p>
+  <div class="table-wrap"><table class="doc-table"><thead><tr><th>结果的 <code>type</code></th><th>发生的情况</th></tr></thead><tbody><tr><td><code>succeeded</code></td><td>Claude 已回复</td></tr><tr><td><code>errored</code></td><td>请求遇到错误</td></tr><tr><td><code>expired</code></td><td>在 Claude 处理该请求前，24 小时已超时</td></tr><tr><td><code>canceled</code></td><td>在 Claude 处理该请求前，你取消了该批处理</td></tr></tbody></table></div>
+  <p>对于 <code>errored</code>、<code>expired</code> 或 <code>canceled</code> 的请求，你无需付费。有两类结果需要特别留意：</p>
+  <ul>
+    <li><strong>拒答（refusal）。</strong> Claude Opus 5.5 配备了<a href="https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback" target="_blank" rel="noopener">安全分类器（safety classifiers）</a>，可能会在网络安全、生物学等特定领域拒绝某些请求。被拒绝的请求依然会以 <code>succeeded</code> 返回，因此在使用回复内容前，务必检查其 <code>stop_reason</code> 是否不是 <code>"refusal"</code>。</li>
+    <li><strong>错误（error）。</strong> 每条 <code>errored</code> 结果都会包含一个错误类型：
+<ul>
+    <li>如果错误类型是 <code>invalid_request_error</code>，请阅读结果中的错误信息。通常这意味着请求的格式或内容存在无效之处，例如缺少 <code>max_tokens</code>，或包含了批处理不支持的字段（如 <code>stream</code>）；不过，错误信息也可能是提示你的账户达到了自己设定的消费上限。请在修正问题后再重新发送该请求。</li>
+    <li>如果错误类型是 <code>api_error</code> 或 <code>overloaded_error</code>，说明问题出在 Anthropic 这一侧，直接原样重发请求即可。</li>
+    <li>对于其他任何错误类型（如 <code>not_found_error</code> 或 <code>billing_error</code>），请<a href="https://platform.claude.com/docs/en/api/errors" target="_blank" rel="noopener">查阅该错误的具体含义</a>，检查请求内容和账户设置后再重新发送。</li>
+  </ul></li>
+  </ul>
+  <p>要重新发送失败的请求，只需将它们放入一个新的批次中即可。</p>
+</section>
+
+<!-- ============ ch6 ============ -->
+<section class="ch" id="ch6">
+  <div class="ch-num">第 6 节</div>
+  <h2>图解与互动演示</h2>
+<div class="card">
+  <h3>Batch API 实战四步走</h3>
+  <div class="step-text" style="margin-top:0">
+    1. 为每条任务编唯一 <code>custom_id</code> 打包成 <code>requests[]</code> → 2. 调用 <code>messages.batches.create()</code>（享 <b>50% 价格折扣</b>，还可叠加 Prompt Caching！）→ 3. 轮询或等待结束 → 4. 流式遍历结果，按 <code>result.type</code>（<code>succeeded</code> / <code>errored</code> / <code>expired</code>）分别落库或重试。
+  </div>
+</div>
+</section>
+
+<!-- ============ ch7 ============ -->
+<section class="ch" id="ch7">
+  <div class="ch-num">第 7 节</div>
+  <h2>核心要点</h2>
+  <ul>
+    <li>当你的应用不需要立即获取回复时，可以将请求作为 Message Batch 发送；批次中每个请求的费用都低于标准请求。</li>
+    <li>一个批次最长可能需要 24 小时，因此需要检查其状态，并在批次结束后再获取结果。</li>
+    <li>批处理会为每个请求返回一条结果，请检查每条结果的 <code>type</code> 字段，找出失败的请求。</li>
+    <li>拒答请求仍会以 <code>succeeded</code> 返回，因此在使用回复前务必检查 <code>stop_reason</code>。</li>
+    <li>在新批次中重发之前，先修复导致 <code>invalid_request_error</code> 的原因。</li>
+  </ul>
+</section>
+
+<!-- ============ ch8 ============ -->
+<section class="ch" id="ch8">
+  <div class="ch-num">第 8 节</div>
+  <h2>课末自测与打卡</h2>
+  <h3 style="margin-top:8px">合上页面，试着回答</h3>
+  <div class="card">
+    <div class="q">
+      <div class="qt">1. 什么类型的任务最适合用 Message Batches API？它和 Prompt Caching 冲突吗？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans">不需要秒级实时响应的异步批量任务（如批量摘要、夜间跑 Evals、历史数据分类）最适合，价格立省 50%；而且它与 Prompt Caching 可以叠加省更多！</div>
+    </div>
+  </div>
+  <div class="btns" style="margin-top:24px"><button class="btn primary" id="mark-read">读完了，打个卡</button></div>
+  <div class="pager">
+    <a href="07.html"><small>← 上一课</small>07 缓存多轮长对话（自动缓存与排错）</a>
+    <a class="next" href="09.html"><small>下一课 →</small>09 定位 Agent 的 Token 去向并高效分配</a>
+  </div>
+  <div class="credit">
+    课程原作：Give Claude the right context 第 8 课 Send Claude hundreds of requests in one batch（© 2026 Anthropic PBC，<a href="https://academy.claude.com/courses/give-claude-the-right-context/send-many-requests-in-one-batch" target="_blank" rel="noopener">官方英文原课 ↗</a>）。<br>
+    正文由官方英文原课逐段忠实汉化（保留全部代码示例与技术细节），示意图、互动演示与自测为辅助学习内容，仅供个人学习交流。
+  </div>
+</section>
+
+</main>
+</div>
+
+<script src="../assets/cc.js"></script>
+<script>
+$$('.code-box .copy-btn').forEach(btn => {
+  btn.addEventListener('click', async () => {
+    const text = btn.closest('.code-box').querySelector('pre').textContent;
+    try { await navigator.clipboard.writeText(text); } catch {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+    }
+    btn.textContent = '✓ 已复制';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = '复制'; btn.classList.remove('copied'); }, 1500);
+  });
+});
+</script>
+</body>
+</html>

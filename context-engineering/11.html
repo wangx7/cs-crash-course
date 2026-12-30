@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>11 为长周期 Agent 加入记忆工具（Memory Tool） · 上下文工程实战</title>
+<link rel="stylesheet" href="../assets/cc.css">
+<style>
+
+.table-wrap{overflow-x:auto;margin:16px 0;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+table.doc-table{width:100%;border-collapse:collapse;font-size:14px;line-height:1.65}
+table.doc-table th,table.doc-table td{border-bottom:1px solid var(--line);padding:9px 13px;text-align:left;vertical-align:top}
+table.doc-table tr:last-child td{border-bottom:none}
+table.doc-table th{background:var(--bg);font-weight:650;white-space:nowrap}
+.code-box{margin:14px 0 18px;border:1px solid var(--line);border-radius:12px;background:var(--panel);overflow:hidden}
+.code-head{display:flex;align-items:center;justify-content:space-between;padding:6px 14px;background:var(--bg);border-bottom:1px solid var(--line);font-size:12.5px;color:var(--muted)}
+.copy-btn{font:inherit;font-size:12px;padding:2px 10px;border-radius:7px;border:1px solid var(--line);background:var(--panel);color:var(--muted);cursor:pointer}
+.copy-btn:hover{border-color:var(--accent);color:var(--accent)}
+.copy-btn.copied{border-color:var(--ok);color:var(--ok);background:var(--ok-soft)}
+.code-box pre{margin:0;padding:13px 16px;font-family:var(--mono);font-size:13.5px;line-height:1.65;overflow-x:auto;white-space:pre;color:var(--ink)}
+section.ch ul{padding-left:22px;margin:10px 0}
+section.ch li{margin:6px 0}
+section.ch h3{margin-top:22px}
+section.ch h4{font-size:16px;margin:16px 0 6px}
+</style>
+</head>
+<body data-ep="11" data-store="ctx-eng-read" data-unit="课">
+
+<div class="topbar">
+  <a href="index.html">← 课程目录</a>
+  <a href="https://academy.claude.com/courses/give-claude-the-right-context/add-the-memory-tool-to-a-long-running-agent" target="_blank" rel="noopener">查看官方英文原课 ↗</a>
+</div>
+
+<header class="hero">
+  <div class="eyebrow">给 CLAUDE 正确的上下文 · 模块 3 · 长周期 Agent 上下文工程（王炸） · 第 11 课</div>
+  <h1>为长周期 Agent 加入记忆工具（Memory Tool）</h1>
+  <p class="en">Use the memory tool to save details for later</p>
+  <p class="lead">用客户端托管的 Memory Tool 让 Agent 跨会话读写持久化笔记：写好文件增删改查处理器、严防路径穿越保护宿主文件，并在系统提示中教会模型“该记什么、不该记什么”。</p>
+  <div class="road"><span>接入 Memory Tool 定义</span><i>→</i><span>实现本地笔记读写</span><i>→</i><span>路径防穿越安全校验</span><i>→</i><span>指导模型记什么</span></div>
+  <div class="legend">
+    <span class="l-src">正文：官方英文原课完整忠实汉化（含可运行代码）</span>
+    <span class="l-add">图解、互动演示与自测：辅助理解的补充内容</span>
+  </div>
+</header>
+
+<div class="layout">
+<nav class="toc" aria-label="目录">
+  <ol>
+    <li><a href="#ch1">1 · 概述</a></li>
+    <li><a href="#ch2">2 · 在智能体的请求中添加记忆工具</a></li>
+    <li><a href="#ch3">3 · 编写用于保存和读取 Claude 笔记的代码</a></li>
+    <li><a href="#ch4">4 · 保护你的其他文件免受 Claude 记忆命令的影响</a></li>
+    <li><a href="#ch5">5 · 告诉 Claude 应该保存哪些细节</a></li>
+    <li><a href="#ch6">6 · 图解与互动演示</a></li>
+    <li><a href="#ch7">7 · 核心要点</a></li>
+    <li><a href="#ch8">8 · 课末自测与打卡</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<!-- ============ ch1 ============ -->
+<section class="ch" id="ch1">
+  <div class="ch-num">第 1 节</div>
+  <h2>概述</h2>
+  <p>压缩（compaction）会将你的 AI 智能体较早的消息替换为 Claude 生成的摘要。摘要能保留工作的核心脉络，但可能会遗漏智能体之后还会用到的关键细节，比如你一开始设定的某条规则。</p>
+  <p><strong>记忆工具（memory tool）可以让 Claude 将笔记保存在文件中。</strong> 这些文件存放在对话之外，因此即使经过压缩，Claude 依然能够再次读取那条规则。</p>
+</section>
+
+<!-- ============ ch2 ============ -->
+<section class="ch" id="ch2">
+  <div class="ch-num">第 2 节</div>
+  <h2>在智能体的请求中添加记忆工具</h2>
+  <p>要启用记忆工具，只需在智能体请求的 <code>tools</code> 列表中添加以下这一项：</p>
+  <div class="code-box"><div class="code-head"><span>PYTHON</span><button class="copy-btn" type="button">复制</button></div><pre>{"type": "memory_20250818", "name": "memory"}</pre></div>
+  <p>启用记忆工具只需要这一条配置。与你自定义的工具不同，记忆工具不需要定义输入模式（input schema），也不需要添加测试版请求头。</p>
+  <p>但与你自定义的工具一样，记忆工具本身并不会自动保存任何内容。Claude 会使用该工具的六种命令之一来请求操作，例如用 <code>create</code> 保存笔记，或用 <code>view</code> 读取笔记。<strong>真正执行保存或读取操作、并将结果返回给 Claude 的，是你的代码。</strong></p>
+  <p>Claude 会使用类似 <code>/memories/rules.md</code> 这样的路径来为每份笔记命名。这个路径只是一个逻辑标签，并非真实的存储位置。每份笔记实际存放在哪里——例如本地磁盘上的某个文件夹，或是数据库中——完全由你的代码决定。</p>
+  <div class="callout"><strong>提示</strong><br>你的代码还决定了 Claude 可以看到谁的笔记。如果你的应用有多个用户，请将每个用户的笔记分开存储，例如按用户 ID 隔离。当 Claude 为某位用户提供协助时，只允许 Claude 查看该用户自己的笔记；否则，Claude 可能会在帮助一位用户时读到另一位用户的笔记。</div>
+</section>
+
+<!-- ============ ch3 ============ -->
+<section class="ch" id="ch3">
+  <div class="ch-num">第 3 节</div>
+  <h2>编写用于保存和读取 Claude 笔记的代码</h2>
+  <p>举个例子，你的 AI 智能体花了数小时把一个庞大的代码库迁移到某个库的新版本。一开始你告诉智能体不要动 <code>payments</code> 文件夹，因为那部分代码归另一个团队负责。当 Claude 保存这条规则时，它的响应末尾会包含一个类似下面这样的 <code>tool_use</code> 块：</p>
+  <div class="code-box"><div class="code-head"><span>JSON</span><button class="copy-btn" type="button">复制</button></div><pre>{
+  "type": "tool_use",
+  "id": "toolu_01C4D5E6F7G8H9I0J1K2L3M4",
+  "name": "memory",
+  "input": {
+    "command": "create",
+    "path": "/memories/rules.md",
+    "file_text": "不要改动 payments 文件夹，该代码归另一个团队负责。\n"
+  }
+}</pre></div>
+  <p>你的代码需要对这条命令做三件事：</p>
+  <ul>
+    <li><strong>校验路径。</strong> 确保路径指向记忆文件夹内部。下一节将介绍具体做法。</li>
+    <li><strong>写入文件。</strong> 将 <code>file_text</code> 写入与该路径对应的真实文件中。</li>
+    <li><strong>返回结果。</strong> 向 Claude 返回一个 <code>tool_result</code> 块，附带一条简短消息，例如 <code>"File created successfully at: /memories/rules.md"</code>（文件已成功创建于：<code>/memories/rules.md</code>）。</li>
+  </ul>
+  <p>Claude 还可以发送另外五种命令，你的代码需要逐一实现：</p>
+  <div class="table-wrap"><table class="doc-table"><thead><tr><th>命令</th><th>你的代码需要执行的操作</th></tr></thead><tbody><tr><td><code>view</code></td><td>返回某个文件夹中的文件列表，或单个文件的文本内容</td></tr><tr><td><code>str_replace</code></td><td>替换文件中的某段文本</td></tr><tr><td><code>insert</code></td><td>在文件的指定行插入文本</td></tr><tr><td><code>delete</code></td><td>删除某个文件或文件夹</td></tr><tr><td><code>rename</code></td><td>重命名或移动某个文件或文件夹</td></tr></tbody></table></div>
+  <p>官方文档提供了<a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/memory-tool#tool-commands" target="_blank" rel="noopener">每条命令的确切输入与返回格式</a>。</p>
+</section>
+
+<!-- ============ ch4 ============ -->
+<section class="ch" id="ch4">
+  <div class="ch-num">第 4 节</div>
+  <h2>保护你的其他文件免受 Claude 记忆命令的影响</h2>
+  <p>你的代码会直接使用 Claude 传来的路径。看看这个路径：<code>/memories/../../secrets.env</code>。它虽然以 <code>/memories</code> 开头，但每个 <code>..</code> 都表示“向上跳一级目录”。于是，这个路径就会跳出记忆文件夹，直指一个存放敏感密钥的文件。</p>
+  <p>如果代码直接按这个路径操作，Claude 就有可能读取、修改或删除根本不属于笔记的文件。这种跳出限定目录的行为被称为路径遍历（path traversal）。<strong>因此，在代码执行任何读取、写入或删除操作之前，必须校验每条命令中的每一个路径。</strong> <code>rename</code> 命令包含两个路径，所以两个都必须校验。</p>
+  <p>只要满足以下任一条件，你的代码就应该拒绝执行该命令：</p>
+  <ul>
+    <li>路径不以 <code>/memories</code> 开头。</li>
+    <li>路径中包含 <code>..</code> 或反斜杠，两者都可能导致跳出目标文件夹。</li>
+    <li>文件的真实物理位置位于记忆文件夹之外。文件夹内的符号链接（symbolic link）可能指向任意位置，因此务必检查路径最终解析到的真实位置。</li>
+    <li>该命令会删除或重命名记忆文件夹本身（连同里面的所有笔记）。</li>
+  </ul>
+  <p>官方文档列出了<a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/memory-tool#path-traversal-protection" target="_blank" rel="noopener">更多防护措施</a>。</p>
+  <p>当你的代码拒绝某条命令时，请通过 <code>tool_result</code> 将错误返回给 Claude，并将 <code>is_error</code> 设为 <code>true</code>。错误消息中只提及 Claude 发来的路径，切勿让文件的真实物理路径出现在对话中。</p>
+  <p>下面，你可以构造一个 Claude 可能会发送的路径，看看它最终会指向哪个文件。</p>
+</section>
+
+<!-- ============ ch5 ============ -->
+<section class="ch" id="ch5">
+  <div class="ch-num">第 5 节</div>
+  <h2>告诉 Claude 应该保存哪些细节</h2>
+  <p>记忆只能找回那些曾经被保存进去的细节。如果压缩摘要漏掉了某个从未保存过的细节，这个细节就会彻底丢失。<strong>因此，请明确告诉 Claude 要保存哪些细节</strong>，例如在系统提示词中写明：“将本任务的每条规则和决策都保存到记忆中。”</p>
+  <p>只要你的 <code>tools</code> 列表中包含记忆工具，保存的细节之所以会被自动找回，是因为 <a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/memory-tool#prompting-guidance" target="_blank" rel="noopener">API 会向 Claude 的系统提示词中添加一段文本</a>。这段附加文本以如下这行开头（意为“重要提示：在执行任何其他操作之前，务必先查看你的记忆目录。”）：</p>
+  <div class="code-box"><div class="code-head"><span>TEXT</span><button class="copy-btn" type="button">复制</button></div><pre>IMPORTANT: ALWAYS VIEW YOUR MEMORY DIRECTORY BEFORE DOING ANYTHING ELSE.</pre></div>
+  <p>这段附加文本还会指示 Claude 在任务进行期间随时将进度记录到记忆中，因为它的上下文窗口随时可能被重置。</p>
+  <p>压缩只会替换较早的消息，而不会改动系统提示词。因此，在压缩之后，这段附加文本仍然会提示 Claude 先去查看记忆文件夹。在前面代码库迁移的例子中，Claude 随后就能查看自己关于 <code>payments</code> 文件夹的笔记，而你的代码会把那条规则返回给它。</p>
+</section>
+
+<!-- ============ ch6 ============ -->
+<section class="ch" id="ch6">
+  <div class="ch-num">第 6 节</div>
+  <h2>图解与互动演示</h2>
+<div class="card">
+  <h3>实现 Memory Tool 的 3 条工程底线</h3>
+  <div class="step-text" style="margin-top:0">
+    1. <b>存储由你掌控：</b>Memory Tool 是客户端执行工具，笔记存在你自己的 <code>/memories</code> 目录或数据库里，完全可控可审计；<br>
+    2. <b>铁壁路径校验：</b>把所有请求路径 <code>resolve()</code> 规范化后，严格校验必须落在专属记忆根目录下，彻底杜绝 <code>../</code> 路径穿越和符号链接越权；<br>
+    3. <b>明确记录策略：</b>在系统提示里告诉 Claude 会话开始先查记忆、哪些关键决策和用户偏好值得记、哪些临时噪音别乱写。
+  </div>
+</div>
+</section>
+
+<!-- ============ ch7 ============ -->
+<section class="ch" id="ch7">
+  <div class="ch-num">第 7 节</div>
+  <h2>核心要点</h2>
+  <ul>
+    <li>保存在记忆中的细节在压缩后依然能够留存，因为记忆存放在对话之外。</li>
+    <li>记忆工具本身不执行任何实际读写工作，每份笔记的保存和读取都由你的代码完成。</li>
+    <li>务必校验每条记忆命令中的每一个路径，因为恶意或异常路径可能会跳出记忆文件夹并触及你的其他文件。</li>
+    <li>压缩后 Claude 之所以知道去查找自己的笔记，是因为 API 会指示 Claude 优先查看记忆文件夹。</li>
+    <li>记忆只能找回事先保存过的内容，因此要明确告诉 Claude 需要保存哪些细节。</li>
+  </ul>
+</section>
+
+<!-- ============ ch8 ============ -->
+<section class="ch" id="ch8">
+  <div class="ch-num">第 8 节</div>
+  <h2>课末自测与打卡</h2>
+  <h3 style="margin-top:8px">合上页面，试着回答</h3>
+  <div class="card">
+    <div class="q">
+      <div class="qt">1. 在后端实现 Memory Tool 的文件读写命令时，最关键的安全防护是什么？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans">严格的<b>路径规范化与根目录边界校验</b>（如检查 `resolved_path.is_relative_to(MEMORY_DIR)` 并防符号链接逃逸），确保 Claude 的记忆读写命令绝对无法触碰到 `/memories` 之外的宿主文件。</div>
+    </div>
+    <div class="q">
+      <div class="qt">2. Compaction（第 10 课）和 Memory Tool（第 11 课）在长周期 Agent 中各自扮演什么角色？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans"><b>Compaction</b> 解决“单次超长会话撑爆上下文窗口”的问题，靠滚动摘要让当前任务不断档；<b>Memory Tool</b> 解决“跨会话长期留存关键事实与偏好”的问题，让 Agent 越用越懂你的项目。</div>
+    </div>
+  </div>
+  <div class="btns" style="margin-top:24px"><button class="btn primary" id="mark-read">读完了，打个卡</button></div>
+  <div class="pager">
+    <a href="10.html"><small>← 上一课</small>10 为长周期 Agent 加入服务器端压缩（Compaction）</a>
+    <a class="next" href="index.html"><small>课程目录 →</small>回到全课目录</a>
+  </div>
+  <div class="credit">
+    课程原作：Give Claude the right context 第 11 课 Use the memory tool to save details for later（© 2026 Anthropic PBC，<a href="https://academy.claude.com/courses/give-claude-the-right-context/add-the-memory-tool-to-a-long-running-agent" target="_blank" rel="noopener">官方英文原课 ↗</a>）。<br>
+    正文由官方英文原课逐段忠实汉化（保留全部代码示例与技术细节），示意图、互动演示与自测为辅助学习内容，仅供个人学习交流。
+  </div>
+</section>
+
+</main>
+</div>
+
+<script src="../assets/cc.js"></script>
+<script>
+$$('.code-box .copy-btn').forEach(btn => {
+  btn.addEventListener('click', async () => {
+    const text = btn.closest('.code-box').querySelector('pre').textContent;
+    try { await navigator.clipboard.writeText(text); } catch {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+    }
+    btn.textContent = '✓ 已复制';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = '复制'; btn.classList.remove('copied'); }, 1500);
+  });
+});
+</script>
+</body>
+</html>

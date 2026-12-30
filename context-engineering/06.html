@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>06 用 Prompt Caching 缓存共享前缀与文档 · 上下文工程实战</title>
+<link rel="stylesheet" href="../assets/cc.css">
+<style>
+
+.table-wrap{overflow-x:auto;margin:16px 0;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+table.doc-table{width:100%;border-collapse:collapse;font-size:14px;line-height:1.65}
+table.doc-table th,table.doc-table td{border-bottom:1px solid var(--line);padding:9px 13px;text-align:left;vertical-align:top}
+table.doc-table tr:last-child td{border-bottom:none}
+table.doc-table th{background:var(--bg);font-weight:650;white-space:nowrap}
+.code-box{margin:14px 0 18px;border:1px solid var(--line);border-radius:12px;background:var(--panel);overflow:hidden}
+.code-head{display:flex;align-items:center;justify-content:space-between;padding:6px 14px;background:var(--bg);border-bottom:1px solid var(--line);font-size:12.5px;color:var(--muted)}
+.copy-btn{font:inherit;font-size:12px;padding:2px 10px;border-radius:7px;border:1px solid var(--line);background:var(--panel);color:var(--muted);cursor:pointer}
+.copy-btn:hover{border-color:var(--accent);color:var(--accent)}
+.copy-btn.copied{border-color:var(--ok);color:var(--ok);background:var(--ok-soft)}
+.code-box pre{margin:0;padding:13px 16px;font-family:var(--mono);font-size:13.5px;line-height:1.65;overflow-x:auto;white-space:pre;color:var(--ink)}
+section.ch ul{padding-left:22px;margin:10px 0}
+section.ch li{margin:6px 0}
+section.ch h3{margin-top:22px}
+section.ch h4{font-size:16px;margin:16px 0 6px}
+</style>
+</head>
+<body data-ep="6" data-store="ctx-eng-read" data-unit="课">
+
+<div class="topbar">
+  <a href="index.html">← 课程目录</a>
+  <a href="https://academy.claude.com/courses/give-claude-the-right-context/cache-the-part-every-request-shares" target="_blank" rel="noopener">查看官方英文原课 ↗</a>
+</div>
+
+<header class="hero">
+  <div class="eyebrow">给 CLAUDE 正确的上下文 · 模块 2 · Token 计费、缓存与批处理 · 第 6 课</div>
+  <h1>用 Prompt Caching 缓存共享前缀与文档</h1>
+  <p class="en">Use prompt caching for shared prompts &amp; docs</p>
+  <p class="lead">每次请求都在重发同一份长系统提示或大文档？在稳定前缀末尾打上 `cache_control: {"type": "ephemeral"}`，把会变的内容挪到缓存点之后，读缓存成本直降约 90%。</p>
+  <div class="road"><span>识别共享不变前缀</span><i>→</i><span>打上 cache_control 断点</span><i>→</i><span>动态变量绝不放前面</span><i>→</i><span>算清盈亏平衡点</span></div>
+  <div class="legend">
+    <span class="l-src">正文：官方英文原课完整忠实汉化（含可运行代码）</span>
+    <span class="l-add">图解、互动演示与自测：辅助理解的补充内容</span>
+  </div>
+</header>
+
+<div class="layout">
+<nav class="toc" aria-label="目录">
+  <ol>
+    <li><a href="#ch1">1 · 概述</a></li>
+    <li><a href="#ch2">2 · 找出每次请求都会重复发送的部分</a></li>
+    <li><a href="#ch3">3 · 缓存系统提示词</a></li>
+    <li><a href="#ch4">4 · 同样可以缓存文档</a></li>
+    <li><a href="#ch5">5 · 不要把会变化的内容放进缓存</a></li>
+    <li><a href="#ch6">6 · 确认缓存确实能帮你省钱</a></li>
+    <li><a href="#ch7">7 · 图解与互动演示</a></li>
+    <li><a href="#ch8">8 · 核心要点</a></li>
+    <li><a href="#ch9">9 · 课末自测与打卡</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<!-- ============ ch1 ============ -->
+<section class="ch" id="ch1">
+  <div class="ch-num">第 1 节</div>
+  <h2>概述</h2>
+  <p>一款用于解答客户退货问题的客服应用，每次收到提问都会把商店完整的退货政策连同问题一起发送给 Claude。这份政策大约有 3,000 个 token，而客户关于政策的问题往往只有十几个 token。换一位客户提出另一个问题时，应用又会把整份政策再发一遍。</p>
+  <p>如果是你自己（不用 Claude）来回答这些问题，你会把退货政策摊开放在手边，而不会每来一位客户就重新打印一份新的。提示词缓存（Prompt caching）让 API 也能实现类似的效果，速度更快、成本也低得多。<strong>你只需把政策放在请求的开头、问题之前，并标记出政策结束的位置即可。</strong></p>
+</section>
+
+<!-- ============ ch2 ============ -->
+<section class="ch" id="ch2">
+  <div class="ch-num">第 2 节</div>
+  <h2>找出每次请求都会重复发送的部分</h2>
+  <p>以这个例子来看，观察客服应用在每次客户提问时发送给 Claude 的请求：指令和退货政策排在最前面，客户的问题排在最后面。指令和政策在每次请求中都完全相同，因此你希望 API 把这两部分存下来并反复复用。</p>
+  <p>你不需要告诉 API“去存储这份政策”，<strong>只需标记出缓存在哪里截止即可。</strong> API 会缓存从请求开头一直到该标记块（含标记块本身）的所有内容，这段被缓存的文本称为前缀（prefix）。当下一个请求以缓存中完全相同的内容开头时，API 会直接从缓存读取该前缀，而不会把它当作全新内容重新处理。读取缓存前缀的费用仅占正常价格的一小部分。</p>
+</section>
+
+<!-- ============ ch3 ============ -->
+<section class="ch" id="ch3">
+  <div class="ch-num">第 3 节</div>
+  <h2>缓存系统提示词</h2>
+  <p>系统提示词（system prompt）存放你在实际消息之前发送的指令。有时你会把系统提示词写成由多个文本块组成的列表。要标记缓存文本的结束位置，<strong>请在你希望缓存的最后一个文本块中添加 <code>cache_control</code> 字段。</strong> 在本例中，该块就是商店的退货政策，代码中用 <code>POLICY</code> 表示：</p>
+  <div class="code-box"><div class="code-head"><span>PYTHON</span><button class="copy-btn" type="button">复制</button></div><pre>response = client.messages.create(
+    model="claude-opus-5-5",
+    max_tokens=4096,
+    system=[
+        {"type": "text", "text": "你负责回答关于退货的问题。"},
+        {
+            "type": "text",
+            "text": POLICY,  # 完整的退货政策
+            "cache_control": {"type": "ephemeral"},  # 缓存到此为止
+        },
+    ],
+    messages=[
+        {"role": "user", "content": "已拆封的耳机可以退货吗？"}
+    ],
+)
+print(response.usage)</pre></div>
+  <p>客户的问题“已拆封的耳机可以退货吗？”放在 <code>messages</code> 中、位于 <code>cache_control</code> 标记之后，因为每次的问题都不一样。即便 <code>ephemeral</code> 是目前唯一的缓存类型，<code>type</code> 字段依然是必填项。</p>
+  <p>缓存的实际效果是什么？又该如何判断缓存是否生效？当请求从缓存读取前缀时，你为前缀中的 token 支付的费用会更低，请求的处理速度也会更快。要确认缓存是否起作用，可以查看响应中的 <code>usage</code> 字段。以下是连续两个问题的示例数值：</p>
+  <div class="table-wrap"><table class="doc-table"><thead><tr><th><code>usage</code> 中的字段</th><th>第一个问题</th><th>第二个问题</th></tr></thead><tbody><tr><td><code>cache_creation_input_tokens</code>（写入）</td><td>3,010</td><td>0</td></tr><tr><td><code>cache_read_input_tokens</code>（读取）</td><td>0</td><td>3,010</td></tr><tr><td><code>input_tokens</code>（标记之后）</td><td>9</td><td>12</td></tr></tbody></table></div>
+  <p>在第一个问题时，前缀尚未进入缓存。API 会处理整个提示词，并在 Claude 开始回复的同时将前缀的 3,010 个 token 写入缓存。在第二个问题时，前缀已经在缓存中，因此 API 直接读取这 3,010 个 token，不再写入任何新缓存。最后一行统计的是标记之后的 token，也就是仅属于客户提问的部分。</p>
+</section>
+
+<!-- ============ ch4 ============ -->
+<section class="ch" id="ch4">
+  <div class="ch-num">第 4 节</div>
+  <h2>同样可以缓存文档</h2>
+  <p>你不仅可以用提示词缓存来缓存纯文本，还可以缓存文档。在下面的例子中，客服应用将商店的退货政策和保修政策作为两份文档放在用户消息中发送。<strong>将 <code>cache_control</code> 标记添加到最后一份文档上，并把客户的问题放在该文档之后：</strong></p>
+  <div class="code-box"><div class="code-head"><span>PYTHON</span><button class="copy-btn" type="button">复制</button></div><pre>content = [
+    {"type": "document",
+     "source": {"type": "text", "media_type": "text/plain",
+                "data": POLICY}},
+    {"type": "document",
+     "source": {"type": "text", "media_type": "text/plain",
+                "data": WARRANTY},
+     "cache_control": {"type": "ephemeral"}},  # 缓存到此为止
+    {"type": "text", "text": "已拆封的耳机可以退货吗？"},
+]
+messages = [{"role": "user", "content": content}]</pre></div>
+  <p>一个标记就足以覆盖两份文档，因为 API 会缓存从请求开头到被标记文档之间的所有内容。如果请求中还包含系统提示词，API 也会一并缓存它。请求的各个部分总是按固定顺序排列：先是工具（tools），然后是系统提示词（system prompt），最后是消息（messages）。因此系统提示词天然位于被标记文档之前，无需单独添加标记。</p>
+</section>
+
+<!-- ============ ch5 ============ -->
+<section class="ch" id="ch5">
+  <div class="ch-num">第 5 节</div>
+  <h2>不要把会变化的内容放进缓存</h2>
+  <p><strong>只有当本次请求的前缀与上次完全一致时，API 才会读取缓存。</strong> 如果前缀中的任何文字发生了变化，API 就不会读取旧缓存，而是把新的前缀重新写入缓存。</p>
+  <p>例如，客服应用可能会在系统提示词开头加入客户的姓名和近期订单，以便 Claude 给出个性化回答。由于每位客户的姓名和订单都不同，每位客户的请求前缀也就各不相同，API 无法在不同客户之间复用已缓存的政策。要解决这个问题，只需将客户姓名和订单移到标记之后，紧挨着客户的问题放置即可。</p>
+  <p>在下面的交互演示中，客服应用为两位客户各发送了一次请求。试着移动缓存标记以及客户的姓名和订单，观察第二次请求会发生什么变化。</p>
+</section>
+
+<!-- ============ ch6 ============ -->
+<section class="ch" id="ch6">
+  <div class="ch-num">第 6 节</div>
+  <h2>确认缓存确实能帮你省钱</h2>
+  <p>提示词缓存面向较长的文本，因此每个模型都设有最短前缀长度限制。Claude Opus 5.5 的最低门槛是 512 个 token，而某些早期模型最高可达 4,096 个 token。如果你的前缀短于最低要求，Claude 会照常回答请求，但不会启用缓存。<strong>你可以通过 <code>usage</code> 中的两个缓存计数字段均为 0 来识别这一点。</strong></p>
+  <p>时间同样重要。缓存会在最近一次使用该缓存的请求开始五分钟后过期。每次读取缓存都会重新开始计算这五分钟。如果超过五分钟没有任何请求，下一次实际使用该前缀的请求就会重新将该前缀写入缓存。</p>
+  <p>写入缓存需要额外支付一点费用，但读取缓存能节省大量开销。写入缓存的费用比普通输入高 25%；而读取缓存的费用在大多数模型上仅为正常价格的 10%，在一些较新模型上甚至更低——例如在 Claude Fable 5.2 和 Claude Fable 5.1 上为 2.5%，在 Claude Opus 5.5 和 Claude Sonnet 5.5 上为 5%。<strong>只要后续请求会读取该前缀，写入缓存的额外成本就是划算的。</strong> 哪怕只读取一次就足以省钱，之后每一次读取都会省得更多。但如果你只发送一次该前缀，就会白白多付写入费用，省不到任何钱。</p>
+</section>
+
+<!-- ============ ch7 ============ -->
+<section class="ch" id="ch7">
+  <div class="ch-num">第 7 节</div>
+  <h2>图解与互动演示</h2>
+<div class="card">
+  <h3>图示：Prompt Caching 前缀命中铁律（别让一个时间戳毁掉整块缓存！）</h3>
+  <div class="scroll-x">
+    <svg class="diagram" viewBox="0 0 640 132" role="img" aria-label="Prompt Caching 稳定前缀与动态后缀排序">
+      <rect x="18" y="20" width="210" height="88" rx="10" class="s-acc"/>
+      <text x="123" y="46" class="t-acc mid">1 · 稳定系统提示 + 工具集</text>
+      <text x="123" y="68" class="t-sub mid">跨请求完全不变</text>
+      <text x="123" y="90" class="t-mono mid" style="font-size:11px;fill:var(--ok)">✓ 可缓存前缀</text>
+
+      <rect x="236" y="20" width="202" height="88" rx="10" class="s-panel"/>
+      <text x="337" y="46" class="t-main mid">2 · 共享参考文档</text>
+      <text x="337" y="68" class="t-mono mid" style="font-size:11px;fill:var(--on)">cache_control: ephemeral</text>
+      <text x="337" y="90" class="t-sub mid">写一次 1.25x · 读每次 0.1x！</text>
+
+      <rect x="446" y="20" width="176" height="88" rx="10" class="s-soft"/>
+      <text x="534" y="46" class="t-main mid">3 · 每次变化的输入</text>
+      <text x="534" y="68" class="t-sub mid">当前时间 / 用户名 / 问题</text>
+      <text x="534" y="90" class="t-sub mid" style="fill:var(--bad)">必须放缓存点之后！</text>
+    </svg>
+  </div>
+</div>
+</section>
+
+<!-- ============ ch8 ============ -->
+<section class="ch" id="ch8">
+  <div class="ch-num">第 8 节</div>
+  <h2>核心要点</h2>
+  <ul>
+    <li>把每次请求都会发送的指令和文档放在请求开头；把会变化的内容（如客户的提问）放在请求末尾。</li>
+    <li>在你希望缓存的最后一个块上添加 <code>cache_control</code>。</li>
+    <li>检查 <code>usage</code>，确认首次请求发生了缓存写入，而后续请求发生了缓存读取。</li>
+    <li>只有当前缀足够长，并且在五分钟内会被再次读取时，使用缓存才划算。</li>
+  </ul>
+</section>
+
+<!-- ============ ch9 ============ -->
+<section class="ch" id="ch9">
+  <div class="ch-num">第 9 节</div>
+  <h2>课末自测与打卡</h2>
+  <h3 style="margin-top:8px">合上页面，试着回答</h3>
+  <div class="card">
+    <div class="q">
+      <div class="qt">1. 如果在系统提示的最开头拼上了“当前时间：2026-12-30 16:05:12”，会对 Prompt Caching 造成什么后果？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans">缓存是严格按<b>前缀逐字节匹配</b>的！开头每分钟都在变会导致整块缓存 100% 失效，白付 1.25x 写入费却一次都命中不了。所有动态变量必须放到缓存断点之后。</div>
+    </div>
+  </div>
+  <div class="btns" style="margin-top:24px"><button class="btn primary" id="mark-read">读完了，打个卡</button></div>
+  <div class="pager">
+    <a href="05.html"><small>← 上一课</small>05 发送前先精确计算 Token 与成本</a>
+    <a class="next" href="07.html"><small>下一课 →</small>07 缓存多轮长对话（自动缓存与排错）</a>
+  </div>
+  <div class="credit">
+    课程原作：Give Claude the right context 第 6 课 Use prompt caching for shared prompts &amp; docs（© 2026 Anthropic PBC，<a href="https://academy.claude.com/courses/give-claude-the-right-context/cache-the-part-every-request-shares" target="_blank" rel="noopener">官方英文原课 ↗</a>）。<br>
+    正文由官方英文原课逐段忠实汉化（保留全部代码示例与技术细节），示意图、互动演示与自测为辅助学习内容，仅供个人学习交流。
+  </div>
+</section>
+
+</main>
+</div>
+
+<script src="../assets/cc.js"></script>
+<script>
+$$('.code-box .copy-btn').forEach(btn => {
+  btn.addEventListener('click', async () => {
+    const text = btn.closest('.code-box').querySelector('pre').textContent;
+    try { await navigator.clipboard.writeText(text); } catch {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+    }
+    btn.textContent = '✓ 已复制';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = '复制'; btn.classList.remove('copied'); }, 1500);
+  });
+});
+</script>
+</body>
+</html>
