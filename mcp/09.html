@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>09 客户端中的提示 · MCP 协议从入门到进阶</title>
+<link rel="stylesheet" href="../assets/cc.css">
+<style>
+
+.table-wrap{overflow-x:auto;margin:16px 0;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+table.doc-table{width:100%;border-collapse:collapse;font-size:14px;line-height:1.65}
+table.doc-table th,table.doc-table td{border-bottom:1px solid var(--line);padding:9px 13px;text-align:left;vertical-align:top}
+table.doc-table tr:last-child td{border-bottom:none}
+table.doc-table th{background:var(--bg);font-weight:650;white-space:nowrap}
+.code-box{margin:14px 0 18px;border:1px solid var(--line);border-radius:12px;background:var(--panel);overflow:hidden}
+.code-head{display:flex;align-items:center;justify-content:space-between;padding:6px 14px;background:var(--bg);border-bottom:1px solid var(--line);font-size:12.5px;color:var(--muted)}
+.copy-btn{font:inherit;font-size:12px;padding:2px 10px;border-radius:7px;border:1px solid var(--line);background:var(--panel);color:var(--muted);cursor:pointer}
+.copy-btn:hover{border-color:var(--accent);color:var(--accent)}
+.copy-btn.copied{border-color:var(--ok);color:var(--ok);background:var(--ok-soft)}
+.code-box pre{margin:0;padding:13px 16px;font-family:var(--mono);font-size:13.5px;line-height:1.65;overflow-x:auto;white-space:pre;color:var(--ink)}
+.official-toy{margin-top:12px;font-size:13.5px;color:var(--muted)}
+section.ch ul{padding-left:22px;margin:10px 0}
+section.ch li{margin:6px 0}
+section.ch h3{margin-top:22px}
+</style>
+</head>
+<body data-ep="9" data-store="mcp-course-read" data-unit="课">
+
+<div class="topbar">
+  <a href="index.html">← 课程目录</a>
+  <a href="https://academy.claude.com/zh-CN/courses/introduction-to-model-context-protocol/prompts-in-the-client" target="_blank" rel="noopener">查看官方原课 ↗</a>
+</div>
+
+<header class="hero">
+  <div class="eyebrow">MCP 协议从入门到进阶 · 模块 1 · MCP 核心原语 · 第 9 课</div>
+  <h1>客户端中的提示</h1>
+  <p class="en">Prompts in the Client</p>
+  <p class="lead">在客户端实现 `list_prompts()` 与 `get_prompt(name, args)`，把服务器返回的提示消息原样注入对话历史，驱动 Claude 自动串联工具完成任务。</p>
+  <div class="road"><span>list_prompts 发现命令</span><i>→</i><span>get_prompt 渲染消息</span><i>→</i><span>注入对话驱动执行</span></div>
+  <div class="legend">
+    <span class="l-src">正文：官方原版中文讲义与 Python SDK 代码</span>
+    <span class="l-add">图解、互动演示与自测：辅助理解的补充内容</span>
+  </div>
+</header>
+
+<div class="layout">
+<nav class="toc" aria-label="目录">
+  <ol>
+    <li><a href="#ch1">1 · 概述</a></li>
+    <li><a href="#ch2">2 · 实现列出提示</a></li>
+    <li><a href="#ch3">3 · 获取单个提示</a></li>
+    <li><a href="#ch4">4 · 实际测试提示</a></li>
+    <li><a href="#ch5">5 · 提示的工作原理</a></li>
+    <li><a href="#ch6">6 · 图解与互动演示</a></li>
+    <li><a href="#ch7">7 · 课末自测与打卡</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<!-- ============ ch1 ============ -->
+<section class="ch" id="ch1">
+  <div class="ch-num">第 1 节</div>
+  <h2>概述</h2>
+  <p>构建我们的 MCP 客户端的最后一步是实现提示（prompt）功能。这使我们能够列出服务器上所有可用的提示，并检索填充了变量的特定提示。</p>
+</section>
+
+<!-- ============ ch2 ============ -->
+<section class="ch" id="ch2">
+  <div class="ch-num">第 2 节</div>
+  <h2>实现列出提示</h2>
+  <p><code>list_prompts</code> 方法很简单。它调用会话的列出提示函数并返回这些提示：</p>
+  <div class="code-box"><div class="code-head"><span>PYTHON</span><button class="copy-btn" type="button">复制</button></div><pre>async def list_prompts(self) -&gt; list[types.Prompt]:
+    result = await self.session().list_prompts()
+    return result.prompts</pre></div>
+</section>
+
+<!-- ============ ch3 ============ -->
+<section class="ch" id="ch3">
+  <div class="ch-num">第 3 节</div>
+  <h2>获取单个提示</h2>
+  <p><code>get_prompt</code> 方法更有趣，因为它处理变量插值。当您请求一个提示时，您提供的参数会作为关键字参数传递给提示函数：</p>
+  <div class="code-box"><div class="code-head"><span>PYTHON</span><button class="copy-btn" type="button">复制</button></div><pre>async def get_prompt(self, prompt_name, args: dict[str, str]):
+    result = await self.session().get_prompt(prompt_name, args)
+    return result.messages</pre></div>
+  <p>例如，如果您的服务器有一个 <code>format_document</code> 提示，它期望一个 <code>doc_id</code> 参数，那么参数字典将包含 <code>{"doc_id": "plan.md"}</code>。这个值会被插入到提示模板中。</p>
+</section>
+
+<!-- ============ ch4 ============ -->
+<section class="ch" id="ch4">
+  <div class="ch-num">第 4 节</div>
+  <h2>实际测试提示</h2>
+  <p>实现完成后，您可以通过 CLI 测试提示。当您输入斜杠（<code>/</code>）时，可用的提示会作为命令出现。用方向键高亮显示类似"format"这样的提示，然后按空格键（而不是回车键）来列出文档。在您选择文档之前按回车键会导致应用崩溃，所以请先高亮显示一个文档，然后再按回车键。</p>
+  <p>选择文档后，系统会将完整的提示发送给 Claude。AI 会同时收到格式化说明和文档 ID，然后使用可用的工具来获取和处理内容。</p>
+</section>
+
+<!-- ============ ch5 ============ -->
+<section class="ch" id="ch5">
+  <div class="ch-num">第 5 节</div>
+  <h2>提示的工作原理</h2>
+  <p>提示定义了一组客户端可以使用的用户和助手消息。它们应该是高质量的、经过充分测试的，并且与您的 MCP 服务器的用途相关。工作流程如下：</p>
+  <ul>
+    <li>编写并评估与服务器功能相关的提示</li>
+    <li>使用 <code>@mcp.prompt</code> 装饰器在您的 MCP 服务器中定义该提示</li>
+    <li>客户端可以随时请求该提示</li>
+    <li>客户端提供的参数会成为您提示函数中的关键字参数</li>
+    <li>该函数返回格式化好的消息，供 AI 模型使用</li>
+  </ul>
+  <p>这个系统创建了可复用的、参数化的提示，在通过变量实现自定义的同时保持一致性。这对于复杂的工作流程特别有用，在这些流程中，您希望确保 AI 每次都能收到结构正确的指令。</p>
+</section>
+
+<!-- ============ ch6 ============ -->
+<section class="ch" id="ch6">
+  <div class="ch-num">第 6 节</div>
+  <h2>图解与互动演示</h2>
+<div class="card">
+  <h3>图示：用户输入 <code>/format doc1</code> 背后的客户端流程</h3>
+  <div class="step-text" style="margin-top:0">
+    1. 启动时 <code>list_prompts()</code> 获取可用命令做自动补全 → 2. 用户触发 <code>/format doc1</code> → 3. 客户端调用 <code>get_prompt("format", {"doc_id": "doc1"})</code> 拿到完整消息列表 → 4. 交给 Claude 执行并自动调用读写工具。
+  </div>
+</div>
+</section>
+
+<!-- ============ ch7 ============ -->
+<section class="ch" id="ch7">
+  <div class="ch-num">第 7 节</div>
+  <h2>课末自测与打卡</h2>
+  <h3 style="margin-top:8px">合上页面，试着回答</h3>
+  <div class="card">
+    <div class="q">
+      <div class="qt">1. 客户端调用 `get_prompt()` 拿回来的内容是什么？后续怎么用？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans">拿回来的是服务器按参数填充好的标准化消息列表（如 `UserMessage`），客户端直接将其转换为模型消息格式送入对话即可触发执行。</div>
+    </div>
+  </div>
+  <div class="btns" style="margin-top:24px"><button class="btn primary" id="mark-read">读完了，打个卡</button></div>
+  <div class="pager">
+    <a href="08.html"><small>← 上一课</small>08 定义提示</a>
+    <a class="next" href="10.html"><small>下一课 →</small>10 MCP 回顾：三大原语控制权全景</a>
+  </div>
+  <div class="credit">
+    课程原作：模型上下文协议简介 · Prompts in the Client（© 2026 Anthropic PBC，<a href="https://academy.claude.com/zh-CN/courses/introduction-to-model-context-protocol/prompts-in-the-client" target="_blank" rel="noopener">官方原课页面 ↗</a>）。<br>
+    正文保留官方公开中文讲义与示例代码，示意图、互动演示与自测为辅助学习内容，仅供个人学习交流。
+  </div>
+</section>
+
+</main>
+</div>
+
+<script src="../assets/cc.js"></script>
+<script>
+$$('.code-box .copy-btn').forEach(btn => {
+  btn.addEventListener('click', async () => {
+    const text = btn.closest('.code-box').querySelector('pre').textContent;
+    try { await navigator.clipboard.writeText(text); } catch {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+    }
+    btn.textContent = '✓ 已复制';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = '复制'; btn.classList.remove('copied'); }, 1500);
+  });
+});
+</script>
+</body>
+</html>

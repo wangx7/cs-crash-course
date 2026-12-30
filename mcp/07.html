@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>07 访问资源 · MCP 协议从入门到进阶</title>
+<link rel="stylesheet" href="../assets/cc.css">
+<style>
+
+.table-wrap{overflow-x:auto;margin:16px 0;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+table.doc-table{width:100%;border-collapse:collapse;font-size:14px;line-height:1.65}
+table.doc-table th,table.doc-table td{border-bottom:1px solid var(--line);padding:9px 13px;text-align:left;vertical-align:top}
+table.doc-table tr:last-child td{border-bottom:none}
+table.doc-table th{background:var(--bg);font-weight:650;white-space:nowrap}
+.code-box{margin:14px 0 18px;border:1px solid var(--line);border-radius:12px;background:var(--panel);overflow:hidden}
+.code-head{display:flex;align-items:center;justify-content:space-between;padding:6px 14px;background:var(--bg);border-bottom:1px solid var(--line);font-size:12.5px;color:var(--muted)}
+.copy-btn{font:inherit;font-size:12px;padding:2px 10px;border-radius:7px;border:1px solid var(--line);background:var(--panel);color:var(--muted);cursor:pointer}
+.copy-btn:hover{border-color:var(--accent);color:var(--accent)}
+.copy-btn.copied{border-color:var(--ok);color:var(--ok);background:var(--ok-soft)}
+.code-box pre{margin:0;padding:13px 16px;font-family:var(--mono);font-size:13.5px;line-height:1.65;overflow-x:auto;white-space:pre;color:var(--ink)}
+.official-toy{margin-top:12px;font-size:13.5px;color:var(--muted)}
+section.ch ul{padding-left:22px;margin:10px 0}
+section.ch li{margin:6px 0}
+section.ch h3{margin-top:22px}
+</style>
+</head>
+<body data-ep="7" data-store="mcp-course-read" data-unit="课">
+
+<div class="topbar">
+  <a href="index.html">← 课程目录</a>
+  <a href="https://academy.claude.com/zh-CN/courses/introduction-to-model-context-protocol/accessing-resources" target="_blank" rel="noopener">查看官方原课 ↗</a>
+</div>
+
+<header class="hero">
+  <div class="eyebrow">MCP 协议从入门到进阶 · 模块 1 · MCP 核心原语 · 第 7 课</div>
+  <h1>访问资源</h1>
+  <p class="en">Accessing Resources</p>
+  <p class="lead">在客户端实现 `read_resource(uri)`，按返回的 `mimeType`（如 `application/json` vs 纯文本）正确解析响应结构，把上下文数据干净地喂给前端或提示词。</p>
+  <div class="road"><span>read_resource 调用</span><i>→</i><span>解析 contents 结构</span><i>→</i><span>按 mimeType 分流处理</span></div>
+  <div class="legend">
+    <span class="l-src">正文：官方原版中文讲义与 Python SDK 代码</span>
+    <span class="l-add">图解、互动演示与自测：辅助理解的补充内容</span>
+  </div>
+</header>
+
+<div class="layout">
+<nav class="toc" aria-label="目录">
+  <ol>
+    <li><a href="#ch1">1 · 概述</a></li>
+    <li><a href="#ch2">2 · 实现资源读取</a></li>
+    <li><a href="#ch3">3 · 理解响应结构</a></li>
+    <li><a href="#ch4">4 · 内容类型处理</a></li>
+    <li><a href="#ch5">5 · 测试资源访问</a></li>
+    <li><a href="#ch6">6 · 图解与互动演示</a></li>
+    <li><a href="#ch7">7 · 课末自测与打卡</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<!-- ============ ch1 ============ -->
+<section class="ch" id="ch1">
+  <div class="ch-num">第 1 节</div>
+  <h2>概述</h2>
+  <p>MCP 中的资源允许您的服务器暴露可直接包含在提示中的信息，而无需通过工具调用来访问数据。这创造了一种更高效的方式来为 AI 模型提供上下文。</p>
+  <p>上图展示了资源的工作方式：当用户输入类似"What's in the @..."的内容时，我们的代码会将其识别为资源请求，向 MCP 服务器发送 ReadResourceRequest，并获得包含实际内容的 ReadResourceResult 作为回应。</p>
+</section>
+
+<!-- ============ ch2 ============ -->
+<section class="ch" id="ch2">
+  <div class="ch-num">第 2 节</div>
+  <h2>实现资源读取</h2>
+  <p>要在您的 MCP 客户端中启用资源访问，您需要实现一个 <code>read_resource</code> 函数。首先，添加必要的导入：</p>
+  <div class="code-box"><div class="code-head"><span>PYTHON</span><button class="copy-btn" type="button">复制</button></div><pre>import json
+from pydantic import AnyUrl</pre></div>
+  <p>核心函数向 MCP 服务器发出请求，并根据其 MIME 类型处理响应：</p>
+  <div class="code-box"><div class="code-head"><span>PYTHON</span><button class="copy-btn" type="button">复制</button></div><pre>async def read_resource(self, uri: str) -&gt; Any:
+    result = await self.session().read_resource(AnyUrl(uri))
+    resource = result.contents[0]
+
+    if isinstance(resource, types.TextResourceContents):
+        if resource.mimeType == "application/json":
+            return json.loads(resource.text)
+
+    return resource.text</pre></div>
+</section>
+
+<!-- ============ ch3 ============ -->
+<section class="ch" id="ch3">
+  <div class="ch-num">第 3 节</div>
+  <h2>理解响应结构</h2>
+  <p>当您请求一个资源时，服务器会返回一个带有 <code>contents</code> 列表的结果。我们访问第一个元素，因为通常一次只需要一个资源。响应包括：</p>
+  <ul>
+    <li>实际内容（文本或数据）</li>
+    <li>一个告诉我们如何解析内容的 MIME 类型</li>
+    <li>关于该资源的其他元数据</li>
+  </ul>
+</section>
+
+<!-- ============ ch4 ============ -->
+<section class="ch" id="ch4">
+  <div class="ch-num">第 4 节</div>
+  <h2>内容类型处理</h2>
+  <p>该函数会检查 MIME 类型以确定如何处理内容：</p>
+  <ul>
+    <li>如果是 <code>application/json</code>，则将文本解析为 JSON 并返回解析后的对象</li>
+    <li>否则，返回原始文本内容</li>
+  </ul>
+  <p>这种方法可以无缝地处理结构化数据（如 JSON）和纯文本文档。</p>
+</section>
+
+<!-- ============ ch5 ============ -->
+<section class="ch" id="ch5">
+  <div class="ch-num">第 5 节</div>
+  <h2>测试资源访问</h2>
+  <p>实现完成后，您可以通过 CLI 应用程序测试资源功能。当您输入"@"后跟一个资源名称时，系统将：</p>
+  <ul>
+    <li>在自动补全列表中显示可用的资源</li>
+    <li>让您使用方向键和空格键选择一个资源</li>
+    <li>将资源内容直接包含在您的提示中</li>
+    <li>将所有内容发送给 AI 模型，而无需额外的工具调用</li>
+  </ul>
+  <p>与让 AI 模型进行单独的工具调用来访问文档内容相比，这创造了更流畅的用户体验。资源内容会成为初始上下文的一部分，从而可以立即获得关于该数据的响应。</p>
+</section>
+
+<!-- ============ ch6 ============ -->
+<section class="ch" id="ch6">
+  <div class="ch-num">第 6 节</div>
+  <h2>图解与互动演示</h2>
+<div class="card">
+  <h3>客户端读取资源的标准处理链路</h3>
+  <div class="step-text" style="margin-top:0">
+    调用 <code>session.read_resource(uri)</code> → 取 <code>result.contents[0]</code> → 检查 <code>mimeType</code>：若是 <code>application/json</code> 则 <code>json.loads(resource.text)</code>，否则直接按文本使用。
+  </div>
+</div>
+</section>
+
+<!-- ============ ch7 ============ -->
+<section class="ch" id="ch7">
+  <div class="ch-num">第 7 节</div>
+  <h2>课末自测与打卡</h2>
+  <h3 style="margin-top:8px">合上页面，试着回答</h3>
+  <div class="card">
+    <div class="q">
+      <div class="qt">1. 客户端读取 MCP 资源后，为什么要检查返回对象的 `mimeType`？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans">因为同一个服务器可能返回 JSON 结构数据、纯文本或二进制内容；按 `mimeType` 分流解析（例如对 `application/json` 做反序列化）才能让上层应用安全消费数据。</div>
+    </div>
+  </div>
+  <div class="btns" style="margin-top:24px"><button class="btn primary" id="mark-read">读完了，打个卡</button></div>
+  <div class="pager">
+    <a href="06.html"><small>← 上一课</small>06 定义资源</a>
+    <a class="next" href="08.html"><small>下一课 →</small>08 定义提示</a>
+  </div>
+  <div class="credit">
+    课程原作：模型上下文协议简介 · Accessing Resources（© 2026 Anthropic PBC，<a href="https://academy.claude.com/zh-CN/courses/introduction-to-model-context-protocol/accessing-resources" target="_blank" rel="noopener">官方原课页面 ↗</a>）。<br>
+    正文保留官方公开中文讲义与示例代码，示意图、互动演示与自测为辅助学习内容，仅供个人学习交流。
+  </div>
+</section>
+
+</main>
+</div>
+
+<script src="../assets/cc.js"></script>
+<script>
+$$('.code-box .copy-btn').forEach(btn => {
+  btn.addEventListener('click', async () => {
+    const text = btn.closest('.code-box').querySelector('pre').textContent;
+    try { await navigator.clipboard.writeText(text); } catch {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+    }
+    btn.textContent = '✓ 已复制';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = '复制'; btn.classList.remove('copied'); }, 1500);
+  });
+});
+</script>
+</body>
+</html>

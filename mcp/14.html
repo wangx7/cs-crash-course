@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>14 JSON 消息类型 · MCP 协议从入门到进阶</title>
+<link rel="stylesheet" href="../assets/cc.css">
+<style>
+
+.table-wrap{overflow-x:auto;margin:16px 0;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+table.doc-table{width:100%;border-collapse:collapse;font-size:14px;line-height:1.65}
+table.doc-table th,table.doc-table td{border-bottom:1px solid var(--line);padding:9px 13px;text-align:left;vertical-align:top}
+table.doc-table tr:last-child td{border-bottom:none}
+table.doc-table th{background:var(--bg);font-weight:650;white-space:nowrap}
+.code-box{margin:14px 0 18px;border:1px solid var(--line);border-radius:12px;background:var(--panel);overflow:hidden}
+.code-head{display:flex;align-items:center;justify-content:space-between;padding:6px 14px;background:var(--bg);border-bottom:1px solid var(--line);font-size:12.5px;color:var(--muted)}
+.copy-btn{font:inherit;font-size:12px;padding:2px 10px;border-radius:7px;border:1px solid var(--line);background:var(--panel);color:var(--muted);cursor:pointer}
+.copy-btn:hover{border-color:var(--accent);color:var(--accent)}
+.copy-btn.copied{border-color:var(--ok);color:var(--ok);background:var(--ok-soft)}
+.code-box pre{margin:0;padding:13px 16px;font-family:var(--mono);font-size:13.5px;line-height:1.65;overflow-x:auto;white-space:pre;color:var(--ink)}
+.official-toy{margin-top:12px;font-size:13.5px;color:var(--muted)}
+section.ch ul{padding-left:22px;margin:10px 0}
+section.ch li{margin:6px 0}
+section.ch h3{margin-top:22px}
+</style>
+</head>
+<body data-ep="14" data-store="mcp-course-read" data-unit="课">
+
+<div class="topbar">
+  <a href="index.html">← 课程目录</a>
+  <a href="https://academy.claude.com/zh-CN/courses/model-context-protocol-advanced-topics/json-message-types" target="_blank" rel="noopener">查看官方原课 ↗</a>
+</div>
+
+<header class="hero">
+  <div class="eyebrow">MCP 协议从入门到进阶 · 模块 2 · MCP 高级特性 · 第 14 课</div>
+  <h1>JSON 消息类型</h1>
+  <p class="en">JSON Message Types</p>
+  <p class="lead">掀开 SDK 盖子看底层：MCP 基于 JSON-RPC 2.0，所有通信归根结底只有四类消息——请求（Request）、结果（Result）、错误（Error）和单向通知（Notification）。</p>
+  <div class="road"><span>JSON-RPC 2.0 底座</span><i>→</i><span>四类标准消息</span><i>→</i><span>双向发起能力</span></div>
+  <div class="legend">
+    <span class="l-src">正文：官方原版中文讲义与 Python SDK 代码</span>
+    <span class="l-add">图解、互动演示与自测：辅助理解的补充内容</span>
+  </div>
+</header>
+
+<div class="layout">
+<nav class="toc" aria-label="目录">
+  <ol>
+    <li><a href="#ch1">1 · 概述</a></li>
+    <li><a href="#ch2">2 · 消息格式</a></li>
+    <li><a href="#ch3">3 · MCP 规范</a></li>
+    <li><a href="#ch4">4 · 消息类别</a></li>
+    <li><a href="#ch5">5 · 客户端消息与服务器消息</a></li>
+    <li><a href="#ch6">6 · 图解与互动演示</a></li>
+    <li><a href="#ch7">7 · 为何这一点很重要</a></li>
+    <li><a href="#ch8">8 · 课末自测与打卡</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<!-- ============ ch1 ============ -->
+<section class="ch" id="ch1">
+  <div class="ch-num">第 1 节</div>
+  <h2>概述</h2>
+  <div class="callout"><strong>提示</strong><br>本课程描述的是规范<a href="https://modelcontextprotocol.io/specification/2026-07-28/changelog" target="_blank" rel="noopener">2026-07-28 修订版</a>之前 MCP 消息的工作方式。在那次修订中，服务器不再自行发起请求。本课程所使用的基于 MCP Python SDK 第 1 版构建的服务器和客户端，仍按此处所述方式工作。</div>
+  <p>MCP（Model Context Protocol）使用 JSON 消息来处理客户端和服务器之间的通信。理解这些消息类型对于使用 MCP 至关重要，尤其是在处理诸如可流式传输的 HTTP 传输之类的不同传输方式时。</p>
+</section>
+
+<!-- ============ ch2 ============ -->
+<section class="ch" id="ch2">
+  <div class="ch-num">第 2 节</div>
+  <h2>消息格式</h2>
+  <p>所有 MCP 通信都通过 JSON 消息进行。每种消息类型都有特定的用途——无论是调用工具、列出可用资源，还是发送关于系统事件的通知。</p>
+  <p>下面是一个典型示例：当 Claude 需要调用 MCP 服务器提供的某个工具时，客户端会发送一条"Call Tool Request"（调用工具请求）消息。服务器处理此请求、运行该工具，并以一条包含输出的"Call Tool Result"（调用工具结果）消息进行响应。</p>
+</section>
+
+<!-- ============ ch3 ============ -->
+<section class="ch" id="ch3">
+  <div class="ch-num">第 3 节</div>
+  <h2>MCP 规范</h2>
+  <p>完整的消息类型列表定义在 GitHub 上的官方 MCP 规范仓库中。该规范与各种 SDK 仓库（如 Python 或 TypeScript SDK）是分开的，并作为 MCP 应如何工作的权威来源。</p>
+  <p>为了方便起见，消息类型是用 TypeScript 编写的——并非因为它们会作为 TypeScript 代码被执行，而是因为 TypeScript 提供了一种清晰的方式来描述数据结构和类型。</p>
+</section>
+
+<!-- ============ ch4 ============ -->
+<section class="ch" id="ch4">
+  <div class="ch-num">第 4 节</div>
+  <h2>消息类别</h2>
+  <p>MCP 消息分为两大类：</p>
+  <h3>请求-结果消息</h3>
+  <p>这些消息总是成对出现。您发送一个请求，并期望得到一个结果：</p>
+  <ul>
+    <li><strong>Call Tool Request（调用工具请求）</strong> → <strong>Call Tool Result（调用工具结果）</strong></li>
+    <li><strong>List Prompts Request（列出提示请求）→ List Prompts Result（列出提示结果）</strong></li>
+    <li><strong>Read Resource Request（读取资源请求）→ Read Resource Result（读取资源结果）</strong></li>
+    <li><strong>Initialize Request（初始化请求）→ Initialize Result（初始化结果）</strong></li>
+  </ul>
+  <h3>通知消息</h3>
+  <p>这些是单向消息，用于告知相关事件但不需要响应：</p>
+  <ul>
+    <li><strong>Progress Notification（进度通知）</strong> - 关于长时间运行操作的更新</li>
+    <li><strong>Logging Message Notification（日志消息通知）</strong> - 系统日志消息</li>
+    <li><strong>Tool List Changed Notification（工具列表变更通知）</strong> - 当可用工具发生变化时</li>
+    <li><strong>Resource Updated Notification（资源更新通知）</strong> - 当资源被修改时</li>
+  </ul>
+</section>
+
+<!-- ============ ch5 ============ -->
+<section class="ch" id="ch5">
+  <div class="ch-num">第 5 节</div>
+  <h2>客户端消息与服务器消息</h2>
+  <p>MCP 规范按照发送方来组织消息：</p>
+  <p><strong>客户端消息</strong>包括客户端向服务器发送的请求（如工具调用）以及客户端可能发送的通知。</p>
+  <p><strong>服务器消息</strong>包括服务器向客户端发送的请求，以及服务器广播的通知。</p>
+</section>
+
+<!-- ============ ch6 ============ -->
+<section class="ch" id="ch6">
+  <div class="ch-num">第 6 节</div>
+  <h2>图解与互动演示</h2>
+<div class="card">
+  <h3>动手：JSON-RPC 2.0 四类 MCP 消息一眼分清</h3>
+  <div class="btns" id="mcp14-btns">
+    <button class="btn primary" data-k="req">Request（请求）</button>
+    <button class="btn" data-k="res">Result（结果）</button>
+    <button class="btn" data-k="err">Error（错误）</button>
+    <button class="btn" data-k="not">Notification（通知）</button>
+  </div>
+  <div class="step-text" id="mcp14-out"></div>
+</div>
+</section>
+
+<!-- ============ ch7 ============ -->
+<section class="ch" id="ch7">
+  <div class="ch-num">第 7 节</div>
+  <h2>为何这一点很重要</h2>
+  <p>理解服务器可以向客户端发送消息，在处理不同传输方式时尤为重要。某些传输方式，比如可流式传输的 HTTP 传输，对哪些类型的消息能够沿哪个方向流动是有限制的。</p>
+  <p>关键之处在于，MCP 被设计为一种双向协议——客户端和服务器都可以发起通信。当您需要为特定用例选择合适的传输方式时，这一点就变得至关重要。</p>
+</section>
+
+<!-- ============ ch8 ============ -->
+<section class="ch" id="ch8">
+  <div class="ch-num">第 8 节</div>
+  <h2>课末自测与打卡</h2>
+  <h3 style="margin-top:8px">合上页面，试着回答</h3>
+  <div class="card">
+    <div class="q">
+      <div class="qt">1. 在 MCP 的 JSON-RPC 消息里，Request 和 Notification 最明显的字段区别是什么？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans">Request 带有 <b>`id`</b> 字段并期待配对的 Result/Error 响应；Notification <b>没有 `id`</b> 字段，是纯单向通知，接收方不返回响应。</div>
+    </div>
+  </div>
+  <div class="btns" style="margin-top:24px"><button class="btn primary" id="mark-read">读完了，打个卡</button></div>
+  <div class="pager">
+    <a href="13.html"><small>← 上一课</small>13 Roots（文件系统访问边界）</a>
+    <a class="next" href="15.html"><small>下一课 →</small>15 STDIO 传输</a>
+  </div>
+  <div class="credit">
+    课程原作：MCP 高级主题 · JSON Message Types（© 2026 Anthropic PBC，<a href="https://academy.claude.com/zh-CN/courses/model-context-protocol-advanced-topics/json-message-types" target="_blank" rel="noopener">官方原课页面 ↗</a>）。<br>
+    正文保留官方公开中文讲义与示例代码，示意图、互动演示与自测为辅助学习内容，仅供个人学习交流。
+  </div>
+</section>
+
+</main>
+</div>
+
+<script src="../assets/cc.js"></script>
+<script>
+$$('.code-box .copy-btn').forEach(btn => {
+  btn.addEventListener('click', async () => {
+    const text = btn.closest('.code-box').querySelector('pre').textContent;
+    try { await navigator.clipboard.writeText(text); } catch {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+    }
+    btn.textContent = '✓ 已复制';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = '复制'; btn.classList.remove('copied'); }, 1500);
+  });
+});
+
+(function(){
+  const M = {
+    req: '<b>Request（带 <code>id</code> 与 <code>method</code>）：</b>期待对方回复。客户端和服务器<b>双方都能发</b>（例如客户端发 <code>tools/call</code>，服务器发 <code>sampling/createMessage</code>）。',
+    res: '<b>Result（带对应 <code>id</code> 与 <code>result</code>）：</b>对某条 Request 的成功应答，通过 <code>id</code> 与原请求配对。',
+    err: '<b>Error（带对应 <code>id</code> 与 <code>error</code>）：</b>当请求失败时返回标准错误码与说明，同样通过 <code>id</code> 对应原请求。',
+    not: '<b>Notification（无 <code>id</code>）：</b>单向通知，发完不期待也不应有回复（例如初始化完成通知、日志与进度推送）。'
+  };
+  const btns = $$('#mcp14-btns .btn');
+  function pick(k){ btns.forEach(b => b.classList.toggle('primary', b.dataset.k === k)); $('#mcp14-out').innerHTML = M[k]; }
+  btns.forEach(b => b.addEventListener('click', () => pick(b.dataset.k)));
+  pick('req');
+})();
+</script>
+</body>
+</html>

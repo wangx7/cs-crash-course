@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>16 StreamableHTTP 传输 · MCP 协议从入门到进阶</title>
+<link rel="stylesheet" href="../assets/cc.css">
+<style>
+
+.table-wrap{overflow-x:auto;margin:16px 0;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+table.doc-table{width:100%;border-collapse:collapse;font-size:14px;line-height:1.65}
+table.doc-table th,table.doc-table td{border-bottom:1px solid var(--line);padding:9px 13px;text-align:left;vertical-align:top}
+table.doc-table tr:last-child td{border-bottom:none}
+table.doc-table th{background:var(--bg);font-weight:650;white-space:nowrap}
+.code-box{margin:14px 0 18px;border:1px solid var(--line);border-radius:12px;background:var(--panel);overflow:hidden}
+.code-head{display:flex;align-items:center;justify-content:space-between;padding:6px 14px;background:var(--bg);border-bottom:1px solid var(--line);font-size:12.5px;color:var(--muted)}
+.copy-btn{font:inherit;font-size:12px;padding:2px 10px;border-radius:7px;border:1px solid var(--line);background:var(--panel);color:var(--muted);cursor:pointer}
+.copy-btn:hover{border-color:var(--accent);color:var(--accent)}
+.copy-btn.copied{border-color:var(--ok);color:var(--ok);background:var(--ok-soft)}
+.code-box pre{margin:0;padding:13px 16px;font-family:var(--mono);font-size:13.5px;line-height:1.65;overflow-x:auto;white-space:pre;color:var(--ink)}
+.official-toy{margin-top:12px;font-size:13.5px;color:var(--muted)}
+section.ch ul{padding-left:22px;margin:10px 0}
+section.ch li{margin:6px 0}
+section.ch h3{margin-top:22px}
+</style>
+</head>
+<body data-ep="16" data-store="mcp-course-read" data-unit="课">
+
+<div class="topbar">
+  <a href="index.html">← 课程目录</a>
+  <a href="https://academy.claude.com/zh-CN/courses/model-context-protocol-advanced-topics/the-streamablehttp-transport" target="_blank" rel="noopener">查看官方原课 ↗</a>
+</div>
+
+<header class="hero">
+  <div class="eyebrow">MCP 协议从入门到进阶 · 模块 2 · MCP 传输层剖析 · 第 16 课</div>
+  <h1>StreamableHTTP 传输</h1>
+  <p class="en">The StreamableHTTP Transport</p>
+  <p class="lead">当 MCP 服务器要部署到远程给多人共享时，必须走 HTTP。但 HTTP 是“客户端问、服务器答”的单向模型——看清哪些 MCP 高级特性会因此受阻，以及流式 HTTP 如何破局。</p>
+  <div class="road"><span>远程共享需求</span><i>→</i><span>HTTP 单向通信挑战</span><i>→</i><span>受影响的双向特性</span><i>→</i><span>流式 HTTP 破局</span></div>
+  <div class="legend">
+    <span class="l-src">正文：官方原版中文讲义与 Python SDK 代码</span>
+    <span class="l-add">图解、互动演示与自测：辅助理解的补充内容</span>
+  </div>
+</header>
+
+<div class="layout">
+<nav class="toc" aria-label="目录">
+  <ol>
+    <li><a href="#ch1">1 · 概述</a></li>
+    <li><a href="#ch2">2 · 需要关注的配置设置</a></li>
+    <li><a href="#ch3">3 · HTTP 通信的挑战</a></li>
+    <li><a href="#ch4">4 · 受影响的 MCP 消息类型</a></li>
+    <li><a href="#ch5">5 · 流式 HTTP 的解决方案</a></li>
+    <li><a href="#ch6">6 · 图解与互动演示</a></li>
+    <li><a href="#ch7">7 · 课末自测与打卡</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<!-- ============ ch1 ============ -->
+<section class="ch" id="ch1">
+  <div class="ch-num">第 1 节</div>
+  <h2>概述</h2>
+  <div class="callout"><strong>提示</strong><br>本课描述的是流式 HTTP 传输在 MCP 规范的<a href="https://modelcontextprotocol.io/specification/2026-07-28/changelog" target="_blank" rel="noopener">2026-07-28 修订版</a>之前的工作方式。在那次修订中，每个请求都是独立的，不再有初始化握手，也不再有会话 ID。基于本课程所使用的 MCP Python SDK 第 1 版构建的服务器和客户端，仍然按照本课所描述的方式工作。</div>
+  <p>流式 HTTP 传输使 MCP 客户端能够通过 HTTP 连接连接到远程托管的服务器。与要求客户端和服务器位于同一台机器上的标准 I/O 传输不同，这种传输方式为任何人都可以访问的公共 MCP 服务器打开了可能性。</p>
+  <p>然而，这里有一个重要的注意事项：某些配置设置可能会显著限制您的 MCP 服务器的功能。如果您的应用程序在本地使用标准 I/O 传输时运行完美，但在使用 HTTP 传输部署后出现问题，这很可能就是罪魁祸首。</p>
+</section>
+
+<!-- ============ ch2 ============ -->
+<section class="ch" id="ch2">
+  <div class="ch-num">第 2 节</div>
+  <h2>需要关注的配置设置</h2>
+  <p>两个关键设置控制着流式 HTTP 传输的行为：</p>
+  <ul>
+    <li><code>stateless_http</code> - 控制连接状态管理</li>
+    <li><code>json_response</code> - 控制响应格式处理</li>
+  </ul>
+  <p>默认情况下，这两个设置都是 <code>false</code>，但某些部署场景可能会迫使您将它们设置为 <code>true</code>。启用后，这些设置可能会破坏诸如进度通知、日志记录和服务器发起的请求等核心功能。</p>
+</section>
+
+<!-- ============ ch3 ============ -->
+<section class="ch" id="ch3">
+  <div class="ch-num">第 3 节</div>
+  <h2>HTTP 通信的挑战</h2>
+  <p>要理解为什么会存在这些限制，我们需要回顾一下 HTTP 通信的工作方式。在标准 HTTP 中：</p>
+  <ul>
+    <li>客户端可以轻松地向服务器发起请求（服务器拥有已知的 URL）</li>
+    <li>服务器可以轻松地响应这些请求</li>
+    <li>服务器无法轻松地向客户端发起请求（客户端没有已知的 URL）</li>
+    <li>从客户端返回服务器的响应模式会出现问题</li>
+  </ul>
+</section>
+
+<!-- ============ ch4 ============ -->
+<section class="ch" id="ch4">
+  <div class="ch-num">第 4 节</div>
+  <h2>受影响的 MCP 消息类型</h2>
+  <p>这种 HTTP 限制会影响特定的 MCP 通信模式。以下消息类型在纯 HTTP 下难以实现：</p>
+  <ul>
+    <li><strong>服务器发起的请求：</strong> Create Message 请求、List Roots 请求</li>
+    <li><strong>通知：</strong> 进度通知、日志记录通知、Initialized 通知、Cancelled 通知</li>
+  </ul>
+  <p>这些恰恰就是在您启用限制性 HTTP 设置时会被破坏的功能。进度条消失，日志记录停止工作，服务器发起的采样请求也会失败。</p>
+</section>
+
+<!-- ============ ch5 ============ -->
+<section class="ch" id="ch5">
+  <div class="ch-num">第 5 节</div>
+  <h2>流式 HTTP 的解决方案</h2>
+  <p>流式 HTTP 传输确实提供了一个巧妙的解决方案，用以规避 HTTP 的限制，但它也带来了权衡。当您被迫使用 <code>stateless_http=True</code> 或 <code>json_response=True</code> 时，您实际上是在告诉传输层在 HTTP 的约束条件下运行，而不是设法绕过这些约束。</p>
+  <p>理解这些限制有助于您就以下方面做出明智的决策：</p>
+  <ul>
+    <li>在不同的部署场景下应该使用哪种传输方式</li>
+    <li>如何设计您的 MCP 服务器，以便优雅地处理 HTTP 的约束</li>
+    <li>何时为了远程托管的好处而接受功能上的削减</li>
+  </ul>
+  <p>关键在于要知道这些限制确实存在，并据此规划您的 MCP 服务器架构。如果您的应用程序严重依赖服务器发起的请求或实时通知，您可能需要重新考虑传输方式的选择，或实现替代的通信模式。</p>
+</section>
+
+<!-- ============ ch6 ============ -->
+<section class="ch" id="ch6">
+  <div class="ch-num">第 6 节</div>
+  <h2>图解与互动演示</h2>
+<div class="card">
+  <h3>为什么远程 MCP 不能只用普通 HTTP POST？</h3>
+  <div class="step-text" style="margin-top:0">
+    普通 HTTP 只能“客户端发起请求 → 服务器同步返回”。一旦涉及 <b>Sampling（服务器反向问客户端）</b>、<b>进度/日志通知</b> 或 <b>Roots 变更推送</b>，服务器必须能主动说话——这正是 <b>StreamableHTTP</b> 登场的根本原因。
+  </div>
+</div>
+</section>
+
+<!-- ============ ch7 ============ -->
+<section class="ch" id="ch7">
+  <div class="ch-num">第 7 节</div>
+  <h2>课末自测与打卡</h2>
+  <h3 style="margin-top:8px">合上页面，试着回答</h3>
+  <div class="card">
+    <div class="q">
+      <div class="qt">1. 如果远程 MCP 服务器只支持最简单的无流式 HTTP POST，哪些 MCP 能力会受影响？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans">所有依赖<b>服务器主动向客户端发消息</b>的能力，包括采样（Sampling）、实时日志通知、长时间任务的进度更新等。</div>
+    </div>
+  </div>
+  <div class="btns" style="margin-top:24px"><button class="btn primary" id="mark-read">读完了，打个卡</button></div>
+  <div class="pager">
+    <a href="15.html"><small>← 上一课</small>15 STDIO 传输</a>
+    <a class="next" href="17.html"><small>下一课 →</small>17 深入理解 StreamableHTTP</a>
+  </div>
+  <div class="credit">
+    课程原作：MCP 高级主题 · The StreamableHTTP Transport（© 2026 Anthropic PBC，<a href="https://academy.claude.com/zh-CN/courses/model-context-protocol-advanced-topics/the-streamablehttp-transport" target="_blank" rel="noopener">官方原课页面 ↗</a>）。<br>
+    正文保留官方公开中文讲义与示例代码，示意图、互动演示与自测为辅助学习内容，仅供个人学习交流。
+  </div>
+</section>
+
+</main>
+</div>
+
+<script src="../assets/cc.js"></script>
+<script>
+$$('.code-box .copy-btn').forEach(btn => {
+  btn.addEventListener('click', async () => {
+    const text = btn.closest('.code-box').querySelector('pre').textContent;
+    try { await navigator.clipboard.writeText(text); } catch {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+    }
+    btn.textContent = '✓ 已复制';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = '复制'; btn.classList.remove('copied'); }, 1500);
+  });
+});
+</script>
+</body>
+</html>

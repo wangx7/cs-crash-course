@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>01 介绍 MCP · MCP 协议从入门到进阶</title>
+<link rel="stylesheet" href="../assets/cc.css">
+<style>
+
+.table-wrap{overflow-x:auto;margin:16px 0;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+table.doc-table{width:100%;border-collapse:collapse;font-size:14px;line-height:1.65}
+table.doc-table th,table.doc-table td{border-bottom:1px solid var(--line);padding:9px 13px;text-align:left;vertical-align:top}
+table.doc-table tr:last-child td{border-bottom:none}
+table.doc-table th{background:var(--bg);font-weight:650;white-space:nowrap}
+.code-box{margin:14px 0 18px;border:1px solid var(--line);border-radius:12px;background:var(--panel);overflow:hidden}
+.code-head{display:flex;align-items:center;justify-content:space-between;padding:6px 14px;background:var(--bg);border-bottom:1px solid var(--line);font-size:12.5px;color:var(--muted)}
+.copy-btn{font:inherit;font-size:12px;padding:2px 10px;border-radius:7px;border:1px solid var(--line);background:var(--panel);color:var(--muted);cursor:pointer}
+.copy-btn:hover{border-color:var(--accent);color:var(--accent)}
+.copy-btn.copied{border-color:var(--ok);color:var(--ok);background:var(--ok-soft)}
+.code-box pre{margin:0;padding:13px 16px;font-family:var(--mono);font-size:13.5px;line-height:1.65;overflow-x:auto;white-space:pre;color:var(--ink)}
+.official-toy{margin-top:12px;font-size:13.5px;color:var(--muted)}
+section.ch ul{padding-left:22px;margin:10px 0}
+section.ch li{margin:6px 0}
+section.ch h3{margin-top:22px}
+</style>
+</head>
+<body data-ep="1" data-store="mcp-course-read" data-unit="课">
+
+<div class="topbar">
+  <a href="index.html">← 课程目录</a>
+  <a href="https://academy.claude.com/zh-CN/courses/introduction-to-model-context-protocol/introducing-mcp" target="_blank" rel="noopener">查看官方原课 ↗</a>
+</div>
+
+<header class="hero">
+  <div class="eyebrow">MCP 协议从入门到进阶 · 模块 1 · MCP 核心原语 · 第 1 课</div>
+  <h1>介绍 MCP</h1>
+  <p class="en">Introducing MCP</p>
+  <p class="lead">MCP（Model Context Protocol）不是替代 Tool Use，而是把“写和维护无数第三方 API 工具定义”的苦活从你的应用服务器转移给标准化的专用 MCP 服务器。</p>
+  <div class="road"><span>集成维护痛点</span><i>→</i><span>MCP 架构分工</span><i>→</i><span>Tools/Resources/Prompts</span><i>→</i><span>MCP vs Tool Use</span></div>
+  <div class="legend">
+    <span class="l-src">正文：官方原版中文讲义与 Python SDK 代码</span>
+    <span class="l-add">图解、互动演示与自测：辅助理解的补充内容</span>
+  </div>
+</header>
+
+<div class="layout">
+<nav class="toc" aria-label="目录">
+  <ol>
+    <li><a href="#ch1">1 · 概述</a></li>
+    <li><a href="#ch2">2 · MCP 解决的问题</a></li>
+    <li><a href="#ch3">3 · MCP 的工作原理</a></li>
+    <li><a href="#ch4">4 · MCP 服务器详解</a></li>
+    <li><a href="#ch5">5 · 图解与互动演示</a></li>
+    <li><a href="#ch6">6 · 常见问题</a></li>
+    <li><a href="#ch7">7 · 课末自测与打卡</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<!-- ============ ch1 ============ -->
+<section class="ch" id="ch1">
+  <div class="ch-num">第 1 节</div>
+  <h2>概述</h2>
+  <p>Model Context Protocol（MCP）是一个通信层，它能为 Claude 提供上下文和工具，而无需您编写大量繁琐的集成代码。可以将其视为一种把工具定义和执行的负担从您的服务器转移到专门的 MCP 服务器上的方式。</p>
+  <p>当您第一次接触 MCP 时，会看到展示基本架构的图示：一个 MCP 客户端（您的服务器）连接到包含工具、提示和资源的 MCP 服务器。每个 MCP 服务器都充当着某个外部服务的接口。</p>
+</section>
+
+<!-- ============ ch2 ============ -->
+<section class="ch" id="ch2">
+  <div class="ch-num">第 2 节</div>
+  <h2>MCP 解决的问题</h2>
+  <p>假设您正在构建一个聊天界面，用户可以在其中向 Claude 询问他们的 GitHub 数据。用户可能会问："我所有仓库中有哪些未关闭的拉取请求？"要处理这个问题，Claude 需要使用工具来访问 GitHub 的 API。</p>
+  <p>GitHub 具有庞大的功能——仓库、拉取请求、议题、项目，以及更多。如果没有 MCP，您需要创建大量的工具模式和函数，才能处理 GitHub 的所有功能。</p>
+  <p>这意味着您需要自己编写、测试并维护所有这些集成代码。这需要付出大量的精力和持续的维护负担。</p>
+</section>
+
+<!-- ============ ch3 ============ -->
+<section class="ch" id="ch3">
+  <div class="ch-num">第 3 节</div>
+  <h2>MCP 的工作原理</h2>
+  <p>MCP 通过将工具定义和执行从您的服务器转移到专用的 MCP 服务器上来转移这一负担。您不再需要自己编写所有这些 GitHub 工具，而是由一个用于 GitHub 的 MCP 服务器来负责处理。</p>
+  <p>该 MCP 服务器围绕 GitHub 封装了大量功能，并将其公开为一组标准化的工具。您的应用程序连接到这个 MCP 服务器，而不是从头实现一切。</p>
+</section>
+
+<!-- ============ ch4 ============ -->
+<section class="ch" id="ch4">
+  <div class="ch-num">第 4 节</div>
+  <h2>MCP 服务器详解</h2>
+  <p>MCP 服务器提供对外部服务所实现的数据或功能的访问。它们充当专门的接口，以标准化的方式公开工具、提示和资源。</p>
+  <p>在我们的 GitHub 示例中，用于 GitHub 的 MCP 服务器包含像 <code>get_repos()</code> 这样的工具，并直接连接到 GitHub 的 API。您的服务器与该 MCP 服务器通信，由其处理所有与 GitHub 相关的实现细节。</p>
+</section>
+
+<!-- ============ ch5 ============ -->
+<section class="ch" id="ch5">
+  <div class="ch-num">第 5 节</div>
+  <h2>图解与互动演示</h2>
+<div class="card">
+  <h3>图示：传统手写集成 vs MCP 标准化架构</h3>
+  <div class="scroll-x">
+    <svg class="diagram" viewBox="0 0 640 166" role="img" aria-label="MCP 客户端与服务器架构图">
+      <defs><marker id="arrM1" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--muted)"/></marker></defs>
+      <rect x="18" y="34" width="166" height="96" rx="10" class="s-acc"/>
+      <text x="101" y="64" class="t-acc mid">你的应用 + MCP 客户端</text>
+      <text x="101" y="88" class="t-sub mid">只对接统一 MCP 协议</text>
+      <text x="101" y="108" class="t-sub mid">无需手写各家 API 适配</text>
+
+      <path d="M188,62 H256" class="s-thin" marker-end="url(#arrM1)"/>
+      <path d="M188,104 H256" class="s-thin" marker-end="url(#arrM1)"/>
+
+      <rect x="260" y="16" width="184" height="62" rx="10" class="s-panel"/>
+      <text x="352" y="42" class="t-main mid">GitHub MCP Server</text>
+      <text x="352" y="62" class="t-sub mid">暴露 Tools / Resources / Prompts</text>
+
+      <rect x="260" y="88" width="184" height="62" rx="10" class="s-panel"/>
+      <text x="352" y="114" class="t-main mid">数据库 / Slack MCP Server</text>
+      <text x="352" y="134" class="t-sub mid">封装对应外部服务实现细节</text>
+
+      <path d="M448,47 H490" class="s-thin" marker-end="url(#arrM1)"/>
+      <path d="M448,119 H490" class="s-thin" marker-end="url(#arrM1)"/>
+
+      <rect x="494" y="16" width="128" height="62" rx="10" class="s-soft"/><text x="558" y="52" class="t-main mid">GitHub API</text>
+      <rect x="494" y="88" width="128" height="62" rx="10" class="s-soft"/><text x="558" y="124" class="t-main mid">外部数据源</text>
+    </svg>
+  </div>
+</div>
+</section>
+
+<!-- ============ ch6 ============ -->
+<section class="ch" id="ch6">
+  <div class="ch-num">第 6 节</div>
+  <h2>常见问题</h2>
+  <h3>谁来编写 MCP 服务器？</h3>
+  <p>任何人都可以创建 MCP 服务器实现。通常，服务提供商自己会制作官方的 MCP 实现。例如，AWS 可能会发布一个官方 MCP 服务器，为其各种服务提供工具。</p>
+  <h3>这与直接调用 API 有何不同？</h3>
+  <p>MCP 服务器已经为您提供了定义好的工具模式和函数。如果您想直接调用 API，就需要自己编写那些工具定义。MCP 帮您省下了这部分实现工作。</p>
+  <h3>MCP 不就是工具使用吗？</h3>
+  <p>这是一个常见的误解。MCP 服务器和工具使用是互补但不同的概念。MCP 服务器提供已经为您定义好的工具模式和函数，而工具使用则关乎 Claude 实际如何调用这些工具。关键区别在于谁来完成这项工作——使用 MCP 时，别人已经替您实现好了这些工具。</p>
+  <p>其好处显而易见：您无需自己维护一套复杂的集成，而是可以借助 MCP 服务器来处理连接外部服务的繁重工作。</p>
+</section>
+
+<!-- ============ ch7 ============ -->
+<section class="ch" id="ch7">
+  <div class="ch-num">第 7 节</div>
+  <h2>课末自测与打卡</h2>
+  <h3 style="margin-top:8px">合上页面，试着回答</h3>
+  <div class="card">
+    <div class="q">
+      <div class="qt">1. 很多人说“MCP 不就是 Tool Use（工具调用）吗？”，两者真正的关系是什么？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans">两者互补而非重复：<b>MCP 服务器</b>负责把外部服务的工具定义（schema + 函数实现）预先打包好；<b>Tool Use</b> 则是 Claude 模型决定何时以及如何调用这些工具的能力。</div>
+    </div>
+    <div class="q">
+      <div class="qt">2. 接入 MCP 后，最大的一块研发负担被转移到了哪里？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans">从“你自己的应用服务器手写并维护所有外部 API 的工具定义与鉴权逻辑”，转移给了专用的第三方/官方 MCP 服务器。</div>
+    </div>
+  </div>
+  <div class="btns" style="margin-top:24px"><button class="btn primary" id="mark-read">读完了，打个卡</button></div>
+  <div class="pager">
+    <a class="off" href="#"><small>← 上一课</small>已是第 1 课</a>
+    <a class="next" href="02.html"><small>下一课 →</small>02 MCP 客户端</a>
+  </div>
+  <div class="credit">
+    课程原作：模型上下文协议简介 · Introducing MCP（© 2026 Anthropic PBC，<a href="https://academy.claude.com/zh-CN/courses/introduction-to-model-context-protocol/introducing-mcp" target="_blank" rel="noopener">官方原课页面 ↗</a>）。<br>
+    正文保留官方公开中文讲义与示例代码，示意图、互动演示与自测为辅助学习内容，仅供个人学习交流。
+  </div>
+</section>
+
+</main>
+</div>
+
+<script src="../assets/cc.js"></script>
+<script>
+$$('.code-box .copy-btn').forEach(btn => {
+  btn.addEventListener('click', async () => {
+    const text = btn.closest('.code-box').querySelector('pre').textContent;
+    try { await navigator.clipboard.writeText(text); } catch {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+    }
+    btn.textContent = '✓ 已复制';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = '复制'; btn.classList.remove('copied'); }, 1500);
+  });
+});
+</script>
+</body>
+</html>

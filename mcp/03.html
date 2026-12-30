@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>03 使用 MCP 定义工具 · MCP 协议从入门到进阶</title>
+<link rel="stylesheet" href="../assets/cc.css">
+<style>
+
+.table-wrap{overflow-x:auto;margin:16px 0;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+table.doc-table{width:100%;border-collapse:collapse;font-size:14px;line-height:1.65}
+table.doc-table th,table.doc-table td{border-bottom:1px solid var(--line);padding:9px 13px;text-align:left;vertical-align:top}
+table.doc-table tr:last-child td{border-bottom:none}
+table.doc-table th{background:var(--bg);font-weight:650;white-space:nowrap}
+.code-box{margin:14px 0 18px;border:1px solid var(--line);border-radius:12px;background:var(--panel);overflow:hidden}
+.code-head{display:flex;align-items:center;justify-content:space-between;padding:6px 14px;background:var(--bg);border-bottom:1px solid var(--line);font-size:12.5px;color:var(--muted)}
+.copy-btn{font:inherit;font-size:12px;padding:2px 10px;border-radius:7px;border:1px solid var(--line);background:var(--panel);color:var(--muted);cursor:pointer}
+.copy-btn:hover{border-color:var(--accent);color:var(--accent)}
+.copy-btn.copied{border-color:var(--ok);color:var(--ok);background:var(--ok-soft)}
+.code-box pre{margin:0;padding:13px 16px;font-family:var(--mono);font-size:13.5px;line-height:1.65;overflow-x:auto;white-space:pre;color:var(--ink)}
+.official-toy{margin-top:12px;font-size:13.5px;color:var(--muted)}
+section.ch ul{padding-left:22px;margin:10px 0}
+section.ch li{margin:6px 0}
+section.ch h3{margin-top:22px}
+</style>
+</head>
+<body data-ep="3" data-store="mcp-course-read" data-unit="课">
+
+<div class="topbar">
+  <a href="index.html">← 课程目录</a>
+  <a href="https://academy.claude.com/zh-CN/courses/introduction-to-model-context-protocol/defining-tools-with-mcp" target="_blank" rel="noopener">查看官方原课 ↗</a>
+</div>
+
+<header class="hero">
+  <div class="eyebrow">MCP 协议从入门到进阶 · 模块 1 · MCP 核心原语 · 第 3 课</div>
+  <h1>使用 MCP 定义工具</h1>
+  <p class="en">Defining Tools with MCP</p>
+  <p class="lead">用官方 Python `FastMCP` SDK 和 `@mcp.tool()` 装饰器，结合 Pydantic `Field` 类型注解，几行代码自动生成工具 JSON Schema 并实现文档读写工具。</p>
+  <div class="road"><span>FastMCP 初始化</span><i>→</i><span>@mcp.tool 装饰器</span><i>→</i><span>Pydantic 自动生成 Schema</span><i>→</i><span>实现读写文档工具</span></div>
+  <div class="legend">
+    <span class="l-src">正文：官方原版中文讲义与 Python SDK 代码</span>
+    <span class="l-add">图解、互动演示与自测：辅助理解的补充内容</span>
+  </div>
+</header>
+
+<div class="layout">
+<nav class="toc" aria-label="目录">
+  <ol>
+    <li><a href="#ch1">1 · 概述</a></li>
+    <li><a href="#ch2">2 · 获取项目</a></li>
+    <li><a href="#ch3">3 · 设置 MCP 服务器</a></li>
+    <li><a href="#ch4">4 · 使用装饰器定义工具</a></li>
+    <li><a href="#ch5">5 · 创建文档读取工具</a></li>
+    <li><a href="#ch6">6 · 构建文档编辑工具</a></li>
+    <li><a href="#ch7">7 · SDK 方法的主要优势</a></li>
+    <li><a href="#ch8">8 · 图解与互动演示</a></li>
+    <li><a href="#ch9">9 · 课末自测与打卡</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<!-- ============ ch1 ============ -->
+<section class="ch" id="ch1">
+  <div class="ch-num">第 1 节</div>
+  <h2>概述</h2>
+  <p>使用官方 Python SDK 构建 MCP 服务器会变得更加简单。您无需手动编写复杂的 JSON 模式，而是可以通过装饰器定义工具，让 SDK 处理繁重的工作。</p>
+  <p>在此示例中，我们正在创建一个文档管理服务器，包含两个核心工具：一个用于读取文档，另一个用于更新文档。所有文档都以简单字典的形式存在于内存中，其中键是文档 ID，值是内容。</p>
+</section>
+
+<!-- ============ ch2 ============ -->
+<section class="ch" id="ch2">
+  <div class="ch-num">第 2 节</div>
+  <h2>获取项目</h2>
+  <p>本课程中的各课以一个小型初始项目为基础，该项目是一个带有 MCP 客户端和 MCP 服务器的命令行聊天机器人。请从本课末尾的"下载"部分下载 <code>cli_project.zip</code>，并将其解压到您偏好的开发目录中。在项目文件夹中打开您的代码编辑器。</p>
+  <p>该项目包含一个带有设置说明的 README 文件。将您的 Anthropic API 密钥添加到 <code>.env</code> 文件中。然后使用 uv（推荐）或 pip 安装依赖项。该项目使用 MCP Python SDK 的第 1 版，其安装脚本会为您安装该版本。如果您自行搭建项目，请安装 <code>"mcp[cli]&lt;2"</code>。第 2 版将 <code>FastMCP</code> 重命名为 <code>MCPServer</code>，因此下面的导入在该版本上会失败。</p>
+</section>
+
+<!-- ============ ch3 ============ -->
+<section class="ch" id="ch3">
+  <div class="ch-num">第 3 节</div>
+  <h2>设置 MCP 服务器</h2>
+  <p>MCP Python SDK 让服务器创建变得简单直接。打开 <code>mcp_server.py</code>。它已经仅用一行代码初始化了一个服务器。下面的工具还需要导入 <code>Field</code>：</p>
+  <div class="code-box"><div class="code-head"><span>PYTHON</span><button class="copy-btn" type="button">复制</button></div><pre>from mcp.server.fastmcp import FastMCP
+from pydantic import Field
+
+mcp = FastMCP("DocumentMCP", log_level="ERROR")</pre></div>
+  <p>您的文档可以存储在一个简单的字典结构中：</p>
+  <div class="code-box"><div class="code-head"><span>PYTHON</span><button class="copy-btn" type="button">复制</button></div><pre>docs = {
+    "deposition.md": "This deposition covers the testimony of Angela Smith, P.E.",
+    "report.pdf": "The report details the state of a 20m condenser tower.",
+    "financials.docx": "These financials outline the project's budget and expenditures",
+    "outlook.pdf": "This document presents the projected future performance of the system",
+    "plan.md": "The plan outlines the steps for the project's implementation.",
+    "spec.txt": "These specifications define the technical requirements for the equipment"
+}</pre></div>
+</section>
+
+<!-- ============ ch4 ============ -->
+<section class="ch" id="ch4">
+  <div class="ch-num">第 4 节</div>
+  <h2>使用装饰器定义工具</h2>
+  <p>该 SDK 使用装饰器来定义工具。您无需手动编写 JSON 模式，而是可以使用 Python 类型提示和字段描述。SDK 会自动生成 Claude 能够理解的正确模式。</p>
+</section>
+
+<!-- ============ ch5 ============ -->
+<section class="ch" id="ch5">
+  <div class="ch-num">第 5 节</div>
+  <h2>创建文档读取工具</h2>
+  <p>第一个工具按 ID 读取文档内容。以下是完整的实现：</p>
+  <div class="code-box"><div class="code-head"><span>PYTHON</span><button class="copy-btn" type="button">复制</button></div><pre>@mcp.tool(
+    name="read_doc_contents",
+    description="Read the contents of a document and return it as a string."
+)
+def read_document(
+    doc_id: str = Field(description="Id of the document to read")
+):
+    if doc_id not in docs:
+        raise ValueError(f"Doc with id {doc_id} not found")
+    
+    return docs[doc_id]</pre></div>
+  <p>装饰器指定了工具名称和描述，而函数参数定义了所需的参数。Pydantic 中的 <code>Field</code> 类提供了参数描述，帮助 Claude 理解每个参数的预期内容。</p>
+</section>
+
+<!-- ============ ch6 ============ -->
+<section class="ch" id="ch6">
+  <div class="ch-num">第 6 节</div>
+  <h2>构建文档编辑工具</h2>
+  <p>第二个工具对文档执行简单的查找替换操作：</p>
+  <div class="code-box"><div class="code-head"><span>PYTHON</span><button class="copy-btn" type="button">复制</button></div><pre>@mcp.tool(
+    name="edit_document",
+    description="Edit a document by replacing a string in the documents content with a new string."
+)
+def edit_document(
+    doc_id: str = Field(description="Id of the document that will be edited"),
+    old_str: str = Field(description="The text to replace. Must match exactly, including whitespace."),
+    new_str: str = Field(description="The new text to insert in place of the old text.")
+):
+    if doc_id not in docs:
+        raise ValueError(f"Doc with id {doc_id} not found")
+    
+    docs[doc_id] = docs[doc_id].replace(old_str, new_str)</pre></div>
+  <p>该工具接受三个参数：文档 ID、要查找的文本以及替换文本。实现中包含了针对缺失文档的错误处理，并执行简单的字符串替换。</p>
+</section>
+
+<!-- ============ ch7 ============ -->
+<section class="ch" id="ch7">
+  <div class="ch-num">第 7 节</div>
+  <h2>SDK 方法的主要优势</h2>
+  <ul>
+    <li>无需手动编写 JSON 模式</li>
+    <li>类型提示提供自动验证</li>
+    <li>清晰的参数描述帮助 Claude 理解工具用法</li>
+    <li>错误处理与 Python 异常自然集成</li>
+    <li>工具注册通过装饰器自动完成</li>
+  </ul>
+  <p>MCP Python SDK 将工具创建从复杂的模式编写工作转变为简单的 Python 函数定义。这种方法使得构建和维护 MCP 服务器变得更加容易，同时确保 Claude 能够收到格式正确的工具规范。</p>
+</section>
+
+<!-- ============ ch8 ============ -->
+<section class="ch" id="ch8">
+  <div class="ch-num">第 8 节</div>
+  <h2>图解与互动演示</h2>
+<div class="card">
+  <h3>图示：为什么用 <code>FastMCP</code> 装饰器比手写 JSON Schema 爽得多？</h3>
+  <div class="step-text" style="margin-top:0">
+    <b>手写方式：</b>既要写 Python 函数，又要手动维护冗长的 JSON Schema、参数必填校验和字段说明，改一次参数要同步改两处。<br>
+    <b>FastMCP + Pydantic <code>Field</code>：</b>只写一次带类型注解和 <code>Field(description=...)</code> 的 Python 函数，SDK 自动为你推导完整工具 Schema、参数校验与路由分发。
+  </div>
+</div>
+</section>
+
+<!-- ============ ch9 ============ -->
+<section class="ch" id="ch9">
+  <div class="ch-num">第 9 节</div>
+  <h2>课末自测与打卡</h2>
+  <h3 style="margin-top:8px">合上页面，试着回答</h3>
+  <div class="card">
+    <div class="q">
+      <div class="qt">1. 使用 `FastMCP` 的 `@mcp.tool()` 装饰器定义工具时，参数类型注解和 `Field(description=...)` 起什么作用？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans">SDK 会直接读取函数签名、类型注解和 `Field` 描述，自动生成发给 Claude 的工具 JSON Schema 并在运行时完成参数校验。</div>
+    </div>
+  </div>
+  <div class="btns" style="margin-top:24px"><button class="btn primary" id="mark-read">读完了，打个卡</button></div>
+  <div class="pager">
+    <a href="02.html"><small>← 上一课</small>02 MCP 客户端</a>
+    <a class="next" href="04.html"><small>下一课 →</small>04 服务器检查器</a>
+  </div>
+  <div class="credit">
+    课程原作：模型上下文协议简介 · Defining Tools with MCP（© 2026 Anthropic PBC，<a href="https://academy.claude.com/zh-CN/courses/introduction-to-model-context-protocol/defining-tools-with-mcp" target="_blank" rel="noopener">官方原课页面 ↗</a>）。<br>
+    正文保留官方公开中文讲义与示例代码，示意图、互动演示与自测为辅助学习内容，仅供个人学习交流。
+  </div>
+</section>
+
+</main>
+</div>
+
+<script src="../assets/cc.js"></script>
+<script>
+$$('.code-box .copy-btn').forEach(btn => {
+  btn.addEventListener('click', async () => {
+    const text = btn.closest('.code-box').querySelector('pre').textContent;
+    try { await navigator.clipboard.writeText(text); } catch {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+    }
+    btn.textContent = '✓ 已复制';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = '复制'; btn.classList.remove('copied'); }, 1500);
+  });
+});
+</script>
+</body>
+</html>

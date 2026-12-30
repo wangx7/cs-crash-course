@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>05 实现客户端 · MCP 协议从入门到进阶</title>
+<link rel="stylesheet" href="../assets/cc.css">
+<style>
+
+.table-wrap{overflow-x:auto;margin:16px 0;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+table.doc-table{width:100%;border-collapse:collapse;font-size:14px;line-height:1.65}
+table.doc-table th,table.doc-table td{border-bottom:1px solid var(--line);padding:9px 13px;text-align:left;vertical-align:top}
+table.doc-table tr:last-child td{border-bottom:none}
+table.doc-table th{background:var(--bg);font-weight:650;white-space:nowrap}
+.code-box{margin:14px 0 18px;border:1px solid var(--line);border-radius:12px;background:var(--panel);overflow:hidden}
+.code-head{display:flex;align-items:center;justify-content:space-between;padding:6px 14px;background:var(--bg);border-bottom:1px solid var(--line);font-size:12.5px;color:var(--muted)}
+.copy-btn{font:inherit;font-size:12px;padding:2px 10px;border-radius:7px;border:1px solid var(--line);background:var(--panel);color:var(--muted);cursor:pointer}
+.copy-btn:hover{border-color:var(--accent);color:var(--accent)}
+.copy-btn.copied{border-color:var(--ok);color:var(--ok);background:var(--ok-soft)}
+.code-box pre{margin:0;padding:13px 16px;font-family:var(--mono);font-size:13.5px;line-height:1.65;overflow-x:auto;white-space:pre;color:var(--ink)}
+.official-toy{margin-top:12px;font-size:13.5px;color:var(--muted)}
+section.ch ul{padding-left:22px;margin:10px 0}
+section.ch li{margin:6px 0}
+section.ch h3{margin-top:22px}
+</style>
+</head>
+<body data-ep="5" data-store="mcp-course-read" data-unit="课">
+
+<div class="topbar">
+  <a href="index.html">← 课程目录</a>
+  <a href="https://academy.claude.com/zh-CN/courses/introduction-to-model-context-protocol/implementing-a-client" target="_blank" rel="noopener">查看官方原课 ↗</a>
+</div>
+
+<header class="hero">
+  <div class="eyebrow">MCP 协议从入门到进阶 · 模块 1 · MCP 核心原语 · 第 5 课</div>
+  <h1>实现客户端</h1>
+  <p class="en">Implementing a Client</p>
+  <p class="lead">从零实现一个 `MCPClient`：把客户端封装进自己的应用层，实现 `list_tools()` 和 `call_tool()` 两个核心方法，并把 MCP 格式无缝转换成 Claude API 需要的工具格式。</p>
+  <div class="road"><span>Client 融入应用架构</span><i>→</i><span>list_tools 与 call_tool</span><i>→</i><span>Schema 格式转换</span><i>→</i><span>联调闭环</span></div>
+  <div class="legend">
+    <span class="l-src">正文：官方原版中文讲义与 Python SDK 代码</span>
+    <span class="l-add">图解、互动演示与自测：辅助理解的补充内容</span>
+  </div>
+</header>
+
+<div class="layout">
+<nav class="toc" aria-label="目录">
+  <ol>
+    <li><a href="#ch1">1 · 概述</a></li>
+    <li><a href="#ch2">2 · 理解客户端架构</a></li>
+    <li><a href="#ch3">3 · 客户端如何融入我们的应用程序</a></li>
+    <li><a href="#ch4">4 · 实现核心客户端函数</a></li>
+    <li><a href="#ch5">5 · 测试客户端</a></li>
+    <li><a href="#ch6">6 · 整合到一起</a></li>
+    <li><a href="#ch7">7 · 图解与互动演示</a></li>
+    <li><a href="#ch8">8 · 课末自测与打卡</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<!-- ============ ch1 ============ -->
+<section class="ch" id="ch1">
+  <div class="ch-num">第 1 节</div>
+  <h2>概述</h2>
+  <p>现在我们的 MCP 服务器已经运行起来了，是时候构建客户端了。客户端是让我们的应用程序代码能够与 MCP 服务器通信并访问其功能的部分。</p>
+</section>
+
+<!-- ============ ch2 ============ -->
+<section class="ch" id="ch2">
+  <div class="ch-num">第 2 节</div>
+  <h2>理解客户端架构</h2>
+  <p>在大多数实际项目中，您要么实现一个 MCP 客户端，要么实现一个 MCP 服务器——而不是两者都实现。在本项目中我们两者都构建，只是为了让您了解它们是如何协同工作的。</p>
+  <p>MCP 客户端由两个主要组件组成：</p>
+  <ul>
+    <li><strong>MCP Client</strong> - 我们自己创建的一个自定义类，用于让使用 session 更加方便</li>
+    <li><strong>Client Session</strong> - 与服务器的实际连接（属于 MCP Python SDK 的一部分）</li>
+  </ul>
+  <p>客户端会话需要仔细的资源管理——我们需要在完成后正确地清理连接。这正是我们将其封装在自己的类中的原因，这样就能自动处理所有清理工作。</p>
+</section>
+
+<!-- ============ ch3 ============ -->
+<section class="ch" id="ch3">
+  <div class="ch-num">第 3 节</div>
+  <h2>客户端如何融入我们的应用程序</h2>
+  <p>还记得我们的应用程序流程图吗？客户端使我们的代码能够在两个关键点与 MCP 服务器进行交互：</p>
+  <p>我们的 CLI 代码使用客户端来：</p>
+  <ul>
+    <li>获取可用工具列表并发送给 Claude</li>
+    <li>在 Claude 请求时执行工具</li>
+  </ul>
+</section>
+
+<!-- ============ ch4 ============ -->
+<section class="ch" id="ch4">
+  <div class="ch-num">第 4 节</div>
+  <h2>实现核心客户端函数</h2>
+  <p>我们需要实现两个必不可少的函数：<code>list_tools()</code> 和 <code>call_tool()</code>。</p>
+  <h3>List Tools 函数</h3>
+  <p>该函数从 MCP 服务器获取所有可用工具：</p>
+  <div class="code-box"><div class="code-head"><span>PYTHON</span><button class="copy-btn" type="button">复制</button></div><pre>async def list_tools(self) -&gt; list[types.Tool]:
+    result = await self.session().list_tools()
+    return result.tools</pre></div>
+  <p>这很简单——我们访问我们的 session（与服务器的连接），调用内置的 <code>list_tools()</code> 方法，然后从结果中返回工具。</p>
+  <h3>Call Tool 函数</h3>
+  <p>该函数在服务器上执行某个特定工具：</p>
+  <div class="code-box"><div class="code-head"><span>PYTHON</span><button class="copy-btn" type="button">复制</button></div><pre>async def call_tool(
+    self, tool_name: str, tool_input: dict
+) -&gt; types.CallToolResult | None:
+    return await self.session().call_tool(tool_name, tool_input)</pre></div>
+  <p>我们将工具名称和输入参数（由 Claude 提供）传递给服务器，并返回结果。</p>
+</section>
+
+<!-- ============ ch5 ============ -->
+<section class="ch" id="ch5">
+  <div class="ch-num">第 5 节</div>
+  <h2>测试客户端</h2>
+  <p>客户端文件底部包含一个简单的测试框架。让它调用您的新方法之一并打印结果：</p>
+  <div class="code-box"><div class="code-head"><span>PYTHON</span><button class="copy-btn" type="button">复制</button></div><pre>async with MCPClient(
+    command="uv", args=["run", "mcp_server.py"]
+) as client:
+    result = await client.list_tools()
+    print(result)</pre></div>
+  <p>然后直接运行该文件以验证一切正常：</p>
+  <p>uv run mcp_client.py</p>
+  <p>这将连接到您的 MCP 服务器并打印出可用的工具。您应该会看到显示工具定义的输出，包括描述和输入模式（input schemas）。</p>
+</section>
+
+<!-- ============ ch6 ============ -->
+<section class="ch" id="ch6">
+  <div class="ch-num">第 6 节</div>
+  <h2>整合到一起</h2>
+  <p>实现客户端函数后，您可以通过运行主应用程序来测试完整的流程：</p>
+  <p>uv run main.py</p>
+  <p>尝试提问：</p>
+  <p>report.pdf 文档的内容是什么？</p>
+  <p>以下是幕后发生的事情：</p>
+  <ul>
+    <li>您的应用程序使用客户端获取可用工具</li>
+    <li>这些工具连同您的问题一起被发送给 Claude</li>
+    <li>Claude 决定使用 read_doc_contents 工具</li>
+    <li>您的应用程序使用客户端执行该工具</li>
+    <li>结果返回给 Claude，然后由它对您做出响应</li>
+  </ul>
+  <p>客户端充当您的应用程序逻辑与 MCP 服务器功能之间的桥梁，让您能够轻松地将强大的工具集成到您的 AI 工作流中。</p>
+</section>
+
+<!-- ============ ch7 ============ -->
+<section class="ch" id="ch7">
+  <div class="ch-num">第 7 节</div>
+  <h2>图解与互动演示</h2>
+<div class="card">
+  <h3>图示：客户端核心三步桥接</h3>
+  <div class="step-text" style="margin-top:0">
+    <code>list_tools()</code> 从 MCP Server 拿到工具定义 → 映射字段为 Claude Messages API 的 <code>tools</code> 参数 → Claude 返回 <code>tool_use</code> 块后，客户端调用 <code>call_tool(name, args)</code> 执行并把结果回传给 Claude。
+  </div>
+</div>
+</section>
+
+<!-- ============ ch8 ============ -->
+<section class="ch" id="ch8">
+  <div class="ch-num">第 8 节</div>
+  <h2>课末自测与打卡</h2>
+  <h3 style="margin-top:8px">合上页面，试着回答</h3>
+  <div class="card">
+    <div class="q">
+      <div class="qt">1. 在自建应用里实现 MCP 客户端时，最核心的两个方法是什么？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans">① <b>`list_tools()`</b>（向服务器拉取可用工具列表并转给 Claude）；② <b>`call_tool(tool_name, tool_input)`</b>（按 Claude 的决策向服务器发起真实调用并返回结果）。</div>
+    </div>
+  </div>
+  <div class="btns" style="margin-top:24px"><button class="btn primary" id="mark-read">读完了，打个卡</button></div>
+  <div class="pager">
+    <a href="04.html"><small>← 上一课</small>04 服务器检查器</a>
+    <a class="next" href="06.html"><small>下一课 →</small>06 定义资源</a>
+  </div>
+  <div class="credit">
+    课程原作：模型上下文协议简介 · Implementing a Client（© 2026 Anthropic PBC，<a href="https://academy.claude.com/zh-CN/courses/introduction-to-model-context-protocol/implementing-a-client" target="_blank" rel="noopener">官方原课页面 ↗</a>）。<br>
+    正文保留官方公开中文讲义与示例代码，示意图、互动演示与自测为辅助学习内容，仅供个人学习交流。
+  </div>
+</section>
+
+</main>
+</div>
+
+<script src="../assets/cc.js"></script>
+<script>
+$$('.code-box .copy-btn').forEach(btn => {
+  btn.addEventListener('click', async () => {
+    const text = btn.closest('.code-box').querySelector('pre').textContent;
+    try { await navigator.clipboard.writeText(text); } catch {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+    }
+    btn.textContent = '✓ 已复制';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = '复制'; btn.classList.remove('copied'); }, 1500);
+  });
+});
+</script>
+</body>
+</html>

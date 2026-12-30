@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>18 状态与 StreamableHTTP 传输 · MCP 协议从入门到进阶</title>
+<link rel="stylesheet" href="../assets/cc.css">
+<style>
+
+.table-wrap{overflow-x:auto;margin:16px 0;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+table.doc-table{width:100%;border-collapse:collapse;font-size:14px;line-height:1.65}
+table.doc-table th,table.doc-table td{border-bottom:1px solid var(--line);padding:9px 13px;text-align:left;vertical-align:top}
+table.doc-table tr:last-child td{border-bottom:none}
+table.doc-table th{background:var(--bg);font-weight:650;white-space:nowrap}
+.code-box{margin:14px 0 18px;border:1px solid var(--line);border-radius:12px;background:var(--panel);overflow:hidden}
+.code-head{display:flex;align-items:center;justify-content:space-between;padding:6px 14px;background:var(--bg);border-bottom:1px solid var(--line);font-size:12.5px;color:var(--muted)}
+.copy-btn{font:inherit;font-size:12px;padding:2px 10px;border-radius:7px;border:1px solid var(--line);background:var(--panel);color:var(--muted);cursor:pointer}
+.copy-btn:hover{border-color:var(--accent);color:var(--accent)}
+.copy-btn.copied{border-color:var(--ok);color:var(--ok);background:var(--ok-soft)}
+.code-box pre{margin:0;padding:13px 16px;font-family:var(--mono);font-size:13.5px;line-height:1.65;overflow-x:auto;white-space:pre;color:var(--ink)}
+.official-toy{margin-top:12px;font-size:13.5px;color:var(--muted)}
+section.ch ul{padding-left:22px;margin:10px 0}
+section.ch li{margin:6px 0}
+section.ch h3{margin-top:22px}
+</style>
+</head>
+<body data-ep="18" data-store="mcp-course-read" data-unit="课">
+
+<div class="topbar">
+  <a href="index.html">← 课程目录</a>
+  <a href="https://academy.claude.com/zh-CN/courses/model-context-protocol-advanced-topics/state-and-the-streamablehttp-transport" target="_blank" rel="noopener">查看官方原课 ↗</a>
+</div>
+
+<header class="hero">
+  <div class="eyebrow">MCP 协议从入门到进阶 · 模块 2 · MCP 传输层剖析 · 第 18 课</div>
+  <h1>状态与 StreamableHTTP 传输</h1>
+  <p class="en">State &amp; the StreamableHTTP Transport</p>
+  <p class="lead">生产环境上多实例负载均衡、Serverless 或水平扩容时，有状态会话会变成噩梦。彻底掌握 `stateless_http=True` 与 `json_response=True` 的适用场景与功能取舍。</p>
+  <div class="road"><span>水平扩容与状态痛点</span><i>→</i><span>stateless_http=True</span><i>→</i><span>json_response=True</span><i>→</i><span>开发 vs 生产选型</span></div>
+  <div class="legend">
+    <span class="l-src">正文：官方原版中文讲义与 Python SDK 代码</span>
+    <span class="l-add">图解、互动演示与自测：辅助理解的补充内容</span>
+  </div>
+</header>
+
+<div class="layout">
+<nav class="toc" aria-label="目录">
+  <ol>
+    <li><a href="#ch1">1 · 概述</a></li>
+    <li><a href="#ch2">2 · 何时需要无状态 HTTP</a></li>
+    <li><a href="#ch3">3 · 无状态 HTTP 如何解决这个问题</a></li>
+    <li><a href="#ch4">4 · 理解 JSON 响应</a></li>
+    <li><a href="#ch5">5 · 何时使用这些标志</a></li>
+    <li><a href="#ch6">6 · 图解与互动演示</a></li>
+    <li><a href="#ch7">7 · 开发环境与生产环境</a></li>
+    <li><a href="#ch8">8 · 课末自测与打卡</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<!-- ============ ch1 ============ -->
+<section class="ch" id="ch1">
+  <div class="ch-num">第 1 节</div>
+  <h2>概述</h2>
+  <div class="callout"><strong>提示</strong><br>MCP 规范的<a href="https://modelcontextprotocol.io/specification/2026-07-28/changelog" target="_blank" rel="noopener">2026-07-28 修订版</a>取消了会话 ID，因此在该版本中，每个请求都是独立的。而本课程所使用的 MCP Python SDK 版本 1 中，会话以及本课中的两个标志仍按所述方式工作。</div>
+  <p>MCP 服务器中的 <code>stateless_http</code> 和 <code>json_response</code> 标志控制着服务器行为的基本方面。理解何时以及为何使用它们至关重要，尤其是当您计划扩展服务器或将其部署到生产环境时。</p>
+</section>
+
+<!-- ============ ch2 ============ -->
+<section class="ch" id="ch2">
+  <div class="ch-num">第 2 节</div>
+  <h2>何时需要无状态 HTTP</h2>
+  <p>假设您构建了一个变得流行起来的 MCP 服务器。最初，可能只有少数几个客户端连接到单个服务器实例：</p>
+  <p>随着服务器的发展，可能会有成千上万的客户端尝试连接。运行单个服务器实例无法扩展以处理所有这些流量：</p>
+  <p>典型的解决方案是水平扩展——在负载均衡器后面运行多个服务器实例：</p>
+  <p>但这正是问题变得复杂的地方。请记住，MCP 客户端需要两个独立的连接：</p>
+  <ul>
+    <li>用于接收服务器到客户端请求的 GET SSE 连接</li>
+    <li>用于调用工具和接收响应的 POST 请求</li>
+  </ul>
+  <p>使用负载均衡器时，这些请求可能被路由到不同的服务器实例。如果您的工具需要使用 Claude（通过采样），处理 POST 请求的服务器就需要与处理 GET SSE 连接的服务器进行协调。这就在服务器之间产生了一个复杂的协调问题。</p>
+</section>
+
+<!-- ============ ch3 ============ -->
+<section class="ch" id="ch3">
+  <div class="ch-num">第 3 节</div>
+  <h2>无状态 HTTP 如何解决这个问题</h2>
+  <p>设置 <code>stateless_http=True</code> 可以消除这个协调问题，但要付出重大的代价：</p>
+  <p>启用无状态 HTTP 后：</p>
+  <ul>
+    <li><strong>客户端不会获得会话 ID</strong> - 服务器无法跟踪单个客户端</li>
+    <li><strong>没有服务器到客户端的请求</strong> - GET SSE 通道将不可用</li>
+    <li><strong>没有采样</strong> - 无法使用 Claude 或其他 AI 模型</li>
+    <li><strong>在较旧的 SDK 版本中没有进度报告</strong> - MCP Python SDK 1.29 及更高版本仍可以发送进度报告，除非您同时设置了 <code>json_response=True</code></li>
+    <li><strong>没有订阅</strong> - 无法就资源更新通知客户端</li>
+  </ul>
+  <p>不过，这也有一个好处：<strong>不再需要客户端初始化</strong>。客户端可以直接发出请求，而无需初始的握手过程。</p>
+</section>
+
+<!-- ============ ch4 ============ -->
+<section class="ch" id="ch4">
+  <div class="ch-num">第 4 节</div>
+  <h2>理解 JSON 响应</h2>
+  <p><code>json_response=True</code> 标志更为简单——它只是禁用 POST 请求响应的流式传输。工具执行时，您不会收到多条 SSE 消息，而是只会收到以纯 JSON 形式呈现的最终结果。</p>
+  <p>禁用流式传输后：</p>
+  <ul>
+    <li>没有中间进度消息</li>
+    <li>执行期间没有日志语句</li>
+    <li>只有最终的工具结果</li>
+  </ul>
+</section>
+
+<!-- ============ ch5 ============ -->
+<section class="ch" id="ch5">
+  <div class="ch-num">第 5 节</div>
+  <h2>何时使用这些标志</h2>
+  <p><strong>在以下情况下使用无状态 HTTP：</strong></p>
+  <ul>
+    <li>您需要通过负载均衡器进行水平扩展</li>
+    <li>您不需要服务器到客户端的通信</li>
+    <li>您的工具不需要 AI 模型采样</li>
+    <li>您希望最小化连接开销</li>
+  </ul>
+  <p><strong>在以下情况下使用 JSON 响应：</strong></p>
+  <ul>
+    <li>您不需要流式响应</li>
+    <li>您更倾向于使用更简单的非流式 HTTP 响应</li>
+    <li>您正在与期望纯 JSON 的系统集成</li>
+  </ul>
+</section>
+
+<!-- ============ ch6 ============ -->
+<section class="ch" id="ch6">
+  <div class="ch-num">第 6 节</div>
+  <h2>图解与互动演示</h2>
+<div class="card">
+  <h3>动手：StreamableHTTP 部署模式选型器</h3>
+  <div class="btns" id="mcp18-btns">
+    <button class="btn primary" data-k="full">默认有状态（完整双向 MCP）</button>
+    <button class="btn" data-k="stateless">stateless_http=True（水平扩容）</button>
+    <button class="btn" data-k="json">stateless + json_response=True</button>
+  </div>
+  <div class="step-text" id="mcp18-out"></div>
+</div>
+</section>
+
+<!-- ============ ch7 ============ -->
+<section class="ch" id="ch7">
+  <div class="ch-num">第 7 节</div>
+  <h2>开发环境与生产环境</h2>
+  <p>如果您正在本地使用标准 I/O 传输进行开发，但计划使用 HTTP 传输进行部署，请使用您在生产环境中将要使用的同一种传输方式进行测试。有状态模式和无状态模式之间的行为差异可能非常显著，最好在开发阶段而不是部署之后发现任何问题。</p>
+  <p>这些标志从根本上改变了您的 MCP 服务器的运行方式，因此请根据您具体的扩展性和功能需求来选择它们。</p>
+  <p>默认情况下，任何能够访问您的 HTTP 服务器的人都可以调用其工具。在部署读取私密数据或进行更改的工具之前，请添加<a href="https://claude.com/docs/connectors/building/authentication" target="_blank" rel="noopener">身份验证</a>。</p>
+  <p>某些旧版本的 MCP Python SDK 会让网站或其他机器能够访问您计算机上的服务器。因此，如果您使用的是版本 1，请在通过 HTTP 进行测试之前，使用 <code>uv add "mcp[cli]&gt;=1.30,&lt;2"</code> 进行更新。</p>
+</section>
+
+<!-- ============ ch8 ============ -->
+<section class="ch" id="ch8">
+  <div class="ch-num">第 8 节</div>
+  <h2>课末自测与打卡</h2>
+  <h3 style="margin-top:8px">合上页面，试着回答</h3>
+  <div class="card">
+    <div class="q">
+      <div class="qt">1. 在生产环境多实例负载均衡后面部署 MCP 服务器时，为什么要考虑开启 `stateless_http=True`？需要接受什么取舍？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans">开启后服务器不再要求维持跨请求的会话状态，任意副本都能处理请求，轻松水平扩容；取舍是会禁用依赖持久会话与双向 SSE 通道的高级特性（如 Sampling、进度通知等）。</div>
+    </div>
+    <div class="q">
+      <div class="qt">2. 把 `json_response=True` 也一并开启后，响应行为会发生什么变化？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans">服务器不再为工具调用建立 SSE 流，而是像传统 REST API 一样直接返回普通 JSON HTTP 响应，简化网关/代理兼容与运维复杂度。</div>
+    </div>
+  </div>
+  <div class="btns" style="margin-top:24px"><button class="btn primary" id="mark-read">读完了，打个卡</button></div>
+  <div class="pager">
+    <a href="17.html"><small>← 上一课</small>17 深入理解 StreamableHTTP</a>
+    <a class="next" href="index.html"><small>课程目录 →</small>回到全课目录</a>
+  </div>
+  <div class="credit">
+    课程原作：MCP 高级主题 · State &amp; the StreamableHTTP Transport（© 2026 Anthropic PBC，<a href="https://academy.claude.com/zh-CN/courses/model-context-protocol-advanced-topics/state-and-the-streamablehttp-transport" target="_blank" rel="noopener">官方原课页面 ↗</a>）。<br>
+    正文保留官方公开中文讲义与示例代码，示意图、互动演示与自测为辅助学习内容，仅供个人学习交流。
+  </div>
+</section>
+
+</main>
+</div>
+
+<script src="../assets/cc.js"></script>
+<script>
+$$('.code-box .copy-btn').forEach(btn => {
+  btn.addEventListener('click', async () => {
+    const text = btn.closest('.code-box').querySelector('pre').textContent;
+    try { await navigator.clipboard.writeText(text); } catch {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+    }
+    btn.textContent = '✓ 已复制';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = '复制'; btn.classList.remove('copied'); }, 1500);
+  });
+});
+
+(function(){
+  const S = {
+    full: '<b>适用：</b>需要 Sampling、Roots、长任务进度推送或订阅更新的完整功能 MCP 服务（单实例或带粘性会话路由）。',
+    stateless: '<b>适用：</b>云原生多副本负载均衡 / Serverless 架构，任意节点都能独立处理任意请求，无需跨节点同步会话状态（代价：放弃依赖持久会话的服务器主动推送）。',
+    json: '<b>适用：</b>只需要把 MCP 当作标准化远程工具接口（Tools），直接返回普通 HTTP JSON 响应、彻底关闭 SSE 流式开销——在网关兼容性和高并发生产环境最省心！'
+  };
+  const btns = $$('#mcp18-btns .btn');
+  function pick(k){ btns.forEach(b => b.classList.toggle('primary', b.dataset.k === k)); $('#mcp18-out').innerHTML = S[k]; }
+  btns.forEach(b => b.addEventListener('click', () => pick(b.dataset.k)));
+  pick('full');
+})();
+</script>
+</body>
+</html>

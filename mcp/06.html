@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>06 定义资源 · MCP 协议从入门到进阶</title>
+<link rel="stylesheet" href="../assets/cc.css">
+<style>
+
+.table-wrap{overflow-x:auto;margin:16px 0;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+table.doc-table{width:100%;border-collapse:collapse;font-size:14px;line-height:1.65}
+table.doc-table th,table.doc-table td{border-bottom:1px solid var(--line);padding:9px 13px;text-align:left;vertical-align:top}
+table.doc-table tr:last-child td{border-bottom:none}
+table.doc-table th{background:var(--bg);font-weight:650;white-space:nowrap}
+.code-box{margin:14px 0 18px;border:1px solid var(--line);border-radius:12px;background:var(--panel);overflow:hidden}
+.code-head{display:flex;align-items:center;justify-content:space-between;padding:6px 14px;background:var(--bg);border-bottom:1px solid var(--line);font-size:12.5px;color:var(--muted)}
+.copy-btn{font:inherit;font-size:12px;padding:2px 10px;border-radius:7px;border:1px solid var(--line);background:var(--panel);color:var(--muted);cursor:pointer}
+.copy-btn:hover{border-color:var(--accent);color:var(--accent)}
+.copy-btn.copied{border-color:var(--ok);color:var(--ok);background:var(--ok-soft)}
+.code-box pre{margin:0;padding:13px 16px;font-family:var(--mono);font-size:13.5px;line-height:1.65;overflow-x:auto;white-space:pre;color:var(--ink)}
+.official-toy{margin-top:12px;font-size:13.5px;color:var(--muted)}
+section.ch ul{padding-left:22px;margin:10px 0}
+section.ch li{margin:6px 0}
+section.ch h3{margin-top:22px}
+</style>
+</head>
+<body data-ep="6" data-store="mcp-course-read" data-unit="课">
+
+<div class="topbar">
+  <a href="index.html">← 课程目录</a>
+  <a href="https://academy.claude.com/zh-CN/courses/introduction-to-model-context-protocol/defining-resources" target="_blank" rel="noopener">查看官方原课 ↗</a>
+</div>
+
+<header class="hero">
+  <div class="eyebrow">MCP 协议从入门到进阶 · 模块 1 · MCP 核心原语 · 第 6 课</div>
+  <h1>定义资源</h1>
+  <p class="en">Defining Resources</p>
+  <p class="lead">资源（Resources）用来向客户端暴露只读数据（就像 REST API 里的 GET 请求）。区分静态 URI 资源与带占位符的模板资源，用 `@mcp.resource()` 轻松暴露。</p>
+  <div class="road"><span>只读数据暴露</span><i>→</i><span>静态资源 vs 模板资源</span><i>→</i><span>MIME 类型声明</span></div>
+  <div class="legend">
+    <span class="l-src">正文：官方原版中文讲义与 Python SDK 代码</span>
+    <span class="l-add">图解、互动演示与自测：辅助理解的补充内容</span>
+  </div>
+</header>
+
+<div class="layout">
+<nav class="toc" aria-label="目录">
+  <ol>
+    <li><a href="#ch1">1 · 概述</a></li>
+    <li><a href="#ch2">2 · 通过示例理解资源</a></li>
+    <li><a href="#ch3">3 · 资源的工作原理</a></li>
+    <li><a href="#ch4">4 · 资源的类型</a></li>
+    <li><a href="#ch5">5 · 实现细节</a></li>
+    <li><a href="#ch6">6 · 测试您的资源</a></li>
+    <li><a href="#ch7">7 · 图解与互动演示</a></li>
+    <li><a href="#ch8">8 · 课末自测与打卡</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<!-- ============ ch1 ============ -->
+<section class="ch" id="ch1">
+  <div class="ch-num">第 1 节</div>
+  <h2>概述</h2>
+  <p>MCP 服务器中的资源允许您向客户端公开数据，类似于典型 HTTP 服务器中的 GET 请求处理程序。它们非常适合您需要获取信息而不是执行操作的场景。</p>
+</section>
+
+<!-- ============ ch2 ============ -->
+<section class="ch" id="ch2">
+  <div class="ch-num">第 2 节</div>
+  <h2>通过示例理解资源</h2>
+  <p>假设您想构建一个文档提及功能，用户可以输入 <code>@document_name</code> 来引用文件。这需要两个操作：</p>
+  <ul>
+    <li>获取所有可用文档的列表（用于自动补全）</li>
+    <li>获取特定文档的内容（当被提及时）</li>
+  </ul>
+  <p>当用户提及某个文档时，您的系统会自动将该文档的内容注入到发送给 Claude 的提示中，从而无需 Claude 使用工具来获取该信息。</p>
+</section>
+
+<!-- ============ ch3 ============ -->
+<section class="ch" id="ch3">
+  <div class="ch-num">第 3 节</div>
+  <h2>资源的工作原理</h2>
+  <p>资源遵循请求-响应模式。当您的客户端需要数据时，它会发送一个带有 URI 的 <code>ReadResourceRequest</code> 来标识它想要的资源。MCP 服务器处理该请求，并在 <code>ReadResourceResult</code> 中返回数据。</p>
+  <p>流程如下：您的代码向 MCP 客户端请求一个资源，客户端将该请求转发给 MCP 服务器。服务器处理该 URI，运行相应的函数，并返回结果。</p>
+</section>
+
+<!-- ============ ch4 ============ -->
+<section class="ch" id="ch4">
+  <div class="ch-num">第 4 节</div>
+  <h2>资源的类型</h2>
+  <p>资源有两种类型：</p>
+  <h3>直接资源</h3>
+  <p>直接资源具有永不改变的静态 URI。它们非常适合不需要参数的操作。</p>
+  <div class="code-box"><div class="code-head"><span>PYTHON</span><button class="copy-btn" type="button">复制</button></div><pre>@mcp.resource(
+    "docs://documents",
+    mime_type="application/json"
+)
+def list_docs() -&gt; list[str]:
+    return list(docs.keys())</pre></div>
+  <h3>模板化资源</h3>
+  <p>模板化资源在其 URI 中包含参数。Python SDK 会自动解析这些参数，并将它们作为关键字参数传递给您的函数。</p>
+  <div class="code-box"><div class="code-head"><span>PYTHON</span><button class="copy-btn" type="button">复制</button></div><pre>@mcp.resource(
+    "docs://documents/{doc_id}",
+    mime_type="text/plain"
+)
+def fetch_doc(doc_id: str) -&gt; str:
+    if doc_id not in docs:
+        raise ValueError(f"Doc with id {doc_id} not found")
+    return docs[doc_id]</pre></div>
+</section>
+
+<!-- ============ ch5 ============ -->
+<section class="ch" id="ch5">
+  <div class="ch-num">第 5 节</div>
+  <h2>实现细节</h2>
+  <p>资源可以返回任何类型的数据——字符串、JSON、二进制数据等。使用 <code>mime_type</code> 参数向客户端提示您返回的数据类型：</p>
+  <ul>
+    <li><code>"application/json"</code> 用于结构化数据</li>
+    <li><code>"text/plain"</code> 用于纯文本</li>
+    <li><code>"application/pdf"</code> 用于二进制文件</li>
+  </ul>
+  <p>MCP Python SDK 会自动序列化您的返回值。您不需要手动将对象转换为 JSON 字符串——只需返回数据结构，让 SDK 处理序列化即可。</p>
+</section>
+
+<!-- ============ ch6 ============ -->
+<section class="ch" id="ch6">
+  <div class="ch-num">第 6 节</div>
+  <h2>测试您的资源</h2>
+  <p>您可以使用 MCP Inspector 来测试资源。使用以下命令启动您的服务器：</p>
+  <p>uv run mcp dev mcp_server.py</p>
+  <p>如果您没有使用 uv 进行设置，请激活您的 Python 环境并运行以下命令：</p>
+  <p>npx @modelcontextprotocol/inspector mcp run mcp_server.py</p>
+  <p>然后在 inspector 中连接到您的服务器，并打开 <strong>Resources</strong> 选项卡。您将看到两个部分：</p>
+  <ul>
+    <li><strong>URIs</strong> - 列出您的直接/静态资源</li>
+    <li><strong>Templates</strong> - 列出您的模板化资源</li>
+  </ul>
+  <p>点击任意资源即可对其进行测试。对于模板化资源，您需要为参数提供值。inspector 会向您展示客户端将接收到的确切响应结构，包括 MIME 类型和序列化数据。</p>
+  <p>资源提供了一种简洁的方式，从您的 MCP 服务器中公开只读数据，使客户端能够轻松获取信息，而无需处理工具调用的复杂性。</p>
+</section>
+
+<!-- ============ ch7 ============ -->
+<section class="ch" id="ch7">
+  <div class="ch-num">第 7 节</div>
+  <h2>图解与互动演示</h2>
+<div class="card">
+  <h3>对比：静态资源（Direct）vs 模板资源（Templated）</h3>
+  <div class="step-text" style="margin-top:0">
+    <b>静态资源：</b>固定 URI（如 <code>docs://documents</code>），返回所有文档 ID 列表。<br>
+    <b>模板资源：</b>带动态参数的 URI（如 <code>docs://documents/{doc_id}</code>），客户端填入具体 ID 即可读取对应文档内容，并支持声明 <code>mime_type</code>（如 <code>application/json</code>、<code>text/plain</code>）。
+  </div>
+</div>
+</section>
+
+<!-- ============ ch8 ============ -->
+<section class="ch" id="ch8">
+  <div class="ch-num">第 8 节</div>
+  <h2>课末自测与打卡</h2>
+  <h3 style="margin-top:8px">合上页面，试着回答</h3>
+  <div class="card">
+    <div class="q">
+      <div class="qt">1. MCP 里的静态资源和模板资源有什么区别？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans">静态资源对应固定 URI（如 `docs://documents`），直接返回固定集合；模板资源在 URI 中带参数占位符（如 `docs://documents/{doc_id}`），允许客户端按需读取特定条目。</div>
+    </div>
+  </div>
+  <div class="btns" style="margin-top:24px"><button class="btn primary" id="mark-read">读完了，打个卡</button></div>
+  <div class="pager">
+    <a href="05.html"><small>← 上一课</small>05 实现客户端</a>
+    <a class="next" href="07.html"><small>下一课 →</small>07 访问资源</a>
+  </div>
+  <div class="credit">
+    课程原作：模型上下文协议简介 · Defining Resources（© 2026 Anthropic PBC，<a href="https://academy.claude.com/zh-CN/courses/introduction-to-model-context-protocol/defining-resources" target="_blank" rel="noopener">官方原课页面 ↗</a>）。<br>
+    正文保留官方公开中文讲义与示例代码，示意图、互动演示与自测为辅助学习内容，仅供个人学习交流。
+  </div>
+</section>
+
+</main>
+</div>
+
+<script src="../assets/cc.js"></script>
+<script>
+$$('.code-box .copy-btn').forEach(btn => {
+  btn.addEventListener('click', async () => {
+    const text = btn.closest('.code-box').querySelector('pre').textContent;
+    try { await navigator.clipboard.writeText(text); } catch {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+    }
+    btn.textContent = '✓ 已复制';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = '复制'; btn.classList.remove('copied'); }, 1500);
+  });
+});
+</script>
+</body>
+</html>

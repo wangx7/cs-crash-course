@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>04 服务器检查器 · MCP 协议从入门到进阶</title>
+<link rel="stylesheet" href="../assets/cc.css">
+<style>
+
+.table-wrap{overflow-x:auto;margin:16px 0;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+table.doc-table{width:100%;border-collapse:collapse;font-size:14px;line-height:1.65}
+table.doc-table th,table.doc-table td{border-bottom:1px solid var(--line);padding:9px 13px;text-align:left;vertical-align:top}
+table.doc-table tr:last-child td{border-bottom:none}
+table.doc-table th{background:var(--bg);font-weight:650;white-space:nowrap}
+.code-box{margin:14px 0 18px;border:1px solid var(--line);border-radius:12px;background:var(--panel);overflow:hidden}
+.code-head{display:flex;align-items:center;justify-content:space-between;padding:6px 14px;background:var(--bg);border-bottom:1px solid var(--line);font-size:12.5px;color:var(--muted)}
+.copy-btn{font:inherit;font-size:12px;padding:2px 10px;border-radius:7px;border:1px solid var(--line);background:var(--panel);color:var(--muted);cursor:pointer}
+.copy-btn:hover{border-color:var(--accent);color:var(--accent)}
+.copy-btn.copied{border-color:var(--ok);color:var(--ok);background:var(--ok-soft)}
+.code-box pre{margin:0;padding:13px 16px;font-family:var(--mono);font-size:13.5px;line-height:1.65;overflow-x:auto;white-space:pre;color:var(--ink)}
+.official-toy{margin-top:12px;font-size:13.5px;color:var(--muted)}
+section.ch ul{padding-left:22px;margin:10px 0}
+section.ch li{margin:6px 0}
+section.ch h3{margin-top:22px}
+</style>
+</head>
+<body data-ep="4" data-store="mcp-course-read" data-unit="课">
+
+<div class="topbar">
+  <a href="index.html">← 课程目录</a>
+  <a href="https://academy.claude.com/zh-CN/courses/introduction-to-model-context-protocol/the-server-inspector" target="_blank" rel="noopener">查看官方原课 ↗</a>
+</div>
+
+<header class="hero">
+  <div class="eyebrow">MCP 协议从入门到进阶 · 模块 1 · MCP 核心原语 · 第 4 课</div>
+  <h1>服务器检查器</h1>
+  <p class="en">The Server Inspector</p>
+  <p class="lead">调试 MCP 服务器不必每次都连真实大模型烧 Token。用官方 MCP Inspector 可视化浏览器界面直接列出工具、填参数测试调用并查看原始响应。</p>
+  <div class="road"><span>启动 Inspector</span><i>→</i><span>可视化调试 Tools</span><i>→</i><span>脱离 LLM 极速验证</span></div>
+  <div class="legend">
+    <span class="l-src">正文：官方原版中文讲义与 Python SDK 代码</span>
+    <span class="l-add">图解、互动演示与自测：辅助理解的补充内容</span>
+  </div>
+</header>
+
+<div class="layout">
+<nav class="toc" aria-label="目录">
+  <ol>
+    <li><a href="#ch1">1 · 概述</a></li>
+    <li><a href="#ch2">2 · 启动检查器</a></li>
+    <li><a href="#ch3">3 · 使用检查器界面</a></li>
+    <li><a href="#ch4">4 · 测试您的工具</a></li>
+    <li><a href="#ch5">5 · 测试工具交互</a></li>
+    <li><a href="#ch6">6 · 开发工作流程</a></li>
+    <li><a href="#ch7">7 · 图解与互动演示</a></li>
+    <li><a href="#ch8">8 · 课末自测与打卡</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<!-- ============ ch1 ============ -->
+<section class="ch" id="ch1">
+  <div class="ch-num">第 1 节</div>
+  <h2>概述</h2>
+  <p>在构建 MCP 服务器时，您需要一种方法来测试其功能，而无需连接到完整的应用程序。Python MCP SDK 包含一个内置的、基于浏览器的检查器，可让您实时调试和测试您的服务器。</p>
+</section>
+
+<!-- ============ ch2 ============ -->
+<section class="ch" id="ch2">
+  <div class="ch-num">第 2 节</div>
+  <h2>启动检查器</h2>
+  <p>首先，请确保您的 Python 环境已激活（请查看项目的 README 获取确切命令）。检查器还需要 Node.js 22.19 或更高版本。然后使用以下命令运行检查器：</p>
+  <p>mcp dev mcp_server.py</p>
+  <p><code>mcp dev</code> 需要使用 uv 来启动您的服务器。如果您未使用 uv 进行配置，请改用以下命令：</p>
+  <p>npx @modelcontextprotocol/inspector mcp run mcp_server.py</p>
+  <p>无论使用哪个命令，都会启动 MCP 检查器，并打印一个以 <code>http://127.0.0.1:6274</code> 开头的本地 URL。如果它没有自动打开，请将完整 URL 复制到浏览器中。</p>
+</section>
+
+<!-- ============ ch3 ============ -->
+<section class="ch" id="ch3">
+  <div class="ch-num">第 3 节</div>
+  <h2>使用检查器界面</h2>
+  <p>以下步骤遵循检查器的第 2 版。视频和下图展示的是第 1 版，外观有所不同。请留意以下关键元素：</p>
+  <ul>
+    <li>服务器卡片上的一个开关，用于连接服务器</li>
+    <li><strong>Tools</strong>（工具）、<strong>Prompts</strong>（提示）和 <strong>Resources</strong>（资源）选项卡，它们会在连接成功后出现</li>
+    <li>一个工具列表和测试面板</li>
+  </ul>
+  <p>先打开开关以启动您的服务器。您会看到其状态从"Disconnected"（已断开）变为"Connected"（已连接）。</p>
+</section>
+
+<!-- ============ ch4 ============ -->
+<section class="ch" id="ch4">
+  <div class="ch-num">第 4 节</div>
+  <h2>测试您的工具</h2>
+  <p>打开 <strong>Tools</strong> 选项卡，查看服务器提供的所有可用工具。当您选择某个工具时，会看到其详细信息和输入字段。</p>
+  <p>例如，要测试一个文档读取工具：</p>
+  <ul>
+    <li>选择 <code>read_doc_contents</code> 工具</li>
+    <li>输入一个文档 ID（例如 "deposition.md"）</li>
+    <li>点击 <strong>Execute Tool</strong></li>
+    <li>检查结果，查看是否成功以及预期输出</li>
+  </ul>
+  <p>检查器会同时显示成功状态和实际返回的数据，让您可以轻松验证工具是否正常工作。</p>
+</section>
+
+<!-- ============ ch5 ============ -->
+<section class="ch" id="ch5">
+  <div class="ch-num">第 5 节</div>
+  <h2>测试工具交互</h2>
+  <p>您可以按顺序测试多个工具，以验证复杂的工作流程。例如，在使用编辑工具修改文档后，立即测试读取工具，以确认更改已正确应用。</p>
+  <p>检查器会在工具调用之间维护您的服务器状态，因此编辑内容会持久保存，您可以验证 MCP 服务器的完整功能。</p>
+</section>
+
+<!-- ============ ch6 ============ -->
+<section class="ch" id="ch6">
+  <div class="ch-num">第 6 节</div>
+  <h2>开发工作流程</h2>
+  <p>MCP 检查器成为您开发过程中不可或缺的一部分。您无需编写单独的测试脚本或连接到完整的应用程序，而是可以：</p>
+  <ul>
+    <li>快速迭代工具实现</li>
+    <li>测试边缘情况和错误条件</li>
+    <li>验证工具交互和状态管理</li>
+    <li>实时调试问题</li>
+  </ul>
+  <p>这种即时反馈循环使 MCP 服务器开发效率大大提高，并有助于在开发过程中及早发现问题。</p>
+</section>
+
+<!-- ============ ch7 ============ -->
+<section class="ch" id="ch7">
+  <div class="ch-num">第 7 节</div>
+  <h2>图解与互动演示</h2>
+<div class="card">
+  <h3>MCP 开发者黄金调试流</h3>
+  <div class="step-text" style="margin-top:0">
+    <b>第 1 步：</b>写完或改完 MCP Server 工具/资源/提示 → <b>第 2 步：</b>先在 <b>MCP Inspector</b> 里手工点测边界输入与错误提示（零 Token 成本、秒级反馈）→ <b>第 3 步：</b>确认协议输出无误后再接进 Claude 客户端做端到端联调。
+  </div>
+</div>
+</section>
+
+<!-- ============ ch8 ============ -->
+<section class="ch" id="ch8">
+  <div class="ch-num">第 8 节</div>
+  <h2>课末自测与打卡</h2>
+  <h3 style="margin-top:8px">合上页面，试着回答</h3>
+  <div class="card">
+    <div class="q">
+      <div class="qt">1. 在开发 MCP 服务器阶段，为什么强烈建议先用 MCP Inspector 而不是直接连 Claude 调试？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans">Inspector 可以绕开大模型调用的不确定性与 Token 成本，直接检查工具 Schema、手动传参触发执行、查看原始 JSON 返回与错误，定位问题快得多。</div>
+    </div>
+  </div>
+  <div class="btns" style="margin-top:24px"><button class="btn primary" id="mark-read">读完了，打个卡</button></div>
+  <div class="pager">
+    <a href="03.html"><small>← 上一课</small>03 使用 MCP 定义工具</a>
+    <a class="next" href="05.html"><small>下一课 →</small>05 实现客户端</a>
+  </div>
+  <div class="credit">
+    课程原作：模型上下文协议简介 · The Server Inspector（© 2026 Anthropic PBC，<a href="https://academy.claude.com/zh-CN/courses/introduction-to-model-context-protocol/the-server-inspector" target="_blank" rel="noopener">官方原课页面 ↗</a>）。<br>
+    正文保留官方公开中文讲义与示例代码，示意图、互动演示与自测为辅助学习内容，仅供个人学习交流。
+  </div>
+</section>
+
+</main>
+</div>
+
+<script src="../assets/cc.js"></script>
+<script>
+$$('.code-box .copy-btn').forEach(btn => {
+  btn.addEventListener('click', async () => {
+    const text = btn.closest('.code-box').querySelector('pre').textContent;
+    try { await navigator.clipboard.writeText(text); } catch {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+    }
+    btn.textContent = '✓ 已复制';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = '复制'; btn.classList.remove('copied'); }, 1500);
+  });
+});
+</script>
+</body>
+</html>
