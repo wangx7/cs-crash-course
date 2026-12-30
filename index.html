@@ -61,6 +61,14 @@ const COURSES = [
     video: 'https://academy.claude.com/zh-CN/courses/ai-fluency-framework-foundations',
     extras: [],
   },
+  {
+    href: 'prompting/index.html', icon: '✨', key: 'prompting-bp-read', total: 1,
+    title: 'Claude 提示最佳实践 · 纯中文提示词版',
+    sub: 'Anthropic 官方提示工程综合指南：保留完整结构与技术要点，将全部英文示例提示词与安全指令块改写为可直接复制的纯中文版。',
+    video: 'https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/claude-prompting-best-practices',
+    videoLabel: '官方原文 ↗',
+    extras: [],
+  },
 ];
 $('#courses').innerHTML = COURSES.map(c => {
   const read = new Set(ccStore.get(c.key, [])).size;
@@ -69,7 +77,7 @@ $('#courses').innerHTML = COURSES.map(c => {
     <div class="ic">${c.icon}</div>
     <div>
       <a class="title" href="${c.href}"><div class="zh">${c.title}</div><div class="sub">${c.sub}</div></a>
-      <div class="meta"><span><span class="prog"><i style="width:${pct}%"></i></span>　已读 ${read} / ${c.total} 篇</span>${c.video ? `<a href="${c.video}" target="_blank" rel="noopener">原视频 ↗</a>` : ''}</div>
+      <div class="meta"><span><span class="prog"><i style="width:${pct}%"></i></span>　已读 ${read} / ${c.total} 篇</span>${c.video ? `<a href="${c.video}" target="_blank" rel="noopener">${c.videoLabel || '原视频 ↗'}</a>` : ''}</div>
       ${c.extras.length ? `<div class="extra-links">${c.extras.map(([h, t]) => `<a href="${h}">${t}</a>`).join('')}</div>` : ''}
     </div>
   </li>`;

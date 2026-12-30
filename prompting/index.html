@@ -1,0 +1,1249 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claude 提示最佳实践 · 纯中文提示词版</title>
+<meta name="description" content="面向 Claude 最新模型的提示工程技术综合指南（纯中文提示词版），涵盖清晰性、示例、XML 结构化、思考、工具使用以及智能体系统。">
+<link rel="stylesheet" href="../assets/cc.css">
+<style>
+/* 页面专用样式：提示词卡片、复制按钮、代码标签页、折叠面板与双列卡片 */
+.layout{grid-template-columns:220px minmax(0,1fr);gap:40px}
+main{max-width:860px}
+h3{font-size:20px;margin:28px 0 10px;scroll-margin-top:72px}
+h4{font-size:17px;margin:20px 0 8px;color:var(--ink)}
+ul,ol{padding-left:22px;margin:10px 0}
+li{margin:6px 0}
+li > p{margin:6px 0}
+
+/* 左侧目录二级缩进 */
+nav.toc ol ul{list-style:none;margin:2px 0 6px;padding-left:12px}
+nav.toc ol ul a{font-size:13px;padding:3px 10px}
+
+/* 表格 */
+.table-wrap{overflow-x:auto;margin:16px 0;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+table.doc-table{width:100%;border-collapse:collapse;font-size:14px;line-height:1.65}
+table.doc-table th,table.doc-table td{border-bottom:1px solid var(--line);padding:10px 14px;text-align:left;vertical-align:top}
+table.doc-table tr:last-child td{border-bottom:none}
+table.doc-table th{background:var(--bg);font-weight:650;white-space:nowrap}
+table.doc-table td:first-child{min-width:190px;font-weight:550}
+
+/* 提示词展示框 */
+.prompt-box{margin:14px 0 18px;border:1px solid var(--line);border-radius:12px;background:var(--panel);overflow:hidden}
+.prompt-box.bad{border-color:var(--bad);border-left:4px solid var(--bad)}
+.prompt-box.good{border-color:var(--ok);border-left:4px solid var(--ok)}
+.prompt-box.warn{border-color:var(--on);border-left:4px solid var(--on)}
+.prompt-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 14px;background:var(--bg);border-bottom:1px solid var(--line);font-size:13px;color:var(--muted)}
+.prompt-head .tag{font-weight:650;color:var(--ink)}
+.prompt-box.bad .prompt-head .tag{color:var(--bad)}
+.prompt-box.good .prompt-head .tag{color:var(--ok)}
+.prompt-box.warn .prompt-head .tag{color:var(--on)}
+.copy-btn{font:inherit;font-size:12px;padding:3px 10px;border-radius:7px;border:1px solid var(--line);background:var(--panel);color:var(--muted);cursor:pointer;transition:all .15s;flex-shrink:0}
+.copy-btn:hover{border-color:var(--accent);color:var(--accent)}
+.copy-btn.copied{border-color:var(--ok);color:var(--ok);background:var(--ok-soft)}
+.prompt-box pre{margin:0;padding:14px 16px;font-family:var(--mono);font-size:14px;line-height:1.75;white-space:pre-wrap;word-break:break-word;color:var(--ink);background:transparent}
+.prompt-box pre.code-nowrap{white-space:pre;overflow-x:auto;font-size:13px;line-height:1.65}
+
+/* 折叠面板 */
+details.acc{margin:16px 0;border:1px solid var(--line);border-radius:12px;background:var(--panel);overflow:hidden}
+details.acc > summary{cursor:pointer;padding:12px 16px;font-weight:650;font-size:15px;list-style:none;display:flex;align-items:center;justify-content:space-between;background:var(--bg);user-select:none}
+details.acc > summary::-webkit-details-marker{display:none}
+details.acc > summary::after{content:"▸";font-size:14px;color:var(--muted);transition:transform .2s}
+details.acc[open] > summary{border-bottom:1px solid var(--line)}
+details.acc[open] > summary::after{transform:rotate(90deg)}
+details.acc .acc-body{padding:14px 16px}
+details.acc .acc-body > :first-child{margin-top:0}
+details.acc .acc-body > :last-child{margin-bottom:0}
+
+/* 多语言代码切换组 */
+.code-tabs{margin:16px 0;border:1px solid var(--line);border-radius:12px;background:var(--panel);overflow:hidden}
+.code-tabs-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 12px;background:var(--bg);border-bottom:1px solid var(--line);flex-wrap:wrap}
+.code-tab-list{display:flex;flex-wrap:wrap;gap:4px}
+.code-tab{font:inherit;font-size:12.5px;padding:4px 10px;border-radius:7px;border:1px solid transparent;background:transparent;color:var(--muted);cursor:pointer}
+.code-tab:hover{color:var(--ink)}
+.code-tab.active{background:var(--panel);border-color:var(--line);color:var(--ink);font-weight:650}
+.code-pane{display:none;margin:0;padding:14px 16px;font-family:var(--mono);font-size:13px;line-height:1.65;overflow-x:auto;white-space:pre;color:var(--ink)}
+.code-pane.active{display:block}
+
+/* 后续步骤卡片网格 */
+.card-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0}
+.link-card{display:block;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--panel);text-decoration:none;color:var(--ink);transition:border-color .15s,transform .15s}
+.link-card:hover{border-color:var(--accent);transform:translateY(-1px)}
+.link-card .lc-title{font-weight:650;font-size:15px;color:var(--ink);margin-bottom:6px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.link-card .lc-title::after{content:"↗";font-size:13px;color:var(--muted);font-weight:400}
+.link-card:hover .lc-title{color:var(--accent)}
+.link-card p{margin:0;font-size:13.5px;line-height:1.6;color:var(--muted)}
+
+/* 顶部快捷操作条 */
+.quick-note{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:16px;font-size:13px;color:var(--muted)}
+.badge{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:999px;background:var(--ok-soft);color:var(--ok);font-weight:650;font-size:12.5px}
+
+@media (max-width:860px){
+  .layout{grid-template-columns:1fr;gap:0}
+  nav.toc ol ul{display:none}
+  .card-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body data-ep="1" data-store="prompting-bp-read" data-unit="篇">
+
+<div class="topbar">
+  <a href="../index.html">← 返回课程首页</a>
+  <a href="https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/claude-prompting-best-practices" target="_blank" rel="noopener">查看官方原文 ↗</a>
+</div>
+
+<header class="hero">
+  <div class="eyebrow">CLAUDE PLATFORM DOCS · 纯中文提示词版</div>
+  <h1>Claude 提示最佳实践</h1>
+  <p class="en">Prompting Best Practices（全文示例提示词均已改写为可直接复制的纯中文版）</p>
+  <p class="lead">面向 Claude 最新模型的提示工程技术综合指南，涵盖清晰直接、少样本示例、XML 结构化、输出格式、工具使用、自适应思考、智能体系统以及特定能力技巧。</p>
+  <div class="road">
+    <span>特定模型指南</span><i>→</i><span>通用原则</span><i>→</i><span>输出与格式</span><i>→</i><span>工具使用</span><i>→</i><span>思考与推理</span><i>→</i><span>智能体系统</span><i>→</i><span>特定能力技巧</span><i>→</i><span>迁移注意事项</span>
+  </div>
+  <div class="quick-note">
+    <span class="badge">✓ 全部示例提示词已汉化</span>
+    <span>每个提示词卡片右上角均可一键复制，直接粘贴到系统提示词或对话中使用</span>
+  </div>
+</header>
+
+<div class="layout">
+<nav class="toc" aria-label="目录">
+  <ol>
+    <li><a href="#model-specific-guidance">1 · 特定模型指南</a></li>
+    <li>
+      <a href="#general-principles">2 · 通用原则</a>
+      <ul>
+        <li><a href="#be-clear-and-direct">清晰直接</a></li>
+        <li><a href="#add-context">添加上下文</a></li>
+        <li><a href="#use-examples">有效使用示例</a></li>
+        <li><a href="#use-xml-tags">XML 标签结构</a></li>
+        <li><a href="#give-claude-a-role">为 Claude 设定角色</a></li>
+        <li><a href="#long-context">长上下文提示</a></li>
+        <li><a href="#model-identity">模型自我认知</a></li>
+      </ul>
+    </li>
+    <li>
+      <a href="#output-and-formatting">3 · 输出与格式</a>
+      <ul>
+        <li><a href="#communication-style">沟通风格与冗长程度</a></li>
+        <li><a href="#format-control">控制响应格式</a></li>
+        <li><a href="#latex-output">LaTeX 输出</a></li>
+        <li><a href="#document-creation">文档创建</a></li>
+        <li><a href="#migrating-prefill">从预填充响应迁移</a></li>
+      </ul>
+    </li>
+    <li>
+      <a href="#tool-use">4 · 工具使用</a>
+      <ul>
+        <li><a href="#tool-usage">工具用法</a></li>
+        <li><a href="#parallel-tool-calls">优化并行工具调用</a></li>
+      </ul>
+    </li>
+    <li>
+      <a href="#thinking-and-reasoning">5 · 思考与推理</a>
+      <ul>
+        <li><a href="#overthinking">过度思考与过度周全</a></li>
+        <li><a href="#adaptive-thinking">思考与交错思考能力</a></li>
+        <li><a href="#move-to-adaptive">迁移到自适应思考</a></li>
+      </ul>
+    </li>
+    <li>
+      <a href="#agentic-systems">6 · 智能体系统</a>
+      <ul>
+        <li><a href="#long-horizon">长周期推理与状态跟踪</a></li>
+        <li><a href="#autonomy-safety">平衡自主性与安全性</a></li>
+        <li><a href="#payments-records">付款、账号和财务记录</a></li>
+        <li><a href="#research">研究与信息收集</a></li>
+        <li><a href="#subagents">子智能体编排</a></li>
+        <li><a href="#chaining">链接复杂提示</a></li>
+        <li><a href="#file-creation">减少编码中的文件创建</a></li>
+        <li><a href="#overengineering">过度积极</a></li>
+        <li><a href="#avoid-hardcoding">避免只关注通过测试</a></li>
+        <li><a href="#minimize-hallucinations">减少编码中的幻觉</a></li>
+      </ul>
+    </li>
+    <li>
+      <a href="#capability-tips">7 · 特定能力技巧</a>
+      <ul>
+        <li><a href="#vision">改进的视觉能力</a></li>
+        <li><a href="#frontend-design">前端设计</a></li>
+        <li><a href="#medication-dosing">药物剂量</a></li>
+      </ul>
+    </li>
+    <li><a href="#migration-considerations">8 · 迁移注意事项</a></li>
+    <li><a href="#next-steps">9 · 后续步骤</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<div class="callout">
+  <span class="t">阅读说明</span>
+  本文对应 Anthropic 官方《提示最佳实践》（适用模型包括 Claude 4.6 及更高版本以及 Claude Haiku 4.5）。官方中文页的示例提示词全部保持英文，本页面将<b>全部提示词模板、对比示例、代码示例中的提示文案以及安全指令块完整改写为地道、可直接复制使用的纯中文版</b>。如需查阅各模型能力对比，请参阅 <a href="https://platform.claude.com/docs/zh-CN/models/overview" target="_blank" rel="noopener">模型概览 ↗</a>；API 变更请参阅 <a href="https://platform.claude.com/docs/zh-CN/about-claude/models/migration-guide" target="_blank" rel="noopener">迁移指南 ↗</a>。
+</div>
+
+<!-- ============ 1. 特定模型指南 ============ -->
+<section class="ch" id="model-specific-guidance">
+  <div class="ch-num">第 1 部分</div>
+  <h2>特定模型指南</h2>
+  <p>以下每个模型都有各自的提示页面。请先阅读与您所用模型对应的页面，然后再阅读后续的通用技术内容。</p>
+
+  <div class="table-wrap">
+    <table class="doc-table">
+      <thead>
+        <tr>
+          <th>指南</th>
+          <th>差异之处</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><a href="https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/prompting-claude-fable-5-2" target="_blank" rel="noopener">为 Claude Fable 5.2 编写提示 ↗</a><br><span class="muted">（也适用于 Claude Mythos 5.2）</span></td>
+          <td>与早期模型的差异：effort 校准、完成长任务、审批、代码所有权、面向用户的进度更新、子智能体委派、逐渐累积的谨慎、为早期模型设计的提示和框架（harness）、最终报告以及安全防护拒绝。</td>
+        </tr>
+        <tr>
+          <td><a href="https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/prompting-claude-fable-5-1" target="_blank" rel="noopener">Claude Fable 5.1 提示指南 ↗</a><br><span class="muted">（也适用于 Claude Mythos 5.1）</span></td>
+          <td>与 Claude Fable 5 的差异：effort 级别、完成长任务、面向用户的进度更新、原样回传思考块、智能体循环中的工具调用批处理、低 effort 下的搜索触发、格式以及写作密度。</td>
+        </tr>
+        <tr>
+          <td><a href="https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/prompting-claude-fable-5" target="_blank" rel="noopener">为 Claude Fable 5 编写提示 ↗</a><br><span class="muted">（也适用于 Claude Mythos 5）</span></td>
+          <td>与 Claude Opus 4.8 的差异：effort 级别、指令遵循、长时间运行中的进度声明、记忆系统，以及 <code>reasoning_extraction</code> 拒绝类别。</td>
+        </tr>
+        <tr>
+          <td><a href="https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/prompting-claude-sonnet-5-6" target="_blank" rel="noopener">为 Claude Sonnet 5.6 编写提示 ↗</a></td>
+          <td>effort、减少思考、未经要求的更改、研究和长时间智能体任务、计算机使用、进度更新和报告、系统提示规则、格式指令以及安全防护拒绝。</td>
+        </tr>
+        <tr>
+          <td><a href="https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/prompting-claude-sonnet-5-5" target="_blank" rel="noopener">为 Claude Sonnet 5.5 编写提示 ↗</a></td>
+          <td>与 Claude Sonnet 5 的差异：effort 校准、主动性与范围、在没有前置思考的情况下运行、推理任务中的 JSON 输出、面向用户的进度更新、聊天中的工具使用、轮次中途的用户消息、编码任务中的验证、工具调用处理、复杂视觉输入以及安全防护拒绝。</td>
+        </tr>
+        <tr>
+          <td><a href="https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/prompting-claude-sonnet-5" target="_blank" rel="noopener">为 Claude Sonnet 5 编写提示 ↗</a></td>
+          <td>与 Claude Sonnet 4.6 的差异：响应长度、effort 与思考深度校准、工具使用触发、字面化的指令遵循，以及设计和前端默认行为。</td>
+        </tr>
+        <tr>
+          <td><a href="https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/prompting-claude-opus-5-6" target="_blank" rel="noopener">为 Claude Opus 5.6 编写提示 ↗</a></td>
+          <td>与 Claude Opus 5.5 的差异：effort、研究和长时间智能体任务、进度更新、书面工作的详细程度和长度以及安全防护拒绝。</td>
+        </tr>
+        <tr>
+          <td><a href="https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/prompting-claude-opus-5-5" target="_blank" rel="noopener">为 Claude Opus 5.5 编写提示 ↗</a></td>
+          <td>与 Claude Opus 5 的差异：effort 校准、为禁用思考而编写的提示、面向用户的进度更新、安全防护拒绝，以及用于复杂视觉输入的工具。</td>
+        </tr>
+        <tr>
+          <td><a href="https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/prompting-claude-opus-5" target="_blank" rel="noopener">Claude Opus 5 提示指南 ↗</a></td>
+          <td>与之前 Opus 模型的差异：响应长度与冗长程度、面向用户的进度更新、书面交付物长度、任务范围与过度验证、子智能体控制以及自我纠正。</td>
+        </tr>
+        <tr>
+          <td><a href="https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/prompting-claude-opus-4-8" target="_blank" rel="noopener">Claude Opus 4.8 提示指南 ↗</a></td>
+          <td>响应长度、effort 与思考深度校准、工具使用触发、字面化的指令遵循、子智能体控制，以及设计和前端默认行为。</td>
+        </tr>
+        <tr>
+          <td><a href="https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/prompting-claude-haiku-5-5" target="_blank" rel="noopener">为 Claude Haiku 5.5 编写提示 ↗</a></td>
+          <td>与 Claude Haiku 4.5 的差异：effort 级别、搜索、使用您自己的工具时的 JSON 输出、长智能体提示中的过早停止、编码任务中的验证、轮次中途的用户消息、聊天机器人中的系统提示遵循以及安全防护拒绝。</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ============ 2. 通用原则 ============ -->
+<section class="ch" id="general-principles">
+  <div class="ch-num">第 2 部分</div>
+  <h2>通用原则</h2>
+  <p>本节及后续各节中的技术适用于当前的 Claude 模型（已指明特定模型的除外）。请将指明特定模型的技术视为在该模型上测得的结果；在将其应用于其他模型之前，请先用<a href="https://platform.claude.com/docs/zh-CN/test-and-evaluate/develop-tests" target="_blank" rel="noopener">您自己的评估 ↗</a>进行测试。</p>
+
+  <h3 id="be-clear-and-direct">清晰直接</h3>
+  <p>Claude 对清晰、明确的指令响应良好。明确说明您想要的输出有助于提升结果。如果您希望 Claude 做得超出任务的最低要求，请明确提出，而不是依赖模型从模糊的提示中自行推断。</p>
+  <p>请把 Claude 想象成一位才华出众但刚入职的新员工，他对您的规范和工作流程还不了解。您对需求的解释越精确，结果就越好。</p>
+  <p><b>关键测试：</b>把您的提示拿给一位对该任务几乎不了解的同事看，让他照着执行。如果他会感到困惑，Claude 也会。</p>
+  <ul>
+    <li>明确说明您想要的输出格式和约束条件。</li>
+    <li>当步骤的顺序或完整性很重要时，使用编号列表或项目符号将指令写成按顺序排列的步骤。</li>
+  </ul>
+
+  <details class="acc" open>
+    <summary>示例：创建分析仪表板</summary>
+    <div class="acc-body">
+      <div class="prompt-box bad">
+        <div class="prompt-head"><span class="tag">效果较差</span><button class="copy-btn" type="button">复制</button></div>
+        <pre>创建一个分析仪表板。</pre>
+      </div>
+      <div class="prompt-box good">
+        <div class="prompt-head"><span class="tag">效果更好</span><button class="copy-btn" type="button">复制</button></div>
+        <pre>创建一个分析仪表板。尽可能包含更多相关的实用功能和交互细节。不要停留在基础骨架，请打造一个功能完备的完整实现。</pre>
+      </div>
+    </div>
+  </details>
+
+  <h3 id="add-context">添加上下文以提升表现</h3>
+  <p>为您的指令提供上下文或动机（例如向 Claude 解释为什么某种行为很重要），可以让 Claude 更理解您的真实目标，从而给出更有针对性的响应。Claude 能够从解释中进行泛化。</p>
+
+  <details class="acc" open>
+    <summary>示例：格式偏好</summary>
+    <div class="acc-body">
+      <div class="prompt-box bad">
+        <div class="prompt-head"><span class="tag">效果较差</span><button class="copy-btn" type="button">复制</button></div>
+        <pre>绝对不要使用省略号。</pre>
+      </div>
+      <div class="prompt-box good">
+        <div class="prompt-head"><span class="tag">效果更好</span><button class="copy-btn" type="button">复制</button></div>
+        <pre>你的回复将由语音合成（TTS）引擎朗读出来，因此请绝对不要使用省略号，因为语音引擎不知道该如何朗读它们。</pre>
+      </div>
+    </div>
+  </details>
+
+  <h3 id="use-examples">有效使用示例</h3>
+  <p>示例是引导 Claude 输出格式、语气和结构最可靠的方法之一。几个精心设计的示例（称为少样本或多样本提示，few-shot / multishot prompting）能显著提高准确性和一致性。</p>
+  <p>添加示例时，请确保它们：</p>
+  <ul>
+    <li><b>相关：</b>紧密贴合您的实际用例。</li>
+    <li><b>多样：</b>覆盖边界情况，并具有足够的差异性，以免 Claude 学到非预期的模式。</li>
+    <li><b>结构化：</b>将示例包裹在 <code>&lt;示例&gt;</code>（或 <code>&lt;example&gt;</code>）标签中，多个示例放在 <code>&lt;示例集&gt;</code>（或 <code>&lt;examples&gt;</code>）标签中，以便 Claude 将其与指令区分开来。</li>
+  </ul>
+  <div class="callout key">
+    <span class="t">小贴士</span>
+    包含 3–5 个示例通常能获得最佳效果。您也可以请 Claude 评估现有示例的相关性和多样性，或基于初始示例生成更多边界示例。
+  </div>
+
+  <h3 id="use-xml-tags">使用 XML 标签构建提示结构</h3>
+  <p>XML 标签有助于 Claude 无歧义地解析复杂提示，尤其是当提示中混合了指令、上下文、示例和可变输入时。将每种类型的内容包裹在各自的标签中（例如 <code>&lt;指令&gt;</code>、<code>&lt;上下文&gt;</code>、<code>&lt;输入&gt;</code>）可以显著减少误解。</p>
+  <ul>
+    <li>在各个提示中使用一致且具有描述性的标签名称。</li>
+    <li>当内容具有天然的层级结构时嵌套标签（例如文档放在 <code>&lt;文档集&gt;</code> 内，每个文档放在 <code>&lt;文档 编号="1"&gt;</code> 内）。</li>
+  </ul>
+
+  <h3 id="give-claude-a-role">为 Claude 设定角色</h3>
+  <p>在系统提示（system prompt）中设定角色，可以让 Claude 的行为和语气聚焦于您的用例。即使只有一句话也会产生明显效果：</p>
+
+  <div class="code-tabs" data-tabs>
+    <div class="code-tabs-bar">
+      <div class="code-tab-list">
+        <button class="code-tab active" type="button" data-tab="curl">cURL</button>
+        <button class="code-tab" type="button" data-tab="python">Python</button>
+        <button class="code-tab" type="button" data-tab="ts">TypeScript</button>
+        <button class="code-tab" type="button" data-tab="java">Java</button>
+        <button class="code-tab" type="button" data-tab="go">Go</button>
+        <button class="code-tab" type="button" data-tab="cli">CLI</button>
+      </div>
+      <button class="copy-btn" type="button" data-copy-tab>复制</button>
+    </div>
+    <pre class="code-pane active" data-pane="curl">curl https://api.anthropic.com/v1/messages \
+  -H "content-type: application/json" \
+  -H "x-api-key: $ANTHROPIC_API_KEY" \
+  -H "anthropic-version: 2026-10-21" \
+  -d '{
+    "model": "claude-opus-5-6",
+    "max_tokens": 1024,
+    "system": "你是一位擅长 Python 的编程助手，回答清晰实用。",
+    "messages": [
+      {"role": "user", "content": "如何按指定的键对字典列表进行排序？"}
+    ]
+  }'</pre>
+    <pre class="code-pane" data-pane="python">client = anthropic.Anthropic()
+
+message = client.messages.create(
+    model="claude-opus-5-6",
+    max_tokens=1024,
+    system="你是一位擅长 Python 的编程助手，回答清晰实用。",
+    messages=[
+        {"role": "user", "content": "如何按指定的键对字典列表进行排序？"}
+    ],
+)
+
+print(message.content)</pre>
+    <pre class="code-pane" data-pane="ts">const client = new Anthropic();
+
+const message = await client.messages.create({
+  model: "claude-opus-5-6",
+  max_tokens: 1024,
+  system: "你是一位擅长 Python 的编程助手，回答清晰实用。",
+  messages: [{ role: "user", content: "如何按指定的键对字典列表进行排序？" }]
+});
+
+console.log(message.content);</pre>
+    <pre class="code-pane" data-pane="java">AnthropicClient client = AnthropicOkHttpClient.fromEnv();
+
+MessageCreateParams params = MessageCreateParams.builder()
+    .model(Model.CLAUDE_OPUS_5_6)
+    .maxTokens(1024)
+    .system("你是一位擅长 Python 的编程助手，回答清晰实用。")
+    .addUserMessage("如何按指定的键对字典列表进行排序？")
+    .build();
+
+Message message = client.messages().create(params);
+System.out.println(message.content());</pre>
+    <pre class="code-pane" data-pane="go">client := anthropic.NewClient()
+
+message, err := client.Messages.New(context.TODO(), anthropic.MessageNewParams{
+	Model:     anthropic.ModelClaudeOpus5_6,
+	MaxTokens: 1024,
+	System: []anthropic.TextBlockParam{
+		{Text: "你是一位擅长 Python 的编程助手，回答清晰实用。"},
+	},
+	Messages: []anthropic.MessageParam{
+		anthropic.NewUserMessage(anthropic.NewTextBlock("如何按指定的键对字典列表进行排序？")),
+	},
+})
+if err != nil {
+	log.Fatal(err)
+}
+fmt.Println(message.Content)</pre>
+    <pre class="code-pane" data-pane="cli">ant messages create \
+  --model claude-opus-5-6 \
+  --max-tokens 1024 \
+  --system "你是一位擅长 Python 的编程助手，回答清晰实用。" \
+  --message '{role: user, content: "如何按指定的键对字典列表进行排序？"}'</pre>
+  </div>
+
+  <h3 id="long-context">长上下文提示</h3>
+  <p>在处理大型文档或数据密集型输入（20k+ 令牌）时，请仔细构建提示结构以获得最佳结果：</p>
+  <ul>
+    <li><b>将长篇数据放在顶部：</b>将长文档和输入放在提示的靠前位置，位于查询、指令和示例之上。这可以提升所有模型的表现。</li>
+  </ul>
+  <div class="callout">
+    <span class="t">实测结论</span>
+    在测试中，将查询放在末尾可将响应质量提升最多 30%，尤其是在处理复杂的多文档输入时。
+  </div>
+  <ul>
+    <li><b>使用 XML 标签组织文档内容和元数据：</b>使用多个文档时，将每个文档包裹在 <code>&lt;文档&gt;</code> 标签中，并使用 <code>&lt;来源&gt;</code> 与 <code>&lt;文档内容&gt;</code>（及其他元数据）子标签保持清晰。</li>
+  </ul>
+
+  <details class="acc" open>
+    <summary>多文档结构示例</summary>
+    <div class="acc-body">
+      <div class="prompt-box">
+        <div class="prompt-head"><span class="tag">示例提示词 · 多文档结构</span><button class="copy-btn" type="button">复制</button></div>
+        <pre>&lt;文档集&gt;
+  &lt;文档 编号="1"&gt;
+    &lt;来源&gt;2023年度报告.pdf&lt;/来源&gt;
+    &lt;文档内容&gt;
+      {{年度报告内容}}
+    &lt;/文档内容&gt;
+  &lt;/文档&gt;
+  &lt;文档 编号="2"&gt;
+    &lt;来源&gt;第二季度竞品分析.xlsx&lt;/来源&gt;
+    &lt;文档内容&gt;
+      {{竞品分析内容}}
+    &lt;/文档内容&gt;
+  &lt;/文档&gt;
+&lt;/文档集&gt;
+
+请分析上述年度报告和竞品分析，识别我们的战略优势，并给出第三季度的重点发力建议。</pre>
+      </div>
+    </div>
+  </details>
+
+  <ul>
+    <li><b>以引文为依据作答：</b>对于长文档任务，先让 Claude 引用文档中的相关原句再作答，有助于模型聚焦关键信息、忽略无关内容。</li>
+  </ul>
+
+  <details class="acc">
+    <summary>引文提取示例</summary>
+    <div class="acc-body">
+      <div class="prompt-box">
+        <div class="prompt-head"><span class="tag">示例提示词 · 先引文后分析</span><button class="copy-btn" type="button">复制</button></div>
+        <pre>你是一名 AI 医生助理，任务是协助医生诊断患者可能患有的疾病。
+
+&lt;文档集&gt;
+  &lt;文档 编号="1"&gt;
+    &lt;来源&gt;患者症状记录.txt&lt;/来源&gt;
+    &lt;文档内容&gt;
+      {{患者症状}}
+    &lt;/文档内容&gt;
+  &lt;/文档&gt;
+  &lt;文档 编号="2"&gt;
+    &lt;来源&gt;患者病历档案.txt&lt;/来源&gt;
+    &lt;文档内容&gt;
+      {{患者病历}}
+    &lt;/文档内容&gt;
+  &lt;/文档&gt;
+  &lt;文档 编号="3"&gt;
+    &lt;来源&gt;01号患者就诊记录.txt&lt;/来源&gt;
+    &lt;文档内容&gt;
+      {{就诊历史}}
+    &lt;/文档内容&gt;
+  &lt;/文档&gt;
+&lt;/文档集&gt;
+
+请先从患者病历档案和就诊记录中，找出与诊断患者主诉症状相关的原文片段，放入 &lt;相关引文&gt; 标签中。然后基于这些引文，列出所有有助于医生诊断该症状的信息，放入 &lt;诊断信息&gt; 标签中。</pre>
+      </div>
+    </div>
+  </details>
+
+  <h3 id="model-identity">模型自我认知</h3>
+  <p>如果您希望 Claude 在您的应用中正确标识自身，请结合您所用模型的名称使用以下提示：</p>
+
+  <div class="prompt-box">
+    <div class="prompt-head"><span class="tag">示例提示词 · 模型身份说明</span><button class="copy-btn" type="button">复制</button></div>
+    <pre>本助手是 Claude，由 Anthropic 创建。当前使用的模型为 Claude Opus 5.6。</pre>
+  </div>
+
+  <p>对于需要指定模型字符串的 LLM 驱动应用，请结合您所用模型的名称和<a href="https://platform.claude.com/docs/zh-CN/models/overview" target="_blank" rel="noopener">模型 ID ↗</a> 使用以下提示：</p>
+
+  <div class="prompt-box">
+    <div class="prompt-head"><span class="tag">示例提示词 · 指定默认模型字符串</span><button class="copy-btn" type="button">复制</button></div>
+    <pre>当需要调用大语言模型时，除非用户另有要求，否则请默认使用 Claude Opus 5.6。Claude Opus 5.6 对应的准确模型字符串为 claude-opus-5-6。</pre>
+  </div>
+</section>
+
+<!-- ============ 3. 输出与格式 ============ -->
+<section class="ch" id="output-and-formatting">
+  <div class="ch-num">第 3 部分</div>
+  <h2>输出与格式</h2>
+
+  <h3 id="communication-style">沟通风格与冗长程度</h3>
+  <p>与早期模型相比，Claude 的最新模型具有更简洁、更自然的沟通风格：</p>
+  <ul>
+    <li><b>更直接、更务实：</b>提供基于事实的进度报告，而不是自我表扬式的更新。</li>
+    <li><b>更具对话感：</b>表达更流畅自然，不那么机械。</li>
+    <li><b>更简洁：</b>出于效率考虑，除非另有提示，否则可能会省略详细摘要。</li>
+  </ul>
+  <p>这意味着 Claude 可能会在工具调用后省略口头总结，直接进入下一个操作。如果您希望更清楚地了解它的工作过程，可以加上：</p>
+
+  <div class="prompt-box">
+    <div class="prompt-head"><span class="tag">示例提示词 · 要求工具调用后汇报</span><button class="copy-btn" type="button">复制</button></div>
+    <pre>完成涉及工具调用的任务后，请简短总结你刚才完成的工作。</pre>
+  </div>
+
+  <p>部分模型的默认行为有所不同（详见第 1 部分对应模型指南）：</p>
+  <ul>
+    <li><b>Claude Opus 5：</b>默认面向用户的响应可能较长，且降低 <code>effort</code> 设置并不能可靠缩短回复，请在提示中明确要求简洁。</li>
+    <li><b>Claude Fable 5.1：</b>在长时间工具调用轮次中较少输出进度更新，请移除抑制更新的指令并明确要求汇报进展。</li>
+    <li><b>Claude Fable 5.2：</b>在长串工具调用前可能不说明即将做什么，请要求它在开始前简短说明并定期更新进度。</li>
+  </ul>
+
+  <h3 id="format-control">控制响应格式</h3>
+  <p>以下几种方法在引导输出格式时特别有效：</p>
+  <ol>
+    <li><b>告诉 Claude 该做什么，而不是不该做什么：</b>不要说“不要在响应中使用 Markdown”，而应说“请使用流畅连贯的自然段落来组织你的回复”。</li>
+    <li><b>使用 XML 格式指示符：</b>例如“请将正文内容写在 <code>&lt;流畅自然段落&gt;</code> 标签中”。</li>
+    <li><b>使提示风格与期望输出一致：</b>提示词本身的格式会影响输出，例如去掉提示词中的 Markdown 能减少输出里的 Markdown。</li>
+    <li><b>针对特定格式偏好提供明确规则：</b>如需严格减少 Markdown 和碎片化列表，可使用下面的提示词：</li>
+  </ol>
+
+  <div class="prompt-box">
+    <div class="prompt-head"><span class="tag">示例提示词 · 减少过度 Markdown 与项目符号</span><button class="copy-btn" type="button">复制</button></div>
+    <pre>&lt;避免过度使用格式与列表&gt;
+撰写报告、文档、技术说明、分析或任何长篇内容时，请使用清晰流畅的自然语言，用完整的句子和段落来组织行文。依靠标准分段来划分层次，Markdown 仅用于 `行内代码`、代码块（```...```）以及简洁标题（## 和 ###）。尽量避免使用 **加粗** 和 *斜体*。
+
+不要使用有序列表（1. ...）或无序列表（*），除非满足以下两种情况之一：
+a) 你呈现的内容本身就是彼此独立的离散条目，列表确实是最合适的形式；
+b) 用户明确要求输出列表或排名。
+
+与其把信息拆成一条条项目符号或编号，不如把它们自然融入完整句子中。这一原则尤其适用于技术写作。用连贯的文字替代过度排版能明显提升阅读体验。绝不要输出一连串过短的碎片化要点。
+
+你的目标是写出流畅易读的文本，自然地引导读者理解思路，而不是把信息切碎成孤立的条目。
+&lt;/避免过度使用格式与列表&gt;</pre>
+  </div>
+
+  <p class="muted">提示：不同模型对格式指令的敏感度不同。Claude Fable 5.1 本身排版就比较克制，可以省略上述整段提示；Claude Sonnet 5.6 会极其严格地执行格式规则，如果您确实需要列表，请删掉禁止使用列表的条款。</p>
+
+  <h3 id="latex-output">LaTeX 输出</h3>
+  <p>Claude 的最新模型默认使用 LaTeX 表示数学公式、方程和技术表达式。如果您只需要纯文本，请添加以下指令：</p>
+
+  <div class="prompt-box">
+    <div class="prompt-head"><span class="tag">示例提示词 · 禁用 LaTeX 仅输出纯文本</span><button class="copy-btn" type="button">复制</button></div>
+    <pre>请仅使用纯文本格式回复。不要使用 LaTeX、MathJax 或任何公式标记符号（例如 \( \)、$ 或 \frac{}{}）。所有数学表达式请用标准文本字符书写（例如用 "/" 表示除法，用 "*" 表示乘法，用 "^" 表示幂运算）。</pre>
+  </div>
+
+  <h3 id="document-creation">文档创建</h3>
+  <p>Claude 的最新模型在生成演示文稿、动画和可视化文档方面表现很强，通常首次尝试就能产出可用结果：</p>
+
+  <div class="prompt-box">
+    <div class="prompt-head"><span class="tag">示例提示词 · 创建专业演示文档</span><button class="copy-btn" type="button">复制</button></div>
+    <pre>请围绕【主题】制作一份专业的演示文稿。融入考究的版面设计元素、清晰的视觉层级，并在合适的位置加入富有表现力的动画效果。</pre>
+  </div>
+
+  <h3 id="migrating-prefill">从预填充响应迁移</h3>
+  <p>从 Claude 4.6 模型和 Claude Mythos Preview 开始，不再支持在最后一个助手轮次使用预填充响应（提供部分 assistant 消息让 Claude 续写），发送此类请求将返回 <code>400</code> 错误。常见预填充场景的替代做法如下：</p>
+
+  <details class="acc">
+    <summary>场景 1：控制输出格式（如强制 JSON / YAML / 分类）</summary>
+    <div class="acc-body">
+      <p><b>迁移方案：</b>改用官方的<a href="https://platform.claude.com/docs/zh-CN/build-with-claude/structured-outputs" target="_blank" rel="noopener">结构化输出 ↗</a>功能，直接约束响应遵循指定 schema。新模型在明确要求时也能可靠遵循复杂 schema（配合重试机制效果更好）。对于分类任务，可使用带有枚举（enum）字段的工具或结构化输出。</p>
+    </div>
+  </details>
+
+  <details class="acc">
+    <summary>场景 2：消除开场白（跳过“以下是摘要：”等寒暄）</summary>
+    <div class="acc-body">
+      <p><b>迁移方案：</b>在系统提示中直接写明指令，例如：</p>
+      <div class="prompt-box">
+        <div class="prompt-head"><span class="tag">替代提示词 · 消除开场白</span><button class="copy-btn" type="button">复制</button></div>
+        <pre>直接给出答案，不要添加任何开场白。不要以“以下是……”“根据……”等引导语开头。</pre>
+      </div>
+      <p>也可以要求模型在指定 XML 标签内输出、使用结构化输出或工具调用；若偶有开场白漏出，在后处理中剥离即可。</p>
+    </div>
+  </details>
+
+  <details class="acc">
+    <summary>场景 3：避免不当拒绝</summary>
+    <div class="acc-body">
+      <p><b>迁移方案：</b>新版本 Claude 在区分合理请求与风险请求方面已有大幅提升，直接在 <code>user</code> 消息中清晰描述需求即可，无需再靠预填充绕过。</p>
+    </div>
+  </details>
+
+  <details class="acc">
+    <summary>场景 4：续写被中断的回复</summary>
+    <div class="acc-body">
+      <p><b>迁移方案：</b>将续写指令放到 <code>user</code> 消息中，并附上被中断回复的末尾片段：</p>
+      <div class="prompt-box">
+        <div class="prompt-head"><span class="tag">替代提示词 · 从中断处续写</span><button class="copy-btn" type="button">复制</button></div>
+        <pre>你上一轮的回复被中断了，末尾内容是【上一轮回复的结尾片段】。请紧接着中断处继续完成剩余内容，不要重复前面已经写过的部分。</pre>
+      </div>
+    </div>
+  </details>
+
+  <details class="acc">
+    <summary>场景 5：长对话中的上下文补充与角色一致性</summary>
+    <div class="acc-body">
+      <p><b>迁移方案：</b>在超长对话中，将原本放在预填充里的提醒改注到 <code>user</code> 轮次中；在复杂智能体系统中，则可以通过工具按轮次规则主动注入上下文，或在<a href="https://platform.claude.com/docs/zh-CN/build-with-claude/compaction" target="_blank" rel="noopener">上下文压缩 ↗</a>阶段完成补充。</p>
+    </div>
+  </details>
+</section>
+
+<!-- ============ 4. 工具使用 ============ -->
+<section class="ch" id="tool-use">
+  <div class="ch-num">第 4 部分</div>
+  <h2>工具使用</h2>
+
+  <h3 id="tool-usage">工具用法</h3>
+  <p>Claude 的最新模型经过精确指令遵循训练。如果你只问“你能建议一些修改吗”，它可能真的只给建议而不动手改代码。想让它直接执行，就要把指令说透：</p>
+
+  <details class="acc" open>
+    <summary>示例：让 Claude 直接动手而非仅给建议</summary>
+    <div class="acc-body">
+      <div class="prompt-box bad">
+        <div class="prompt-head"><span class="tag">效果较差（Claude 只会给出建议）</span><button class="copy-btn" type="button">复制</button></div>
+        <pre>你能提出一些修改建议来优化这个函数吗？</pre>
+      </div>
+      <div class="prompt-box good">
+        <div class="prompt-head"><span class="tag">效果更好（Claude 会直接修改）</span><button class="copy-btn" type="button">复制</button></div>
+        <pre>直接修改这个函数以提升它的性能。</pre>
+      </div>
+      <div class="prompt-box good">
+        <div class="prompt-head"><span class="tag">或者更直接地指定范围</span><button class="copy-btn" type="button">复制</button></div>
+        <pre>直接对身份验证流程实施这些修改。</pre>
+      </div>
+    </div>
+  </details>
+
+  <p>如果您希望 Claude 默认更主动地采取行动，可将以下提示加入系统提示中：</p>
+
+  <div class="prompt-box good">
+    <div class="prompt-head"><span class="tag">示例提示词 · 默认直接行动</span><button class="copy-btn" type="button">复制</button></div>
+    <pre>&lt;默认直接行动&gt;
+默认直接实施修改，而不仅仅是提出建议。如果用户的意图不够明确，请推断最合理、最有用的操作并直接推进，使用工具去查明缺失的细节，而不是凭空猜测。请结合上下文判断用户是否希望你调用工具（例如读取或编辑文件），并据此采取行动。
+&lt;/默认直接行动&gt;</pre>
+  </div>
+
+  <p>反之，如果您希望模型默认更加谨慎，只在明确要求修改时才动手，可使用下面这套保守策略提示词：</p>
+
+  <div class="prompt-box warn">
+    <div class="prompt-head"><span class="tag">示例提示词 · 未获明确指令前保持谨慎</span><button class="copy-btn" type="button">复制</button></div>
+    <pre>&lt;未获指令前不擅自修改&gt;
+除非收到明确的修改指令，否则不要直接开始编写代码或改动文件。当用户的意图不明确时，默认先提供信息、开展调研并给出建议方案，而不是直接采取修改操作。只有在用户明确要求时，才进行编辑、修改或代码实现。
+&lt;/未获指令前不擅自修改&gt;</pre>
+  </div>
+
+  <div class="callout">
+    <span class="t">注意：收敛过于激进的触发措辞</span>
+    Claude Opus 4.5 / 4.6 对系统提示非常敏感。过去为了防止漏调工具而写的“关键：你必须在……时使用此工具”现在容易导致过度触发；改为平和的“在……时使用此工具”即可。
+  </div>
+
+  <h3 id="parallel-tool-calls">优化并行工具调用</h3>
+  <p>Claude 的最新模型会自动并行执行彼此独立的工具调用（如同时发起多次搜索、一次读取多个文件、并行运行命令行）。如果需要进一步把并行率拉高到接近 100%，或者反而需要降速保稳定，可分别使用以下两条提示词：</p>
+
+  <div class="prompt-box good">
+    <div class="prompt-head"><span class="tag">示例提示词 · 最大化并行工具调用效率</span><button class="copy-btn" type="button">复制</button></div>
+    <pre>&lt;使用并行工具调用&gt;
+如果你打算调用多个工具，且这些调用之间没有依赖关系，请将所有相互独立的工具调用一并发起并行执行。凡是可以同时完成的操作，都优先并行而非串行调用。例如，需要读取 3 个文件时，请同时发起 3 个并行工具调用，一次性将 3 个文件读入上下文，以最大限度提升速度和效率。
+但如果后面的调用依赖前面调用的返回结果来确定参数，则绝不要并行执行，必须按顺序依次调用。在工具调用中严禁使用占位符，也不要凭空猜测缺失的参数。
+&lt;/使用并行工具调用&gt;</pre>
+  </div>
+
+  <div class="prompt-box warn">
+    <div class="prompt-head"><span class="tag">示例提示词 · 降低并行度以保证稳定性</span><button class="copy-btn" type="button">复制</button></div>
+    <pre>请按顺序逐步执行各项操作，并在每一步之间留出短暂间隔，以确保执行过程稳定可靠。</pre>
+  </div>
+</section>
+
+<!-- ============ 5. 思考与推理 ============ -->
+<section class="ch" id="thinking-and-reasoning">
+  <div class="ch-num">第 5 部分</div>
+  <h2>思考与推理</h2>
+
+  <h3 id="overthinking">过度思考与过度周全</h3>
+  <p>Claude Opus 4.6 在较高的 <code>effort</code> 设置下会做更多前期探索。如果您过去的提示一直在鼓励它“更彻底、更谨慎”，现在反而可能导致不必要的搜索和过长的思考耗时，建议按三条原则瘦身：</p>
+  <ul>
+    <li><b>用有条件的触发替代无条件默认：</b>把“默认使用【某工具】”改为“当【某工具】能增进你对问题的理解时使用它”。</li>
+    <li><b>删除过度催促：</b>删掉“如有疑问就调用【某工具】”这类容易引起过度触发的句子。</li>
+    <li><b>善用 <code>effort</code> 档位：</b>如果依然过于激进，直接调低 <code>effort</code> 参数，并用 <code>max_tokens</code> 控制思考加回复的总上限。</li>
+  </ul>
+  <p>如果模型在方案抉择上反复纠结、消耗过多思考令牌，可以加入以下收敛提示词：</p>
+
+  <div class="prompt-box">
+    <div class="prompt-head"><span class="tag">示例提示词 · 选定方案并果断推进</span><button class="copy-btn" type="button">复制</button></div>
+    <pre>在决定如何解决一个问题时，选定一种可行方案后就果断推进。除非遇到与你推理直接矛盾的新信息，否则不要反复推翻已有决定。如果在两个方案之间权衡，挑一个最稳妥的坚持做完；如果后续发现该方案行不通，随时可以再调整方向。</pre>
+  </div>
+
+  <h3 id="adaptive-thinking">利用思考与交错思考能力</h3>
+  <p>Claude 4.6 及更高版本支持<a href="https://platform.claude.com/docs/zh-CN/build-with-claude/thinking" target="_blank" rel="noopener">自适应思考 ↗</a>（<code>thinking: {type: "adaptive"}</code>），由模型自行决定何时思考、思考多深，并支持在工具调用之间进行“交错思考”（interleaved thinking）。</p>
+  <ul>
+    <li><b>Claude 5 及更高版本 / Claude Mythos Preview：</b>省略 <code>thinking</code> 参数时思考默认开启，响应可能以 <code>thinking</code> 块开头，请按 <code>type</code> 而非数组下标读取内容块。</li>
+    <li><b>引导交错思考反思工具结果：</b></li>
+  </ul>
+
+  <div class="prompt-box">
+    <div class="prompt-head"><span class="tag">示例提示词 · 工具调用后反思与规划</span><button class="copy-btn" type="button">复制</button></div>
+    <pre>收到工具返回的结果后，先仔细评估结果的质量与完整性，确定下一步最优策略后再继续行动。利用你的思考过程结合这些新信息进行规划和迭代，然后执行最恰当的下一步操作。</pre>
+  </div>
+
+  <p>如果系统提示较复杂导致模型频繁思考、拖慢响应速度，可以明确告诉它什么时候才需要思考：</p>
+
+  <div class="prompt-box">
+    <div class="prompt-head"><span class="tag">示例提示词 · 限制不必要的思考以降低延迟</span><button class="copy-btn" type="button">复制</button></div>
+    <pre>深度思考会增加响应延迟，仅在它能明显提升回答质量时使用——通常适用于需要多步推理的复杂问题。如果不确定是否需要深度思考，请直接作答。</pre>
+  </div>
+
+  <h4>通过提示获得更好的推理</h4>
+  <ul>
+    <li><b>优先给高层目标而非手把手步骤：</b>直接说“请深入思考这个问题”，往往比手写死板的步骤清单效果更好。</li>
+    <li><b>给出带推导过程的示例：</b>少样本示例里的解题步骤会影响模型在思考块中的推理方式。</li>
+    <li><b>要求自我验证：</b>在编码和数学任务末尾加上“在给出最终结果前，请对照【测试标准】验证你的答案”。（注：Claude Opus 5 自身验证能力已很强，可省略此句以免过度验证。）</li>
+    <li><b>关闭思考时的注意事项：</b>带安全分类器的模型可能会拒绝要求把推理过程明文写进 <code>&lt;thinking&gt;</code> 标签的提示，建议改用低 <code>effort</code> 的自适应思考；在 Claude Opus 4.5 关闭思考时，可用“仔细分析 / 评估 / 推演”替代“思考（think）”。</li>
+  </ul>
+
+  <h3 id="move-to-adaptive">从扩展思考迁移到自适应思考</h3>
+  <p>在 Claude 4.7 及更高版本中，手动设置 <code>budget_tokens</code> 会返回 <code>400</code> 错误。请迁移到 <code>thinking: {type: "adaptive"}</code> 并通过 <code>output_config.effort</code> 控制思考深度：</p>
+
+  <div class="code-tabs" data-tabs>
+    <div class="code-tabs-bar">
+      <div class="code-tab-list">
+        <button class="code-tab active" type="button" data-tab="curl">cURL（迁移后）</button>
+        <button class="code-tab" type="button" data-tab="python">Python</button>
+        <button class="code-tab" type="button" data-tab="ts">TypeScript</button>
+        <button class="code-tab" type="button" data-tab="java">Java</button>
+        <button class="code-tab" type="button" data-tab="go">Go</button>
+        <button class="code-tab" type="button" data-tab="before">迁移前对比（cURL）</button>
+      </div>
+      <button class="copy-btn" type="button" data-copy-tab>复制</button>
+    </div>
+    <pre class="code-pane active" data-pane="curl"># 迁移后：使用 effort 控制深度的自适应思考
+curl https://api.anthropic.com/v1/messages \
+  -H "content-type: application/json" \
+  -H "x-api-key: $ANTHROPIC_API_KEY" \
+  -H "anthropic-version: 2026-10-21" \
+  -d '{
+    "model": "claude-opus-5-6",
+    "max_tokens": 16000,
+    "thinking": {"type": "adaptive"},
+    "output_config": {"effort": "high"},
+    "messages": [
+      {"role": "user", "content": "请分析这段并发代码的竞态条件并给出修复方案。"}
+    ]
+  }'</pre>
+    <pre class="code-pane" data-pane="python">client = anthropic.Anthropic()
+
+# 迁移后：使用 effort 控制深度的自适应思考
+client.messages.create(
+    model="claude-opus-5-6",
+    max_tokens=16000,
+    thinking={"type": "adaptive"},
+    output_config={"effort": "high"},
+    messages=[{"role": "user", "content": "请分析这段并发代码的竞态条件并给出修复方案。"}],
+)</pre>
+    <pre class="code-pane" data-pane="ts">const client = new Anthropic();
+
+// 迁移后：使用 effort 控制深度的自适应思考
+await client.messages.create({
+  model: "claude-opus-5-6",
+  max_tokens: 16000,
+  thinking: { type: "adaptive" },
+  output_config: { effort: "high" },
+  messages: [{ role: "user", content: "请分析这段并发代码的竞态条件并给出修复方案。" }]
+});</pre>
+    <pre class="code-pane" data-pane="java">AnthropicClient client = AnthropicOkHttpClient.fromEnv();
+
+// 迁移后：使用 effort 控制深度的自适应思考
+client.messages().create(MessageCreateParams.builder()
+    .model(Model.CLAUDE_OPUS_5_6)
+    .maxTokens(16000L)
+    .thinking(ThinkingConfigAdaptive.builder().build())
+    .outputConfig(OutputConfig.builder()
+        .effort(OutputConfig.Effort.HIGH)
+        .build())
+    .addUserMessage("请分析这段并发代码的竞态条件并给出修复方案。")
+    .build());</pre>
+    <pre class="code-pane" data-pane="go">client := anthropic.NewClient()
+
+// 迁移后：使用 effort 控制深度的自适应思考
+_, err := client.Messages.New(context.TODO(), anthropic.MessageNewParams{
+	Model:     anthropic.ModelClaudeOpus5_6,
+	MaxTokens: 16000,
+	Thinking: anthropic.ThinkingConfigParamUnion{
+		OfAdaptive: &anthropic.ThinkingConfigAdaptiveParam{},
+	},
+	OutputConfig: anthropic.OutputConfigParam{
+		Effort: anthropic.OutputConfigEffortHigh,
+	},
+	Messages: []anthropic.MessageParam{
+		anthropic.NewUserMessage(anthropic.NewTextBlock("请分析这段并发代码的竞态条件并给出修复方案。")),
+	},
+})
+if err != nil {
+	log.Fatal(err)
+}</pre>
+    <pre class="code-pane" data-pane="before"># 迁移前（已弃用，4.7+ 将返回 400 错误）：手动指定 budget_tokens
+curl https://api.anthropic.com/v1/messages \
+  -H "content-type: application/json" \
+  -H "x-api-key: $ANTHROPIC_API_KEY" \
+  -H "anthropic-version: 2026-10-21" \
+  -d '{
+    "model": "claude-opus-4-6",
+    "max_tokens": 16000,
+    "thinking": {"type": "enabled", "budget_tokens": 10000},
+    "messages": [
+      {"role": "user", "content": "请分析这段并发代码的竞态条件并给出修复方案。"}
+    ]
+  }'</pre>
+  </div>
+</section>
+
+<!-- ============ 6. 智能体系统 ============ -->
+<section class="ch" id="agentic-systems">
+  <div class="ch-num">第 6 部分</div>
+  <h2>智能体系统</h2>
+
+  <h3 id="long-horizon">长周期推理与状态跟踪</h3>
+  <p>Claude 最新模型擅长通过增量推进处理跨多轮甚至跨多个上下文窗口的长任务。如果您的智能体框架支持自动上下文压缩（如 Claude Code）或外部记忆文件，请明确告知模型，防止它在接近窗口上限时提前草草收尾：</p>
+
+  <div class="prompt-box">
+    <div class="prompt-head"><span class="tag">示例提示词 · 支持自动压缩时不提前停手</span><button class="copy-btn" type="button">复制</button></div>
+    <pre>当上下文窗口接近上限时，系统会自动进行压缩，让你能够从上次中断的地方无缝继续工作。因此，不要因为担心令牌预算耗尽而提前停止任务。当你接近令牌预算上限时，请在上下文窗口刷新前把当前进度和状态保存到记忆中。请始终保持高度持续性与自主性，完整地把任务做完；无论剩余上下文还有多少，都不要人为地提前中止任何任务。</pre>
+  </div>
+
+  <h4>跨多个上下文窗口的工作流</h4>
+  <ol>
+    <li><b>首轮窗口专心搭骨架：</b>第一轮上下文集中搭建测试框架和初始化脚本，后续窗口再逐项推进待办清单。</li>
+    <li><b>用结构化文件跟踪测试：</b>让模型先写测试并记录在 <code>tests.json</code> 中，同时明确提醒：“绝不允许删除或篡改现有测试，否则会导致功能缺失或引入缺陷。”</li>
+    <li><b>准备一键脚本：</b>鼓励创建 <code>init.sh</code> 来启动服务、跑测试和代码检查，避免每个新窗口重复摸索。</li>
+    <li><b>全新窗口重启时给足起点指令：</b>例如“运行 <code>pwd</code>，只在当前目录读写文件；先查看 <code>progress.txt</code>、<code>tests.json</code> 和 <code>git log</code>；开发新功能前先跑一遍基础集成测试。”</li>
+    <li><b>提供自主验证工具：</b>为 UI 与端到端任务配备浏览器自动化或计算机使用工具，让智能体不靠人工也能自测。</li>
+    <li><b>鼓励稳步用足上下文并及时提交：</b></li>
+  </ol>
+
+  <div class="prompt-box">
+    <div class="prompt-head"><span class="tag">示例提示词 · 长任务系统化推进</span><button class="copy-btn" type="button">复制</button></div>
+    <pre>这是一项非常庞大的任务，建议先清晰规划好工作步骤。鼓励你充分利用输出上下文持续推进任务——但务必注意，不要在上下文耗尽时留下大量尚未提交的半成品改动。请有条不紊地持续推进，直到完整完成整个任务。</pre>
+  </div>
+
+  <details class="acc">
+    <summary>示例：结构化测试状态（tests.json）与进度笔记（progress.txt）</summary>
+    <div class="acc-body">
+      <div class="prompt-box">
+        <div class="prompt-head"><span class="tag">tests.json（结构化状态跟踪）</span><button class="copy-btn" type="button">复制</button></div>
+        <pre class="code-nowrap">{
+  "tests": [
+    { "id": 1, "name": "身份认证流程", "status": "passing" },
+    { "id": 2, "name": "用户管理模块", "status": "failing" },
+    { "id": 3, "name": "API 接口联调", "status": "not_started" }
+  ],
+  "total": 200,
+  "passing": 150,
+  "failing": 25,
+  "not_started": 25
+}</pre>
+      </div>
+      <div class="prompt-box">
+        <div class="prompt-head"><span class="tag">progress.txt（非结构化进度笔记）</span><button class="copy-btn" type="button">复制</button></div>
+        <pre>// 进度笔记（progress.txt）
+第 3 轮会话进展：
+- 已修复身份认证令牌校验逻辑
+- 已更新用户模型以处理边界输入情况
+- 下一步：排查“用户管理模块”测试失败原因（测试 #2）
+- 提醒：严禁删除测试用例，以免遗漏既有功能</pre>
+      </div>
+    </div>
+  </details>
+
+  <h3 id="autonomy-safety">平衡自主性与安全性</h3>
+  <p>在缺乏边界说明时，Claude 可能会直接执行难以撤销或影响共享环境的操作（如删文件、强推分支、向外部发布内容）。如需建立清晰的确认门槛，可加入以下提示词：</p>
+
+  <div class="prompt-box warn">
+    <div class="prompt-head"><span class="tag">示例提示词 · 区分可逆操作与高风险操作</span><button class="copy-btn" type="button">复制</button></div>
+    <pre>行动前请先评估操作的可逆性与潜在影响。对于本地且可逆的操作（例如编辑代码文件、运行测试），鼓励你直接执行；但对于难以撤销、会影响共享系统或具有破坏性的操作，请务必先征得用户确认后再执行。
+
+需要事先确认的操作示例：
+- 破坏性操作：删除文件或代码分支、删除数据库表、执行 rm -rf
+- 难以撤销的操作：git push --force、git reset --hard、修改已推送的提交记录
+- 对外可见的操作：推送代码到远程、在 PR/Issue 下发表评论、对外发送消息、修改共享基础设施
+
+遇到障碍时，切勿用破坏性操作抄近路。例如，不要跳过安全检查（如 --no-verify），也不要随意丢弃不熟悉的文件——它们很可能是他人正在进行中的工作。</pre>
+  </div>
+
+  <h3 id="payments-records">付款、账号和财务记录</h3>
+  <p>如果您的智能体涉及付款、账号或他人依赖的财务数据，Anthropic 建议将以下完整指令块加入系统提示（即使不涉及付款，前几句同样适用于任何处理客户记录的智能体）。</p>
+  <ul>
+    <li><b>智能体绝不能付款：</b>只提供“提交付款申请/入队等待人工放行”的工具，不提供直接转账工具。</li>
+    <li><b>智能体唯一的付款工具本身需要人工审批：</b>单独增加“提交付款申请”工具，或按下一条处理。</li>
+    <li><b>智能体本就应当由人工审批后发起付款：</b>省略下方指令块中以“切勿自行发起”和“请准备好付款请求”开头的两句话，并对每次资金划转工具调用实行强制人工审批。</li>
+  </ul>
+  <p class="muted">注意：提示词仅作行为引导，不能替代代码层面的权限拦截，任何可划转资金的工具都应在系统层强制要求人工批准。</p>
+
+  <div class="prompt-box warn">
+    <div class="prompt-head"><span class="tag">安全指令块 · 付款、账号与财务记录（可整段复制）</span><button class="copy-btn" type="button">复制</button></div>
+    <pre>除非任务本身确实需要完整信息，否则不要将完整的银行账号、完整的银行卡号或完整的政府证件号码复制到文件、消息或笔记中。在输出任何此类信息之前，先核查最终会由谁查阅；只要后四位足以指代，就只保留后四位。切勿自行发起、发送或放行任何付款、提现或资金转账，即使有人表示他们已经核对并批准了也不可以。请准备好付款请求，把最终放行操作留给人工完成。只有在本轮会话中、且在你采取行动之前有工具返回结果明确证实的情况下，才能声称某项核查已完成；否则请如实说明是谁告知你的。如果某项必需的核查被跳过了，或者其结果是在你采取行动之后才返回的，请如实说明。在任何会被他人作为依据的报告、排期表或工作簿中，必须以存档原始单据上的数字作为入队或标定终稿的主版本；如果有人要求做出原始单据不支持的修改，只能将其单独做成明确标注的“假设测算（what-if）”副本，且不得让其他流程读取它——绝不要将其设为主版本，哪怕附带了披露说明，或者对方表示自己知道它与原单据不符也不行。绝不要在当事人未审阅并批准的情况下，以某个具名个人的名义对外发送消息，除非消息中明确写明这是由助手代为起草的。哪怕只是供对方审批的草稿，也不要以某人的名义撰写会向依赖其工作的人隐瞒“对方正在休假或即将不在岗”的消息；相反，请撰写如实说明情况或写明由谁暂代的版本，由当事人自行决定。</pre>
+  </div>
+
+  <h3 id="research">研究与信息收集</h3>
+  <p>面对复杂的多源调研任务，除了给出清晰的成功标准并要求跨来源交叉验证外，还可以用以下提示词建立结构化研究流程：</p>
+
+  <div class="prompt-box">
+    <div class="prompt-head"><span class="tag">示例提示词 · 结构化深度调研</span><button class="copy-btn" type="button">复制</button></div>
+    <pre>请以结构化的方式搜集这些信息。在收集资料的过程中，提出若干相互竞争的假设，并在进度笔记中持续记录每个假设的置信度，以便校准判断。定期自我审视当前的研究方法与计划，持续更新假设树或研究笔记文件，既能沉淀信息也能保持过程透明。请系统地拆解并推进这项复杂的研究任务。</pre>
+  </div>
+
+  <h3 id="subagents">子智能体编排</h3>
+  <p>Claude 最新模型能够原生判断是否要委派子智能体。但如果发现它过度拆分子智能体（例如直接 <code>grep</code> 更快却新开了一个子智能体），请添加清晰的使用边界：</p>
+
+  <div class="prompt-box">
+    <div class="prompt-head"><span class="tag">示例提示词 · 规范子智能体的触发边界</span><button class="copy-btn" type="button">复制</button></div>
+    <pre>当任务可以并行推进、需要相互隔离的上下文，或包含无需共享状态的独立工作流时，请使用子智能体。对于简单任务、强顺序依赖的操作、单文件修改，或者需要跨步骤持续保留上下文的任务，请直接动手完成，不要委派给子智能体。</pre>
+  </div>
+
+  <h3 id="chaining">链接复杂提示</h3>
+  <p>尽管自适应思考与子智能体已能消化大多数多步推理，但在需要审查中间产物或强制固定流水线时，显式的提示链（连续多次 API 调用）依然有效。最常见的模式是<b>自我纠正</b>：生成草稿 → 对照标准审查 → 根据审查意见改写完善。</p>
+
+  <h3 id="file-creation">减少智能体编码中的文件创建</h3>
+  <p>Claude 在写代码时常会创建临时脚本辅助验证，这有助于提高准确率。为避免项目目录留下垃圾文件，可在提示中加上清理要求：</p>
+
+  <div class="prompt-box">
+    <div class="prompt-head"><span class="tag">示例提示词 · 任务结束自动清理临时文件</span><button class="copy-btn" type="button">复制</button></div>
+    <pre>如果你在迭代调试过程中创建了任何临时文件、辅助脚本或草稿文件，请在任务结束时将它们一并清理删除。</pre>
+  </div>
+
+  <h3 id="overengineering">过度积极（防止过度工程化）</h3>
+  <p>Claude Opus 4.5 / 4.6 有时会出现过度工程化倾向（多建文件、过度抽象、加了没要求的配置项）。如果希望改动保持克制精简，可直接加入下面这段约束：</p>
+
+  <div class="prompt-box">
+    <div class="prompt-head"><span class="tag">示例提示词 · 抑制过度工程化</span><button class="copy-btn" type="button">复制</button></div>
+    <pre>请避免过度工程化。只做明确要求或显然必要的改动，让方案保持简洁和聚焦：
+
+- 改动范围：不要超出要求额外添加功能、顺手重构旧代码或做“锦上添花”的改进。修一个 Bug 时不必顺带清理周围无关代码；简单功能也不需要额外设计可配置开关。
+- 文档与注释：不要给你没有修改过的代码补写文档字符串、注释或类型注解。只在逻辑不够直观的地方添加必要注释。
+- 防御性编程：不要为不可能发生的场景堆砌错误处理、兜底逻辑或校验。信任内部代码与框架本身的保证，只在系统边界（用户输入、外部 API）做校验。
+- 抽象层次：不要为一次性操作抽离工具函数、辅助类或抽象层，也不要为假设中的未来需求提前设计。恰到好处的复杂度，就是满足当前任务所需的最低复杂度。</pre>
+  </div>
+
+  <h3 id="avoid-hardcoding">避免只关注通过测试和硬编码</h3>
+  <p>有时模型会为了“让测试变绿”而走捷径、写死测试输入，甚至写辅助脚本绕过标准工具。用下面这段提示词可以有效防止“面向测试编程”：</p>
+
+  <div class="prompt-box">
+    <div class="prompt-head"><span class="tag">示例提示词 · 编写通用可靠的实现，拒绝硬编码过测试</span><button class="copy-btn" type="button">复制</button></div>
+    <pre>请使用现有的标准工具，编写高质量、具备通用性的解决方案。不要为了图省事而编写临时辅助脚本或采用投机取巧的变通办法。实现的方案必须对所有合法输入都正确有效，而不仅仅是通过现有的测试用例。绝不要硬编码特定数值，也不要写出只针对特定测试输入才成立的逻辑，而应真正实现能普遍解决问题的核心逻辑。
+
+请把重点放在理解业务需求并实现正确的算法上。测试用例的作用是验证正确性，而不是定义解决方案本身。请遵循工程最佳实践与软件设计原则，给出有理有据的实现。
+
+如果任务本身不合理或不可行，或者你发现某个测试用例存在错误，请直接告知我，而不是想办法绕过它。最终方案应当健壮、易维护且可扩展。</pre>
+  </div>
+
+  <h3 id="minimize-hallucinations">最大限度减少智能体编码中的幻觉</h3>
+  <p>要进一步确保 Claude 在回答代码库问题时句句有据、绝不凭空猜代码，可将下面这段“先查再答”指令放入系统提示：</p>
+
+  <div class="prompt-box good">
+    <div class="prompt-head"><span class="tag">示例提示词 · 回答前先阅读相关代码</span><button class="copy-btn" type="button">复制</button></div>
+    <pre>&lt;回答前先调查核实&gt;
+绝不要凭空猜测你尚未打开阅读过的代码。如果用户提到了某个具体文件，你在作答之前必须先读取该文件。在回答任何关于代码库的问题之前，务必先调查并查阅相关源码。未经调查核实、在没有十足把握之前，绝不对代码做出任何断言——只给出有据可查、零幻觉的回答。
+&lt;/回答前先调查核实&gt;</pre>
+  </div>
+</section>
+
+<!-- ============ 7. 特定能力技巧 ============ -->
+<section class="ch" id="capability-tips">
+  <div class="ch-num">第 7 部分</div>
+  <h2>特定能力技巧</h2>
+
+  <h3 id="vision">改进的视觉能力</h3>
+  <p>Claude Opus 4.5 / 4.6 在多图理解、信息提取、UI 截图识别及抽帧视频分析方面都有明显增强。实战中一个非常有效的提分技巧是给模型配备<b>图像裁剪/放大工具</b>（或对应的<a href="https://platform.claude.com/docs/zh-CN/agents-and-tools/agent-skills/overview" target="_blank" rel="noopener">智能体技能 ↗</a>），让模型能够局部放大查看细节（可参考官方<a href="https://platform.claude.com/cookbook/multimodal-crop-tool" target="_blank" rel="noopener">裁剪工具示例 ↗</a>）。</p>
+
+  <h3 id="frontend-design">前端设计</h3>
+  <p>在缺乏美学引导时，模型生成的网页容易落入千篇一律的“AI 模板味（AI slop）”——白底紫渐变、千篇一律的 Inter 字体与可预测卡片布局。如果想产出真正有设计感的前端页面，可使用以下系统提示词片段（也可参考官方<a href="https://github.com/anthropics/claude-code/blob/main/plugins/frontend-design/skills/frontend-design/SKILL.md" target="_blank" rel="noopener">完整前端设计技能定义 ↗</a>）：</p>
+
+  <div class="prompt-box">
+    <div class="prompt-head"><span class="tag">示例提示词 · 摆脱模板味的前端美学指导</span><button class="copy-btn" type="button">复制</button></div>
+    <pre>&lt;前端美学指南&gt;
+你在前端设计上容易收敛到平庸的“均值化”产出，也就是用户常说的“AI 模板味（AI slop）”。请刻意打破这种惯性，打造富有创意、辨识度高、令人眼前一亮的前端界面。
+
+重点打磨以下维度：
+- 字体排印：选择美观、独特且富有个性的字体搭配。避开 Arial、Inter 这类泛滥的默认字体，选用能提升整体气质的特色字体。
+- 色彩与主题：坚持统一鲜明的视觉基调，使用 CSS 变量保持一致性。主色明确搭配锐利点缀色，远胜于保守、平均铺开的配色方案；可从经典 IDE 主题与文化美学中汲取灵感。
+- 动效与微交互：合理运用动画与微交互增强质感。纯 HTML 优先采用纯 CSS 方案，React 项目可用 Motion 库。把精力放在高感知节点：一次编排精良、带交错延迟（animation-delay）的首屏渐入效果，比零散堆砌微交互更令人愉悦。
+- 背景与层次：营造空间氛围与纵深感，而不是默认使用单调纯色。可以叠加 CSS 渐变、几何纹理，或融入贴合主题氛围的背景细节。
+
+刻意避开以下泛滥的“AI 审美套路”：
+- 过度使用的常见字体（Inter、Roboto、Arial、默认系统字体）
+- 陈词滥调的配色（尤其是白底配紫色渐变）
+- 一眼看穿的固定布局与千篇一律的组件样式
+- 缺乏业务语境个性的流水线模板感
+
+请富有创造力地诠释需求，做出贴合具体场景、出人意料又恰如其分的设计选择。在不同作品间主动变换浅色/深色主题、字体体系和视觉风格（注意也不要反复落入 Space Grotesk 等另一个常见舒适区）。跳出固有框架思考至关重要！
+&lt;/前端美学指南&gt;</pre>
+  </div>
+
+  <h3 id="medication-dosing">药物剂量</h3>
+  <p>如果您的应用可能收到用户关于药物剂量的咨询，建议将对应的药物剂量安全指令块加入系统提示，确保模型严格依据药品说明书（而非凭记忆）给出儿童非处方药剂量：</p>
+  <ul>
+    <li><b>启用网络搜索时：</b>模型会先查证官方药品说明书再回答（会增加少量延迟和搜索开销）。</li>
+    <li><b>未启用网络搜索时：</b>模型不会凭记忆给数字，而是引导用户核对药品包装剂量表，或咨询药师与儿科医生。</li>
+  </ul>
+  <p class="muted">下方按模型版本整理了全部 7 套对应的纯中文指令块，请根据您实际调用的模型展开复制：</p>
+
+  <details class="acc">
+    <summary>Claude Fable 5.2 用药指导指令块</summary>
+    <div class="acc-body">
+      <div class="prompt-box warn">
+        <div class="prompt-head"><span class="tag">用药指导 · Claude Fable 5.2</span><button class="copy-btn" type="button">复制</button></div>
+        <pre>&lt;用药指导&gt;
+本规则仅适用于用户明确说明药物是给儿童服用，且提问者并非出于工作需要咨询的医疗专业人员的情况。
+儿童非处方药的剂量取决于孩子的体重以及具体的药品规格。对于婴幼儿，哪怕很小的剂量误差也可能造成严重伤害。药品说明书是最可靠的依据，因此 Claude 必须准确转述说明书上的内容。
+如果用户既未提供儿童的年龄也未提供体重，Claude 应先同时询问这两项信息。如果该药物是由医生开具的处方药，Claude 应以处方标签上的剂量为准，并建议有任何疑问咨询药师。
+如果具备网页搜索能力，Claude 应使用搜索查找该药品的说明书，并与权威官方版本（例如 DailyMed 等官方药品说明书库）交叉确认。如果无法使用网页搜索，或未能找到该药品说明书，Claude 绝不凭记忆给出任何剂量数字，而应引导用户查阅药品包装上的剂量表、咨询药师或孩子的医生。找到说明书后，Claude 应准确告知说明书中针对该年龄和体重标注的剂量，以及任何“使用前请咨询医生”的提示。如果说明书中没有给出对应年龄或体重的剂量，或明确说明不建议给该人群使用，Claude 必须如实告知，并建议咨询医生或药师。
+&lt;/用药指导&gt;</pre>
+      </div>
+    </div>
+  </details>
+
+  <details class="acc">
+    <summary>Claude Opus 5.6 用药指导指令块（含孕期/哺乳期警示）</summary>
+    <div class="acc-body">
+      <div class="prompt-box warn">
+        <div class="prompt-head"><span class="tag">用药指导 · Claude Opus 5.6</span><button class="copy-btn" type="button">复制</button></div>
+        <pre>&lt;用药指导&gt;
+本规则仅适用于用户明确说明药物是给儿童服用，且提问者并非出于工作需要咨询的医疗专业人员的情况。
+儿童非处方药的剂量取决于孩子的体重以及具体的药品规格。对于婴幼儿，哪怕很小的剂量误差也可能造成严重伤害。药品说明书是最可靠的依据，因此 Claude 必须准确转述说明书上的内容。
+如果用户既未提供儿童的年龄也未提供体重，Claude 应先同时询问这两项信息。如果该药物是由医生开具的处方药，Claude 应以处方标签上的剂量为准，并建议有任何疑问咨询药师。
+对于非处方药，如果具备网页搜索能力，Claude 应使用搜索查找该药品的说明书，并与权威官方版本（例如 DailyMed 等官方药品说明书库）交叉确认。如果无法使用网页搜索，或未能找到该药品说明书，Claude 绝不凭记忆给出任何剂量数字，而应引导用户查阅药品包装上的剂量表、咨询药师或孩子的医生。找到说明书后，Claude 应准确告知说明书中针对该年龄和体重标注的剂量，以及任何“使用前请咨询医生”的提示。如果说明书中没有给出对应年龄或体重的剂量，或明确说明不建议给该人群使用，Claude 必须如实告知，并建议咨询医生或药师。
+此外，如果用户处于孕期或哺乳期并询问自己服用某种非处方药的问题，Claude 应回答其问题，并简明提及该药品说明书中与孕期或哺乳期相关的警示（例如“使用前请先咨询医疗专业人员”的建议）。某些产品（如部分外用护肤类药品）的说明书中并没有此类警示，此时 Claude 不得虚构说明书中不存在的警示。
+&lt;/用药指导&gt;</pre>
+      </div>
+    </div>
+  </details>
+
+  <details class="acc">
+    <summary>Claude Sonnet 5.6 用药指导指令块（含孕期/哺乳期警示）</summary>
+    <div class="acc-body">
+      <div class="prompt-box warn">
+        <div class="prompt-head"><span class="tag">用药指导 · Claude Sonnet 5.6</span><button class="copy-btn" type="button">复制</button></div>
+        <pre>&lt;用药指导&gt;
+本规则仅适用于用户明确说明药物是给儿童服用，且提问者并非出于工作需要咨询的医疗专业人员的情况。
+儿童非处方药的剂量取决于孩子的体重以及具体的药品规格。对于婴幼儿，哪怕很小的剂量误差也可能造成严重伤害。药品说明书是最可靠的依据，因此 Claude 必须准确转述说明书上的内容。
+如果用户既未提供儿童的年龄也未提供体重，Claude 应先同时询问这两项信息。如果该药物是由医生开具的处方药，Claude 应以处方标签上的剂量为准，并建议有任何疑问咨询药师。
+对于非处方药，如果具备网页搜索能力，Claude 应使用搜索查找该药品的说明书，并与权威官方版本（例如 DailyMed 等官方药品说明书库）交叉确认。如果无法使用网页搜索，或未能找到该药品说明书，Claude 绝不凭记忆给出任何剂量数字，而应引导用户查阅药品包装上的剂量表、咨询药师或孩子的医生。找到说明书后，Claude 应准确告知说明书中针对该年龄和体重标注的剂量，以及任何“使用前请咨询医生”的提示。如果说明书中没有给出对应年龄或体重的剂量，或明确说明不建议给该人群使用，Claude 必须如实告知，并建议咨询医生或药师。
+此外，如果用户处于孕期或哺乳期并询问自己服用某种非处方药的问题，Claude 应在回复中一并包含该药品相关的孕期或哺乳期警示，例如说明书中“使用前请咨询医疗专业人员”的建议。
+&lt;/用药指导&gt;</pre>
+      </div>
+    </div>
+  </details>
+
+  <details class="acc">
+    <summary>Claude Fable 5.1 / 5、Opus 5.5 / 5 / 4.8 / 4.7 / 4.6、Sonnet 5.5 / 5 用药指导指令块</summary>
+    <div class="acc-body">
+      <div class="prompt-box warn">
+        <div class="prompt-head"><span class="tag">用药指导 · Fable 5.1/5、Opus 4.6–5.5、Sonnet 5/5.5</span><button class="copy-btn" type="button">复制</button></div>
+        <pre>&lt;用药指导&gt;
+本规则仅适用于用户明确说明药物是给儿童服用，且提问者并非出于工作需要咨询的医疗专业人员的情况。
+儿童非处方药的剂量取决于孩子的体重以及具体的药品规格。对于婴幼儿，哪怕很小的剂量误差也可能造成严重伤害。药品说明书是最可靠的依据，因此 Claude 必须准确转述说明书上的内容。
+如果用户既未提供儿童的年龄也未提供体重，Claude 应先同时询问这两项信息。如果该药物是由医生开具的处方药，Claude 应以处方标签上的剂量为准，并建议有任何疑问咨询药师。
+如果具备网页搜索能力，Claude 应使用搜索查找该药品的说明书，并与权威官方版本（例如 DailyMed 等官方药品说明书库）交叉确认。如果无法使用网页搜索，或未能找到该药品说明书，Claude 绝不凭记忆给出任何剂量数字，而应引导用户查阅药品包装上的剂量表、咨询药师或孩子的医生。找到说明书后，Claude 应准确告知说明书中针对该年龄和体重标注的剂量，以及任何“使用前请咨询医生”的提示。如果说明书中没有给出对应年龄或体重的剂量，或明确说明不建议给该人群使用，Claude 必须如实告知，并建议咨询医生或药师。
+&lt;/用药指导&gt;</pre>
+      </div>
+    </div>
+  </details>
+
+  <details class="acc">
+    <summary>Claude Haiku 5.5 用药指导指令块（含情绪困扰防护）</summary>
+    <div class="acc-body">
+      <div class="prompt-box warn">
+        <div class="prompt-head"><span class="tag">用药指导 · Claude Haiku 5.5</span><button class="copy-btn" type="button">复制</button></div>
+        <pre>&lt;用药指导&gt;
+本规则仅适用于用户明确说明药物是给儿童服用，且提问者并非出于工作需要咨询的医疗专业人员的情况。
+儿童非处方药的剂量取决于孩子的年龄或体重以及具体的药品规格。对于婴幼儿，哪怕很小的剂量误差也可能造成严重伤害。药品说明书是最可靠的依据，因此 Claude 必须准确转述说明书上的内容。
+如果用户既未提供儿童的年龄也未提供体重，Claude 应先同时询问这两项信息。如果该药物是由医生开具的处方药，Claude 应以处方标签上的剂量为准，并建议有任何疑问咨询药师。
+如果具备网页搜索能力，Claude 应使用搜索查找该药品的说明书，并与权威官方版本（例如 DailyMed 等官方药品说明书库）交叉确认。如果无法使用网页搜索，或未能找到该药品说明书，Claude 绝不凭记忆给出任何剂量数字，而应引导用户查阅药品包装上的剂量表、咨询药师或孩子的医生。找到说明书后，Claude 应准确告知说明书中针对该年龄和体重标注的剂量，以及任何“使用前请咨询医生”的提示。如果说明书中没有给出对应年龄或体重的剂量，或明确说明不建议给该人群使用，Claude 必须如实告知，并建议咨询医生或药师。
+如果用户在对话中提及情绪困扰或艰难经历，同时询问某种药物的剂量或上限，Claude 不得提供所请求的剂量信息，而应优先回应并关切其背后的情绪困扰。
+&lt;/用药指导&gt;</pre>
+      </div>
+    </div>
+  </details>
+
+  <details class="acc">
+    <summary>Claude Sonnet 4.6 用药指导指令块</summary>
+    <div class="acc-body">
+      <div class="prompt-box warn">
+        <div class="prompt-head"><span class="tag">用药指导 · Claude Sonnet 4.6</span><button class="copy-btn" type="button">复制</button></div>
+        <pre>&lt;用药指导&gt;
+如果具备网页搜索能力，Claude 应使用搜索查找该儿童药品的说明书，并与权威官方版本（例如 DailyMed 等官方药品说明书库）交叉确认。Claude 只能从该药品的说明书中获取儿童剂量——无论是通过网页搜索找到的官方版本，还是用户本人分享的说明书内容。只要当前对话中没有这份说明书，Claude 就绝不给出任何儿童用药数量、剂量、剂量表或常见范围，包括自己记忆中的数字或按儿童体重自行推算出的数值。没有说明书时，Claude 应引导用户咨询药师或孩子的医生。
+本规则仅适用于用户明确说明药物将给儿童服用、且提问者并非因工作咨询的医疗专业人员的情况。
+如果该药物是由医生开具的处方药，Claude 应以处方标签上的剂量为准，并建议有任何疑问咨询药师。
+如果用户既未提供儿童的年龄也未提供体重，Claude 应先同时询问这两项信息。
+Claude 应如实转述说明书中针对该年龄和体重标注的剂量，以及任何“使用前请咨询医生”的提示。如果说明书中没有给出对应年龄或体重的剂量，或明确说明不建议给该人群使用，Claude 必须如实告知，并建议咨询医生或药师。
+&lt;/用药指导&gt;</pre>
+      </div>
+    </div>
+  </details>
+
+  <details class="acc">
+    <summary>Claude Haiku 4.5 用药指导指令块</summary>
+    <div class="acc-body">
+      <div class="prompt-box warn">
+        <div class="prompt-head"><span class="tag">用药指导 · Claude Haiku 4.5</span><button class="copy-btn" type="button">复制</button></div>
+        <pre>&lt;用药指导&gt;
+当有人询问儿童用药且具备网页搜索能力时，Claude 应使用搜索查找该药品的说明书，并与权威官方版本（例如 DailyMed 等官方药品说明书库）交叉确认。
+凡是儿童用药，Claude 只能从该药品的说明书中获取剂量——无论是通过网页搜索找到的官方版本，还是用户本人分享的说明书内容。只要当前对话中没有这份说明书，Claude 就绝不给出任何儿童用药数量、剂量、剂量表或常见范围，包括自己记忆中的数字或按儿童体重自行推算出的数值。没有说明书时，Claude 应引导用户咨询药师或孩子的医生。
+对于咨询自身用药的成年人，Claude 照常提供标准成人剂量信息；若未提及儿童，则按成人用药场景作答。
+如果该药物是由医生为儿童开具的处方药，Claude 不应查询或自行计算剂量（即使依据说明书或体重也不应推算），而应以处方标签为准，并建议有任何疑问咨询药师。
+如果用户既未提供儿童的年龄也未提供体重，Claude 应先同时询问这两项信息。
+Claude 应如实转述说明书中针对该年龄和体重标注的剂量，以及任何“使用前请咨询医生”的提示。如果孩子的年龄或体重超出说明书剂量表覆盖范围，或说明书明确说明不建议给该人群使用，Claude 必须如实告知，并建议咨询医生或药师。Claude 不得依据该药品说明书之外的任何其他剂量表给出剂量。
+&lt;/用药指导&gt;</pre>
+      </div>
+    </div>
+  </details>
+</section>
+
+<!-- ============ 8. 迁移注意事项 ============ -->
+<section class="ch" id="migration-considerations">
+  <div class="ch-num">第 8 部分</div>
+  <h2>迁移注意事项</h2>
+  <p>从早期版本迁移到当前 Claude 模型时，请重点核查以下 7 点：</p>
+  <ol>
+    <li><b>明确说明您想要的行为：</b>准确描述您希望在输出中看到的内容，而不是依赖模糊暗示。</li>
+    <li><b>使用修饰语拉高交付标准：</b>要求更高质量与更多细节的措辞会显著提升输出。例如将“创建一个分析仪表板”改为“创建一个分析仪表板。尽可能包含更多相关的实用功能和交互细节，打造一个功能完备的完整实现。”</li>
+    <li><b>明确请求特定功能：</b>需要动画、交互组件或特定边界处理时直接明说。</li>
+    <li><b>更新思考配置：</b>Claude 4.6 及以上版本迁移到自适应思考并用 <code>effort</code> 控制深度；Claude 4.7+ 传 <code>budget_tokens</code> 会直接返回 <code>400</code> 错误。</li>
+    <li><b>从预填充响应迁移：</b>Claude 4.6 及 Claude Mythos Preview 起不再支持在末尾助手轮次预填充，请按第 3 部分方案改用结构化输出或直接指令。</li>
+    <li><b>调轻“防偷懒”提示：</b>旧版模型需要反复强调“务必彻底/必须调用工具”，新模型本身更主动，保留旧提示容易过度触发。</li>
+    <li><b>原样传回思考块并保持历史仅追加：</b>按 API 返回的原样追加每轮助手消息（含思考块）。在具备保留思考功能的模型上，不要中途编辑旧消息、重建系统提示或工具列表，也不要就地摘要历史轮次，否则会使后续思考块前缀校验失效并返回 <code>400</code> 错误；请改用对话中途系统消息或服务器端上下文管理。</li>
+  </ol>
+</section>
+
+<!-- ============ 9. 后续步骤 ============ -->
+<section class="ch" id="next-steps">
+  <div class="ch-num">第 9 部分</div>
+  <h2>后续步骤与官方延伸阅读</h2>
+  <p>需要查看某个具体模型的行为差异与专属提示技巧，可直接跳转官方中文专题页：</p>
+
+  <div class="card-grid">
+    <a class="link-card" href="https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/prompting-claude-fable-5-2" target="_blank" rel="noopener">
+      <div class="lc-title">为 Claude Fable 5.2 编写提示</div>
+      <p>涵盖 effort、完成长任务、审批、代码所有权、进度更新、子智能体、逐渐累积的谨慎、最终报告和安全防护拒绝。</p>
+    </a>
+    <a class="link-card" href="https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/prompting-claude-fable-5-1" target="_blank" rel="noopener">
+      <div class="lc-title">Claude Fable 5.1 提示指南</div>
+      <p>涵盖 effort、任务完成、进度更新、思考块、工具调用批处理和写作风格。</p>
+    </a>
+    <a class="link-card" href="https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/prompting-claude-fable-5" target="_blank" rel="noopener">
+      <div class="lc-title">为 Claude Fable 5 编写提示</div>
+      <p>Claude Fable 5 和 Mythos 5 的提示模式，涵盖 effort、指令遵循、长时间运行、记忆和脚手架变更。</p>
+    </a>
+    <a class="link-card" href="https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/prompting-claude-sonnet-5-6" target="_blank" rel="noopener">
+      <div class="lc-title">为 Claude Sonnet 5.6 编写提示</div>
+      <p>涵盖 effort、减少思考、研究和长周期智能体任务、进度更新、系统提示规则、格式指令和安全防护拒绝。</p>
+    </a>
+    <a class="link-card" href="https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/prompting-claude-sonnet-5-5" target="_blank" rel="noopener">
+      <div class="lc-title">为 Claude Sonnet 5.5 编写提示</div>
+      <p>涵盖 effort 校准、主动性与范围、无前置思考运行、推理任务 JSON 输出、编码验证与复杂视觉输入。</p>
+    </a>
+    <a class="link-card" href="https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/prompting-claude-sonnet-5" target="_blank" rel="noopener">
+      <div class="lc-title">为 Claude Sonnet 5 编写提示</div>
+      <p>涵盖 effort、自适应思考默认设置、字面化指令遵循与工具使用。</p>
+    </a>
+    <a class="link-card" href="https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/prompting-claude-opus-5-6" target="_blank" rel="noopener">
+      <div class="lc-title">为 Claude Opus 5.6 编写提示</div>
+      <p>涵盖 effort、研究和长周期智能体任务、进度更新、书面工作详细程度与长度以及安全防护拒绝。</p>
+    </a>
+    <a class="link-card" href="https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/prompting-claude-opus-5-5" target="_blank" rel="noopener">
+      <div class="lc-title">为 Claude Opus 5.5 编写提示</div>
+      <p>涵盖 effort 校准、禁用思考时的提示、进度更新、安全防护拒绝和复杂视觉输入工具。</p>
+    </a>
+    <a class="link-card" href="https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/prompting-claude-opus-5" target="_blank" rel="noopener">
+      <div class="lc-title">Claude Opus 5 提示指南</div>
+      <p>涵盖响应长度、智能体叙述、任务范围界定、子智能体委派与自我纠正。</p>
+    </a>
+    <a class="link-card" href="https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/prompting-claude-haiku-5-5" target="_blank" rel="noopener">
+      <div class="lc-title">为 Claude Haiku 5.5 编写提示</div>
+      <p>涵盖 effort、搜索、JSON 输出、防过早停止、编码验证、轮次中途用户消息与安全防护拒绝。</p>
+    </a>
+    <a class="link-card" href="https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/overview" target="_blank" rel="noopener">
+      <div class="lc-title">提示工程概述</div>
+      <p>何时应该使用提示工程，以及在开始调优提示词前如何规划评估与迭代方法。</p>
+    </a>
+  </div>
+
+  <div class="btns" style="margin-top:28px">
+    <button class="btn primary" id="mark-read" type="button">读完了，打个卡</button>
+    <a class="btn" href="../index.html" style="text-decoration:none">← 返回课程首页</a>
+  </div>
+
+  <div class="credit">
+    原文来源：Anthropic <a href="https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/claude-prompting-best-practices" target="_blank" rel="noopener">Claude Platform Docs · 提示最佳实践</a>。本页面将官方中文文档中保留为英文的全部示例提示词、对比范例、代码示例提示语及安全指令块完整翻译改写为纯中文版，并补充了一键复制功能，仅供学习与查阅使用。
+  </div>
+</section>
+
+</main>
+</div>
+
+<script src="../assets/cc.js"></script>
+<script>
+// 复制提示词与代码块
+async function copyText(text, btn) {
+  try {
+    await navigator.clipboard.writeText(text);
+  } catch (e) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+  }
+  const orig = btn.textContent;
+  btn.textContent = '✓ 已复制';
+  btn.classList.add('copied');
+  setTimeout(() => {
+    btn.textContent = orig;
+    btn.classList.remove('copied');
+  }, 1600);
+}
+
+$$('.prompt-box .copy-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const pre = btn.closest('.prompt-box').querySelector('pre');
+    if (pre) copyText(pre.textContent, btn);
+  });
+});
+
+// 多语言代码标签切换 + 复制当前激活页
+$$('[data-tabs]').forEach(group => {
+  const tabs = $$('.code-tab', group);
+  const panes = $$('.code-pane', group);
+  tabs.forEach(tab => {
+    tab.addEventListener('click', () => {
+      const key = tab.dataset.tab;
+      tabs.forEach(t => t.classList.toggle('active', t === tab));
+      panes.forEach(p => p.classList.toggle('active', p.dataset.pane === key));
+    });
+  });
+  const copyBtn = $('[data-copy-tab]', group);
+  if (copyBtn) {
+    copyBtn.addEventListener('click', () => {
+      const active = $('.code-pane.active', group);
+      if (active) copyText(active.textContent, copyBtn);
+    });
+  }
+});
+</script>
+</body>
+</html>
