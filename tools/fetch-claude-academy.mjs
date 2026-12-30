@@ -347,7 +347,6 @@ main li{margin:6px 0}
 .copy-btn{font:inherit;font-size:12px;padding:2px 10px;border-radius:6px;border:1px solid var(--line);background:var(--panel);color:var(--muted);cursor:pointer}
 .copy-btn:hover{border-color:var(--accent);color:var(--accent)}
 .code-box pre{margin:0;padding:14px 16px;font-family:var(--mono);font-size:13.5px;line-height:1.7;white-space:pre-wrap;word-break:break-word;overflow-x:auto}
-.v-tag{display:inline-block;margin-top:12px;padding:3px 10px;border-radius:999px;font-size:12.5px;font-weight:600;background:var(--ok-soft);color:var(--ok)}
 </style>
 </head>
 <body data-ep="${idx}" data-store="local-ca-${escHtml(courseSlug)}" data-unit="课">
@@ -358,7 +357,6 @@ main li{margin:6px 0}
 <header class="hero">
   <div class="eyebrow">${escHtml(courseTitle)} · 第 ${idx} / ${total} 课</div>
   <h1>${escHtml(lessonTitle)}</h1>
-  <span class="v-tag">本地原版台词直出 · 一字未改</span>
 </header>
 <div class="layout">
 <nav class="toc" aria-label="目录">
