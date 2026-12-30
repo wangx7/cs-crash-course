@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>02 严格工具使用：停止拒绝自己的调用 · Messages API 工具使用</title>
+<link rel="stylesheet" href="../assets/cc.css">
+<style>
+
+.video-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;padding:10px 14px;margin:0 0 18px;border-radius:10px;background:var(--panel);border:1px solid var(--line);font-size:14px;color:var(--muted)}
+.video-bar b{color:var(--ink)}
+.video-bar a{text-decoration:none;font-weight:600}
+.table-wrap{overflow-x:auto;margin:16px 0;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+table.doc-table{width:100%;border-collapse:collapse;font-size:14px;line-height:1.65}
+table.doc-table th,table.doc-table td{border-bottom:1px solid var(--line);padding:9px 13px;text-align:left;vertical-align:top}
+table.doc-table tr:last-child td{border-bottom:none}
+table.doc-table th{background:var(--bg);font-weight:650;white-space:nowrap}
+.code-box{margin:14px 0 18px;border:1px solid var(--line);border-radius:12px;background:var(--panel);overflow:hidden}
+.code-head{display:flex;align-items:center;justify-content:space-between;padding:6px 14px;background:var(--bg);border-bottom:1px solid var(--line);font-size:12.5px;color:var(--muted)}
+.copy-btn{font:inherit;font-size:12px;padding:2px 10px;border-radius:7px;border:1px solid var(--line);background:var(--panel);color:var(--muted);cursor:pointer}
+.copy-btn:hover{border-color:var(--accent);color:var(--accent)}
+.copy-btn.copied{border-color:var(--ok);color:var(--ok);background:var(--ok-soft)}
+.code-box pre{margin:0;padding:13px 16px;font-family:var(--mono);font-size:13.5px;line-height:1.65;overflow-x:auto;white-space:pre;color:var(--ink)}
+section.ch ul{padding-left:22px;margin:10px 0}
+section.ch li{margin:6px 0}
+section.ch h3{margin-top:22px}
+</style>
+</head>
+<body data-ep="2" data-store="tool-use-api-read" data-unit="课">
+
+<div class="topbar">
+  <a href="index.html">← 课程目录</a>
+  <a href="https://academy.claude.com/zh-CN/courses/tool-use-with-the-messages-api/strict-tool-use" target="_blank" rel="noopener">查看官方原课 ↗</a>
+</div>
+
+<header class="hero">
+  <div class="eyebrow">MESSAGES API 工具使用 · 第 2 课</div>
+  <h1>严格工具使用：停止拒绝自己的调用</h1>
+  <p class="en">Strict Tool Use</p>
+  <p class="lead">别再在后端反复写重试循环去兜底漏字段或类型错误。开启 `strict: true`（受约束解码），从 Pydantic/Zod 验证器自动推导 schema，保证模型生成的工具参数 100% 合法。</p>
+  <div class="road"><span>受约束解码原理</span><i>→</i><span>从验证器生成 Schema</span><i>→</i><span>开启 vs 关闭对比</span><i>→</i><span>严格模式的限制</span></div>
+  <div class="legend">
+    <span class="l-src">正文：官方原版中文讲义与代码示例</span>
+    <span class="l-add">图解、互动演示与自测：辅助理解的补充内容</span>
+  </div>
+</header>
+
+<div class="layout">
+<nav class="toc" aria-label="目录">
+  <ol>
+    <li><a href="#ch1">1 · 概述</a></li>
+    <li><a href="#ch2">2 · 严格工具使用的工作原理</a></li>
+    <li><a href="#ch3">3 · 从您的验证器构建 schema</a></li>
+    <li><a href="#ch4">4 · 对比开启与关闭严格模式的运行结果</a></li>
+    <li><a href="#ch5">5 · 严格工具使用的限制</a></li>
+    <li><a href="#ch6">6 · 图解与互动演示</a></li>
+    <li><a href="#ch7">7 · 关键要点</a></li>
+    <li><a href="#ch8">8 · 课末自测与打卡</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<!-- ============ ch1 ============ -->
+<section class="ch" id="ch1">
+  <div class="ch-num">第 1 节</div>
+  <h2>概述</h2>
+  <div class="video-bar"><span>🎬 <b>原版视频：</b>严格工具使用：停止拒绝自己的调用</span><a href="https://www.youtube.com/watch?v=iX5OdlZnmec" target="_blank" rel="noopener">观看原视频（YouTube） ↗</a></div>
+  <h3>官方中文文字记录</h3>
+  <h3>严格工具使用：不要再拒绝自己生成的调用</h3>
+  <p>更正：视频中说严格模式下的工具输入永远不会无效。但实际上在三种情况下，它仍然可能与 schema 不匹配。方括号中的文字是对视频内容的更正。</p>
+  <p>如果您的后端曾经拒绝过模型自己生成的工具调用，那么，这就是解决方案。在工具上设置 strict: true 后，API 会将采样约束到您 schema 的语法规则内，因此 Claude 无法生成无效的输入。不是"通常有效"，而是根本不可能无效。[例外情况是：拒绝回答、在 max_tokens 处被截断的响应，以及大小写不同的 enum 或 const 字符串。] 本应是整数的地方，字符串已经不在模型可能生成的范围之内了。schema 需要设置 additionalProperties: false，保持 API 与您后端一致性的最干净方式，是从您的验证器所使用的同一个真实来源生成该 schema。</p>
+  <p>这可以是 Python 中的 Pydantic，也可以是 TypeScript 中的 Zod，等等。结构化输出已正式发布，因此标准路径不需要 beta 请求头。schema 与后端逐渐脱节，正是您马上就会看到的情况。</p>
+  <p>后端需要 PE（专业工程师）执照号码，但工具文件里从未说明这一点。让 schema 本身保持简单。把数值边界和软性约束放到字段描述中。如果您使用 SDK 的结构化输出助手（Structured Output Helpers），它们会为您完成这一步。</p>
+  <p>如果您需要 Claude 确保调用您某个工具，那么可以将 strict 与 tool_choice（type 为 "any"）搭配使用。两者结合意味着：一定会调用某个工具，且其输入一定有效。不过有一点需要注意，最新的模型放弃了强制工具选择。因此在 Claude Fable 5.1 上，这种搭配会返回 400 错误。在 Opus 5 及更早版本上仍然可用。在不支持强制工具选择的情况下，请将 tool_choice 保持为 auto，同时保留 strict: true，并在您的提示中要求调用该工具。请务必查阅文档以获取最新规格。</p>
+  <p>下面是未启用 strict 的印章请求（stamp request）工具。执照号码只是一个字符串，没有任何关于格式的约束。接下来我要让它运行 100 次提交，并查看执照号码字段。每一次拒绝都出在这一个字段上。</p>
+  <p>您在这里可以看到 "PE 46196"，中间带着空格。也有只有数字的情况，比如 71057，还有几个未知格式的情况。100 次中有 79 次被拒绝。下面是 strict 运行所发送的定义。</p>
+  <p>好的，这里我们设置了 strict: true。可以看到这里的执照号码字段可以为 null。好了，我们使用相同的 100 个请求，但这次启用了 strict: true。我们来试一下。</p>
+  <p>您可以在这里看到，我们得到了零拒绝。这就是语法约束的含义。strict 控制的是形态，而不是真实性。所以这里有 28 个请求没有执照号码。您可以看到这 28 个全部返回了 null。也就是说没有一个是凭空捏造的。这就是全部的窍门所在。现在 API 保证了每一次调用的形态[那些例外情况除外]。您的验证器仍需检查的，只剩下业务规则[以及那些例外情况]。</p>
+  <p>在您将其投入生产之前，有四件事需要了解。编译后的语法存放在独立的缓存中，与消息内容分开存放大约一天时间。因此，请不要将 PHI（受保护健康信息）等敏感数据放入属性名称、枚举和正则表达式模式中。像最小值和最大值这样的数值边界并不属于语法的一部分，因此需要您自己将其写入描述字段。这正是为什么这个 schema 要保持简单，也是为什么您仍然需要进行客户端验证的原因。schema 的限制会在各个工具之间相互影响。四个 strict 工具，每个带有六个可选参数，即便没有任何一个工具本身看起来复杂，也会触及 24 个参数的上限。</p>
+  <p>一旦超出编译语法的限制，API 会返回一个 400 错误，提示"Schema is too complex for compilation"（schema 过于复杂，无法编译）。如果您现在正看到这个错误，可以将 strict 工具拆分到多个请求中，或者削减可选参数。另外，JSON 输出不能与文档引用（document citations）组合使用。如果您在提供的文档上启用了引用功能，再加上 JSON 输出，API 就会返回 400 错误。不过网络搜索（web search）的情况不同。在我的测试中，它与 JSON 输出一起运行正常，但返回的 JSON 中不包含任何引用。也就是说，您会失去这些引用依据。</p>
+  <p>strict: true 让无效的工具输入变得不可能出现。从 Pydantic 或 Zod 生成 schema。保持其简单，并将软性约束放在描述中。留意各工具之间相互影响的限制。并请记住，文档引用与 JSON 输出无法共存。您的后端有一个验证器。有了 strict，Claude 就无法生成让验证器失败的输入。</p>
+  <p><em>本视频中的演示录制于 2026 年 9 月，运行于 Claude Haiku 4.5（<code>claude-haiku-4-5</code>）之上。在更新的模型上结果可能有所不同。</em></p>
+  <p>Claude 通常会遵循工具的 <code>input_schema</code>，但默认情况下没有任何机制强制执行这一点。因此，有时您的后端会拒绝 Claude 发出的工具调用，因为该调用的输入存在以下情况之一：</p>
+  <ul>
+    <li>使用字符串 <code>"2"</code> 而非整数 <code>2</code></li>
+    <li>缺少必填字段</li>
+  </ul>
+  <p>严格工具使用可以解决这个问题。<strong>只需一个标志 <code>strict: true</code>，就能让 Claude 写出的输入与您的 schema 匹配。</strong></p>
+  <p>在 Meridian，一个助手使用 <code>queue_stamp_request</code> 工具来为持证工程师的盖章排队图纸集。Meridian 的验证器是检查每个工具调用的代码。关闭严格模式时，它会拒绝 100 个请求中的 79 个。开启严格模式并使用由验证器生成的 schema 时，它不会拒绝任何请求。</p>
+</section>
+
+<!-- ============ ch2 ============ -->
+<section class="ch" id="ch2">
+  <div class="ch-num">第 2 节</div>
+  <h2>严格工具使用的工作原理</h2>
+  <p>启用 <code>strict: true</code> 后，API 会先将您的 JSON Schema 编译成一个语法（grammar）。<strong>语法是一组规则，用于说明在输入的每个位置接下来可以出现哪些 token。</strong> 然后，每当 Claude 为工具调用选取下一个 token 时，它只能选取语法所允许的 token。这被称为<a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/strict-tool-use" target="_blank" rel="noopener">语法约束采样</a>。 <em>启用 <code>strict: true</code> 后，只能选取您的 schema 所允许的 token，因此整数字段得到的就是整数。</em> 下面是 Meridian 工具定义的精简版本。严格模式需要其中两行：这个标志，以及该标志所要求的一个设置。</p>
+  <div class="code-box"><div class="code-head"><span>JSON</span><button class="copy-btn" type="button">复制</button></div><pre>{
+  "name": "queue_stamp_request",
+  "description": "Queues a drawing set for a professional engineer's stamp.",
+  "strict": true,
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "drawing_set_id": {"type": "string"},
+      "revision": {"type": "integer"}
+    },
+    "required": ["drawing_set_id", "revision"],
+    "additionalProperties": false
+  }
+}</pre></div>
+  <ul>
+    <li><code>"strict": true</code> 就是该标志。它位于顶层，与 <code>name</code>、<code>description</code> 和 <code>input_schema</code> 并列，在 schema 之外。</li>
+    <li><code>"additionalProperties": false</code> 就是该设置。它表示输入中不能携带 schema 未声明的字段，且严格模式要求每个对象都必须设置它。</li>
+  </ul>
+</section>
+
+<!-- ============ ch3 ============ -->
+<section class="ch" id="ch3">
+  <div class="ch-num">第 3 节</div>
+  <h2>从您的验证器构建 schema</h2>
+  <p>严格工具使用会让 Claude 写出的输入与您的 schema 匹配，因此 schema 必须说明与验证器一致的内容。当您手动编写 schema 时，两者会逐渐产生偏差。<strong>这样一来，一个工具调用即使与 schema 匹配，仍可能被拒绝。</strong> 在 Meridian，一个手写的 schema 将许可证号定义为不带任何模式（pattern）的普通字符串。于是 <code>"PE 46196"</code> 通过了 schema 的检查，却未能通过要求 <code>PE-</code> 加五位数字的验证器。 只在验证器中编写一次规则，并据此生成 schema。在 Python 中，验证器通常是一个 Pydantic 类；在 TypeScript 中，则通常用 Zod 编写。 下面是 Meridian 的 Pydantic 类 <code>StampRequest</code>，以及使用它的代码，随后是 <code>StampRequest.model_json_schema()</code> 返回的 schema。每个 <code># ...</code> 代表未展示的代码，该 schema 只展示了许可证号部分。</p>
+  <div class="code-box"><div class="code-head"><span>PYTHON</span><button class="copy-btn" type="button">复制</button></div><pre>class StampRequest(BaseModel):
+    model_config = {"extra": "forbid"}
+    # ...
+    pe_license_number: str | None = Field(pattern=r"^PE-\d{5}$")
+    # ...
+stamp_tool = {
+    # ...
+    "input_schema": StampRequest.model_json_schema(),
+    "strict": True,
+}
+stamp_request = StampRequest.model_validate(call.input)</pre></div>
+  <div class="code-box"><div class="code-head"><span>JSON</span><button class="copy-btn" type="button">复制</button></div><pre>{
+  "additionalProperties": false,
+  "properties": {
+    "pe_license_number": {
+      "anyOf": [
+        {"pattern": "^PE-\\d{5}$", "type": "string"},
+        {"type": "null"}
+      ],
+      "title": "Pe License Number"
+    }
+  }
+}</pre></div>
+  <ul>
+    <li><code>"extra": "forbid"</code> 会变成 <code>"additionalProperties": false</code>，即严格模式所要求的那个设置。</li>
+    <li><code>str | None</code> 会变成 <code>anyOf</code>，因此许可证号要么是符合该 <code>pattern</code> 的字符串，要么为 null。</li>
+    <li><code>model_validate()</code> 会将 Claude 写出的输入，即 <code>call.input</code>，与同一个类进行校验。</li>
+  </ul>
+</section>
+
+<!-- ============ ch4 ============ -->
+<section class="ch" id="ch4">
+  <div class="ch-num">第 4 节</div>
+  <h2>对比开启与关闭严格模式的运行结果</h2>
+  <p>Meridian 的测试向 Claude Haiku 4.5 发送了 100 个使用自然语言描述的盖章请求，并配合 <code>queue_stamp_request</code> 工具，由 <code>StampRequest</code> 对每次工具调用进行校验。相同的 100 个请求运行了两次：第一次使用手写 schema 且关闭严格模式，第二次使用生成的 schema 并开启严格模式。 在下方重放这两次运行。 <strong>schema 中的 <code>pattern</code> 规定了允许的格式，而严格模式会让 Claude 遵循它。</strong> 严格模式控制的是输入的结构，但无法凭空提供请求中从未给出的事实。在这 100 个请求中，有 28 个从未提到许可证。生成的 schema 允许许可证号为 null，而这 28 个请求全部返回了 null。</p>
+</section>
+
+<!-- ============ ch5 ============ -->
+<section class="ch" id="ch5">
+  <div class="ch-num">第 5 节</div>
+  <h2>严格工具使用的限制</h2>
+  <p>截至 2026 年 11 月，需要了解以下六点：</p>
+  <ul>
+    <li><strong>不要放入受保护的健康信息（PHI）。</strong> 经过编译的 schema 不会获得与提示和响应相同的 PHI 保护，因此请不要在属性名、<code>enum</code> 值、<code>const</code> 值和 <code>pattern</code> 表达式中包含 PHI。</li>
+    <li><strong>不支持边界限制。</strong> 如果请求的 schema 使用了 <code>minimum</code>、<code>maximum</code>、<code>minLength</code> 或 <code>maxLength</code>，将返回 400 错误。请在验证函数（例如 Pydantic 的 <code>@field_validator</code>）中检查边界，并在字段描述中说明这些限制。</li>
+    <li><strong>限制会在多个工具之间累加。</strong> 一个请求最多可容纳 <a href="https://platform.claude.com/docs/en/build-with-claude/structured-outputs/schema-rules#schema-complexity-limits" target="_blank" rel="noopener">20 个严格工具</a>。在这些工具范围内，最多可容纳 24 个可选参数。此外，最多可容纳 16 个使用 <code>anyOf</code> 或类型数组的参数，而这正是像 <code>str | None</code> 这样的可空字段所生成的内容。</li>
+    <li><strong>输入仍可能与 schema 不匹配。</strong> 这种情况会发生在拒绝响应之后、响应因达到 <code>max_tokens</code> 而被截断时，或者当 <code>enum</code> 或 <code>const</code> 字符串以不同的大小写形式返回时。</li>
+    <li><strong>某些模型会拒绝强制的工具调用。</strong> 将 <code>tool_choice</code> 设为 <code>any</code> 或 <code>tool</code> 会强制进行工具调用。在 Claude Fable 5.2、Claude Mythos 5.2、Claude Opus 5.5、Claude Sonnet 5.5、Claude Fable 5.1 和 Claude Mythos 5.1 上，这会返回 400 错误。在这些模型上，请将 <code>tool_choice</code> 保持为其默认值 <code>auto</code>。</li>
+    <li><strong>程序化工具调用无法使用严格工具。</strong> 在程序化工具调用中，Claude 编写调用您工具的代码。第 8 课将对此进行介绍。</li>
+  </ul>
+</section>
+
+<!-- ============ ch6 ============ -->
+<section class="ch" id="ch6">
+  <div class="ch-num">第 6 节</div>
+  <h2>图解与互动演示</h2>
+<div class="card">
+  <h3>对比：关闭 vs 开启 <code>strict: true</code> 的差别</h3>
+  <div class="btns" id="tu2-btns">
+    <button class="btn primary" data-k="off">默认模式（无约束）</button>
+    <button class="btn" data-k="on">严格模式（strict: true）</button>
+  </div>
+  <div class="step-text" id="tu2-out"></div>
+</div>
+</section>
+
+<!-- ============ ch7 ============ -->
+<section class="ch" id="ch7">
+  <div class="ch-num">第 7 节</div>
+  <h2>关键要点</h2>
+  <ul>
+    <li><code>strict: true</code> 会让工具输入与您的 schema 匹配，但在拒绝响应之后、响应被截断时，或者 <code>enum</code>/<code>const</code> 字符串大小写发生变化时除外。</li>
+    <li>从您的验证器（例如 Pydantic 类）生成 schema。</li>
+    <li>不要在 schema 中设置边界限制，并在整个请求范围内统计工具数量、可选参数数量和可空参数数量。</li>
+  </ul>
+</section>
+
+<!-- ============ ch8 ============ -->
+<section class="ch" id="ch8">
+  <div class="ch-num">第 8 节</div>
+  <h2>课末自测与打卡</h2>
+  <h3 style="margin-top:8px">合上页面，试着回答</h3>
+  <div class="card">
+    <div class="q">
+      <div class="qt">1. 开启 `strict: true` 为什么能彻底消除工具参数解析和类型校验失败？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans">因为底层使用了<b>受约束解码（constrained decoding）</b>，在每个词元采样时直接屏蔽不符合 JSON Schema 结构的候选词元，从源头保证输出合法。</div>
+    </div>
+    <div class="q">
+      <div class="qt">2. 为什么要直接从业务代码里的 Pydantic / Zod 验证器自动生成工具 schema？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans">保证给 Claude 的 schema 与服务端真正执行的校验逻辑始终是同一份单一事实来源（Single Source of Truth），改代码不会遗漏改 schema。</div>
+    </div>
+  </div>
+  <div class="btns" style="margin-top:24px"><button class="btn primary" id="mark-read">读完了，打个卡</button></div>
+  <div class="pager">
+    <a href="01.html"><small>← 上一课</small>01 创建 Claude 会选择的工具</a>
+    <a class="next" href="03.html"><small>下一课 →</small>03 并行工具调用：降低延迟</a>
+  </div>
+  <div class="credit">
+    课程原作：Tool Use with the Messages API 第 2 课 Strict Tool Use（© 2026 Anthropic PBC，<a href="https://academy.claude.com/zh-CN/courses/tool-use-with-the-messages-api/strict-tool-use" target="_blank" rel="noopener">官方原课页面 ↗</a>）。<br>
+    正文保留官方公开中文讲义与代码，示意图、互动演示与自测为辅助学习内容，仅供个人学习交流。
+  </div>
+</section>
+
+</main>
+</div>
+
+<script src="../assets/cc.js"></script>
+<script>
+$$('.code-box .copy-btn').forEach(btn => {
+  btn.addEventListener('click', async () => {
+    const text = btn.closest('.code-box').querySelector('pre').textContent;
+    try { await navigator.clipboard.writeText(text); } catch {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+    }
+    btn.textContent = '✓ 已复制';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = '复制'; btn.classList.remove('copied'); }, 1500);
+  });
+});
+
+(function(){
+  const D = {
+    off: '<b>默认模式：</b>模型按概率自由生成 JSON 参数，偶尔漏掉必填字段、把数字写成字符串或塞入未定义键，导致你自己的验证器报错拒绝调用、浪费轮次重试。',
+    on: '<b>严格模式（<code>strict: true</code>）：</b>API 在解码阶段就按 JSON Schema 编译成语法约束，从词元层面杜绝非法类型和漏字段，参数 100% 通过你的 Pydantic/Zod 校验！（注意遵守严格模式对 schema 特性的限制，如 <code>additionalProperties: false</code>。）'
+  };
+  const btns = $$('#tu2-btns .btn');
+  function pick(k){ btns.forEach(b => b.classList.toggle('primary', b.dataset.k === k)); $('#tu2-out').innerHTML = D[k]; }
+  btns.forEach(b => b.addEventListener('click', () => pick(b.dataset.k)));
+  pick('off');
+})();
+</script>
+</body>
+</html>

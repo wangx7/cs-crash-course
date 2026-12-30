@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>04 流式传输工具调用：不再有冻结的加载动画 · Messages API 工具使用</title>
+<link rel="stylesheet" href="../assets/cc.css">
+<style>
+
+.video-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;padding:10px 14px;margin:0 0 18px;border-radius:10px;background:var(--panel);border:1px solid var(--line);font-size:14px;color:var(--muted)}
+.video-bar b{color:var(--ink)}
+.video-bar a{text-decoration:none;font-weight:600}
+.table-wrap{overflow-x:auto;margin:16px 0;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+table.doc-table{width:100%;border-collapse:collapse;font-size:14px;line-height:1.65}
+table.doc-table th,table.doc-table td{border-bottom:1px solid var(--line);padding:9px 13px;text-align:left;vertical-align:top}
+table.doc-table tr:last-child td{border-bottom:none}
+table.doc-table th{background:var(--bg);font-weight:650;white-space:nowrap}
+.code-box{margin:14px 0 18px;border:1px solid var(--line);border-radius:12px;background:var(--panel);overflow:hidden}
+.code-head{display:flex;align-items:center;justify-content:space-between;padding:6px 14px;background:var(--bg);border-bottom:1px solid var(--line);font-size:12.5px;color:var(--muted)}
+.copy-btn{font:inherit;font-size:12px;padding:2px 10px;border-radius:7px;border:1px solid var(--line);background:var(--panel);color:var(--muted);cursor:pointer}
+.copy-btn:hover{border-color:var(--accent);color:var(--accent)}
+.copy-btn.copied{border-color:var(--ok);color:var(--ok);background:var(--ok-soft)}
+.code-box pre{margin:0;padding:13px 16px;font-family:var(--mono);font-size:13.5px;line-height:1.65;overflow-x:auto;white-space:pre;color:var(--ink)}
+section.ch ul{padding-left:22px;margin:10px 0}
+section.ch li{margin:6px 0}
+section.ch h3{margin-top:22px}
+</style>
+</head>
+<body data-ep="4" data-store="tool-use-api-read" data-unit="课">
+
+<div class="topbar">
+  <a href="index.html">← 课程目录</a>
+  <a href="https://academy.claude.com/zh-CN/courses/tool-use-with-the-messages-api/streaming-tool-calls" target="_blank" rel="noopener">查看官方原课 ↗</a>
+</div>
+
+<header class="hero">
+  <div class="eyebrow">MESSAGES API 工具使用 · 第 4 课</div>
+  <h1>流式传输工具调用：不再有冻结的加载动画</h1>
+  <p class="en">Streaming Tool Calls</p>
+  <p class="lead">别让用户对着静止转圈的加载图标干等十秒。监听流式 `content_block_start` 事件，块一打开就立刻在 UI 展示“Claude 正在调用某工具”，边流式收 `input_json_delta` 边刷新状态。</p>
+  <div class="road"><span>告别冻结加载态</span><i>→</i><span>content_block_start 秒级反馈</span><i>→</i><span>input_json_delta 增量拼接</span></div>
+  <div class="legend">
+    <span class="l-src">正文：官方原版中文讲义与代码示例</span>
+    <span class="l-add">图解、互动演示与自测：辅助理解的补充内容</span>
+  </div>
+</header>
+
+<div class="layout">
+<nav class="toc" aria-label="目录">
+  <ol>
+    <li><a href="#ch1">1 · 概述</a></li>
+    <li><a href="#ch2">2 · 流式工具调用是什么样子的</a></li>
+    <li><a href="#ch3">3 · 块一打开就显示所选的工具</a></li>
+    <li><a href="#ch4">4 · 组装流式请求</a></li>
+    <li><a href="#ch5">5 · 图解与互动演示</a></li>
+    <li><a href="#ch6">6 · 要点总结</a></li>
+    <li><a href="#ch7">7 · 课末自测与打卡</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<!-- ============ ch1 ============ -->
+<section class="ch" id="ch1">
+  <div class="ch-num">第 1 节</div>
+  <h2>概述</h2>
+  <div class="video-bar"><span>🎬 <b>原版视频：</b>流式传输工具调用：不再有冻结的加载动画</span><a href="https://www.youtube.com/watch?v=S1LrVAQ96nU" target="_blank" rel="noopener">观看原视频（YouTube） ↗</a></div>
+  <h3>官方中文文字记录</h3>
+  <h3>流式工具调用：不再出现冻结的加载指示器</h3>
+  <p>您的智能体需要八秒钟才能回答，而您的用户在这八秒钟里一直盯着一个冻结的加载指示器。模型其实在这整段时间里都在做一些有用的工作，只是您的界面看不到这一点。假设一个客服智能体正在查找某个项目，而一名员工正在等待。下面介绍工具调用是如何流式传输的，以及如何把这沉默的八秒钟变成一条实时状态栏。</p>
+  <p>设置 stream: true 后，响应会以服务器发送事件（server-sent events）的形式到达。对于纯文本，您会得到携带 text_delta 片段的 content_block_delta 事件。这部分大家应该都已经见过了。工具调用的流式传输方式略有不同。一次工具调用以 content_block_start 开始。其中会有工具名称，但 input 是空的。</p>
+  <p>接下来，参数会以一系列携带 input_json_delta 片段的 content_block_delta 事件的形式到达。每个片段都有一个 partial_json 字符串，即输入 JSON 的一个片段。然后 content_block_stop 会关闭该块，最后的 message_delta 携带 stop_reason 为 tool_use，这正是提示您去实际运行该工具的信号。</p>
+  <p>现在，考虑到 JSON 的片段可能在任意位置被切分。可能在键的中间、值的中间、转义序列的中间，某个片段可能正好是这里这一段，而下一个片段则是它的剩余部分。</p>
+  <p>而且有些增量甚至可能是空字符串。所以规则就是：将 partial_json 片段累积到某种缓冲区中，并且在 content_block_stop 之前不要解析。如果 Claude 在一轮中发起了多次工具调用，每个块都有自己的 index。所以每个 index 要保留一个独立的缓冲区，否则各个片段会交错混杂成乱码。如果您使用的是官方 SDK，那么 messages.stream 会为您处理缓冲，并提供累积事件以及一条最终解析好的消息。不过，了解底层的原始数据格式仍然很重要，因为当传输中出现异常时，正是这个层面需要您去调试。</p>
+  <p>所以这里有一个我搭建的客服界面，两个版本并排对比。我们把速度放慢三倍来观察一下。在左边这里，没有流式传输，只有一个加载指示器。而在右边，我们有流式传输。您可以看到它显示"正在检查 MEG-2026-0142"。</p>
+  <p>我的代码在工具还没运行之前就已经识别出了项目 ID。然后再看左边那个。以正常速度播放，两者都大约需要七秒半。它们的等待时间是一样的，但在右边，我可以直观地模拟出实际发生的情况。</p>
+  <p>所以大约在运行开始后的 1.8 秒，我就得到了一个状态。下面是底层的原始数据层。片段正在缓冲区里不断堆积。一旦项目 ID 出现，状态就会切换为"正在检查"。</p>
+  <p>工具输入以 input_json_delta 片段的形式流式传输，名称在最前面，参数则陆续到达。按块的 index 分别缓冲，只在块停止时解析，并在 stop_reason 显示 tool_use 时运行工具。</p>
+  <p>可以让 SDK 为您完成累积的工作，但要了解底层的数据格式，以便将来需要调试时能派上用场。模型从来都不曾冻结过。现在，您的界面也知道这一点了。</p>
+  <p><em>本视频录制于 2026 年 9 月，其代码使用 Claude Sonnet 5（<code>claude-sonnet-5</code>）。您在更新的模型上得到的结果可能会有所不同。</em></p>
+  <p>假设您的用户盯着加载动画看了八秒钟。这是因为您的工具循环发送每个请求、等待，然后获取一个完整的响应。</p>
+  <p>在这段时间里，Claude 选择一个工具并编写其输入，您的代码运行该工具，然后 Claude 编写答案。您的代码只有在响应完成后才能看到它，因此在 Claude 编写时，您的 UI 没有任何内容可以显示。</p>
+  <p>Meridian 如今就存在这个问题。它的支持智能体是用 Python 编写的，负责回答员工关于项目的问题。当员工问"泵站工程的状态如何？"时，屏幕会一直显示"思考中……"，直到答案出现。</p>
+  <p>流式传输会改变该员工所看到的内容。<strong>有了流式传输，您的代码会在响应完成之前逐段获取响应。</strong> 因此，Meridian 的屏幕可以在 Claude 选择工具后立即显示"正在查找项目……"。</p>
+</section>
+
+<!-- ============ ch2 ============ -->
+<section class="ch" id="ch2">
+  <div class="ch-num">第 2 节</div>
+  <h2>流式工具调用是什么样子的</h2>
+  <p>在您的工具循环发送请求的地方，将 <code>client.messages.create(...)</code> 替换为 <a href="https://platform.claude.com/docs/en/build-with-claude/streaming#streaming-with-sdks" target="_blank" rel="noopener"><code>client.messages.stream(...)</code></a>。然后，响应会以一系列<a href="https://platform.claude.com/docs/en/build-with-claude/streaming" target="_blank" rel="noopener">服务器发送事件</a>的形式到达，这些小型 JSON 消息每条都有一个 <code>type</code>。 一个响应由内容块（简称为"块"）组成，Claude 的每一段文本对应一个块，每次工具调用也对应一个块。工具调用的块的类型为 <code>tool_use</code>。当前的模型还可以添加思考块，本课的代码会忽略这些块。 想象一位朋友在电话里给您读一个电话号码。首先他们会告诉您这是谁的号码："这是水管工的号码。"然后他们每次念几个数字，随时可能停顿。最后他们会说"就是这些。" <strong>工具调用的块到达的方式与电话号码相同。</strong> 一个事件打开它，一个或多个事件填充它，一个事件关闭它。以下是 Meridian 的工具调用的各个事件。</p>
+  <div class="code-box"><div class="code-head"><span>TEXT</span><button class="copy-btn" type="button">复制</button></div><pre>{"type": "content_block_start", "index": 0,
+ "content_block": {"type": "tool_use", "id": "toolu_01",
+                   "name": "lookup_project_status", "input": {}}}
+{"type": "content_block_delta", "index": 0,
+ "delta": {"type": "input_json_delta", "partial_json": "{\"project_"}}
+{"type": "content_block_delta", "index": 0,
+ "delta": {"type": "input_json_delta", "partial_json": "id\": \"MEG-2"}}
+{"type": "content_block_delta", "index": 0,
+ "delta": {"type": "input_json_delta", "partial_json": "026-0142\"}"}}
+{"type": "content_block_stop", "index": 0}</pre></div>
+</section>
+
+<!-- ============ ch3 ============ -->
+<section class="ch" id="ch3">
+  <div class="ch-num">第 3 节</div>
+  <h2>块一打开就显示所选的工具</h2>
+  <p><strong>工具的名称位于 <code>content_block_start</code> 中，这是该块的第一个事件。</strong> 当该事件到达时，您的代码可以更新状态行，即在用户等待期间您的 UI 显示的那一行文本。 Meridian 维护着一个小字典 <code>STATUS</code>，它将每个工具的名称映射为面向用户的文字，因此 <code>lookup_project_status</code> 在屏幕上会显示为"正在查找项目……"。</p>
+</section>
+
+<!-- ============ ch4 ============ -->
+<section class="ch" id="ch4">
+  <div class="ch-num">第 4 节</div>
+  <h2>组装流式请求</h2>
+  <p><strong>当流结束时，调用 <code>stream.get_final_message()</code> 以获取完成的响应，它与 <code>client.messages.create(...)</code> 返回的对象类型相同。</strong> 因此，您工具循环的其余部分保持不变。 以下是 Meridian 的流式请求。<code>on_status</code> 是您编写的一个函数，用于将字符串显示为状态行。</p>
+</section>
+
+<!-- ============ ch5 ============ -->
+<section class="ch" id="ch5">
+  <div class="ch-num">第 5 节</div>
+  <h2>图解与互动演示</h2>
+<div class="card">
+  <h3>图示：流式工具调用事件时间线</h3>
+  <div class="step-text" style="margin-top:0">
+    <code>content_block_start (type: "tool_use", name: "...")</code>（立刻在界面显示“正在查询…”） → 多个 <code>content_block_delta (input_json_delta)</code>（流式接收参数片段） → <code>content_block_stop</code>（拿到完整参数，立即触发工具执行）。
+  </div>
+</div>
+</section>
+
+<!-- ============ ch6 ============ -->
+<section class="ch" id="ch6">
+  <div class="ch-num">第 6 节</div>
+  <h2>要点总结</h2>
+  <ul>
+    <li>流式工具调用会先送达工具的名称，然后分段送达其输入。</li>
+    <li>一旦 <code>content_block_start</code> 到达，就用用户能理解的文字显示所选的工具。</li>
+    <li><code>stream.get_final_message()</code> 会返回完成的响应，因此您工具循环的其余部分不会改变。</li>
+  </ul>
+</section>
+
+<!-- ============ ch7 ============ -->
+<section class="ch" id="ch7">
+  <div class="ch-num">第 7 节</div>
+  <h2>课末自测与打卡</h2>
+  <h3 style="margin-top:8px">合上页面，试着回答</h3>
+  <div class="card">
+    <div class="q">
+      <div class="qt">1. 在流式传输工具调用时，哪个事件一到达就可以立刻向用户展示“正在调用 XX 工具”？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans"><b>`content_block_start`</b> 事件——它在工具参数还没生成完之前就已经携带了 `type: "tool_use"` 和工具名称 `name`，能让界面瞬间给用户反馈。</div>
+    </div>
+  </div>
+  <div class="btns" style="margin-top:24px"><button class="btn primary" id="mark-read">读完了，打个卡</button></div>
+  <div class="pager">
+    <a href="03.html"><small>← 上一课</small>03 并行工具调用：降低延迟</a>
+    <a class="next" href="05.html"><small>下一课 →</small>05 代码执行：Claude 运行自己编写的代码</a>
+  </div>
+  <div class="credit">
+    课程原作：Tool Use with the Messages API 第 4 课 Streaming Tool Calls（© 2026 Anthropic PBC，<a href="https://academy.claude.com/zh-CN/courses/tool-use-with-the-messages-api/streaming-tool-calls" target="_blank" rel="noopener">官方原课页面 ↗</a>）。<br>
+    正文保留官方公开中文讲义与代码，示意图、互动演示与自测为辅助学习内容，仅供个人学习交流。
+  </div>
+</section>
+
+</main>
+</div>
+
+<script src="../assets/cc.js"></script>
+<script>
+$$('.code-box .copy-btn').forEach(btn => {
+  btn.addEventListener('click', async () => {
+    const text = btn.closest('.code-box').querySelector('pre').textContent;
+    try { await navigator.clipboard.writeText(text); } catch {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+    }
+    btn.textContent = '✓ 已复制';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = '复制'; btn.classList.remove('copied'); }, 1500);
+  });
+});
+</script>
+</body>
+</html>

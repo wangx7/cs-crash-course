@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>06 网络搜索：来自您信任网站的答案 · Messages API 工具使用</title>
+<link rel="stylesheet" href="../assets/cc.css">
+<style>
+
+.video-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;padding:10px 14px;margin:0 0 18px;border-radius:10px;background:var(--panel);border:1px solid var(--line);font-size:14px;color:var(--muted)}
+.video-bar b{color:var(--ink)}
+.video-bar a{text-decoration:none;font-weight:600}
+.table-wrap{overflow-x:auto;margin:16px 0;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+table.doc-table{width:100%;border-collapse:collapse;font-size:14px;line-height:1.65}
+table.doc-table th,table.doc-table td{border-bottom:1px solid var(--line);padding:9px 13px;text-align:left;vertical-align:top}
+table.doc-table tr:last-child td{border-bottom:none}
+table.doc-table th{background:var(--bg);font-weight:650;white-space:nowrap}
+.code-box{margin:14px 0 18px;border:1px solid var(--line);border-radius:12px;background:var(--panel);overflow:hidden}
+.code-head{display:flex;align-items:center;justify-content:space-between;padding:6px 14px;background:var(--bg);border-bottom:1px solid var(--line);font-size:12.5px;color:var(--muted)}
+.copy-btn{font:inherit;font-size:12px;padding:2px 10px;border-radius:7px;border:1px solid var(--line);background:var(--panel);color:var(--muted);cursor:pointer}
+.copy-btn:hover{border-color:var(--accent);color:var(--accent)}
+.copy-btn.copied{border-color:var(--ok);color:var(--ok);background:var(--ok-soft)}
+.code-box pre{margin:0;padding:13px 16px;font-family:var(--mono);font-size:13.5px;line-height:1.65;overflow-x:auto;white-space:pre;color:var(--ink)}
+section.ch ul{padding-left:22px;margin:10px 0}
+section.ch li{margin:6px 0}
+section.ch h3{margin-top:22px}
+</style>
+</head>
+<body data-ep="6" data-store="tool-use-api-read" data-unit="课">
+
+<div class="topbar">
+  <a href="index.html">← 课程目录</a>
+  <a href="https://academy.claude.com/zh-CN/courses/tool-use-with-the-messages-api/web-search" target="_blank" rel="noopener">查看官方原课 ↗</a>
+</div>
+
+<header class="hero">
+  <div class="eyebrow">MESSAGES API 工具使用 · 第 6 课</div>
+  <h1>网络搜索：来自您信任网站的答案</h1>
+  <p class="en">Web Search Tool</p>
+  <p class="lead">给 Claude 加上官方服务器端网络搜索工具，并用 `allowed_domains` / `blocked_domains` 框定可信来源白名单，同时把返回里的引用链接原样展示在每个论点后面。</p>
+  <div class="road"><span>服务器端 Web Search</span><i>→</i><span>allowed_domains 白名单</span><i>→</i><span>提取引用来源展示</span></div>
+  <div class="legend">
+    <span class="l-src">正文：官方原版中文讲义与代码示例</span>
+    <span class="l-add">图解、互动演示与自测：辅助理解的补充内容</span>
+  </div>
+</header>
+
+<div class="layout">
+<nav class="toc" aria-label="目录">
+  <ol>
+    <li><a href="#ch1">1 · 概述</a></li>
+    <li><a href="#ch2">2 · 将工具添加到您的请求中</a></li>
+    <li><a href="#ch3">3 · 指定 Claude 可以使用的网站</a></li>
+    <li><a href="#ch4">4 · 阅读答案及其来源</a></li>
+    <li><a href="#ch5">5 · 将程序整合在一起</a></li>
+    <li><a href="#ch6">6 · 显示每个论点背后的依据页面</a></li>
+    <li><a href="#ch7">7 · 图解与互动演示</a></li>
+    <li><a href="#ch8">8 · 关键要点</a></li>
+    <li><a href="#ch9">9 · 课末自测与打卡</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<!-- ============ ch1 ============ -->
+<section class="ch" id="ch1">
+  <div class="ch-num">第 1 节</div>
+  <h2>概述</h2>
+  <div class="video-bar"><span>🎬 <b>原版视频：</b>网络搜索：来自您信任网站的答案</span><a href="https://www.youtube.com/watch?v=JPDMo4M3kME" target="_blank" rel="noopener">观看原视频（YouTube） ↗</a></div>
+  <h3>官方中文文字记录</h3>
+  <h3>网页搜索：动态筛选与引用</h3>
+  <p>一个将10个原始结果全部塞进您上下文窗口的网页搜索工具，会让您在九个其实根本不需要的网页上白白花费令牌。动态筛选正是为了解决这个问题。网页搜索是一个服务器端工具，就像我们的代码执行工具一样。由Anthropic执行搜索，您无需编写任何处理代码。通过动态筛选，Claude会在Anthropic这一侧的沙箱中编写并运行代码，对搜索结果进行后处理，然后结果才会到达上下文窗口。只有相关的命中结果会被保留下来。在搜索密集型的智能体中，这就是为10个网页付费和只为真正重要的两句话付费之间的区别。</p>
+  <p>沙箱是自动配置的，您无需做任何设置。不过有一点能力说明：动态筛选需要一个支持程序化工具调用（programmatic tool calling）的模型。在不支持的模型上，需要将allowed_callers设置为direct，否则API会返回400错误。请查看网页搜索工具页面以了解支持的模型。</p>
+  <p>现在这里有一个提案，声称存在一项特定的CSA结构性要求。我想让Claude对照实际标准进行核实，并且我想控制它查看的范围。</p>
+  <p>所以我打算把allowed_domains锁定为官方来源。也就是ontario.ca、canada.ca、csagroup.org、cwbgroup.org。这样当我们运行它的时候。Claude会执行搜索，并在服务器端对运行结果进行筛选。</p>
+  <p>然后我们得到的答案带有验证，还有一些我们本不需要自己构建的东西——自动引用，精确指向来源出处。四条引用中有三条是对的。第四条是错的。全职工程师规则应该是Division 1，而不是3。至于A23.3，它明确说明无法确认具体的子条款编号。</p>
+  <p>很好。这里的来源我们是对的。对于一家提案涉及实际专业责任的咨询公司来说，带引用的答案可不只是锦上添花——它们基本上就是整个产品本身。这里有一个关于JSON输出的坑：文档引用（document citations）拒绝与它们结合使用。如果您在提供的文档上启用了引用，再加上JSON输出，API就会返回400错误。不过网页搜索不一样，它可以和JSON输出一起运行，但返回的JSON中不会带有引用。所以您会因此失去那些"凭据"。</p>
+  <p>所以接下来是我在这个视频里刻意没有讲到的内容：按次搜索计费、组织级别的启用开关、max_uses上限、域名允许列表与屏蔽列表规则。这些内容全部都在文档页面上，而且它们变化的速度都比这个视频更新得快。所以请查看网页搜索工具，并在您动手构建的当天去阅读它，因为情况一直在变。</p>
+  <p>还有一点需要知道：不同云平台上的可用性会有所不同。截至本次录制时，网页搜索在Amazon Bedrock上完全不可用，而Google Cloud上的Claude只能使用不带动态筛选的基础搜索。所以如果您使用的是云平台，请在围绕这个工具进行设计之前先查看可用性表格。</p>
+  <p>快速回顾一下：动态筛选在服务器端运行由Claude编写的代码，因此只有相关结果才会到达您的上下文。域名锁定控制着它的查看范围，引用是免费附带的，但它们不能与结构化输出混用。每月都会变化的内容都在文档中，而且平台支持情况各不相同，所以在架构设计之前请先查看清楚。在您为数据付费之前先对实时数据进行筛选，并附带凭据。</p>
+  <p><em>本视频中的演示录制于 2026 年 9 月，运行在 Claude Sonnet 5（<code>claude-sonnet-5</code>）上。在更新的模型上，结果可能会有所不同。</em></p>
+  <p>Claude 根据训练中学到的内容作答，因此它不知道比训练时间更新的任何信息，也不知道从未出现在训练数据中的任何内容。当问题需要这些事实时，就必须有人去查找，而这份苦差事就落在了您身上。</p>
+  <p><strong>有了网络搜索工具，Claude 会自己完成这份苦差事，在处理您的请求时搜索网络，并根据找到的内容作答。</strong></p>
+  <p>Meridian 的一份提案按条款引用了四项加拿大工程标准，如果任何引用有误，Meridian 都要承担专业责任。因此在提案发出之前，Meridian 希望对照官方来源核实每一项引用。</p>
+</section>
+
+<!-- ============ ch2 ============ -->
+<section class="ch" id="ch2">
+  <div class="ch-num">第 2 节</div>
+  <h2>将工具添加到您的请求中</h2>
+  <p>网络搜索是一种服务器工具。它运行在 Anthropic 的基础设施上，因此您不需要为它编写处理程序，也不需要发回 <code>tool_result</code>。 <strong>添加它只需要在您的 <code>tools</code> 列表中添加一个条目。</strong> 条目的 <code>type</code> 决定工具的版本，Meridian 将其设置为 <code>web_search_20260209</code>。它的 <code>name</code> 始终是 <code>web_search</code>。<a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-reference#anthropic-provided-tools" target="_blank" rel="noopener">工具参考</a>列出了当前的版本，因此请从那里复制 <code>type</code> 值。 在 Claude 4.6 及更高版本的模型上，<code>web_search_20260209</code> 及更高版本默认使用动态过滤。Claude 会运行代码来过滤搜索结果，因此只有相关内容会进入上下文窗口。 Claude 通常会在一次请求中完成所有搜索。您的代码发送该请求，并获得完整的答案。 API 可以暂停一个长时间运行的回合，并返回值为 <code>pause_turn</code> 的 <code>stop_reason</code>。当出现这种情况时，请将响应的内容作为助手消息发回，并附带相同的 <code>tools</code>，Claude 就会继续。 <a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/web-search-tool#usage-and-pricing" target="_blank" rel="noopener">每次搜索都会单独计费</a>，这是在您为令牌付费之外的额外费用。<a href="https://platform.claude.com/docs/en/build-with-claude/claude-in-amazon-bedrock#features-not-supported" target="_blank" rel="noopener">并非每个云平台都提供网络搜索</a>。</p>
+</section>
+
+<!-- ============ ch3 ============ -->
+<section class="ch" id="ch3">
+  <div class="ch-num">第 3 节</div>
+  <h2>指定 Claude 可以使用的网站</h2>
+  <p>到目前为止，请求中没有任何内容限制 Claude 可以搜索哪些网站，这对 Meridian 来说是个问题。开放网络上充斥着论坛帖子和经销商网站，但 Meridian 只能为官方来源的内容负责。 因此您需要告诉搜索它可以查找哪些地方。<strong><code>allowed_domains</code> 是工具条目中的另一个字段，它会将搜索结果限制在您指定的网站范围内。</strong> Meridian 指定了四个网站。其中两个属于发布这些标准并进行认证的机构，即 <code>csagroup.org</code> 和 <code>cwbgroup.org</code>。另外两个属于政府机构，即 <code>ontario.ca</code> 和 <code>canada.ca</code>。 <code>allowed_domains</code> 接受一个列表。请将每一项写成不带 <code>https://</code> 的纯域名，其子域名也会被包含在内。</p>
+</section>
+
+<!-- ============ ch4 ============ -->
+<section class="ch" id="ch4">
+  <div class="ch-num">第 4 节</div>
+  <h2>阅读答案及其来源</h2>
+  <p>Claude 的答案可能会分多个 <code>text</code> 块到达，其间穿插着搜索过程。<strong>因此，需要将每一个 <code>text</code> 块拼接起来，才能得到完整的答案。</strong> 每次搜索还会在响应中添加一个 <code>web_search_tool_result</code> 块。它保存着该次搜索返回的结果列表，每个结果都有一个 <code>title</code> 和一个 <code>url</code>。 在 Meridian 的四项引用中，Claude 发现有两项核实无误，第三项除子条款编号外核实无误，第四项是错误的。</p>
+</section>
+
+<!-- ============ ch5 ============ -->
+<section class="ch" id="ch5">
+  <div class="ch-num">第 5 节</div>
+  <h2>将程序整合在一起</h2>
+  <p>Meridian 的程序将这些步骤整合在一起。在该程序中，<code>excerpt</code> 保存着提案中的段落，<code>QUESTION</code> 保存着 Meridian 的问题。</p>
+</section>
+
+<!-- ============ ch6 ============ -->
+<section class="ch" id="ch6">
+  <div class="ch-num">第 6 节</div>
+  <h2>显示每个论点背后的依据页面</h2>
+  <p>该程序会打印出搜索找到的每一个页面。但它并没有说明哪个页面支持哪个论点，因此 Meridian 的读者无法轻松核实答案。引用功能解决了这个问题，因为每个引用都会将答案的某一部分链接到它的来源页面。如果您要向用户展示 Claude 的答案，就必须同时<a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/web-search-tool#citations" target="_blank" rel="noopener">显示其引用</a>。 要打印引用，需要对程序进行两处修改：</p>
+  <ul>
+    <li><strong>获取引用：</strong> 在 <code>TOOLS</code> 的条目中添加 <code>"allowed_callers": ["direct"]</code>。此设置会关闭动态过滤功能，而该功能目前不会返回引用。在没有过滤的情况下，一次请求可能会使用更多令牌。</li>
+    <li><strong>打印链接：</strong> 将 <code>print(answer(resp))</code> 替换为以下循环。它会打印答案的每一部分，然后打印该部分引用的每个页面的链接。</li>
+  </ul>
+  <div class="code-box"><div class="code-head"><span>PYTHON</span><button class="copy-btn" type="button">复制</button></div><pre>for block in resp.content:
+    if block.type == "text":
+        print(block.text, end="")
+        for citation in block.citations or []:
+            print(f" [{citation.title}]({citation.url})", end="")
+print()</pre></div>
+  <p>视频中的来源同样来自一次关闭了过滤功能的搜索。</p>
+</section>
+
+<!-- ============ ch7 ============ -->
+<section class="ch" id="ch7">
+  <div class="ch-num">第 7 节</div>
+  <h2>图解与互动演示</h2>
+<div class="card">
+  <h3>可信搜索三要点</h3>
+  <div class="step-text" style="margin-top:0">
+    1. 在 <code>tools</code> 中开启官方 <code>web_search</code> 工具（由 Anthropic 服务器端直接执行检索）；<br>
+    2. 用 <code>allowed_domains</code> 把搜索限制在官方文档/权威域名内，防止低质内容污染答案；<br>
+    3. 解析响应块里的 <code>citations</code>，把每句结论背后的真实网页来源展示给用户核验。
+  </div>
+</div>
+</section>
+
+<!-- ============ ch8 ============ -->
+<section class="ch" id="ch8">
+  <div class="ch-num">第 8 节</div>
+  <h2>关键要点</h2>
+  <ul>
+    <li>网络搜索是一种服务器工具，因此您只需在 <code>tools</code> 中添加一个条目，而无需编写处理程序。Claude 通常会在一次请求中完成所有搜索。</li>
+    <li><code>allowed_domains</code> 会将搜索结果限制在您指定的网站范围内。</li>
+    <li>在 Claude 4.6 及更高版本的模型上，<code>web_search_20260209</code> 及更高版本默认开启动态过滤功能，因此只有相关内容会进入上下文窗口。</li>
+    <li>如果您向用户展示 Claude 的答案，也请同时显示其引用。动态过滤功能目前不会返回引用，因此请使用 <code>"allowed_callers": ["direct"]</code> 将其关闭。</li>
+  </ul>
+</section>
+
+<!-- ============ ch9 ============ -->
+<section class="ch" id="ch9">
+  <div class="ch-num">第 9 节</div>
+  <h2>课末自测与打卡</h2>
+  <h3 style="margin-top:8px">合上页面，试着回答</h3>
+  <div class="card">
+    <div class="q">
+      <div class="qt">1. 如果只希望 Claude 从自家官方文档或少数权威网站找答案，该配什么参数？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans">在 `web_search` 工具定义中配置 <b>`allowed_domains`</b> 白名单（或用 `blocked_domains` 排除不可信域名），限制服务器端搜索的域名范围。</div>
+    </div>
+  </div>
+  <div class="btns" style="margin-top:24px"><button class="btn primary" id="mark-read">读完了，打个卡</button></div>
+  <div class="pager">
+    <a href="05.html"><small>← 上一课</small>05 代码执行：Claude 运行自己编写的代码</a>
+    <a class="next" href="07.html"><small>下一课 →</small>07 Computer use：无需 API 即可自动化桌面软件</a>
+  </div>
+  <div class="credit">
+    课程原作：Tool Use with the Messages API 第 6 课 Web Search Tool（© 2026 Anthropic PBC，<a href="https://academy.claude.com/zh-CN/courses/tool-use-with-the-messages-api/web-search" target="_blank" rel="noopener">官方原课页面 ↗</a>）。<br>
+    正文保留官方公开中文讲义与代码，示意图、互动演示与自测为辅助学习内容，仅供个人学习交流。
+  </div>
+</section>
+
+</main>
+</div>
+
+<script src="../assets/cc.js"></script>
+<script>
+$$('.code-box .copy-btn').forEach(btn => {
+  btn.addEventListener('click', async () => {
+    const text = btn.closest('.code-box').querySelector('pre').textContent;
+    try { await navigator.clipboard.writeText(text); } catch {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+    }
+    btn.textContent = '✓ 已复制';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = '复制'; btn.classList.remove('copied'); }, 1500);
+  });
+});
+</script>
+</body>
+</html>

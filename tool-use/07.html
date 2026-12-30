@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>07 Computer use：无需 API 即可自动化桌面软件 · Messages API 工具使用</title>
+<link rel="stylesheet" href="../assets/cc.css">
+<style>
+
+.video-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;padding:10px 14px;margin:0 0 18px;border-radius:10px;background:var(--panel);border:1px solid var(--line);font-size:14px;color:var(--muted)}
+.video-bar b{color:var(--ink)}
+.video-bar a{text-decoration:none;font-weight:600}
+.table-wrap{overflow-x:auto;margin:16px 0;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+table.doc-table{width:100%;border-collapse:collapse;font-size:14px;line-height:1.65}
+table.doc-table th,table.doc-table td{border-bottom:1px solid var(--line);padding:9px 13px;text-align:left;vertical-align:top}
+table.doc-table tr:last-child td{border-bottom:none}
+table.doc-table th{background:var(--bg);font-weight:650;white-space:nowrap}
+.code-box{margin:14px 0 18px;border:1px solid var(--line);border-radius:12px;background:var(--panel);overflow:hidden}
+.code-head{display:flex;align-items:center;justify-content:space-between;padding:6px 14px;background:var(--bg);border-bottom:1px solid var(--line);font-size:12.5px;color:var(--muted)}
+.copy-btn{font:inherit;font-size:12px;padding:2px 10px;border-radius:7px;border:1px solid var(--line);background:var(--panel);color:var(--muted);cursor:pointer}
+.copy-btn:hover{border-color:var(--accent);color:var(--accent)}
+.copy-btn.copied{border-color:var(--ok);color:var(--ok);background:var(--ok-soft)}
+.code-box pre{margin:0;padding:13px 16px;font-family:var(--mono);font-size:13.5px;line-height:1.65;overflow-x:auto;white-space:pre;color:var(--ink)}
+section.ch ul{padding-left:22px;margin:10px 0}
+section.ch li{margin:6px 0}
+section.ch h3{margin-top:22px}
+</style>
+</head>
+<body data-ep="7" data-store="tool-use-api-read" data-unit="课">
+
+<div class="topbar">
+  <a href="index.html">← 课程目录</a>
+  <a href="https://academy.claude.com/zh-CN/courses/tool-use-with-the-messages-api/computer-use" target="_blank" rel="noopener">查看官方原课 ↗</a>
+</div>
+
+<header class="hero">
+  <div class="eyebrow">MESSAGES API 工具使用 · 第 7 课</div>
+  <h1>Computer use：无需 API 即可自动化桌面软件</h1>
+  <p class="en">Computer Use</p>
+  <p class="lead">当老旧桌面软件或内部系统压根没有 API 时，Computer Use 让 Claude 看截图、动鼠标、敲键盘。核心铁律：永远在隔离容器里跑，高风险点击与输入必须由人审批。</p>
+  <div class="road"><span>谁执行哪个动作</span><i>→</i><span>专用隔离容器运行</span><i>→</i><span>SDK 托管循环</span><i>→</i><span>人工审批高危操作</span></div>
+  <div class="legend">
+    <span class="l-src">正文：官方原版中文讲义与代码示例</span>
+    <span class="l-add">图解、互动演示与自测：辅助理解的补充内容</span>
+  </div>
+</header>
+
+<div class="layout">
+<nav class="toc" aria-label="目录">
+  <ol>
+    <li><a href="#ch1">1 · 概述</a></li>
+    <li><a href="#ch2">2 · 查看谁执行每个操作</a></li>
+    <li><a href="#ch3">3 · 在专用容器中运行桌面</a></li>
+    <li><a href="#ch4">4 · 编写操作，让 SDK 运行循环</a></li>
+    <li><a href="#ch5">5 · 让人工批准点击和输入操作</a></li>
+    <li><a href="#ch6">6 · 判断何时适合使用 computer use</a></li>
+    <li><a href="#ch7">7 · 图解与互动演示</a></li>
+    <li><a href="#ch8">8 · 关键要点</a></li>
+    <li><a href="#ch9">9 · 课末自测与打卡</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<!-- ============ ch1 ============ -->
+<section class="ch" id="ch1">
+  <div class="ch-num">第 1 节</div>
+  <h2>概述</h2>
+  <p>大多数公司至少有一个完全没有 API 的应用程序。前面课程中介绍的工具无法触及它，因为没有任何东西可供它们调用。 Meridian 是一家虚构的工程咨询公司，拥有这样一款应用程序。那是一个名为 PlotDesk 的老旧图纸管理工具，同样是虚构的。每周五，都会有一个人花一整天时间在相同的屏幕间点击，以导出 PDF 图纸集。PlotDesk 没有 API，也没有命令行。它只有窗口和按钮。 <strong>Computer use 让 Claude 能够像人一样，通过查看屏幕截图并决定点击什么、输入什么文本，来操作 PlotDesk 的这些窗口和按钮。</strong> Meridian 希望 Claude 为项目 MEG-2026-0142 导出今天的 PDF 图纸集。</p>
+</section>
+
+<!-- ============ ch2 ============ -->
+<section class="ch" id="ch2">
+  <div class="ch-num">第 2 节</div>
+  <h2>查看谁执行每个操作</h2>
+  <p>通过 API，Claude 从不直接连接到桌面。Claude 产生的只是一个包含工具调用的响应。您的程序是调用 Messages API 的 Python 程序，它在桌面上执行每个操作，并将结果发回。 循环是这样的：Claude 请求一张屏幕截图。您的程序截取一张并作为图像发回。Claude 查看它，并发出下一个操作，比如在给定坐标处点击，或输入一些文本。您的程序执行该操作，循环不断重复，直到任务完成。<strong>这就是您已经拥有的那个工具循环，只是其中一些结果是屏幕截图而已。</strong> Meridian 的整个导出过程用了七个操作。</p>
+  <div class="table-wrap"><table class="doc-table"><thead><tr><th>Claude 的操作</th><th>发生了什么</th></tr></thead><tbody><tr><td><code>screenshot</code></td><td>Claude 找到 PlotDesk 窗口</td></tr><tr><td><code>left_click</code></td><td>点击项目编号字段</td></tr><tr><td><code>type</code></td><td>MEG-2026-0142</td></tr><tr><td><code>left_click</code></td><td>点击"打开"</td></tr><tr><td><code>screenshot</code></td><td>PlotDesk 显示该项目：泵站更换，22 张图纸</td></tr><tr><td><code>left_click</code></td><td>点击"导出 PDF"</td></tr><tr><td><code>screenshot</code></td><td>状态栏显示"Exported MEG-2026-0142_plots.pdf"</td></tr></tbody></table></div>
+</section>
+
+<!-- ============ ch3 ============ -->
+<section class="ch" id="ch3">
+  <div class="ch-num">第 3 节</div>
+  <h2>在专用容器中运行桌面</h2>
+  <p>Claude 会根据屏幕上的内容采取行动。网页或图像中的文本可能会覆盖您的指令，或导致 Claude 出错。<strong>为了限制一次错误操作可能造成的损害，请为桌面提供一个专用容器或虚拟机，其中只包含任务所需的内容。</strong> 按以下方式设置：</p>
+  <ul>
+    <li>每个会话都有一个专用容器。</li>
+    <li>该容器不包含任何凭据，也没有从主机挂载的目录。</li>
+    <li>该容器只能访问任务所使用的网络主机。</li>
+  </ul>
+  <p>您的程序和 API 密钥保留在容器之外。</p>
+</section>
+
+<!-- ============ ch4 ============ -->
+<section class="ch" id="ch4">
+  <div class="ch-num">第 4 节</div>
+  <h2>编写操作，让 SDK 运行循环</h2>
+  <p>Python 和 TypeScript SDK 中都有一个名为 computer toolset 的类。您需要继承它，并为任务所需的每个操作编写一个方法。该类会为您构建工具集的 <code>tools</code> 条目，目前处于测试版。在 Python 中，它需要 1.12.0 或更高版本的 SDK。 Meridian 实现了该工具集中的三个操作：<code>screenshot</code>、<code>left_click</code> 和 <code>type</code>。任何您未实现的操作都会作为已禁用状态发送给 API。 每个方法都只有一行代码，将工作交给 <code>backend</code> 处理。这是您自己编写的封装层，用于包装控制桌面的任何工具，比如 VNC 客户端或 <code>xdotool</code>。这个<a href="https://github.com/anthropics/claude-quickstarts/tree/main/computer-toolset" target="_blank" rel="noopener">使用 Python 和 TypeScript 编写的最简 VNC 示例</a>是一个不错的起点，但它并非用于生产环境。 在 <code>tools</code> 中传入您这个类的实例，以及提示。<strong>Tool Runner 是一个 SDK 辅助工具，会为您运行该循环，直到 Claude 返回不含工具调用的回复为止。</strong> 截至 2026 年 11 月，<a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/computer-use-tool" target="_blank" rel="noopener">该工具集</a>已在 Claude API、Amazon Bedrock、Claude Platform on AWS、Claude Models on Google Cloud（Google 托管）以及 Microsoft Foundry 上提供。支持该工具集的模型因平台而异。下面 Meridian 的程序调用的是 Claude API，因此如果使用其他平台，请使用该平台的 SDK 客户端和模型 ID。一些较旧的模型，比如 Claude Opus 4.7，只支持较早的测试版工具版本。这些版本需要不同的 <code>tools</code> 条目和一个 beta 请求头，即一种用于开启测试版功能的请求头。</p>
+</section>
+
+<!-- ============ ch5 ============ -->
+<section class="ch" id="ch5">
+  <div class="ch-num">第 5 节</div>
+  <h2>让人工批准点击和输入操作</h2>
+  <p>在创建实例时，传入一个名为 <code>confirm</code> 的函数。SDK 会在每次操作之前调用它。如果它返回 <code>True</code>，该操作就会执行。返回其他任何值都会拒绝该操作，并且 Claude 会被告知该操作被人工拒绝了。 <code>confirm</code> 能看到操作本身及其输入，但看不到屏幕。而一个正在观看桌面的人可以看到 Claude 想要点击的那个位置上有什么。<strong>因此，Meridian 会自动批准屏幕截图操作，并将每一次点击和每一次 <code>type</code> 操作都发送给其操作员——也就是那个正在观看桌面的人。</strong> 下面是 Meridian 的程序。其中有三个名称来自 Meridian 自己的代码，而不是 SDK：<code>backend</code>、<code>ask_operator</code> 和 <code>TASK</code>。<code>ask_operator</code> 会向操作员展示该操作并返回他们的答复，<code>TASK</code> 则保存提示内容。</p>
+</section>
+
+<!-- ============ ch6 ============ -->
+<section class="ch" id="ch6">
+  <div class="ch-num">第 6 节</div>
+  <h2>判断何时适合使用 computer use</h2>
+  <p>每一张屏幕截图都会留存在对话中，因此每一步的成本都比前一步更高。所以，当软件拥有 MCP 服务器（一种将其功能以工具形式提供给 Claude 的服务）、API 或命令行时，请改用这些方式。<strong>Computer use 适用于像 PlotDesk 这样不具备上述任何一种方式的软件。</strong> 如果任务仅限于网页内，那么 <a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/browser-use-tool" target="_blank" rel="noopener">browser use 工具</a>会是更合适的选择。它直接读取并操作页面本身，不需要完整的桌面环境。</p>
+</section>
+
+<!-- ============ ch7 ============ -->
+<section class="ch" id="ch7">
+  <div class="ch-num">第 7 节</div>
+  <h2>图解与互动演示</h2>
+<div class="card">
+  <h3>动手：判断这个场景该不该用 Computer Use？</h3>
+  <div class="btns" id="tu7-btns">
+    <button class="btn primary" data-k="yes">无 API 的老旧 ERP 桌面端</button>
+    <button class="btn" data-k="no">已有成熟 REST API 或 MCP</button>
+    <button class="btn" data-k="safe">需要输入密码/点“付款”按钮</button>
+  </div>
+  <div class="step-text" id="tu7-out"></div>
+</div>
+</section>
+
+<!-- ============ ch8 ============ -->
+<section class="ch" id="ch8">
+  <div class="ch-num">第 8 节</div>
+  <h2>关键要点</h2>
+  <ul>
+    <li>Claude 请求执行操作，您的程序负责执行它们。</li>
+    <li>桌面在每个会话的专用容器中运行。</li>
+    <li>您只需实现任务所需的操作。</li>
+    <li>Meridian 的 <code>confirm</code> 函数会将每一次点击和每一次 <code>type</code> 操作都发送给人工批准。</li>
+    <li>存在直接接口时使用直接接口，不存在时再使用 computer use。</li>
+  </ul>
+</section>
+
+<!-- ============ ch9 ============ -->
+<section class="ch" id="ch9">
+  <div class="ch-num">第 9 节</div>
+  <h2>课末自测与打卡</h2>
+  <h3 style="margin-top:8px">合上页面，试着回答</h3>
+  <div class="card">
+    <div class="q">
+      <div class="qt">1. 使用 Computer Use 时最重要的两条安全底线是什么？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans">① 始终在<b>专用隔离容器或虚拟机</b>中运行桌面环境，不直接在宿主机跑；② 对敏感点击和输入动作设置<b>人工审批确认</b>，并防备屏幕内容里的提示注入。</div>
+    </div>
+  </div>
+  <div class="btns" style="margin-top:24px"><button class="btn primary" id="mark-read">读完了，打个卡</button></div>
+  <div class="pager">
+    <a href="06.html"><small>← 上一课</small>06 网络搜索：来自您信任网站的答案</a>
+    <a class="next" href="08.html"><small>下一课 →</small>08 降低工具密集型工作流的成本</a>
+  </div>
+  <div class="credit">
+    课程原作：Tool Use with the Messages API 第 7 课 Computer Use（© 2026 Anthropic PBC，<a href="https://academy.claude.com/zh-CN/courses/tool-use-with-the-messages-api/computer-use" target="_blank" rel="noopener">官方原课页面 ↗</a>）。<br>
+    正文保留官方公开中文讲义与代码，示意图、互动演示与自测为辅助学习内容，仅供个人学习交流。
+  </div>
+</section>
+
+</main>
+</div>
+
+<script src="../assets/cc.js"></script>
+<script>
+$$('.code-box .copy-btn').forEach(btn => {
+  btn.addEventListener('click', async () => {
+    const text = btn.closest('.code-box').querySelector('pre').textContent;
+    try { await navigator.clipboard.writeText(text); } catch {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+    }
+    btn.textContent = '✓ 已复制';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = '复制'; btn.classList.remove('copied'); }, 1500);
+  });
+});
+
+(function(){
+  const C = {
+    yes: '<b>✅ 适合 Computer Use：</b>没有 API/CLI 可调用的图形界面软件，在专用隔离容器内通过看截图 + 键鼠操作完成自动化。',
+    no: '<b>❌ 不要用 Computer Use：</b>有 API / CLI / MCP 就直接调用——更快、更稳、成本低一个数量级，且不受 UI 改版影响。',
+    safe: '<b>⚠️ 必须加人工审批闸门：</b>涉及登录凭据、提交表单、付款或不可逆删除的点击/输入，必须在动作执行前暂停让人工确认。'
+  };
+  const btns = $$('#tu7-btns .btn');
+  function pick(k){ btns.forEach(b => b.classList.toggle('primary', b.dataset.k === k)); $('#tu7-out').innerHTML = C[k]; }
+  btns.forEach(b => b.addEventListener('click', () => pick(b.dataset.k)));
+  pick('yes');
+})();
+</script>
+</body>
+</html>

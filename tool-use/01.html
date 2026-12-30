@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>01 创建 Claude 会选择的工具 · Messages API 工具使用</title>
+<link rel="stylesheet" href="../assets/cc.css">
+<style>
+
+.video-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;padding:10px 14px;margin:0 0 18px;border-radius:10px;background:var(--panel);border:1px solid var(--line);font-size:14px;color:var(--muted)}
+.video-bar b{color:var(--ink)}
+.video-bar a{text-decoration:none;font-weight:600}
+.table-wrap{overflow-x:auto;margin:16px 0;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+table.doc-table{width:100%;border-collapse:collapse;font-size:14px;line-height:1.65}
+table.doc-table th,table.doc-table td{border-bottom:1px solid var(--line);padding:9px 13px;text-align:left;vertical-align:top}
+table.doc-table tr:last-child td{border-bottom:none}
+table.doc-table th{background:var(--bg);font-weight:650;white-space:nowrap}
+.code-box{margin:14px 0 18px;border:1px solid var(--line);border-radius:12px;background:var(--panel);overflow:hidden}
+.code-head{display:flex;align-items:center;justify-content:space-between;padding:6px 14px;background:var(--bg);border-bottom:1px solid var(--line);font-size:12.5px;color:var(--muted)}
+.copy-btn{font:inherit;font-size:12px;padding:2px 10px;border-radius:7px;border:1px solid var(--line);background:var(--panel);color:var(--muted);cursor:pointer}
+.copy-btn:hover{border-color:var(--accent);color:var(--accent)}
+.copy-btn.copied{border-color:var(--ok);color:var(--ok);background:var(--ok-soft)}
+.code-box pre{margin:0;padding:13px 16px;font-family:var(--mono);font-size:13.5px;line-height:1.65;overflow-x:auto;white-space:pre;color:var(--ink)}
+section.ch ul{padding-left:22px;margin:10px 0}
+section.ch li{margin:6px 0}
+section.ch h3{margin-top:22px}
+</style>
+</head>
+<body data-ep="1" data-store="tool-use-api-read" data-unit="课">
+
+<div class="topbar">
+  <a href="index.html">← 课程目录</a>
+  <a href="https://academy.claude.com/zh-CN/courses/tool-use-with-the-messages-api/creating-tools-that-claude-picks" target="_blank" rel="noopener">查看官方原课 ↗</a>
+</div>
+
+<header class="hero">
+  <div class="eyebrow">MESSAGES API 工具使用 · 第 1 课</div>
+  <h1>创建 Claude 会选择的工具</h1>
+  <p class="en">Creating Tools That Claude Picks</p>
+  <p class="lead">Claude 只能看到你传给它的工具名、描述和参数 schema，看不到你的函数实现。写清边界、合并重叠工具、用评测验证改动，才能让模型每次都精准选对工具。</p>
+  <div class="road"><span>Claude 只能看到 Schema</span><i>→</i><span>写清使用与禁用边界</span><i>→</i><span>合并重叠工具</span><i>→</i><span>用评测只修出问题的那部分</span></div>
+  <div class="legend">
+    <span class="l-src">正文：官方原版中文讲义与代码示例</span>
+    <span class="l-add">图解、互动演示与自测：辅助理解的补充内容</span>
+  </div>
+</header>
+
+<div class="layout">
+<nav class="toc" aria-label="目录">
+  <ol>
+    <li><a href="#ch1">1 · 概述</a></li>
+    <li><a href="#ch2">2 · Claude 能看到的工具信息</a></li>
+    <li><a href="#ch3">3 · 编写详细的描述</a></li>
+    <li><a href="#ch4">4 · 将重叠的工具合并为一个</a></li>
+    <li><a href="#ch5">5 · 用评测来衡量变化</a></li>
+    <li><a href="#ch6">6 · 只修复出问题的那部分</a></li>
+    <li><a href="#ch7">7 · 图解与互动演示</a></li>
+    <li><a href="#ch8">8 · 要点总结</a></li>
+    <li><a href="#ch9">9 · 课末自测与打卡</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<!-- ============ ch1 ============ -->
+<section class="ch" id="ch1">
+  <div class="ch-num">第 1 节</div>
+  <h2>概述</h2>
+  <div class="video-bar"><span>🎬 <b>原版视频：</b>创建 Claude 会选择的工具</span><a href="https://www.youtube.com/watch?v=GqHhQGou3sE" target="_blank" rel="noopener">观看原视频（YouTube） ↗</a></div>
+  <h3>官方中文文字记录</h3>
+  <h3>创建Claude能够正确选择的工具</h3>
+  <p>"Claude误用了我的工具"最常见的原因就是描述。本视频将向您展示如何编写能让Claude正确选择的工具定义，以及如何通过前后对比评估来证明这一点。</p>
+  <p>Claude通过阅读您的描述来选择工具，因此一行描述就相当于一行使用该工具的论据。请至少写3-4句话，说明该工具返回什么、何时使用、何时不使用，以及可能存在哪些边缘情况。单句描述会降低评估中的选择准确率。那么让我们来看看这个定义。它说明了返回内容。它指明了触发条件："仅当用户按名称或工号询问特定项目时"。它给出了工号格式，并说明了该工具不会返回什么。</p>
+  <p>最后一句话可以防止Claude在处理发票相关问题时调用该工具，举个例子。五个功能单薄的工具会相互竞争。一个带有fields参数的lookup_project_status胜过get_project_phase、get_project_hours、get_project_lead以及它们可能存在的任何同类工具。文档建议使用action参数，而不是把每个动词拆分成独立的工具。一旦工具数量增多，命名空间就会有所帮助。比如github_list_prs、slack_send_message。超出命名空间所能管理的范围，比如说定义多达50个以上、会占用上下文窗口的工具时，工具搜索工具会按需加载定义。对于嵌套或格式敏感的输入，请添加input_examples。API会根据您的架构对其进行验证，每个大约消耗20到200个令牌。</p>
+  <p>于是我做了一个包含30个案例的选择评估：30个员工可能会问的问题，每个问题都标注了应该触发的工具。那么我们这里的第一轮运行使用的是又高又薄的工具体系。这个单薄体系包含六个单行描述的工具，每个字段对应一个工具。</p>
+  <p>您可以看到这里的选择准确率相当一般，而且误判集中在两个单薄工具重叠的地方。同样的30个问题，同样的模型。唯一的变化是工具定义。</p>
+  <p>现在是经过整合、描述更完整的版本，使用的是我们之前运行过的同样30个案例。我们可以看到，我们的准确率大幅提升。重叠导致的误判也随之消失，因为基本上已经没有什么重叠可以导致误判了。</p>
+  <p>我们还有一个可以调整的环节。您的错误消息同样也是提示。"错误404"教不会Claude任何东西。"未找到工号，请核实格式"则准确地告诉它该修正什么，而且通常它会在下一次调用时自行纠正。</p>
+  <p>请撰写三到四句话的描述，说明工具返回什么、何时使用，以及何时不使用。将功能单薄的工具整合为一个带参数的工具。为棘手的格式添加input_examples，并返回能够告诉Claude如何修正调用的错误信息。您的工具定义就是提示，所以请这样来编写它们。</p>
+  <p><em>本视频中的演示录制于 2026 年 9 月，运行在 Claude Sonnet 5（<code>claude-sonnet-5</code>）上。结果在更新的模型上可能有所不同。</em></p>
+  <p>假设您的工具循环可以正常工作，但随后发生了以下情况之一：</p>
+  <ul>
+    <li>Claude 调用了错误的工具。</li>
+    <li>为一个事实调用了三次工具。</li>
+    <li>它传入了 <code>0142</code>，而您的代码需要的是 <code>MEG-2026-0142</code>。</li>
+  </ul>
+  <p>Claude 永远不会接触到运行您工具的那个函数。它只能看到您发送的定义，以及您返回的结果。<strong>所以当 Claude 误用某个工具时，首先要查看的是该工具的定义。</strong></p>
+  <p>Meridian 有一个面向员工的内部助手，用于解答关于项目、许可证和账单的问题。重写其工具定义后，在 30 道测试题中的得分从 14 分提升到了 26 分，使用的是同一个模型。</p>
+</section>
+
+<!-- ============ ch2 ============ -->
+<section class="ch" id="ch2">
+  <div class="ch-num">第 2 节</div>
+  <h2>Claude 能看到的工具信息</h2>
+  <p><strong>工具定义是一段 JSON，用于告诉 Claude 某个工具的存在。</strong> 您会在每次请求的 <code>tools</code> 列表中发送它。 下面是 Meridian 项目工具重写后的定义，它由四部分组成。</p>
+  <div class="code-box"><div class="code-head"><span>JSON</span><button class="copy-btn" type="button">复制</button></div><pre>{
+  "name": "lookup_project_status",
+  "description": "Returns current facts about a single Meridian …",
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "project_id": {
+        "type": "string",
+        "description": "Full Meridian job number in the format MEG-YYYY-NNNN, e.g. MEG-2026-0142."
+      },
+      "fields": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "enum": ["phase", "status", "lead", "hours", "deadline", "site", "client"]
+        },
+        "description": "Which fields to return. Omit to return everything."
+      }
+    },
+    "required": ["project_id"]
+  },
+  "input_examples": [
+    {"project_id": "MEG-2026-0142", "fields": ["phase", "status"]},
+    {"project_id": "MEG-2025-0417", "fields": ["lead", "hours"]},
+    {"project_id": "MEG-2024-0233"}
+  ]
+}</pre></div>
+  <ul>
+    <li><code>name</code> 是 Claude 用来调用该工具的名称。</li>
+    <li><code>description</code> 是您编写、Claude 会读取的纯文本。此处被截短，完整内容会在下一节展示。</li>
+    <li><code>input_schema</code> 使用 JSON Schema 列出该工具的参数，每个参数都有名称、类型和自己的描述。<code>required</code> 说明了哪些参数是必须提供的。</li>
+    <li><code>input_examples</code> 是可选的。它向 Claude 展示一个好的输入长什么样，例如一个完整的作业编号。每个示例都必须符合 <code>input_schema</code>，否则 API 会返回 400 错误。</li>
+  </ul>
+  <p>Claude 通过阅读用户的请求以及每个工具的描述，来决定是否进行工具调用。</p>
+</section>
+
+<!-- ============ ch3 ============ -->
+<section class="ch" id="ch3">
+  <div class="ch-num">第 3 节</div>
+  <h2>编写详细的描述</h2>
+  <p><strong>在这四部分中，description 起到的作用最大。</strong> 至少写三到四句话，如果工具比较复杂，可以写得更多。请涵盖以下四点：</p>
+  <ul>
+    <li>该工具的作用</li>
+    <li>何时使用它，以及何时不该使用</li>
+    <li>每个参数的含义</li>
+    <li>它不会返回什么</li>
+  </ul>
+  <p>以下是 Meridian 的完整描述：</p>
+  <div class="code-box"><div class="code-head"><span>TEXT</span><button class="copy-btn" type="button">复制</button></div><pre>Returns current facts about a single Meridian project: phase,
+schedule status, project lead, hours budgeted and consumed,
+deadline, site city, and client. Use this only when the user asks
+about a specific project by name or job number; if only a partial
+number is given (e.g. 'the 0142 job'), normalize it to the full
+MEG-YYYY-NNNN format before calling. Pass the fields parameter to
+fetch just the fields the question needs instead of the whole
+record. This tool does not return permit or invoicing information.
+Use get_permit_status or get_billing_summary for those.</pre></div>
+  <p><em>Meridian 的描述涵盖了一个好的描述所需的全部四点内容。</em> 说明何时使用该工具、何时不使用，有助于 Claude 避免调用错误的工具。Meridian 的描述将该工具限定于关于单一项目的问题。对于许可证和账单问题，它则指明了应使用的工具。</p>
+</section>
+
+<!-- ============ ch4 ============ -->
+<section class="ch" id="ch4">
+  <div class="ch-num">第 4 节</div>
+  <h2>将重叠的工具合并为一个</h2>
+  <p>当多个工具所做的事情几乎相同时，再好的描述也帮不上多大忙。 Meridian 最初的那套工具里有六个单薄的工具，每个都只有一句话的描述。其中四个各自只返回一条项目事实。这四个工具相互重叠，导致 Claude 不得不去猜某个问题需要哪一个。 <strong>解决方法是把这四个合并为一个工具 <code>lookup_project_status</code>，并用一个 <code>fields</code> 参数来指定要返回哪些事实。</strong> 另外两个分别用于许可证和账单，做的是不同的事，所以予以保留。六个工具变成了三个。</p>
+</section>
+
+<!-- ============ ch5 ============ -->
+<section class="ch" id="ch5">
+  <div class="ch-num">第 5 节</div>
+  <h2>用评测来衡量变化</h2>
+  <p><strong>评测（eval）是一组固定的测试问题，带有已知的正确答案，用于对 Claude 运行并打分。</strong> 它可以显示新定义是否更好。 Meridian 的评测检查 Claude 是否调用了正确的工具。其中有 30 道员工可能会问的问题，每道都标注了正确的工具调用。Meridian 在 <code>claude-sonnet-5</code> 上将这 30 道题各运行了两次，分别使用两套不同的工具。</p>
+  <div class="table-wrap"><table class="doc-table"><thead><tr><th>工具集</th><th>工具数量</th><th>得分</th></tr></thead><tbody><tr><td>单薄版</td><td>6</td><td>14/30 (47%)</td></tr><tr><td>合并版</td><td>3</td><td><strong>26/30 (87%)</strong></td></tr></tbody></table></div>
+</section>
+
+<!-- ============ ch6 ============ -->
+<section class="ch" id="ch6">
+  <div class="ch-num">第 6 节</div>
+  <h2>只修复出问题的那部分</h2>
+  <p><strong>要修复一次失败，找到定义中出问题的那一部分，只修改那一部分，然后重新运行您的评测。</strong></p>
+  <div class="table-wrap"><table class="doc-table"><thead><tr><th>Claude 做错了什么</th><th>要修改的部分</th><th>该怎么做</th></tr></thead><tbody><tr><td>调用了错误的工具，或调用的工具数量超出问题所需</td><td>description</td><td>说明每个工具的作用以及何时使用它。合并重叠的工具。</td></tr><tr><td>传入了类型或格式错误的值</td><td>schema 和示例</td><td>在参数自身的 <code>description</code> 中给出格式说明。添加 <code>input_examples</code>。</td></tr></tbody></table></div>
+  <p><a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/troubleshooting-tool-use#claude-calls-the-wrong-tool" target="_blank" rel="noopener">工具使用问题排查</a> 列出了更多症状和修复方法。</p>
+</section>
+
+<!-- ============ ch7 ============ -->
+<section class="ch" id="ch7">
+  <div class="ch-num">第 7 节</div>
+  <h2>图解与互动演示</h2>
+<div class="card">
+  <h3>图示：Claude 选工具时到底能看到什么？</h3>
+  <div class="scroll-x">
+    <svg class="diagram" viewBox="0 0 640 132" role="img" aria-label="Claude 可见工具信息与不可见实现对比">
+      <rect x="18" y="18" width="290" height="96" rx="10" class="s-acc"/>
+      <text x="163" y="44" class="t-acc mid">Claude 能看到（决定选不选它）</text>
+      <text x="163" y="68" class="t-mono mid" style="font-size:12px">name + description + input_schema</text>
+      <text x="163" y="92" class="t-sub mid">写清：何时调用 / 何时不调 / 返回什么 / 单位与格式</text>
+
+      <rect x="332" y="18" width="290" height="96" rx="10" class="s-soft"/>
+      <text x="477" y="44" class="t-main mid" style="fill:var(--bad)">Claude 看不到（纯黑盒）</text>
+      <text x="477" y="68" class="t-sub mid">你的 Python/TS 实现代码、内部注释、数据库表</text>
+      <text x="477" y="92" class="t-sub mid">描述里没写清楚的约束，模型只能靠猜！</text>
+    </svg>
+  </div>
+</div>
+</section>
+
+<!-- ============ ch8 ============ -->
+<section class="ch" id="ch8">
+  <div class="ch-num">第 8 节</div>
+  <h2>要点总结</h2>
+  <ul>
+    <li>编写至少三到四句话的描述，并说明何时不应使用该工具。</li>
+    <li>将重叠的工具合并为一个带参数的工具。</li>
+    <li>用评测来衡量变化。</li>
+    <li>要修复一次失败，只修改出问题的那部分。</li>
+  </ul>
+</section>
+
+<!-- ============ ch9 ============ -->
+<section class="ch" id="ch9">
+  <div class="ch-num">第 9 节</div>
+  <h2>课末自测与打卡</h2>
+  <h3 style="margin-top:8px">合上页面，试着回答</h3>
+  <div class="card">
+    <div class="q">
+      <div class="qt">1. 当工具库里有两个功能高度重叠的工具时，为什么会导致 Claude 频繁选错？最佳修法是什么？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans">重叠的描述会让模型在两个工具间摇摆或传错参数。最佳修法是把它们<b>合并为一个统一工具</b>（用枚举参数区分模式），并在描述中清晰划定触发边界。</div>
+    </div>
+    <div class="q">
+      <div class="qt">2. 改完工具描述后，为什么不要凭感觉“好像变好了”，而要用评测集衡量？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans">收紧一个工具的描述有时会误伤原本能正确命中的其他工具；用固定测试集跑一遍，只修出问题的那部分，才能保证净提升。</div>
+    </div>
+  </div>
+  <div class="btns" style="margin-top:24px"><button class="btn primary" id="mark-read">读完了，打个卡</button></div>
+  <div class="pager">
+    <a class="off" href="#"><small>← 上一课</small>已是第 1 课</a>
+    <a class="next" href="02.html"><small>下一课 →</small>02 严格工具使用：停止拒绝自己的调用</a>
+  </div>
+  <div class="credit">
+    课程原作：Tool Use with the Messages API 第 1 课 Creating Tools That Claude Picks（© 2026 Anthropic PBC，<a href="https://academy.claude.com/zh-CN/courses/tool-use-with-the-messages-api/creating-tools-that-claude-picks" target="_blank" rel="noopener">官方原课页面 ↗</a>）。<br>
+    正文保留官方公开中文讲义与代码，示意图、互动演示与自测为辅助学习内容，仅供个人学习交流。
+  </div>
+</section>
+
+</main>
+</div>
+
+<script src="../assets/cc.js"></script>
+<script>
+$$('.code-box .copy-btn').forEach(btn => {
+  btn.addEventListener('click', async () => {
+    const text = btn.closest('.code-box').querySelector('pre').textContent;
+    try { await navigator.clipboard.writeText(text); } catch {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+    }
+    btn.textContent = '✓ 已复制';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = '复制'; btn.classList.remove('copied'); }, 1500);
+  });
+});
+</script>
+</body>
+</html>

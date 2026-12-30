@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>08 降低工具密集型工作流的成本 · Messages API 工具使用</title>
+<link rel="stylesheet" href="../assets/cc.css">
+<style>
+
+.video-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;padding:10px 14px;margin:0 0 18px;border-radius:10px;background:var(--panel);border:1px solid var(--line);font-size:14px;color:var(--muted)}
+.video-bar b{color:var(--ink)}
+.video-bar a{text-decoration:none;font-weight:600}
+.table-wrap{overflow-x:auto;margin:16px 0;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+table.doc-table{width:100%;border-collapse:collapse;font-size:14px;line-height:1.65}
+table.doc-table th,table.doc-table td{border-bottom:1px solid var(--line);padding:9px 13px;text-align:left;vertical-align:top}
+table.doc-table tr:last-child td{border-bottom:none}
+table.doc-table th{background:var(--bg);font-weight:650;white-space:nowrap}
+.code-box{margin:14px 0 18px;border:1px solid var(--line);border-radius:12px;background:var(--panel);overflow:hidden}
+.code-head{display:flex;align-items:center;justify-content:space-between;padding:6px 14px;background:var(--bg);border-bottom:1px solid var(--line);font-size:12.5px;color:var(--muted)}
+.copy-btn{font:inherit;font-size:12px;padding:2px 10px;border-radius:7px;border:1px solid var(--line);background:var(--panel);color:var(--muted);cursor:pointer}
+.copy-btn:hover{border-color:var(--accent);color:var(--accent)}
+.copy-btn.copied{border-color:var(--ok);color:var(--ok);background:var(--ok-soft)}
+.code-box pre{margin:0;padding:13px 16px;font-family:var(--mono);font-size:13.5px;line-height:1.65;overflow-x:auto;white-space:pre;color:var(--ink)}
+section.ch ul{padding-left:22px;margin:10px 0}
+section.ch li{margin:6px 0}
+section.ch h3{margin-top:22px}
+</style>
+</head>
+<body data-ep="8" data-store="tool-use-api-read" data-unit="课">
+
+<div class="topbar">
+  <a href="index.html">← 课程目录</a>
+  <a href="https://academy.claude.com/zh-CN/courses/tool-use-with-the-messages-api/cut-the-cost-of-tool-heavy-workflows" target="_blank" rel="noopener">查看官方原课 ↗</a>
+</div>
+
+<header class="hero">
+  <div class="eyebrow">MESSAGES API 工具使用 · 第 8 课</div>
+  <h1>降低工具密集型工作流的成本</h1>
+  <p class="en">Cut the Cost of Tool-Heavy Workflows</p>
+  <p class="lead">几十个工具定义 + 动辄上万字的工具返回结果，每轮循环都在重复计费。学会先量化输入令牌构成，再用工具结果清理、延迟加载与 Prompt Caching 组合拳把账单砍掉一大截。</p>
+  <div class="road"><span>先测量每轮输入令牌</span><i>→</i><span>不让冗余结果进上下文</span><i>→</i><span>缓存重复工具定义</span><i>→</i><span>按场景打组合拳</span></div>
+  <div class="legend">
+    <span class="l-src">正文：官方原版中文讲义与代码示例</span>
+    <span class="l-add">图解、互动演示与自测：辅助理解的补充内容</span>
+  </div>
+</header>
+
+<div class="layout">
+<nav class="toc" aria-label="目录">
+  <ol>
+    <li><a href="#ch1">1 · 概述</a></li>
+    <li><a href="#ch2">2 · 测量每次请求中的输入令牌</a></li>
+    <li><a href="#ch3">3 · 让工具结果不进入 Claude 所读取的内容</a></li>
+    <li><a href="#ch4">4 · 缓存重复出现的工具定义</a></li>
+    <li><a href="#ch5">5 · 将各功能组合使用到合适之处</a></li>
+    <li><a href="#ch6">6 · 图解与互动演示</a></li>
+    <li><a href="#ch7">7 · 关键要点</a></li>
+    <li><a href="#ch8">8 · 课末自测与打卡</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<!-- ============ ch1 ============ -->
+<section class="ch" id="ch1">
+  <div class="ch-num">第 1 节</div>
+  <h2>概述</h2>
+  <div class="video-bar"><span>🎬 <b>原版视频：</b>降低工具密集型工作流的成本</span><a href="https://www.youtube.com/watch?v=gccCX7-qkvk" target="_blank" rel="noopener">观看原视频（YouTube） ↗</a></div>
+  <h3>官方中文文字记录</h3>
+  <h3>降低工具密集型工作流的成本</h3>
+  <p>您的智能体正常运行，然后流量来了，账单就成了问题所在。下面介绍如何降低工具密集型工作流的成本。按常规方式回答利用率问题意味着需要数十次模型轮次。为一位工程师调用 get_employee_hours，把时间表取回到上下文中，再调用一次，再一次，再一次，再一次，再一次。每一个中间结果都会进入上下文窗口，而您在之后的每一轮都要为这一切付费。</p>
+  <p>模型读取了数千字节的时间表，只为了生成一份简短的清单。程序化工具调用（programmatic tool calling）把这个过程反过来了。Claude 在代码执行沙箱内编写一段 Python 脚本，由这段脚本循环调用您的工具。中间结果通过脚本流转，而不是经过上下文窗口。因此只有最终输出才会到达模型。</p>
+  <p>配置方式就是您平常的工具定义，再加一个字段：allowed_callers，它指向代码执行工具——在工具参考文档中的当前标识符。请务必在描述中记录每个工具输出的 JSON 形状，因为 Claude 的脚本会对您的结果执行 json.loads，它只能解析它知道形状的内容。</p>
+  <p>那我们先来跑一遍普通循环，也就是经典方式。40 位工程师，40 次工具调用，40 份时间表在上下文中不断累积。现在看看输入令牌计数器往上涨。每一轮对话都会重新读取自身。</p>
+  <p>是的，看看那个。经典方式把名单数清错了，但两次运行最终都得出了相同的六个名字。而现在，以程序化方式，Claude 只写了一段脚本。它遍历这些工程师，调用一个工具，筛选出低于阈值的结果，并且就在这里打印出这份简短的清单。</p>
+  <p>脚本在沙箱中运行，40 个结果都通过它流转。而模型只看到六个名字。一、二、三、四、五、六。但令牌计数器几乎没有变化。当一次程序化调用正暂停，等待您的某个工具结果时，请在后续请求中带上容器 ID，并注意一个挂起的调用会在几分钟后超时。</p>
+  <p>很好。所以我们得到了这里的令牌成本。我们来打开看看。您可以看到，经典循环所消耗的输入令牌比程序化方式多了一个数量级。之所以能节省这么多，是因为这 40 次查询彼此之间并不依赖。当每次调用都需要 Claude 对上一个结果进行推理时，程序化调用带来的帮助就会小得多。</p>
+  <p>现在，提示缓存也可以作用于您的工具。您的工具定义在每次请求中都会被重新发送，一个拥有 14 个工具的智能体每次都要为它们重新付费。所以，把 cache_control 放在工具列表中的最后一个工具上，整个工具前缀就会被缓存。不过有一点是，缓存会按工具、系统提示、消息这个前缀顺序失效。所以重写任何一个工具定义都会让缓存命中失效。所以这里我们只有一行代码。看看在八个真实查询中，前后输入成本的对比。</p>
+  <p>程序化工具调用会将中间结果通过沙箱脚本路由，因此模型只会看到最终答案。记录好您的输出形状，在暂停期间携带容器 ID，并用一行 cache_control 来缓存您的工具定义。</p>
+  <p>账单曾是问题所在，而这两个开关就是补丁。</p>
+  <p><em>本视频中的演示录制于 2026 年 9 月，运行在 Claude Sonnet 5（<code>claude-sonnet-5</code>）上。结果在较新的模型上可能会有所不同。</em></p>
+  <p><strong>一个使用工具的智能体会在每次请求中重新发送所有内容，因此其成本会随着每次工具调用而增长。</strong> 每个请求都携带工具定义、系统提示、问题以及迄今为止的每一个工具结果。这些是它的输入令牌，而每一个都会被计费。</p>
+  <p>编程化工具调用和提示缓存都能降低这一成本。</p>
+  <p>Meridian 是一家虚构的拥有 40 名工程师的工程咨询公司。其智能体收到了一个问题：2026 年 6 月哪些工程师的利用率低于 70%？该智能体有两个工具。<code>list_employees</code> 返回员工名单，<code>get_employee_hours</code> 返回某一工程师的工时表。</p>
+  <p>回答这个问题让该智能体耗费了 42 次请求和 1,124,799 个输入令牌。整个运行过程在令牌上花费了 2.29 美元。</p>
+</section>
+
+<!-- ============ ch2 ============ -->
+<section class="ch" id="ch2">
+  <div class="ch-num">第 2 节</div>
+  <h2>测量每次请求中的输入令牌</h2>
+  <p><strong>每次响应返回时都打印 <code>usage.input_tokens</code>，因为这些计数会告诉您成本出在哪里。</strong></p>
+  <div class="code-box"><div class="code-head"><span>PYTHON</span><button class="copy-btn" type="button">复制</button></div><pre>resp = client.messages.create(...)
+print(resp.usage.input_tokens, "input tokens")</pre></div>
+  <p>Meridian 的智能体运行着一个经典循环，每次响应都请求一次工具调用。以下是其中两次的计数。</p>
+  <div class="table-wrap"><table class="doc-table"><thead><tr><th>请求</th><th>携带的内容</th><th>输入令牌</th></tr></thead><tbody><tr><td>请求 1</td><td>工具定义、系统提示和问题</td><td>606</td></tr><tr><td>请求 37</td><td>同上，外加此前 36 个工具结果</td><td>47,905</td></tr></tbody></table></div>
+  <p>请求 1 只携带每个请求都会发送的内容。后续请求则会加上工具调用及其结果。比较这两个数字，看看哪部分增长了。</p>
+</section>
+
+<!-- ============ ch3 ============ -->
+<section class="ch" id="ch3">
+  <div class="ch-num">第 3 节</div>
+  <h2>让工具结果不进入 Claude 所读取的内容</h2>
+  <p>通过<a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/programmatic-tool-calling#how-programmatic-tool-calling-works" target="_blank" rel="noopener">编程化工具调用</a>，Claude 编写一个调用您工具的脚本，代码执行工具会在一个容器中运行它。<strong>只有脚本打印出的内容才会到达 Claude。</strong> Meridian 的 40 份工时表留在脚本那边，而 Claude 得到的是简短的打印输出。 <strong>先检查您的工具和模型。</strong> 截至 2026 年 10 月，编程化工具调用<a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/programmatic-tool-calling#constraints-and-limitations" target="_blank" rel="noopener">不支持标记为 <code>strict: true</code> 的工具</a>。它也不支持 <code>disable_parallel_tool_use</code>，即那个将 Claude 限制为每次响应只调用一个工具的 <code>tool_choice</code> 设置。<code>tool_choice</code> 无法强制 Claude 从脚本中调用工具。 Claude Haiku 4.5 不支持此功能。该功能可在 Claude API、AWS 上的 Claude Platform 以及托管在 Anthropic 上的 Microsoft Foundry 部署中运行。 启用编程化工具调用需要四处改动。</p>
+  <ul>
+    <li><strong>将代码执行工具添加到您的 <code>tools</code> 列表中。</strong></li>
+    <li><strong>标记脚本可以调用的工具。</strong> 为每个工具添加一个 <code>allowed_callers</code> 字段，指定该代码执行工具的<a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-reference" target="_blank" rel="noopener">版本 <code>code_execution_20260120</code> 或更高版本</a>。</li>
+    <li><strong>将容器的 ID 回传。</strong> 从每个因工具调用而停止的响应中读取它，并随返回工具结果的请求一起发送。</li>
+    <li><strong>描述每个工具的结果。</strong> 在描述中说明结果的形式，因为脚本需要解析它。以下是 Meridian 为 <code>get_employee_hours</code> 所写的描述。</li>
+  </ul>
+  <p><code>Returns one engineer's hours for the month as JSON: {"name": str, "billable_hours": float, "utilization": float 0-1}</code> 以下是这些改动之后 Meridian 的循环。</p>
+  <div class="code-box"><div class="code-head"><span>PYTHON</span><button class="copy-btn" type="button">复制</button></div><pre>CODE_EXECUTION = "code_execution_20260120"
+TOOLS = [
+    {"type": CODE_EXECUTION, "name": "code_execution"},
+    {**LIST_EMPLOYEES, "allowed_callers": [CODE_EXECUTION]},
+    {**GET_EMPLOYEE_HOURS, "allowed_callers": [CODE_EXECUTION]},
+]
+messages = [{"role": "user", "content": QUESTION}]
+container = None
+while True:
+    resp = client.messages.create(
+        model="claude-sonnet-5", max_tokens=4096,
+        tools=TOOLS, messages=messages, container=container,
+    )
+    print(resp.usage.input_tokens, "input tokens")
+    if resp.stop_reason not in ("tool_use", "pause_turn"):
+        break
+    container = resp.container.id
+    messages.append({"role": "assistant", "content": resp.content})
+    if resp.stop_reason == "tool_use":
+        messages.append({"role": "user", "content": run_tools(resp)})
+print("".join(b.text for b in resp.content if b.type == "text"))</pre></div>
+  <ul>
+    <li><code>LIST_EMPLOYEES</code> 和 <code>GET_EMPLOYEE_HOURS</code> 是 Meridian 的工具定义。</li>
+    <li>您自己的 <code>run_tools</code> 负责运行每个工具调用并返回结果。</li>
+    <li>在 <code>pause_turn</code> 时，循环会把响应发回去并继续。</li>
+  </ul>
+  <p>当脚本调用工具时，响应的 <code>stop_reason</code> 为 <code>"tool_use"</code>。您的代码运行该工具，结果会发送给脚本，而不是 Claude。脚本可以并行运行工具，因此一个响应中可以包含多个工具调用。 以下是用两种方式回答的同一个问题。</p>
+  <div class="table-wrap"><table class="doc-table"><thead><tr><th>运行方式</th><th>请求数</th><th>工具调用数</th><th>输入令牌</th><th>令牌成本</th></tr></thead><tbody><tr><td>经典循环</td><td>42</td><td>41</td><td>1,124,799</td><td>2.29 美元</td></tr><tr><td>编程化工具调用</td><td>3</td><td>41</td><td>28,486</td><td>0.0667 美元</td></tr></tbody></table></div>
+  <p><em>两次运行使用了相同的问题、相同的工具和 <code>claude-sonnet-5</code>。成本使用的是<a href="https://claude.com/pricing" target="_blank" rel="noopener">截至 2026 年 9 月的价格</a>，代码执行时间与令牌分开计费。</em> 编程化工具调用适用于彼此不相互依赖的查询。当 Claude 必须在每个结果上进行推理才能做出下一次工具调用时，它的帮助就很有限。</p>
+</section>
+
+<!-- ============ ch4 ============ -->
+<section class="ch" id="ch4">
+  <div class="ch-num">第 4 节</div>
+  <h2>缓存重复出现的工具定义</h2>
+  <p>借助提示缓存，API 会存储您请求中的前缀部分，即直到您标记的缓存点为止的部分。再次读取该前缀的成本要低得多。 Meridian 的第二个智能体有 14 个工具，其定义共有 3,305 个令牌，每个请求都要重新发送一遍。 <strong>在最后一个工具上放置 <code>cache_control</code> 即可标记缓存点，整个列表都会被缓存。</strong> 只需一行代码：</p>
+  <div class="code-box"><div class="code-head"><span>PYTHON</span><button class="copy-btn" type="button">复制</button></div><pre>TOOLS[-1]["cache_control"] = {"type": "ephemeral"}</pre></div>
+  <p>在 Claude Sonnet 5 上，读取该前缀的成本是<a href="https://platform.claude.com/docs/en/build-with-claude/prompt-caching#pricing" target="_blank" rel="noopener">正常输入价格的十分之一</a>。写入它的成本是正常输入价格的 1.25 倍。 默认情况下，缓存的前缀会保留五分钟，每次使用都会刷新该期限。对于间隔更长的请求，可在 <code>cache_control</code> 中添加 <code>"ttl": "1h"</code>，将其保留一小时。写入一小时缓存的成本是<a href="https://platform.claude.com/docs/en/build-with-claude/prompt-caching#pricing" target="_blank" rel="noopener">正常输入价格的两倍</a>。 Meridian 用同样的八个问题分别在启用缓存和不启用缓存的情况下运行。其总输入成本从 0.0554 美元降至 0.0154 美元。 借助<a href="https://platform.claude.com/docs/en/build-with-claude/prompt-caching#automatic-caching" target="_blank" rel="noopener">自动缓存</a>，您只需在请求的顶层放置一个 <code>cache_control</code> 字段，API 就会为您放置缓存点。 启用缓存后，请留意以下三点：</p>
+  <ul>
+    <li>更改任何工具定义，您就会失去整个缓存。</li>
+    <li>在 Sonnet 5 上，被缓存的前缀必须至少有 1,024 个令牌。如果更短，就不会缓存任何内容，也不会有任何错误提示。</li>
+    <li>启用缓存后，<code>input_tokens</code> 不包含缓存的前缀，因此一个请求的真实总量是 <code>input_tokens</code>、<code>cache_read_input_tokens</code> 和 <code>cache_creation_input_tokens</code> 三者相加。</li>
+  </ul>
+</section>
+
+<!-- ============ ch5 ============ -->
+<section class="ch" id="ch5">
+  <div class="ch-num">第 5 节</div>
+  <h2>将各功能组合使用到合适之处</h2>
+  <p>按以下顺序添加它们。</p>
+  <ul>
+    <li><strong>先从缓存开始。</strong> 只需一行代码。</li>
+    <li><strong>测试编程化工具调用。</strong> 用有无 <code>allowed_callers</code> 两种方式运行您的一部分常规流量，然后比较每次运行计费的输入令牌数。</li>
+  </ul>
+  <p>针对下面这两个 Meridian 请求，找出占据大部分输入令牌的那一部分，然后选出能降低它的功能。</p>
+</section>
+
+<!-- ============ ch6 ============ -->
+<section class="ch" id="ch6">
+  <div class="ch-num">第 6 节</div>
+  <h2>图解与互动演示</h2>
+<div class="card">
+  <h3>图示：重工具 Agent 账单降本三板斧</h3>
+  <div class="scroll-x">
+    <svg class="diagram" viewBox="0 0 640 132" role="img" aria-label="工具密集型工作流降本三板斧">
+      <rect x="18" y="18" width="190" height="96" rx="10" class="s-soft"/><text x="113" y="44" class="t-main mid">1 · 先量再优化</text><text x="113" y="68" class="t-sub mid">拆解每轮 input_tokens</text><text x="113" y="88" class="t-sub mid">找出大头是工具定义</text><text x="113" y="106" class="t-sub mid">还是历史工具返回</text>
+      <rect x="225" y="18" width="190" height="96" rx="10" class="s-acc"/><text x="320" y="44" class="t-acc mid">2 · 瘦身工具返回</text><text x="320" y="68" class="t-sub mid">只回必要字段或摘要</text><text x="320" y="88" class="t-sub mid">大文件/长日志不裸塞</text><text x="320" y="106" class="t-sub mid">进多轮对话历史</text>
+      <rect x="432" y="18" width="190" height="96" rx="10" class="s-panel"/><text x="527" y="44" class="t-main mid" style="fill:var(--ok)">3 · 缓存工具前缀</text><text x="527" y="68" class="t-sub mid">Prompt Caching 缓存</text><text x="527" y="88" class="t-sub mid">不变的系统提示与工具集</text><text x="527" y="106" class="t-sub mid">后续每轮直享缓存折扣</text>
+    </svg>
+  </div>
+</div>
+</section>
+
+<!-- ============ ch7 ============ -->
+<section class="ch" id="ch7">
+  <div class="ch-num">第 7 节</div>
+  <h2>关键要点</h2>
+  <ul>
+    <li>每个请求都会重新发送所有内容，因此您会为旧的工具结果反复付费。</li>
+    <li>每次响应返回时都打印 <code>usage.input_tokens</code>，这样您就知道请求中哪部分花费最多。</li>
+    <li>先从缓存开始。将 <code>cache_control</code> 添加到您列表中的最后一个工具上。</li>
+    <li>当您的工具调用彼此不相互依赖时，使用代码执行工具和 <code>allowed_callers</code> 设置编程化工具调用。在之后的每个请求中都要发送容器的 ID。</li>
+  </ul>
+</section>
+
+<!-- ============ ch8 ============ -->
+<section class="ch" id="ch8">
+  <div class="ch-num">第 8 节</div>
+  <h2>课末自测与打卡</h2>
+  <h3 style="margin-top:8px">合上页面，试着回答</h3>
+  <div class="card">
+    <div class="q">
+      <div class="qt">1. 在多轮工具调用 Agent 里，为什么输入令牌（input tokens）会呈滚雪球式暴涨？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans">因为每一轮新请求都要把“完整工具定义列表 + 系统提示 + 之前所有轮次的对话与工具返回大文本”重新发给模型一遍；若不做结果瘦身和前缀缓存，第 10 轮的开销会极高。</div>
+    </div>
+  </div>
+  <div class="btns" style="margin-top:24px"><button class="btn primary" id="mark-read">读完了，打个卡</button></div>
+  <div class="pager">
+    <a href="07.html"><small>← 上一课</small>07 Computer use：无需 API 即可自动化桌面软件</a>
+    <a class="next" href="09.html"><small>下一课 →</small>09 开始修复您自己的工具</a>
+  </div>
+  <div class="credit">
+    课程原作：Tool Use with the Messages API 第 8 课 Cut the Cost of Tool-Heavy Workflows（© 2026 Anthropic PBC，<a href="https://academy.claude.com/zh-CN/courses/tool-use-with-the-messages-api/cut-the-cost-of-tool-heavy-workflows" target="_blank" rel="noopener">官方原课页面 ↗</a>）。<br>
+    正文保留官方公开中文讲义与代码，示意图、互动演示与自测为辅助学习内容，仅供个人学习交流。
+  </div>
+</section>
+
+</main>
+</div>
+
+<script src="../assets/cc.js"></script>
+<script>
+$$('.code-box .copy-btn').forEach(btn => {
+  btn.addEventListener('click', async () => {
+    const text = btn.closest('.code-box').querySelector('pre').textContent;
+    try { await navigator.clipboard.writeText(text); } catch {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+    }
+    btn.textContent = '✓ 已复制';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = '复制'; btn.classList.remove('copied'); }, 1500);
+  });
+});
+</script>
+</body>
+</html>

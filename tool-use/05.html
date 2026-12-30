@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>05 代码执行：Claude 运行自己编写的代码 · Messages API 工具使用</title>
+<link rel="stylesheet" href="../assets/cc.css">
+<style>
+
+.video-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;padding:10px 14px;margin:0 0 18px;border-radius:10px;background:var(--panel);border:1px solid var(--line);font-size:14px;color:var(--muted)}
+.video-bar b{color:var(--ink)}
+.video-bar a{text-decoration:none;font-weight:600}
+.table-wrap{overflow-x:auto;margin:16px 0;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+table.doc-table{width:100%;border-collapse:collapse;font-size:14px;line-height:1.65}
+table.doc-table th,table.doc-table td{border-bottom:1px solid var(--line);padding:9px 13px;text-align:left;vertical-align:top}
+table.doc-table tr:last-child td{border-bottom:none}
+table.doc-table th{background:var(--bg);font-weight:650;white-space:nowrap}
+.code-box{margin:14px 0 18px;border:1px solid var(--line);border-radius:12px;background:var(--panel);overflow:hidden}
+.code-head{display:flex;align-items:center;justify-content:space-between;padding:6px 14px;background:var(--bg);border-bottom:1px solid var(--line);font-size:12.5px;color:var(--muted)}
+.copy-btn{font:inherit;font-size:12px;padding:2px 10px;border-radius:7px;border:1px solid var(--line);background:var(--panel);color:var(--muted);cursor:pointer}
+.copy-btn:hover{border-color:var(--accent);color:var(--accent)}
+.copy-btn.copied{border-color:var(--ok);color:var(--ok);background:var(--ok-soft)}
+.code-box pre{margin:0;padding:13px 16px;font-family:var(--mono);font-size:13.5px;line-height:1.65;overflow-x:auto;white-space:pre;color:var(--ink)}
+section.ch ul{padding-left:22px;margin:10px 0}
+section.ch li{margin:6px 0}
+section.ch h3{margin-top:22px}
+</style>
+</head>
+<body data-ep="5" data-store="tool-use-api-read" data-unit="课">
+
+<div class="topbar">
+  <a href="index.html">← 课程目录</a>
+  <a href="https://academy.claude.com/zh-CN/courses/tool-use-with-the-messages-api/code-execution" target="_blank" rel="noopener">查看官方原课 ↗</a>
+</div>
+
+<header class="hero">
+  <div class="eyebrow">MESSAGES API 工具使用 · 第 5 课</div>
+  <h1>代码执行：Claude 运行自己编写的代码</h1>
+  <p class="en">Code Execution Tool</p>
+  <p class="lead">遇到精确算术、CSV 数据分析或图表绘制时，别让大语言模型心算猜数字。启用官方沙箱代码执行工具，把文件放进容器让 Claude 写 Python 跑出 100% 精确结果。</p>
+  <div class="road"><span>沙箱代码执行工具</span><i>→</i><span>传入容器文件</span><i>→</i><span>读取运行输出与产物</span></div>
+  <div class="legend">
+    <span class="l-src">正文：官方原版中文讲义与代码示例</span>
+    <span class="l-add">图解、互动演示与自测：辅助理解的补充内容</span>
+  </div>
+</header>
+
+<div class="layout">
+<nav class="toc" aria-label="目录">
+  <ol>
+    <li><a href="#ch1">1 · 概述</a></li>
+    <li><a href="#ch2">2 · 将该工具添加到您的请求中</a></li>
+    <li><a href="#ch3">3 · 将您的文件放入容器</a></li>
+    <li><a href="#ch4">4 · 读取 Claude 的回答</a></li>
+    <li><a href="#ch5">5 · 把整个程序组合起来</a></li>
+    <li><a href="#ch6">6 · 图解与互动演示</a></li>
+    <li><a href="#ch7">7 · 要点回顾</a></li>
+    <li><a href="#ch8">8 · 课末自测与打卡</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<!-- ============ ch1 ============ -->
+<section class="ch" id="ch1">
+  <div class="ch-num">第 1 节</div>
+  <h2>概述</h2>
+  <div class="video-bar"><span>🎬 <b>原版视频：</b>代码执行：Claude 运行自己编写的代码</span><a href="https://www.youtube.com/watch?v=PQ8jjGKfP5o" target="_blank" rel="noopener">观看原视频（YouTube） ↗</a></div>
+  <h3>官方中文文字记录</h3>
+  <h3>代码执行：Claude 运行自己编写的代码</h3>
+  <p>让模型去人工核对12张电子表格，得到的只会是一本正经的胡说八道。让它写 pandas 代码并运行，得到的才是真正的计算结果。让我们来看看代码执行是如何工作的。代码执行是一个服务器端工具，在 Anthropic 的基础设施上运行沙箱化的 Python 和 Bash。沙箱没有出站网络连接，并预装了常用的分析库。</p>
+  <p>添加它只需在工具列表中加一条。我会从工具参考文档中获取当前的类型字符串，您也应该这样做，因为目前有三个版本。Python 状态只有在 code_execution_20260120 或更高版本中才能跨轮次保留，而本次演示正是依赖于此。</p>
+  <p>数据通过 Files API 传入。您只需上传一次，然后在消息中用 container_upload 内容块引用该文件即可。Files API 已经正式发布，所以这里不需要发送任何 beta 头部。现在，有两个值得了解的生命周期事实。响应中会包含一个 container.id，您可以在跨轮次时复用它来保持该状态存活。而且容器在几分钟不活动后会进入闲置状态，但只要把 container.id 传回来，我们就会恢复它，文件也一并恢复。具体的时间窗口请查阅文档。</p>
+  <p>现在我们这里上传了12个 CSV 文件，每个泵站一个。我的提示是：找出任何一个站点的峰值流量超过其设计容量的月份。报告站点、月份以及超出的幅度。</p>
+  <p>那我们来运行一下。我们正在把这些文件上传到 Files API。您可以看到 Claude 正在这里编写 pandas 代码。它在沙箱中运行这段代码，查看中间输出结果，进行优化，再次运行。然后我们可以在这里看到，它将要生成一张图表。matplotlib 就在这里。</p>
+  <p>看这个。我们得到了一张由 matplotlib 绘制的小图表。Claude 写入其输出文件夹的任何内容都会作为工具结果中的文件 ID 返回。我的脚本会用 Files API 把它下载下来。</p>
+  <p>这里重要的一点是，这些中间数据帧都没有作为 JSON 数据块进入我的提示。模型在沙箱内部看到了自己的输出，我的上下文中保留的是问题、代码以及其打印出的内容，而不是原始的 CSV 行数据。</p>
+  <p>于是答案返回了：7号站点出现了两次超标，都是在春季融雪径流月份，并附带了图表。截至本视频发布时，Haiku 可以接受较新的工具类型，但 Python 状态无法跨轮次保留。所以对于这种模式，请优先选择 Sonnet 或 Opus，并查阅文档以获取当前的模型列表，因为情况变化很快。</p>
+  <p>代码执行为 Claude 提供了一个带有 Python、Bash 以及您上传文件的沙箱。状态保存在容器中，因此请在各轮次之间复用容器 ID。中间工作留在沙箱内，而不会涌入您的上下文，并且请从工具参考文档中获取当前的类型字符串，而不是从本视频中获取。</p>
+  <p>别再让模型充当计算器了，给它一个计算器吧。</p>
+  <p><em>本视频中的演示录制于 2026 年 9 月，运行在 Claude Sonnet 5（<code>claude-sonnet-5</code>）上。在更新的模型上结果可能有所不同。</em></p>
+  <p>有些问题需要对许多文件进行数学运算。这正是代码该做的事。</p>
+  <p>以 Meridian 为例，一家虚构的工程咨询公司。它有 12 个 CSV 文件，每个泵站一个，每个文件保存着一年的流量读数。它想知道是否有任何一个泵站曾超过其设计容量，如果有，是在什么时候。</p>
+  <p>代码执行正是 Claude 完成这项工作的方式。<strong>Claude 会获得一个容器，它可以在其中运行自己编写的 Python 代码，并根据代码输出的内容来回答。</strong></p>
+</section>
+
+<!-- ============ ch2 ============ -->
+<section class="ch" id="ch2">
+  <div class="ch-num">第 2 节</div>
+  <h2>将该工具添加到您的请求中</h2>
+  <p>代码执行是一种服务器工具（server tool），即一种在 Anthropic 基础设施上运行的工具。您无需为它编写处理程序，您的代码也不会发回 <code>tool_result</code>。 <strong>添加代码执行只需在您的 <code>tools</code> 列表中加入一条条目。</strong> 条目中 <code>type</code> 末尾的日期是该工具的版本号，Meridian 使用的是 <code>code_execution_20260120</code>。当前版本<a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-reference#anthropic-provided-tools" target="_blank" rel="noopener">列在工具参考文档中</a>，请从那里复制 <code>type</code> 的值。 Meridian 将该列表保存在一个名为 <code>TOOLS</code> 的常量中，它的请求将其作为 <code>tools=TOOLS</code> 传入：</p>
+  <div class="code-box"><div class="code-head"><span>PYTHON</span><button class="copy-btn" type="button">复制</button></div><pre>TOOLS = [{"type": "code_execution_20260120", "name": "code_execution"}]</pre></div>
+  <p>截至 2026 年 10 月，<a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/code-execution-tool#availability-feature-support" target="_blank" rel="noopener">代码执行</a>可在 Claude API、AWS 上的 Claude Platform、由 Anthropic 管理的 Google Cloud 上的 Claude 模型，以及托管在 Anthropic 上的 Microsoft Foundry 部署中运行。</p>
+</section>
+
+<!-- ============ ch3 ============ -->
+<section class="ch" id="ch3">
+  <div class="ch-num">第 3 节</div>
+  <h2>将您的文件放入容器</h2>
+  <p>Claude 的代码运行在 Anthropic 一侧的容器中。您的文件仍在您的机器上，因此容器目前还没有这些文件。Meridian 的程序通过两个步骤将文件送入容器：</p>
+  <ul>
+    <li>使用 <a href="https://platform.claude.com/docs/en/build-with-claude/files" target="_blank" rel="noopener">Files API</a> 上传每个文件，它会返回给您一个文件 ID。</li>
+    <li>将该文件 ID 放入您的消息中的一个 <code>container_upload</code> 块里。</li>
+  </ul>
+  <p><strong>Meridian 的程序会为每个文件添加一个 <code>container_upload</code> 块，放在与其问题相同的消息中。</strong> 这些文件随后会被加载到容器中，Claude 的代码便可以打开它们。</p>
+</section>
+
+<!-- ============ ch4 ============ -->
+<section class="ch" id="ch4">
+  <div class="ch-num">第 4 节</div>
+  <h2>读取 Claude 的回答</h2>
+  <p><strong>您的代码发送一次请求，通常就能拿到完整的最终答案。</strong> API 可以暂停一个长时间运行的轮次，并返回 <code>stop_reason</code> 为 <code>pause_turn</code>。当出现这种情况时，将响应内容以 assistant 消息的形式连同相同的 <code>tools</code> 一起发回，Claude 便会继续。 Claude 给 Meridian 的答案是：7 号站曾两次超过其 600 L/s 的设计容量，分别发生在 2025 年 4 月和 5 月。在响应中，该答案出现在 Claude 运行的命令之后。</p>
+</section>
+
+<!-- ============ ch5 ============ -->
+<section class="ch" id="ch5">
+  <div class="ch-num">第 5 节</div>
+  <h2>把整个程序组合起来</h2>
+  <p>下面 Meridian 的程序添加了该工具，将文件放入容器，并读取答案。在程序中，<code>paths</code> 以 <code>pathlib.Path</code> 对象的形式保存了这 12 个 CSV 文件，<code>QUESTION</code> 保存着 Meridian 的问题。</p>
+</section>
+
+<!-- ============ ch6 ============ -->
+<section class="ch" id="ch6">
+  <div class="ch-num">第 6 节</div>
+  <h2>图解与互动演示</h2>
+<div class="card">
+  <h3>什么时候该交给内置“代码执行工具”？</h3>
+  <div class="step-text" style="margin-top:0">
+    凡是涉及<b>大表统计、财务/科学精确计算、复杂排序过滤、数据可视化制图或格式转换</b>的任务，启用沙箱代码执行工具让 Claude 写代码跑出确定结果，彻底避开语言模型心算幻觉。
+  </div>
+</div>
+</section>
+
+<!-- ============ ch7 ============ -->
+<section class="ch" id="ch7">
+  <div class="ch-num">第 7 节</div>
+  <h2>要点回顾</h2>
+  <ul>
+    <li>代码执行是一种服务器工具。您只需在 <code>tools</code> 中添加一条条目，Claude 的代码便会在 Anthropic 一侧的容器中运行。</li>
+    <li>您使用 Files API 上传每个文件，然后将其文件 ID 放入一个 <code>container_upload</code> 块中。</li>
+  </ul>
+</section>
+
+<!-- ============ ch8 ============ -->
+<section class="ch" id="ch8">
+  <div class="ch-num">第 8 节</div>
+  <h2>课末自测与打卡</h2>
+  <h3 style="margin-top:8px">合上页面，试着回答</h3>
+  <div class="card">
+    <div class="q">
+      <div class="qt">1. 启用代码执行工具后，数据文件（如 CSV/Excel）怎么交给沙箱里的 Claude？</div>
+      <button class="btn">看参考答案</button>
+      <div class="ans">通过 Files API 上传拿到 `file_id` 后放入请求/容器，沙箱内的 Python 代码即可直接读取该文件进行计算与分析。</div>
+    </div>
+  </div>
+  <div class="btns" style="margin-top:24px"><button class="btn primary" id="mark-read">读完了，打个卡</button></div>
+  <div class="pager">
+    <a href="04.html"><small>← 上一课</small>04 流式传输工具调用：不再有冻结的加载动画</a>
+    <a class="next" href="06.html"><small>下一课 →</small>06 网络搜索：来自您信任网站的答案</a>
+  </div>
+  <div class="credit">
+    课程原作：Tool Use with the Messages API 第 5 课 Code Execution Tool（© 2026 Anthropic PBC，<a href="https://academy.claude.com/zh-CN/courses/tool-use-with-the-messages-api/code-execution" target="_blank" rel="noopener">官方原课页面 ↗</a>）。<br>
+    正文保留官方公开中文讲义与代码，示意图、互动演示与自测为辅助学习内容，仅供个人学习交流。
+  </div>
+</section>
+
+</main>
+</div>
+
+<script src="../assets/cc.js"></script>
+<script>
+$$('.code-box .copy-btn').forEach(btn => {
+  btn.addEventListener('click', async () => {
+    const text = btn.closest('.code-box').querySelector('pre').textContent;
+    try { await navigator.clipboard.writeText(text); } catch {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+    }
+    btn.textContent = '✓ 已复制';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = '复制'; btn.classList.remove('copied'); }, 1500);
+  });
+});
+</script>
+</body>
+</html>
